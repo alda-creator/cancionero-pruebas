@@ -48,7 +48,7 @@ console.log('✓ las opciones contextuales delegan la división desde el rengló
 
 
 const splitStart = html.indexOf('function applyStructuredSplitAtRow(rowId, nextLabel)');
-const splitEnd = html.indexOf('\\n  function reorderStructuredDraftBlock', splitStart + 1);
+const splitEnd = html.indexOf('function reorderStructuredDraftBlock', splitStart + 1);
 if (splitStart < 0 || splitEnd < 0) {
   throw new Error('No se pudo localizar applyStructuredSplitAtRow para verificar la división contextual');
 }
