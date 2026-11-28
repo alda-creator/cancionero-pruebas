@@ -1017,8 +1017,8 @@
   const latinoToAngloMap = { 'DO':'C', 'RE':'D', 'MI':'E', 'FA':'F', 'SOL':'G', 'LA':'A', 'SI':'B', 'DO#':'C#', 'RE#':'D#', 'FA#':'F#', 'SOL#':'G#', 'LA#':'A#' };  
 
   let songs = [];  
-  // Solo depuramos Mi Set después de cargar una lista local o recibir el snapshot remoto.
-  let songListReady = false;
+  // Solo depuramos Mi Set cuando Firestore entrega una lista remota confirmada.
+  let hasRemoteSongSnapshot = false;
   let songSetIds = JSON.parse(localStorage.getItem('cancionero_lab_song_set') || '[]');  
   let currentTab = 'all';  
   let currentSong = null;
@@ -1164,7 +1164,7 @@
     if (songsUnsubscribe) return;
     songsUnsubscribe = songsCollection.orderBy('title').onSnapshot(snapshot => {
       songs = [];
-      songListReady = true;
+      hasRemoteSongSnapshot = true;
       snapshot.forEach(doc => {
         const data = doc.data() || {};
         songs.push({ ...data, id: data.id || doc.id, firestoreId: doc.id });
@@ -1201,7 +1201,6 @@
         const localSongs = JSON.parse(saved);
         if (Array.isArray(localSongs)) {
           songs = localSongs;
-          songListReady = true;
           renderCurrentTab();
         }
       } catch (error) {
@@ -1260,7 +1259,7 @@
     // Mi Set guarda únicamente IDs de canciones existentes. Esto evita que
     // referencias antiguas o canciones eliminadas queden ocupando el contador
     // y rompan la navegación del Setlist.
-    if (songListReady) {
+    if (hasRemoteSongSnapshot) {
       const validSongIds = new Set(songs.map(song => song.id));
       const cleanedSetIds = songSetIds.filter(id => validSongIds.has(id));
       if (cleanedSetIds.length !== songSetIds.length) {
