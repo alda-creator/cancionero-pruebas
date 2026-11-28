@@ -680,7 +680,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.3.32 · Menú contextual por renglón · (PRUEBAS)</div>
+        <div class="app-version">v1.3.33 · Inicio y división robustos · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -1017,6 +1017,8 @@
   const latinoToAngloMap = { 'DO':'C', 'RE':'D', 'MI':'E', 'FA':'F', 'SOL':'G', 'LA':'A', 'SI':'B', 'DO#':'C#', 'RE#':'D#', 'FA#':'F#', 'SOL#':'G#', 'LA#':'A#' };  
 
   let songs = [];  
+  // Solo depuramos Mi Set después de cargar una lista local o recibir el snapshot remoto.
+  let songListReady = false;
   let songSetIds = JSON.parse(localStorage.getItem('cancionero_lab_song_set') || '[]');  
   let currentTab = 'all';  
   let currentSong = null;
@@ -1144,6 +1146,10 @@
   let remoteBlockNavigationLock = false;
 
     async function listenToSongs() {
+    // Si ya existe una suscripción, no reemplazamos su estado vivo por la copia local.
+    if (songsUnsubscribe) return;
+    // Pintamos los datos locales antes de esperar autenticación o Firestore.
+    loadLocalSongs();
     if (!songsCollection || !navigator.onLine) {
       loadLocalSongs();
       updateSyncStatus();
@@ -1158,6 +1164,7 @@
     if (songsUnsubscribe) return;
     songsUnsubscribe = songsCollection.orderBy('title').onSnapshot(snapshot => {
       songs = [];
+      songListReady = true;
       snapshot.forEach(doc => {
         const data = doc.data() || {};
         songs.push({ ...data, id: data.id || doc.id, firestoreId: doc.id });
@@ -1189,7 +1196,18 @@
 
   function loadLocalSongs() {  
     const saved = localStorage.getItem('cancionero_lab_songs');  
-    if (saved) { songs = JSON.parse(saved); renderCurrentTab(); }  
+    if (saved !== null) {
+      try {
+        const localSongs = JSON.parse(saved);
+        if (Array.isArray(localSongs)) {
+          songs = localSongs;
+          songListReady = true;
+          renderCurrentTab();
+        }
+      } catch (error) {
+        console.warn('La copia local de canciones no pudo leerse; se conservarán las preferencias de Mi Set.', error);
+      }
+    }
   }  
 
     function updateSyncStatus() {
@@ -1242,11 +1260,13 @@
     // Mi Set guarda únicamente IDs de canciones existentes. Esto evita que
     // referencias antiguas o canciones eliminadas queden ocupando el contador
     // y rompan la navegación del Setlist.
-    const validSongIds = new Set(songs.map(song => song.id));
-    const cleanedSetIds = songSetIds.filter(id => validSongIds.has(id));
-    if (cleanedSetIds.length !== songSetIds.length) {
-      songSetIds = cleanedSetIds;
-      localStorage.setItem('cancionero_lab_song_set', JSON.stringify(songSetIds));
+    if (songListReady) {
+      const validSongIds = new Set(songs.map(song => song.id));
+      const cleanedSetIds = songSetIds.filter(id => validSongIds.has(id));
+      if (cleanedSetIds.length !== songSetIds.length) {
+        songSetIds = cleanedSetIds;
+        localStorage.setItem('cancionero_lab_song_set', JSON.stringify(songSetIds));
+      }
     }
 
     document.getElementById('set-count').innerText = songSetIds.length;  
@@ -2175,8 +2195,22 @@
     if (!rowsHost.dataset.dragClickGuard) {
       rowsHost.dataset.dragClickGuard = 'true';
       rowsHost.addEventListener('click', event => {
+        const target = event.target instanceof Element ? event.target : null;
+        const splitOption = target && target.closest('[data-row-split-id][data-row-split-label]');
+        if (splitOption) {
+          event.preventDefault();
+          event.stopPropagation();
+          const menu = splitOption.closest('.structured-row-actions-menu');
+          if (menu) {
+            menu.hidden = true;
+            const toggle = menu.parentElement?.querySelector('.structured-row-actions-toggle');
+            if (toggle) toggle.setAttribute('aria-expanded', 'false');
+          }
+          applyStructuredSplitAtRow(splitOption.dataset.rowSplitId, splitOption.dataset.rowSplitLabel);
+          return;
+        }
         const suppressUntil = Number(rowsHost.dataset.suppressLyricClickUntil || 0);
-        if (Date.now() <= suppressUntil && event.target.closest('.structured-editor-preview-lyric')) {
+        if (Date.now() <= suppressUntil && target && target.closest('.structured-editor-preview-lyric')) {
           event.preventDefault();
           event.stopPropagation();
           event.stopImmediatePropagation();
@@ -2601,12 +2635,8 @@
             option.type = 'button';
             option.className = 'structured-row-section-option';
             option.textContent = label === 'INTRO' ? '＋ Intro' : '＋ ' + label.charAt(0) + label.slice(1).toLowerCase();
-            option.addEventListener('click', event => {
-              event.stopPropagation();
-              rowActionsMenu.hidden = true;
-              rowActionsToggle.setAttribute('aria-expanded', 'false');
-              applyStructuredSplitAtRow(row.id, label);
-            });
+            option.dataset.rowSplitId = row.id;
+            option.dataset.rowSplitLabel = label;
             rowActionsMenu.appendChild(option);
           });
           const customOption = document.createElement('button');
@@ -2626,10 +2656,12 @@
           customConfirm.className = 'btn-action primary';
           customConfirm.textContent = 'Crear';
           customConfirm.addEventListener('click', event => {
+            event.preventDefault();
             event.stopPropagation();
             const label = customName.value.trim();
             if (!label) { customName.focus(); return; }
             rowActionsMenu.hidden = true;
+            rowActionsToggle.setAttribute('aria-expanded', 'false');
             applyStructuredSplitAtRow(row.id, label);
           });
           customName.addEventListener('keydown', event => {
@@ -2968,9 +3000,15 @@
   }
 
   function applyStructuredSplitAtRow(rowId, nextLabel) {
-    if (!structuredDraft || !window.ChordModel || typeof window.ChordModel.splitBlockAtRow !== 'function') return;
+    if (!structuredDraft || !window.ChordModel || typeof window.ChordModel.splitBlockAtRow !== 'function') {
+      alert('No se pudo dividir: el editor no tiene un borrador estructurado activo.');
+      return;
+    }
     const sourceBlock = structuredDraft.blocks.find(block => block.rows.some(row => row.id === rowId));
-    if (!sourceBlock) return;
+    if (!sourceBlock) {
+      alert('No se encontró el renglón seleccionado. Cierra y vuelve a abrir el editor para actualizarlo.');
+      return;
+    }
     const result = window.ChordModel.splitBlockAtRow(structuredDraft, sourceBlock.id, rowId, nextLabel);
     if (!result.ok) {
       alert('No se pudo crear la sección: ' + result.warnings.join(' '));
