@@ -31,3 +31,12 @@ if (!/block\.rows\.forEach\(\(row,\s*rowIndex\)\s*=>/.test(editorSource)) {
   throw new Error('renderStructuredEditor debe declarar rowIndex en el recorrido que lo utiliza');
 }
 console.log('✓ rowIndex declarado en el recorrido de filas del editor estructurado');
+if (!editorSource.includes("structured-row-actions-toggle") ||
+    !editorSource.includes("applyStructuredSplitAtRow(row.id, label)")) {
+  throw new Error('La división de secciones debe estar disponible desde el menú contextual del renglón');
+}
+if (!html.includes('.structured-row-actions-menu[hidden]')) {
+  throw new Error('El menú contextual por renglón debe permanecer oculto por defecto');
+}
+console.log('✓ menú contextual de sección por renglón y oculto por defecto');
+
