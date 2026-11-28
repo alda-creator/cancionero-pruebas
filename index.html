@@ -3302,7 +3302,14 @@
       if (event.key === 'Escape') closeAddMenu(true);
     });
     document.addEventListener('click', event => {
-      if (!event.target.closest('.structured-add-menu-wrap') && !event.target.closest('.structured-row-split-button')) closeAddMenu(true);
+      if (!event.target.closest('.structured-add-menu-wrap')) closeAddMenu(true);
+      if (!event.target.closest('.structured-row-actions-wrap')) {
+        document.querySelectorAll('.structured-row-actions-menu').forEach(menu => {
+          menu.hidden = true;
+          const toggle = menu.parentElement?.querySelector('.structured-row-actions-toggle');
+          if (toggle) toggle.setAttribute('aria-expanded', 'false');
+        });
+      }
     });
     const importButton = document.getElementById('structured-import-apply');
     if (importButton) importButton.addEventListener('click', importStructuredSongFromText);
