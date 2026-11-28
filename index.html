@@ -382,6 +382,18 @@
     .structured-editor-help { line-height:1.4; margin:5px 0 0; }
     .structured-row-split-button { display:block; margin-top:5px; padding:5px 7px; border:0; border-radius:7px; background:transparent; color:var(--accent); font-size:11px; font-weight:600; cursor:pointer; }
     .structured-row-split-button:active { background:var(--card); }
+    .structured-row-actions-wrap { position:relative; display:flex; justify-content:flex-end; margin-top:2px; }
+    .structured-row-actions-toggle { width:30px; height:28px; border:0; border-radius:7px; background:transparent; color:var(--text-muted); font-size:21px; line-height:1; cursor:pointer; }
+    .structured-row-actions-toggle:active, .structured-row-actions-toggle[aria-expanded="true"] { background:var(--card); color:var(--accent); }
+    .structured-row-actions-menu { position:absolute; z-index:35; top:calc(100% + 3px); right:0; display:grid; gap:3px; width:min(230px, calc(100vw - 48px)); padding:7px; border:1px solid var(--card-border); border-radius:10px; background:var(--card); box-shadow:0 8px 24px rgba(0,0,0,.28); }
+    .structured-row-actions-menu[hidden], .structured-row-custom-fields[hidden] { display:none; }
+    .structured-row-actions-menu > button { min-height:38px; padding:8px 10px; border:0; border-radius:7px; background:transparent; color:var(--text); text-align:left; font:600 12px -apple-system,BlinkMacSystemFont,sans-serif; cursor:pointer; }
+    .structured-row-actions-menu > button:active { background:var(--bg); }
+    .structured-row-actions-caption { padding:5px 9px 3px; color:var(--text-muted); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+    .structured-row-actions-menu .structured-row-edit-toggle { margin:0; border:0; background:transparent; color:var(--text); text-align:left; font-size:12px; }
+    .structured-row-custom-fields { display:flex; gap:5px; padding-top:6px; border-top:1px solid var(--card-border); }
+    .structured-row-custom-fields input { min-width:0; width:100%; box-sizing:border-box; padding:8px; border:1px solid var(--card-border); border-radius:7px; background:var(--bg); color:var(--text); font-size:16px; }
+    .structured-row-custom-fields button { flex:0 0 auto; min-height:36px; padding:7px 10px; }
     .structured-row-edit-toggle { margin:4px 0 0; padding:5px 9px; border:1px solid var(--card-border); border-radius:7px; background:var(--card); color:var(--text-muted); font-size:12px; cursor:pointer; }
     .structured-row-lyric-editor { display:grid; gap:7px; margin-top:8px; }
     .structured-row-lyric-editor textarea { box-sizing:border-box; width:100%; min-height:68px; padding:9px 10px; border:1px solid var(--accent); border-radius:8px; background:var(--bg); color:var(--text); font:16px/1.45 'Courier New',Courier,monospace; resize:vertical; }
@@ -668,7 +680,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.3.31 · Corrección del editor · (PRUEBAS)</div>
+        <div class="app-version">v1.3.32 · Menú contextual por renglón · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -826,6 +838,7 @@
         <div class="structured-add-menu-wrap">
           <button type="button" class="btn-action structured-add-block-button" id="structured-add-block" aria-expanded="false" aria-controls="structured-add-menu">＋ Sección</button>
           <div class="structured-add-menu" id="structured-add-menu" hidden>
+            <button type="button" data-section-label="INTRO">＋ Intro</button>
             <button type="button" data-section-label="ESTROFA 1">＋ Estrofa 1</button>
             <button type="button" data-section-label="ESTROFA 2">＋ Estrofa 2</button>
             <button type="button" data-section-label="CORO">＋ Coro</button>
@@ -2534,16 +2547,108 @@
         preview.appendChild(lyric);
         card.appendChild(preview);
 
+        const rowActionsWrap = document.createElement('div');
+        rowActionsWrap.className = 'structured-row-actions-wrap';
+        const rowActionsToggle = document.createElement('button');
+        rowActionsToggle.type = 'button';
+        rowActionsToggle.className = 'structured-row-actions-toggle';
+        rowActionsToggle.textContent = '⋯';
+        rowActionsToggle.setAttribute('aria-label', 'Más opciones para este renglón');
+        rowActionsToggle.setAttribute('aria-expanded', 'false');
+        const rowActionsMenu = document.createElement('div');
+        rowActionsMenu.className = 'structured-row-actions-menu';
+        rowActionsMenu.hidden = true;
+        rowActionsToggle.addEventListener('click', event => {
+          event.stopPropagation();
+          rowsHost.querySelectorAll('.structured-row-actions-menu').forEach(menu => {
+            if (menu !== rowActionsMenu) {
+              menu.hidden = true;
+              const toggle = menu.parentElement?.querySelector('.structured-row-actions-toggle');
+              if (toggle) toggle.setAttribute('aria-expanded', 'false');
+            }
+          });
+          rowActionsMenu.hidden = !rowActionsMenu.hidden;
+          rowActionsToggle.setAttribute('aria-expanded', String(!rowActionsMenu.hidden));
+        });
+
         const editLyricButton = document.createElement('button');
         editLyricButton.type = 'button';
         editLyricButton.className = 'structured-row-edit-toggle';
         editLyricButton.textContent = editingDraftRowId === row.id ? 'Cerrar edición de letra' : (row.lyric ? '✎ Editar letra' : '+ Agregar letra');
         editLyricButton.addEventListener('click', event => {
           event.stopPropagation();
+          rowActionsMenu.hidden = true;
           editingDraftRowId = editingDraftRowId === row.id ? null : row.id;
           editingDraftBlockId = null;
           renderStructuredEditor();
           if (editingDraftRowId === row.id) {
+            const editor = rowsHost.querySelector('.structured-row-lyric-editor');
+            if (editor) {
+              const field = editor.querySelector('textarea');
+              if (field) field.focus({ preventScroll: true });
+            }
+          }
+        });
+        rowActionsMenu.appendChild(editLyricButton);
+
+        if (rowIndex > 0) {
+          const splitHeading = document.createElement('div');
+          splitHeading.className = 'structured-row-actions-caption';
+          splitHeading.textContent = 'Crear sección desde aquí';
+          rowActionsMenu.appendChild(splitHeading);
+          ['INTRO', 'ESTROFA 1', 'ESTROFA 2', 'CORO', 'PUENTE'].forEach(label => {
+            const option = document.createElement('button');
+            option.type = 'button';
+            option.className = 'structured-row-section-option';
+            option.textContent = label === 'INTRO' ? '＋ Intro' : '＋ ' + label.charAt(0) + label.slice(1).toLowerCase();
+            option.addEventListener('click', event => {
+              event.stopPropagation();
+              rowActionsMenu.hidden = true;
+              rowActionsToggle.setAttribute('aria-expanded', 'false');
+              applyStructuredSplitAtRow(row.id, label);
+            });
+            rowActionsMenu.appendChild(option);
+          });
+          const customOption = document.createElement('button');
+          customOption.type = 'button';
+          customOption.className = 'structured-row-section-option';
+          customOption.textContent = '＋ Otro…';
+          const customFields = document.createElement('div');
+          customFields.className = 'structured-row-custom-fields';
+          customFields.hidden = true;
+          const customName = document.createElement('input');
+          customName.type = 'text';
+          customName.maxLength = 60;
+          customName.placeholder = 'Nombre de la sección';
+          customName.setAttribute('aria-label', 'Nombre de la nueva sección');
+          const customConfirm = document.createElement('button');
+          customConfirm.type = 'button';
+          customConfirm.className = 'btn-action primary';
+          customConfirm.textContent = 'Crear';
+          customConfirm.addEventListener('click', event => {
+            event.stopPropagation();
+            const label = customName.value.trim();
+            if (!label) { customName.focus(); return; }
+            rowActionsMenu.hidden = true;
+            applyStructuredSplitAtRow(row.id, label);
+          });
+          customName.addEventListener('keydown', event => {
+            if (event.key === 'Enter') { event.preventDefault(); customConfirm.click(); }
+            if (event.key === 'Escape') customFields.hidden = true;
+          });
+          customOption.addEventListener('click', event => {
+            event.stopPropagation();
+            customFields.hidden = false;
+            customName.focus({ preventScroll: true });
+          });
+          customFields.append(customName, customConfirm);
+          rowActionsMenu.append(customOption, customFields);
+        }
+
+        rowActionsWrap.append(rowActionsToggle, rowActionsMenu);
+        card.appendChild(rowActionsWrap);
+
+        if (editingDraftRowId === row.id) {
             const editor = rowsHost.querySelector('.structured-row-lyric-editor');
             if (editor) {
               const field = editor.querySelector('textarea');
