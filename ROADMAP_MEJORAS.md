@@ -2,11 +2,11 @@
 
 **Documento vivo y fuente de referencia del proyecto.** Actualizarlo al cerrar cada mejora, prueba o decisión. No volver a proponer como pendiente una función marcada como implementada y validada. No borrar elementos históricos: cambiar su estado y anotar el motivo.
 
-**Última actualización:** 26 de noviembre de 2026  
+**Última actualización:** 28 de noviembre de 2026  
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente por el usuario:** v1.3.26 (PR #110), con importación de acordes unidos por guion y conservación de posiciones comprobadas en iPhone. **Versión actual del laboratorio:** v1.3.26. Producción y Firebase de producción permanecen sin cambios.
+**Última versión validada manualmente por el usuario en laboratorio:** v1.3.34 (PR #122), con división contextual de secciones validada en iPhone. **Versión actual del laboratorio:** v1.3.34. **Producción:** v1.3.34 (PR #3, commit `22804ac33b12257660f4ac01d1a4be06097724eb`), publicada en GitHub Pages; pendiente de pruebas manuales finales en la PWA instalada. Firebase productivo y sus claves locales se conservaron.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -106,6 +106,22 @@ Se revisaron canciones antiguas, canciones pegadas desde Internet y canciones cr
 
 **Límites respetados:** las pruebas se realizaron en laboratorio. Producción, Firebase de producción y sus reglas permanecen intactas hasta la promoción controlada.
 
+### 3.6 — P1: Centro de actualizaciones manual de PWA (mejora futura)
+
+**Solicitud registrada:** 28 de noviembre de 2026. El usuario propone un apartado donde pueda consultar la versión instalada (por ejemplo, v1.3.34) y pulsar un botón para buscar si hay una versión nueva publicada.
+
+**Estado:** pendiente de diseño e implementación. No forma parte de v1.3.34 ni debe agregarse durante esta promoción.
+
+**Comportamiento deseado:**
+- Mostrar la versión instalada y, cuando exista, la versión disponible.
+- Botón «Buscar actualizaciones» que consulte el manifiesto de versión y el estado del Service Worker.
+- Si hay una versión nueva, informar cuál es y solicitar confirmación antes de descargar/aplicar.
+- Activar el nuevo Service Worker, verificar que tomó el control y recargar la PWA.
+- Si no hay actualización o no hay conexión, comunicarlo sin bloquear el uso offline.
+- No aplicar una actualización mientras haya un borrador del editor o cambios locales/sincronización pendientes; ofrecer terminar o guardar primero.
+
+**Criterios técnicos:** evitar duplicar la lógica actual del Service Worker; diseñar un mecanismo pequeño y confiable de versionado; conservar cachés aisladas entre laboratorio y producción; no borrar almacenamiento local ni datos de canciones.
+
 ## 4. Editor unificado — cierre de etapa
 
 **Estado:** completado y validado manualmente en laboratorio hasta v1.3.27. Incluye edición estructurada, importación de canciones completas y fragmentos, panel contextual adaptable al teclado, pulido visual, selector mayor/menor, sugerencia automática de tonalidad, corrección de secuencias de acordes separadas por guion y cancelación mediante gesto de regreso. La auditoría integral de compatibilidad quedó cerrada con validación manual del usuario el 27 de noviembre de 2026. No queda pendiente ninguna función del editor acordada.
@@ -149,7 +165,7 @@ Alcance acordado:
 | P1 | Modo proyección/pantalla externa | Pendiente | Mostrar letra y acordes o solo letra; seguir la secuencia del Director. |
 | P1 | Estado de músicos conectados | Pendiente | El Director identifica de forma útil quién está conectado y su estado. |
 | P1 | Indicador de conexión/offline | Pendiente de auditoría | Diferenciar conectado, desconectado y cambios pendientes de sincronización. |
-| P1 | Aviso de actualización PWA | Pendiente de auditoría | Informar de una versión nueva y actualizar sin perder datos locales. |
+| P1 | Centro de actualizaciones manual de PWA | Pendiente de diseño e implementación futura | Mostrar versión instalada, buscar una versión publicada, permitir confirmar su descarga/aplicación y proteger borradores y sincronización pendiente. Véase sección 3.6. |
 | P1 | Exportación/importación de respaldo | Pendiente | Respaldo recuperable, validado antes de importar y protegido contra sobrescritura accidental. |
 | P1 | Mantener pantalla encendida | Pendiente | Opción durante lectura/servicio, con degradación segura si el navegador no lo soporta. |
 | P1 | Acción "Iniciar servicio" desde Mi Set | Pendiente de auditoría | Revisar si existe parcialmente y completar el flujo solo si falta. |
@@ -170,6 +186,7 @@ Alcance acordado:
 | Selección directa de tono y visualización de tono original/actual | Auditar lo existente; no duplicar selector manual ya implementado. |
 | Preferencias de nomenclatura | Implementadas localmente; solo ampliar si hay necesidad real. |
 | Mejoras adicionales de gestos/navegación | Solo si pruebas identifican fricción real. |
+| Centro de actualizaciones manual de PWA | Pendiente para una versión futura; no implementar en la promoción v1.3.34. Mostrar versión instalada y disponible, botón de búsqueda, confirmación del usuario, descarga y activación controlada del Service Worker, recarga verificada y protección de borradores/cambios offline. |
 | Ajustes visuales de Mi Set | Pospuestos; no prioridad antes del evento. |
 | Detección/sugerencia automática de tonalidad | Incluida en el cierre del editor | Auditar el código existente; analizar acordes con criterio musical, estimar confianza, sugerir solo cuando haya evidencia suficiente y permitir aceptar o elegir manualmente. Nunca imponer cambios ni alterar la tonalidad guardada sin confirmación. |
 
@@ -203,7 +220,7 @@ La promoción a producción no implica migrar masivamente canciones ni cambiar r
 | Respaldo y restauración | Pendiente | Demostrar restauración en entorno de pruebas antes de depender del respaldo. |
 | Cola offline y conflictos | Auditoría final | Probar cambios concurrentes, reconexión y recuperación sin pérdida. |
 | Canciones heredadas | Auditoría final | Probar muestras históricas, formatos mixtos y estructuras incompletas. |
-| Service worker | Auditoría final | Verificar caché, actualización y recuperación de versión obsoleta. |
+| Service worker | Mejoras de arranque y actualización desplegadas en v1.3.34; validación manual de producción pendiente | Caché productiva v11, timeout de navegación, validación del App Shell y recarga ante cambio de controlador. Vigilar la demora observada en iPhone 14 al actualizar de v1.3.33 a v1.3.34; el dispositivo finalmente recibió v1.3.34 tras varios cierres/aperturas. |
 
 ## 8. Lista de verificación antes del evento
 
@@ -239,6 +256,7 @@ La promoción a producción no implica migrar masivamente canciones ni cambiar r
 - **v1.3.13 (PR #89):** auto-desplazamiento vertical progresivo durante el arrastre de secciones; CI, GitHub Pages y validación manual en iPhone exitosos. Reordenamiento de secciones cerrado.
 - **v1.3.25 (PR #107–#109):** detector automático de tonalidad integrado y validado; selector y sugerencias distinguen mayor/menor mediante `originalMode`, sin alterar el uso de `originalKey` para transposición.
 - **v1.3.26 (PR #110):** importación de acordes separados por guion validada en iPhone; conserva offsets originales y protege la notación `C-` de Do menor. CI y GitHub Pages exitosos.
+- **28-nov-2026:** v1.3.34 validada manualmente en laboratorio por el usuario; PR #122 corregido e integrado, CI y GitHub Pages exitosos. El usuario confirmó que la división contextual ahora funciona como se esperaba. Se promovió a producción mediante PR #3 (commit `22804ac33b12257660f4ac01d1a4be06097724eb`); CI y despliegue de GitHub Pages finalizaron correctamente. Producción conserva Firebase `cancionero-iglesia-7560f`, claves `church_*` y caché aislada `cancionero-cache-v11`; pendiente de pruebas manuales finales en la PWA instalada. Durante la actualización de laboratorio, el iPhone 14 tardó varios cierres/aperturas en reflejar v1.3.34 desde v1.3.33, aunque finalmente se actualizó; vigilar este comportamiento en la próxima versión. Se registra la futura mejora «Centro de actualizaciones manual de PWA» en la sección 3.6; no implementarla ahora.
 - **24-nov-2026:** usuario confirmó Director + Mi Set: el músico recibe tono, orden y secuencia personalizados, y mantiene su propia notación. Se detectó la incidencia GO_TO_BLOCK con segundo bloque repetido.
 - **24-nov-2026:** decisión de mantener v1.3.0 como referencia estable y aplazar la separación visual adicional para acordes latinos largos.
 - **24-nov-2026:** GO_TO_BLOCK con bloques repetidos validado por el usuario; incidencia cerrada.
