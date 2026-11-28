@@ -46,3 +46,15 @@ if (!editorSource.includes("data-row-split-id") ||
 console.log('✓ las opciones contextuales delegan la división desde el renglón correcto');
 
 
+
+const splitStart = html.indexOf('function applyStructuredSplitAtRow(rowId, nextLabel)');
+const splitEnd = html.indexOf('\\n  function reorderStructuredDraftBlock', splitStart + 1);
+if (splitStart < 0 || splitEnd < 0) {
+  throw new Error('No se pudo localizar applyStructuredSplitAtRow para verificar la división contextual');
+}
+const splitSource = html.slice(splitStart, splitEnd);
+if (!/const draft = ensureStructuredDraft\\(\\)/.test(splitSource) ||
+    !/splitBlockAtRow\\(draft, sourceBlock\\.id, rowId, nextLabel\\)/.test(splitSource)) {
+  throw new Error('La división contextual debe recuperar el borrador con ensureStructuredDraft antes de dividir');
+}
+console.log('✓ división contextual recupera el mismo borrador que + Sección');
