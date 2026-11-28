@@ -39,4 +39,10 @@ if (!html.includes('.structured-row-actions-menu[hidden]')) {
   throw new Error('El menú contextual por renglón debe permanecer oculto por defecto');
 }
 console.log('✓ menú contextual de sección por renglón y oculto por defecto');
+if (!editorSource.includes("data-row-split-id") ||
+    !editorSource.includes("applyStructuredSplitAtRow(splitOption.dataset.rowSplitId, splitOption.dataset.rowSplitLabel)")) {
+  throw new Error('La división contextual debe delegar la acción al manejador del editor');
+}
+console.log('✓ las opciones contextuales delegan la división desde el renglón correcto');
+
 
