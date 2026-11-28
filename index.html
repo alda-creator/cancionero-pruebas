@@ -680,7 +680,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.3.33 · Inicio y división robustos · (PRUEBAS)</div>
+        <div class="app-version">v1.3.34 · División contextual corregida · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -2999,16 +2999,20 @@
   }
 
   function applyStructuredSplitAtRow(rowId, nextLabel) {
-    if (!structuredDraft || !window.ChordModel || typeof window.ChordModel.splitBlockAtRow !== 'function') {
-      alert('No se pudo dividir: el editor no tiene un borrador estructurado activo.');
+    // El campo raw puede invalidar structuredDraft durante la edición.
+    // Reconstruimos/recuperamos el borrador igual que hace + Sección antes
+    // de intentar dividir, para que ambos caminos operen sobre el mismo modelo.
+    const draft = ensureStructuredDraft();
+    if (!draft || !window.ChordModel || typeof window.ChordModel.splitBlockAtRow !== 'function') {
+      alert('No se pudo dividir: no fue posible preparar la estructura de esta canción.');
       return;
     }
-    const sourceBlock = structuredDraft.blocks.find(block => block.rows.some(row => row.id === rowId));
+    const sourceBlock = draft.blocks.find(block => block.rows.some(row => row.id === rowId));
     if (!sourceBlock) {
       alert('No se encontró el renglón seleccionado. Cierra y vuelve a abrir el editor para actualizarlo.');
       return;
     }
-    const result = window.ChordModel.splitBlockAtRow(structuredDraft, sourceBlock.id, rowId, nextLabel);
+    const result = window.ChordModel.splitBlockAtRow(draft, sourceBlock.id, rowId, nextLabel);
     if (!result.ok) {
       alert('No se pudo crear la sección: ' + result.warnings.join(' '));
       return;
