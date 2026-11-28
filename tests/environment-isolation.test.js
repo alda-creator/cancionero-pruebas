@@ -20,9 +20,19 @@ for (const sharedKey of ['church_songs', 'church_song_set', 'church_notation']) 
 }
 
 // El Service Worker solo limpia sus propias cachés y la caché anterior conocida del laboratorio.
-assert(serviceWorker.includes("const CACHE_NAME = 'cancionero-lab-cache-v70'"));
+assert(serviceWorker.includes("const CACHE_NAME = 'cancionero-lab-cache-v71'"));
 assert(serviceWorker.includes("const LEGACY_CACHE_NAMES = ['cancionero-cache-v65']"));
 assert(serviceWorker.includes("cacheName.startsWith('cancionero-lab-cache-')"));
 assert(serviceWorker.includes('LEGACY_CACHE_NAMES.includes(cacheName)'));
 
-console.log('Laboratory storage and cache isolation checks passed.');
+
+assert(index.includes('let hasRemoteSongSnapshot = false'));
+assert(index.includes('if (hasRemoteSongSnapshot)'));
+assert(index.includes("loadLocalSongs();\n    if (!songsCollection || !navigator.onLine)"));
+assert(index.includes('data-row-split-id'));
+assert(index.includes("navigator.serviceWorker.addEventListener('controllerchange'"));
+assert(serviceWorker.includes('fetchWithTimeout(request, timeoutMs = 2500)'));
+assert(serviceWorker.includes('isValidAppShellResponse(networkResponse)'));
+assert(serviceWorker.includes("cache.put('./index.html', patchedResponse.clone())"));
+
+console.log('Laboratory storage, startup, and cache checks passed.');
