@@ -26,10 +26,11 @@ assert(serviceWorker.includes("cacheName.startsWith('cancionero-lab-cache-')"));
 assert(serviceWorker.includes('LEGACY_CACHE_NAMES.includes(cacheName)'));
 
 
-assert(index.includes('let songListReady = false'));
-assert(index.includes('if (songListReady)'));
+assert(index.includes('let hasRemoteSongSnapshot = false'));
+assert(index.includes('if (hasRemoteSongSnapshot)'));
 assert(index.includes("loadLocalSongs();\n    if (!songsCollection || !navigator.onLine)"));
 assert(index.includes('data-row-split-id'));
+assert(index.includes("navigator.serviceWorker.addEventListener('controllerchange'"));
 assert(serviceWorker.includes('fetchWithTimeout(request, timeoutMs = 2500)'));
 assert(serviceWorker.includes('isValidAppShellResponse(networkResponse)'));
 assert(serviceWorker.includes("cache.put('./index.html', patchedResponse.clone())"));
