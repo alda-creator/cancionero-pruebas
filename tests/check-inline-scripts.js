@@ -53,8 +53,8 @@ if (splitStart < 0 || splitEnd < 0) {
   throw new Error('No se pudo localizar applyStructuredSplitAtRow para verificar la división contextual');
 }
 const splitSource = html.slice(splitStart, splitEnd);
-if (!/const draft = ensureStructuredDraft\\(\\)/.test(splitSource) ||
-    !/splitBlockAtRow\\(draft, sourceBlock\\.id, rowId, nextLabel\\)/.test(splitSource)) {
+if (!/const draft = ensureStructuredDraft\(\)/.test(splitSource) ||
+    !/splitBlockAtRow\(draft, sourceBlock\.id, rowId, nextLabel\)/.test(splitSource)) {
   throw new Error('La división contextual debe recuperar el borrador con ensureStructuredDraft antes de dividir');
 }
 console.log('✓ división contextual recupera el mismo borrador que + Sección');
