@@ -4321,6 +4321,18 @@
 
   // --- REGISTRO DEL SERVICE WORKER PARA PWA ---
   if ('serviceWorker' in navigator) {
+    let hasExistingController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      // Si una PWA abierta recibe un worker nuevo, recargamos el App Shell
+      // para no mezclar el HTML anterior con los recursos de la nueva caché.
+      if (!hasExistingController) {
+        hasExistingController = true;
+        return;
+      }
+      if (window.__cancioneroControllerReloading) return;
+      window.__cancioneroControllerReloading = true;
+      window.location.reload();
+    });
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
         .then((reg) => console.log('Service Worker listo:', reg.scope))
