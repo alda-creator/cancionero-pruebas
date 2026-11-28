@@ -70,7 +70,7 @@ self.addEventListener('install', (event) => {
       './director-fix.js'
     ]);
 
-    const indexResponse = await fetchWithTimeout(new Request('./index.html', { cache: 'no-store' }), 5000);
+    const indexResponse = await fetchWithTimeout(new Request(new URL('./index.html', self.registration.scope).href, { cache: 'no-store' }), 5000);
     if (!isValidAppShellResponse(indexResponse)) throw new Error('No se pudo validar la página principal durante la actualización.');
     const patchedIndex = await injectDirectorFix(indexResponse);
     await cache.put('./index.html', patchedIndex.clone());
