@@ -21,6 +21,7 @@ test('rechaza dominios externos, HTTP y rutas que no son cantos individuales', (
   assert.equal(Importer.parseUrl('https://example.com/himnarios/a/b/1-canto').ok, false);
   assert.equal(Importer.parseUrl('http://www.himnoteca.com/himnarios/a/b/1-canto').ok, false);
   assert.equal(Importer.parseUrl('https://www.himnoteca.com/himnarios').ok, false);
+  assert.equal(Importer.parseUrl('https://www.himnoteca.com/himnarios/a/b/1-%E0%A4%A').ok, false);
 });
 
 test('convierte filas con acordes intercalados al modelo estructurado v2', () => {
