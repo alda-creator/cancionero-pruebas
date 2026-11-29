@@ -1,0 +1,352 @@
+(function (root, factory) {
+  const api = factory(root && root.ChordModel ? root.ChordModel : null);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.HimnotecaImporter = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (defaultModel) {
+  'use strict';
+
+  const ALLOWED_HOSTS = new Set(['himnoteca.com', 'www.himnoteca.com']);
+  const LINE_SELECTOR = 'p,li,[data-line],[class*="line" i],[class*="row" i],[class*="lyric" i]';
+  const HEADING_SELECTOR = 'h2,h3,h4,[class*="section-title" i]';
+  const TERMINAL_HEADINGS = /^(videos?|categor[ií]as|cr[eé]ditos|m[aá]s de|himnoteca|explorar|legal|redes sociales)$/i;
+
+  function slugify(value) {
+    return String(value || 'canto').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'canto';
+  }
+
+  function parseUrl(value) {
+    let url;
+    try { url = new URL(String(value || '').trim()); }
+    catch (_) { return { ok: false, error: 'El enlace no es una URL válida.' }; }
+
+    if (url.protocol !== 'https:' || !ALLOWED_HOSTS.has(url.hostname.toLowerCase())) {
+      return { ok: false, error: 'Por seguridad, solo se aceptan enlaces HTTPS de himnoteca.com.' };
+    }
+
+    let parts;
+    try { parts = url.pathname.split('/').filter(Boolean).map(part => decodeURIComponent(part)); }
+    catch (_) { return { ok: false, error: 'El enlace contiene una codificación de ruta no válida.' }; }
+    if (parts.length < 4 || parts[0] !== 'himnarios') {
+      return { ok: false, error: 'El enlace no corresponde a una página individual de un himnario de Himnoteca.' };
+    }
+
+    const itemMatch = parts[3].match(/^(\d+)-(.+)$/);
+    if (!itemMatch) return { ok: false, error: 'No se pudo identificar el número y título del canto en el enlace.' };
+
+    return {
+      ok: true,
+      url: url.href,
+      collectionSlug: parts[1],
+      categorySlug: parts[2],
+      number: Number(itemMatch[1]),
+      itemSlug: itemMatch[2]
+    };
+  }
+
+  function sectionLabel(value) {
+    const label = String(value || '').replace(/^#+\s*/, '').trim();
+    if (!label || label.length > 50) return null;
+    if (/^(intro|introducci[oó]n|preludio|interludio|instrumental|outro|coda|final|tag)$/i.test(label)) return label;
+    if (/^(verso|verse|estrofa|coro|chorus|estribillo|puente|bridge|pre[- ]?coro|pre[- ]?chorus)(\s+\d+)?$/i.test(label)) return label;
+    return null;
+  }
+
+  function parseKey(value) {
+    const match = String(value || '').trim().match(/^([A-G](?:#|b)?)(m|min|minor)?$/i);
+    if (!match) return null;
+    return { key: match[1], mode: match[2] ? 'minor' : 'major' };
+  }
+
+  function buildStructuredSong(input, model) {
+    const chordModel = model || defaultModel;
+    if (!chordModel || typeof chordModel.parseChordSymbol !== 'function' ||
+        typeof chordModel.validateStructuredContent !== 'function') {
+      return { ok: false, error: 'El modelo musical de Cancionero no está disponible.' };
+    }
+    if (!input || !Array.isArray(input.sections) || !input.sections.length) {
+      return { ok: false, error: 'No se encontraron secciones musicales para importar.' };
+    }
+
+    const usedIds = new Set();
+    const makeId = base => {
+      let id = slugify(base);
+      let suffix = 2;
+      const original = id;
+      while (usedIds.has(id)) id = original + '-' + suffix++;
+      usedIds.add(id);
+      return id;
+    };
+
+    const blocks = [];
+    let chordCount = 0;
+    let rowCount = 0;
+    for (let bi = 0; bi < input.sections.length; bi++) {
+      const section = input.sections[bi] || {};
+      const label = String(section.label || ('ESTROFA ' + (bi + 1))).trim();
+      if (!label) return { ok: false, error: 'Se encontró una sección sin nombre.' };
+      const rows = [];
+      for (let ri = 0; ri < (section.rows || []).length; ri++) {
+        const sourceRow = section.rows[ri] || {};
+        const lyric = String(sourceRow.lyric || '');
+        const chords = [];
+        for (let ci = 0; ci < (sourceRow.chords || []).length; ci++) {
+          const sourceChord = sourceRow.chords[ci] || {};
+          const parsed = chordModel.parseChordSymbol(sourceChord.symbol || '');
+          if (!parsed) {
+            return { ok: false, error: 'Acorde no reconocido en ' + label + ', línea ' + (ri + 1) + ': ' + String(sourceChord.symbol || '(vacío)') };
+          }
+          const offset = Number(sourceChord.offset);
+          if (!Number.isInteger(offset) || offset < 0 || offset > Array.from(lyric).length + 20) {
+            return { ok: false, error: 'Posición de acorde no válida en ' + label + ', línea ' + (ri + 1) + '.' };
+          }
+          chords.push({
+            id: makeId('chord-' + (bi + 1) + '-' + (ri + 1) + '-' + (ci + 1)),
+            root: parsed.root,
+            quality: parsed.quality,
+            bass: parsed.bass,
+            position: {
+              offset,
+              affinity: sourceChord.affinity === 'after' ? 'after' : 'before'
+            }
+          });
+          chordCount++;
+        }
+        rows.push({
+          id: makeId('row-' + (bi + 1) + '-' + (ri + 1)),
+          lyric,
+          chords
+        });
+        rowCount++;
+      }
+      if (rows.length) {
+        blocks.push({ id: makeId('block-' + (bi + 1) + '-' + label), label, rows });
+      }
+    }
+
+    if (!blocks.length) return { ok: false, error: 'No se encontraron líneas musicales importables.' };
+
+    const structuredContent = { version: 2, blocks };
+    const validation = chordModel.validateStructuredContent(structuredContent);
+    if (!validation.valid) {
+      return { ok: false, error: 'La estructura resultante no pasó la validación musical.', warnings: validation.errors };
+    }
+
+    const serialized = typeof chordModel.serializeLegacy === 'function'
+      ? chordModel.serializeLegacy(structuredContent)
+      : { ok: false };
+    const key = parseKey(input.originalKey);
+    const metadata = input.metadata || {};
+    return {
+      ok: true,
+      song: {
+        title: String(input.title || '').trim(),
+        originalKey: key ? key.key : 'C',
+        originalMode: key ? key.mode : 'major',
+        rawText: serialized.ok ? serialized.rawText : '',
+        structuredContent,
+        source: {
+          provider: 'himnoteca',
+          url: String(metadata.url || ''),
+          collectionSlug: String(metadata.collectionSlug || ''),
+          collectionTitle: String(metadata.collectionTitle || ''),
+          categorySlug: String(metadata.categorySlug || ''),
+          number: Number(metadata.number) || null,
+          contributor: String(metadata.contributor || ''),
+          importedAt: null
+        }
+      },
+      stats: { sections: blocks.length, rows: rowCount, chords: chordCount },
+      warnings: Array.isArray(input.warnings) ? input.warnings.slice() : []
+    };
+  }
+
+  function isChordElement(element, model) {
+    if (!element || element.nodeType !== 1) return false;
+    const attrs = ['data-chord', 'data-acorde', 'data-symbol'];
+    let symbol = '';
+    for (const attr of attrs) {
+      if (element.hasAttribute(attr)) { symbol = element.getAttribute(attr); break; }
+    }
+    if (!symbol) {
+      const className = typeof element.className === 'string' ? element.className : '';
+      const hasChordClass = /chord|acorde/i.test(className);
+      if (!hasChordClass) return false;
+      symbol = element.getAttribute('aria-label') || element.getAttribute('title') || element.textContent || '';
+    }
+    return !!(model && model.parseChordSymbol(String(symbol).trim()));
+  }
+
+  function chordSymbolFromElement(element) {
+    return element.getAttribute('data-chord') ||
+      element.getAttribute('data-acorde') ||
+      element.getAttribute('data-symbol') ||
+      element.getAttribute('aria-label') ||
+      element.getAttribute('title') ||
+      element.textContent || '';
+  }
+
+  function extractRow(element, model) {
+    let lyric = '';
+    const chords = [];
+    function visit(node) {
+      if (node.nodeType === 3) {
+        lyric += node.nodeValue || '';
+        return;
+      }
+      if (node.nodeType !== 1) return;
+      if (isChordElement(node, model)) {
+        const symbol = String(chordSymbolFromElement(node)).trim();
+        const dataOffset = node.getAttribute('data-offset') || node.getAttribute('data-position');
+        const left = (node.style && node.style.left) || node.getAttribute('style') || '';
+        const leftMatch = String(left).match(/left\s*:\s*(-?\d+(?:\.\d+)?)ch/i);
+        const offset = dataOffset !== null && dataOffset !== ''
+          ? Number(dataOffset)
+          : leftMatch ? Math.round(Number(leftMatch[1])) : Array.from(lyric).length;
+        chords.push({ symbol, offset, affinity: 'before' });
+        return;
+      }
+      if (node.tagName === 'BR') {
+        lyric += '\n';
+        return;
+      }
+      Array.from(node.childNodes || []).forEach(visit);
+    }
+    visit(element);
+    return { lyric: lyric.replace(/\u00a0/g, ' '), chords };
+  }
+
+  function extractPageData(documentNode, sourceUrl, model) {
+    const chordModel = model || defaultModel;
+    if (!documentNode || !documentNode.querySelector || !chordModel) {
+      return { ok: false, error: 'No fue posible analizar el documento de Himnoteca.' };
+    }
+    const urlInfo = parseUrl(sourceUrl);
+    if (!urlInfo.ok) return urlInfo;
+
+    const bodyText = documentNode.body ? documentNode.body.innerText || documentNode.body.textContent || '' : '';
+    const titleNode = documentNode.querySelector('h1');
+    const title = titleNode ? titleNode.textContent.trim() : '';
+    if (!title) return { ok: false, error: 'La página no contiene un título reconocible.' };
+
+    const keyMatch = bodyText.match(/Tono\s*[:：]?\s*([A-G](?:#|b)?(?:m|min|minor)?)/i);
+    const originalKey = keyMatch ? keyMatch[1] : 'C';
+    const textLines = bodyText.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    let contributor = '';
+    const contributorIndex = textLines.findIndex(line => /^Enviado por$/i.test(line));
+    if (contributorIndex >= 0) contributor = textLines[contributorIndex + 1] || '';
+
+    const collectionLink = Array.from(documentNode.querySelectorAll('a[href*="/himnarios/"]'))
+      .find(anchor => anchor.textContent.trim() && anchor.textContent.trim() !== title);
+    const collectionTitle = collectionLink ? collectionLink.textContent.trim() : '';
+
+    const sections = [];
+    const headings = Array.from(documentNode.querySelectorAll(HEADING_SELECTOR));
+    const recognizedHeadings = headings.map(node => ({ node, label: sectionLabel(node.textContent) }));
+    const headingNodes = new Set(recognizedHeadings.filter(item => item.label).map(item => item.node));
+    const candidates = Array.from(documentNode.querySelectorAll(LINE_SELECTOR)).filter(node => {
+      if (!node.textContent || !node.textContent.trim()) return false;
+      return !node.querySelector(LINE_SELECTOR);
+    });
+
+    const ordered = Array.from(documentNode.querySelectorAll(
+      'h2,h3,h4,[class*="section-title" i],p,li,[data-line],[class*="line" i],[class*="row" i],[class*="lyric" i]'
+    ));
+    let activeSection = null;
+    let sawSectionHeading = false;
+    for (const node of ordered) {
+      if (headingNodes.has(node)) {
+        const match = recognizedHeadings.find(item => item.node === node);
+        activeSection = { label: match.label, rows: [] };
+        sections.push(activeSection);
+        sawSectionHeading = true;
+        continue;
+      }
+      if (node.matches && node.matches(HEADING_SELECTOR)) {
+        if (TERMINAL_HEADINGS.test(node.textContent.trim())) activeSection = null;
+        continue;
+      }
+      if (!candidates.includes(node)) continue;
+      if (!activeSection && !sawSectionHeading) {
+        activeSection = { label: 'ESTROFA 1', rows: [] };
+        sections.push(activeSection);
+      }
+      if (!activeSection) continue;
+      const row = extractRow(node, chordModel);
+      if (row.lyric.trim() || row.chords.length) activeSection.rows.push(row);
+    }
+
+    const cleanedSections = sections.filter(section => section.rows.length);
+    if (!cleanedSections.length) {
+      return { ok: false, error: 'No se detectaron las líneas de las secciones. La estructura HTML de esta página requiere una adaptación.' };
+    }
+
+    const hasChordElements = cleanedSections.some(section => section.rows.some(row => row.chords.length));
+    const warnings = [];
+    if (!hasChordElements && /\bAcordes\b/i.test(bodyText)) {
+      warnings.push('La página muestra acordes, pero no se identificaron sus elementos ni posiciones. No se importarán como si fueran correctos.');
+    }
+
+    return buildStructuredSong({
+      title,
+      originalKey,
+      sections: cleanedSections,
+      warnings,
+      metadata: {
+        url: urlInfo.url,
+        collectionSlug: urlInfo.collectionSlug,
+        collectionTitle,
+        categorySlug: urlInfo.categorySlug,
+        number: urlInfo.number,
+        contributor
+      }
+    }, chordModel);
+  }
+
+  async function fetchAndParse(value, options) {
+    const settings = options || {};
+    const model = settings.model || defaultModel;
+    const urlInfo = parseUrl(value);
+    if (!urlInfo.ok) return urlInfo;
+    const fetcher = settings.fetcher || (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
+    if (!fetcher) return { ok: false, error: 'Este navegador no permite realizar la consulta desde Cancionero.' };
+
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timeout = controller ? setTimeout(() => controller.abort(), settings.timeoutMs || 12000) : null;
+    try {
+      const response = await fetcher(urlInfo.url, {
+        method: 'GET',
+        mode: 'cors',
+        credentials: 'omit',
+        redirect: 'follow',
+        headers: { Accept: 'text/html' },
+        signal: controller ? controller.signal : undefined
+      });
+      if (!response || !response.ok) {
+        return { ok: false, error: 'Himnoteca respondió con un error HTTP' + (response ? ' ' + response.status : '') + '.' };
+      }
+      const html = await response.text();
+      if (typeof DOMParser !== 'function') return { ok: false, error: 'Este navegador no dispone de un analizador HTML compatible.' };
+      const parsedDocument = new DOMParser().parseFromString(html, 'text/html');
+      return extractPageData(parsedDocument, urlInfo.url, model);
+    } catch (error) {
+      const aborted = error && error.name === 'AbortError';
+      return {
+        ok: false,
+        error: aborted
+          ? 'La página tardó demasiado en responder. Intenta nuevamente con conexión estable.'
+          : 'Safari no permitió leer la página directamente (posible restricción CORS de Himnoteca). No se modificó ninguna canción.'
+      };
+    } finally {
+      if (timeout) clearTimeout(timeout);
+    }
+  }
+
+  return {
+    version: 1,
+    parseUrl,
+    buildStructuredSong,
+    extractPageData,
+    fetchAndParse
+  };
+});

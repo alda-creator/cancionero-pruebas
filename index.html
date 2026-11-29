@@ -338,6 +338,9 @@
     .structured-import-content { display:grid; gap:8px; padding:0 10px 10px; }
     .structured-import-content textarea { box-sizing:border-box; width:100%; min-height:130px; padding:9px 10px; border:1px solid var(--card-border); border-radius:8px; background:var(--bg); color:var(--text); font:16px/1.45 'Courier New',Courier,monospace; resize:vertical; }
     .structured-import-content p { margin:0; color:var(--text-muted); font-size:11px; line-height:1.4; }
+    .himnoteca-import-content { display:grid; gap:8px; padding:0 10px 10px; }
+    .himnoteca-import-content input { box-sizing:border-box; width:100%; padding:10px; border:1px solid var(--card-border); border-radius:8px; background:var(--bg); color:var(--text); font-size:16px; }
+    .himnoteca-import-result { padding:9px; border-radius:8px; background:var(--bg); color:var(--text-muted); font-size:12px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
     .structured-editor-heading strong { font-size:13px; }
     .structured-editor-heading span, .structured-editor-help { color:var(--text-muted); font-size:11px; }
     .structured-add-menu-wrap { position:relative; margin-left:auto; }
@@ -680,7 +683,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.3.34 · División contextual corregida · (PRUEBAS)</div>
+        <div class="app-version">v1.3.35 · Analizador preliminar Himnoteca · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -814,6 +817,15 @@
     <button class="btn-action" onclick="cancelEditor()" style="margin-bottom: 12px;">← Cancelar</button>  
     <h2 id="editor-heading" style="margin-top:0;">Agregar Nueva Canción</h2>  
 
+    <details id="himnoteca-import-panel" class="structured-import-panel">
+      <summary>Analizar enlace de Himnoteca (experimental)</summary>
+      <div class="himnoteca-import-content">
+        <p>Esta primera etapa solo inspecciona la página y muestra qué datos se pueden recuperar. No guarda, sincroniza ni modifica canciones.</p>
+        <input type="url" id="himnoteca-import-url" placeholder="Pega aquí el enlace de un himno o estribillo" autocomplete="url" inputmode="url">
+        <button type="button" class="btn-action primary" id="himnoteca-import-analyze" onclick="previewHimnotecaImport()">Analizar página</button>
+        <div id="himnoteca-import-result" class="himnoteca-import-result" role="status" aria-live="polite">Esperando un enlace de Himnoteca.</div>
+      </div>
+    </details>
     <input type="text" class="search-bar" id="edit-title" placeholder="Título de la canción">  
     <input type="text" class="search-bar" id="edit-author" placeholder="Autor / Grupo (Opcional)">
     <div class="editor-key-card">
@@ -907,6 +919,7 @@
 <script src="./js/key-detector.js"></script>
 <script src="./js/song-adapter.js"></script>
 <script src="./js/song-document.js"></script>
+<script src="./js/himnoteca-importer.js"></script>
 
 <script>  
   const firebaseConfig = {  
@@ -1987,6 +2000,51 @@
     }
   }
 
+  async function previewHimnotecaImport() {
+    const input = document.getElementById('himnoteca-import-url');
+    const status = document.getElementById('himnoteca-import-result');
+    const button = document.getElementById('himnoteca-import-analyze');
+    if (!input || !status || !button) return;
+    const url = input.value.trim();
+    if (!url) {
+      status.textContent = 'Pega primero el enlace de un himno o estribillo de Himnoteca.';
+      return;
+    }
+    if (!window.HimnotecaImporter) {
+      status.textContent = 'El módulo de importación no se cargó. Recarga la PWA cuando haya conexión.';
+      return;
+    }
+    button.disabled = true;
+    status.textContent = 'Consultando la página y analizando sus secciones, letra y acordes…';
+    try {
+      const result = await window.HimnotecaImporter.fetchAndParse(url, { model: window.ChordModel });
+      if (!result.ok) {
+        status.textContent = 'No se pudo analizar la página.\n' + (result.error || 'Error desconocido.');
+        return;
+      }
+      const song = result.song;
+      const source = song.source || {};
+      const warnings = result.warnings || [];
+      status.textContent = [
+        'ANÁLISIS TÉCNICO COMPLETADO',
+        'Título: ' + (song.title || 'No identificado'),
+        'Colección: ' + (source.collectionTitle || source.collectionSlug || 'No identificada'),
+        'Número: ' + (source.number || 'No identificado'),
+        'Tonalidad: ' + song.originalKey + (song.originalMode === 'minor' ? ' menor' : ' mayor'),
+        'Secciones: ' + result.stats.sections,
+        'Renglones: ' + result.stats.rows,
+        'Acordes recuperados: ' + result.stats.chords,
+        'Colaborador en Himnoteca: ' + (source.contributor || 'No identificado'),
+        warnings.length ? '\nADVERTENCIAS:\n• ' + warnings.join('\n• ') : '\nSin advertencias del analizador.',
+        '\nEsta vista previa no guardó ni sincronizó contenido.'
+      ].join('\n');
+    } catch (error) {
+      status.textContent = 'Ocurrió un error inesperado al analizar la página. No se modificó ninguna canción.';
+    } finally {
+      button.disabled = false;
+    }
+  }
+
   function openEditor() {
     keySuggestionSignature = '';
     keySuggestionDismissedSignature = '';
@@ -2010,6 +2068,12 @@
     handleEditorInput();
     const importPanel = document.getElementById('structured-import-panel');
     if (importPanel) importPanel.open = false;
+    const himnotecaPanel = document.getElementById('himnoteca-import-panel');
+    if (himnotecaPanel) himnotecaPanel.open = false;
+    const himnotecaResult = document.getElementById('himnoteca-import-result');
+    if (himnotecaResult) himnotecaResult.textContent = 'Esperando un enlace de Himnoteca.';
+    const himnotecaUrl = document.getElementById('himnoteca-import-url');
+    if (himnotecaUrl) himnotecaUrl.value = '';
     const importField = document.getElementById('structured-import-text');
     if (importField) importField.value = '';
     const legacyPanel = document.getElementById('legacy-editor-panel');
@@ -2077,6 +2141,12 @@
     handleEditorInput();
     const importPanel = document.getElementById('structured-import-panel');
     if (importPanel) importPanel.open = false;
+    const himnotecaPanel = document.getElementById('himnoteca-import-panel');
+    if (himnotecaPanel) himnotecaPanel.open = false;
+    const himnotecaResult = document.getElementById('himnoteca-import-result');
+    if (himnotecaResult) himnotecaResult.textContent = 'Esperando un enlace de Himnoteca.';
+    const himnotecaUrl = document.getElementById('himnoteca-import-url');
+    if (himnotecaUrl) himnotecaUrl.value = '';
     const importField = document.getElementById('structured-import-text');
     if (importField) importField.value = '';
     // handleEditorInput reconstruye el borrador desde rawText; después
