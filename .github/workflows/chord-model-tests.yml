@@ -21,6 +21,7 @@ on:
       - "js/song-diagnostics.js"
       - "js/song-adapter.js"
       - "js/song-document.js"
+      - "js/himnoteca-importer.js"
       - "tests/**"
       - "index.html"
       - "sw.js"
