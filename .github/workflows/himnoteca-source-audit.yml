@@ -1,4 +1,5 @@
 name: Himnoteca source audit
+# Re-run after correcting the audit script syntax.
 
 on:
   workflow_dispatch:
