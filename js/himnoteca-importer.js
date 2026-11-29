@@ -122,6 +122,8 @@
       }
     }
 
+    if (!blocks.length) return { ok: false, error: 'No se encontraron líneas musicales importables.' };
+
     const structuredContent = { version: 2, blocks };
     const validation = chordModel.validateStructuredContent(structuredContent);
     if (!validation.valid) {
