@@ -1,6 +1,6 @@
 import { writeFile } from 'node:fs/promises';
 
-const targets = [
+// Segunda fase: conservar geometría relativa de acordes sin registrar las letras completas.\nconst targets = [
   {
     name: 'Corazones siempre alegres',
     url: 'https://www.himnoteca.com/himnarios/himnario-id7/alabanza/3-corazones-siempre-alegres'
