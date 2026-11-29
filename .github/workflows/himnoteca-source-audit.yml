@@ -27,7 +27,7 @@ jobs:
       - name: Save technical report
         uses: actions/upload-artifact@v4
         with:
-          name: himnoteca-source-audit
-          path: himnoteca-source-audit.json
+          name: himnoteca-structure-audit
+          path: himnoteca-structure-audit.json
           if-no-files-found: error
           retention-days: 7
