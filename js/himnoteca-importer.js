@@ -24,7 +24,9 @@
       return { ok: false, error: 'Por seguridad, solo se aceptan enlaces HTTPS de himnoteca.com.' };
     }
 
-    const parts = url.pathname.split('/').filter(Boolean).map(part => decodeURIComponent(part));
+    let parts;
+    try { parts = url.pathname.split('/').filter(Boolean).map(part => decodeURIComponent(part)); }
+    catch (_) { return { ok: false, error: 'El enlace contiene una codificación de ruta no válida.' }; }
     if (parts.length < 4 || parts[0] !== 'himnarios') {
       return { ok: false, error: 'El enlace no corresponde a una página individual de un himnario de Himnoteca.' };
     }
