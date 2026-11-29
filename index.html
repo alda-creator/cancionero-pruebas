@@ -2019,7 +2019,7 @@
     try {
       const result = await window.HimnotecaImporter.fetchAndParse(url, { model: window.ChordModel });
       if (!result.ok) {
-        status.textContent = 'No se pudo analizar la página.\\n' + (result.error || 'Error desconocido.');
+        status.textContent = 'No se pudo analizar la página.\n' + (result.error || 'Error desconocido.');
         return;
       }
       const song = result.song;
@@ -2035,9 +2035,9 @@
         'Renglones: ' + result.stats.rows,
         'Acordes recuperados: ' + result.stats.chords,
         'Colaborador en Himnoteca: ' + (source.contributor || 'No identificado'),
-        warnings.length ? '\\nADVERTENCIAS:\\n• ' + warnings.join('\\n• ') : '\\nSin advertencias del analizador.',
-        '\\nEsta vista previa no guardó ni sincronizó contenido.'
-      ].join('\\n');
+        warnings.length ? '\nADVERTENCIAS:\n• ' + warnings.join('\n• ') : '\nSin advertencias del analizador.',
+        '\nEsta vista previa no guardó ni sincronizó contenido.'
+      ].join('\n');
     } catch (error) {
       status.textContent = 'Ocurrió un error inesperado al analizar la página. No se modificó ninguna canción.';
     } finally {
@@ -2068,8 +2068,6 @@
     handleEditorInput();
     const importPanel = document.getElementById('structured-import-panel');
     if (importPanel) importPanel.open = false;
-    const himnotecaPanel = document.getElementById('himnoteca-import-panel');
-    if (himnotecaPanel) himnotecaPanel.open = false;
     const himnotecaPanel = document.getElementById('himnoteca-import-panel');
     if (himnotecaPanel) himnotecaPanel.open = false;
     const himnotecaResult = document.getElementById('himnoteca-import-result');
@@ -2141,6 +2139,12 @@
     handleEditorInput();
     const importPanel = document.getElementById('structured-import-panel');
     if (importPanel) importPanel.open = false;
+    const himnotecaPanel = document.getElementById('himnoteca-import-panel');
+    if (himnotecaPanel) himnotecaPanel.open = false;
+    const himnotecaResult = document.getElementById('himnoteca-import-result');
+    if (himnotecaResult) himnotecaResult.textContent = 'Esperando un enlace de Himnoteca.';
+    const himnotecaUrl = document.getElementById('himnoteca-import-url');
+    if (himnotecaUrl) himnotecaUrl.value = '';
     const importField = document.getElementById('structured-import-text');
     if (importField) importField.value = '';
     // handleEditorInput reconstruye el borrador desde rawText; después
