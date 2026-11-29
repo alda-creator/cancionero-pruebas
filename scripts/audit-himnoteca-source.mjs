@@ -80,6 +80,36 @@ function briefAttrs(attrs = {}) {
   return keep;
 }
 
+function inspectLineSequence(line) {
+  // Candidato experimental: cuenta solo caracteres de letra anteriores a cada
+  // botón de acorde según el orden real de nodos del DOM. No presupone que sea
+  // la posición musical definitiva; se compara con data-i y las variables CSS.
+  let lyric = '';
+  const chords = [];
+  function visit(node) {
+    if (node.tag === '#text') {
+      lyric += node.text || '';
+      return;
+    }
+    if (node.tag !== '#root' && classes(node).includes('letraHimno__acorde')) {
+      chords.push({
+        tag: node.tag,
+        symbol: textContent(node).replace(/\s+/g, ' ').trim(),
+        attrs: briefAttrs(node.attrs),
+        domOrderOffset: Array.from(lyric).length
+      });
+      return;
+    }
+    if (node.tag === 'br') {
+      lyric += '\\n';
+      return;
+    }
+    for (const child of node.children ?? []) visit(child);
+  }
+  visit(line);
+  return { lyricCharacterCount: Array.from(lyric).length, chords };
+}
+
 function inspectStructure(html) {
   const tree = parseTree(html);
   const lineNodes = descendants(tree, n => classes(n).includes('letraHimno__linea'));
@@ -89,11 +119,8 @@ function inspectStructure(html) {
     .map(n => textContent(n).replace(/\s+/g, ' ').trim()).filter(Boolean);
 
   const lines = lineNodes.map((line, index) => {
-    const chords = descendants(line, n => classes(n).includes('letraHimno__acorde')).map(chord => ({
-      tag: chord.tag,
-      symbol: textContent(chord).replace(/\s+/g, ' ').trim(),
-      attrs: briefAttrs(chord.attrs)
-    }));
+    const sequence = inspectLineSequence(line);
+    const chords = sequence.chords;
     let section = null;
     for (let parent = line.parent; parent; parent = parent.parent) {
       const sectionClass = classes(parent).find(c => /letraHimno__seccion/.test(c));
@@ -104,7 +131,7 @@ function inspectStructure(html) {
     }));
     return {
       index: index + 1, section, tag: line.tag, attrs: briefAttrs(line.attrs),
-      lyricCharacterCount: textContent(line).length,
+      lyricCharacterCount: sequence.lyricCharacterCount,
       chordCount: chords.length, chords, childStructure
     };
   });
@@ -255,7 +282,7 @@ for (const target of targets) {
 
 const report = {
   generatedAt: new Date().toISOString(),
-  purpose: 'Auditoría de estructura y recursos CSS/JS; no conserva el texto de las letras.',
+  purpose: 'Auditoría de estructura y recursos CSS/JS. Registra offsets candidatos por orden DOM sin conservar letras.',
   results
 };
 await writeFile('himnoteca-structure-audit.json', JSON.stringify(report, null, 2) + '\n');
