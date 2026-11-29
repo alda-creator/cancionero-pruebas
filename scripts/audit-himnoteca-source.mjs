@@ -143,6 +143,44 @@ function inspectStructure(html) {
   };
 }
 
+
+async function inspectAssets(html, pageUrl) {
+  const scripts = [...html.matchAll(/<script[^>]+src=["']([^"']+)["']/gi)].map(m => m[1]);
+  const styles = [...html.matchAll(/<link[^>]+href=["']([^"']+\.css(?:\?[^"']*)?)["']/gi)].map(m => m[1]);
+  const inspectAsset = async (path, kind) => {
+    try {
+      const url = new URL(path, pageUrl).href;
+      const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+      if (!response.ok) return { path, kind, status: response.status };
+      const source = await response.text();
+      const needles = kind === 'script'
+        ? ['--zi', '--zd', 'letraHimno__acorde', 'data-i']
+        : ['.letraHimno__acorde', '--zi', '--zd', '.letraHimno__palabra'];
+      const matches = {};
+      for (const needle of needles) {
+        const snippets = [];
+        let from = 0;
+        while (snippets.length < 4) {
+          const at = source.indexOf(needle, from);
+          if (at < 0) break;
+          snippets.push(source.slice(Math.max(0, at - 180), Math.min(source.length, at + needle.length + 260)));
+          from = at + needle.length;
+        }
+        if (snippets.length) matches[needle] = snippets;
+      }
+      return { path, kind, status: response.status, bytes: Buffer.byteLength(source, 'utf8'), matches };
+    } catch (error) {
+      return { path, kind, error: error instanceof Error ? error.message : String(error) };
+    }
+  };
+  const selectedScripts = scripts.filter(s => /main|scripts/i.test(s)).slice(0, 3);
+  const selectedStyles = styles.slice(0, 3);
+  return await Promise.all([
+    ...selectedScripts.map(path => inspectAsset(path, 'script')),
+    ...selectedStyles.map(path => inspectAsset(path, 'style'))
+  ]);
+}
+
 const results = [];
 for (const target of targets) {
   try {
