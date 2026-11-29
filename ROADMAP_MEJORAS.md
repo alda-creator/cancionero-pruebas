@@ -122,6 +122,18 @@ Se revisaron canciones antiguas, canciones pegadas desde Internet y canciones cr
 
 **Criterios técnicos:** evitar duplicar la lógica actual del Service Worker; diseñar un mecanismo pequeño y confiable de versionado; conservar cachés aisladas entre laboratorio y producción; no borrar almacenamiento local ni datos de canciones.
 
+### 3.7 — P1: Importador experimental de Himnoteca
+
+**Solicitud:** 29 de noviembre de 2026. Investigar e importar himnos y estribillos de Himnoteca para facilitar la carga al Cancionero.
+
+**Primera etapa desarrollada en laboratorio:** analizador de enlaces individuales `himnoteca.com/himnarios/...`, con extracción tentativa de título, colección, número, categoría, tonalidad, secciones, renglones, acordes y colaborador. Convierte el resultado a una estructura musical v2 validable por `ChordModel`. La lectura se realiza desde el navegador y depende de que Himnoteca permita CORS.
+
+**Límite de esta etapa:** solo vista previa técnica. No guarda canciones, no sincroniza con Firebase, no modifica canciones existentes ni incorpora contenido al catálogo. Si no se identifican con seguridad los nodos/posiciones de los acordes, el analizador debe advertirlo y no inventar posiciones.
+
+**Permisos:** el usuario contactó a Himnoteca para consultar permisos de reutilización. No habilitar transferencia/guardado ni distribución de contenido de terceros hasta aclarar licencias, dominio público o autorizaciones aplicables.
+
+**Validación pendiente:** probar en iPhone los enlaces de «Corazones siempre alegres» y «Venimos ante Ti Señor»; confirmar CORS, estructura real del HTML, número de secciones, letra íntegra y posiciones de acordes. La vista previa debe detectar cualquier pérdida y mostrar advertencias.
+
 ## 4. Editor unificado — cierre de etapa
 
 **Estado:** completado y validado manualmente en laboratorio hasta v1.3.27. Incluye edición estructurada, importación de canciones completas y fragmentos, panel contextual adaptable al teclado, pulido visual, selector mayor/menor, sugerencia automática de tonalidad, corrección de secuencias de acordes separadas por guion y cancelación mediante gesto de regreso. La auditoría integral de compatibilidad quedó cerrada con validación manual del usuario el 27 de noviembre de 2026. No queda pendiente ninguna función del editor acordada.
