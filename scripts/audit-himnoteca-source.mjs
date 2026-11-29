@@ -14,14 +14,14 @@ const targets = [
 ];
 
 function inspect(html) {
-  const title = html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1]
-    ?.replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim() || null;
+  const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]
+    ?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() || null;
   const scripts = [...html.matchAll(/<script[^>]+src=["']([^"']+)["']/gi)].map(m => m[1]);
-  const headings = [...html.matchAll(/<h[1-4][^>]*>([\\s\\S]*?)<\\/h[1-4]>/gi)]
-    .map(m => m[1].replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim())
+  const headings = [...html.matchAll(/<h[1-4][^>]*>([\s\S]*?)<\/h[1-4]>/gi)]
+    .map(m => m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())
     .filter(Boolean).slice(0, 30);
   const classes = [...html.matchAll(/class=["']([^"']+)["']/gi)]
-    .flatMap(m => m[1].split(/\\s+/)).filter(Boolean);
+    .flatMap(m => m[1].split(/\s+/)).filter(Boolean);
   const classTokens = [...new Set(classes)].filter(v => /chord|acorde|lyric|line|row|section|verse|coro/i.test(v)).slice(0, 80);
   return {
     title,
@@ -73,5 +73,5 @@ const report = {
   purpose: 'Inspección técnica de la respuesta HTML pública; no guarda letras ni acordes.',
   results
 };
-await writeFile('himnoteca-source-audit.json', JSON.stringify(report, null, 2) + '\\n');
+await writeFile('himnoteca-source-audit.json', JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify(report, null, 2));
