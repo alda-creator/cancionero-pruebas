@@ -61,7 +61,7 @@ test('distingue tonalidad menor y conserva inversiones', () => {
   assert.equal(result.ok, true);
   assert.equal(result.song.originalKey, 'C#');
   assert.equal(result.song.originalMode, 'minor');
-  assert.equal(result.song.structuredContent, undefined);
+  assert.ok(result.song.structuredContent);
   const chord = result.song.structuredContent.blocks[0].rows[0].chords[0];
   assert.equal(chord.root, 'C#');
   assert.equal(chord.bass, 'G#');
