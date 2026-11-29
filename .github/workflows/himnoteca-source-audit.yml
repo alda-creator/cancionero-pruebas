@@ -2,6 +2,11 @@ name: Himnoteca source audit
 
 on:
   workflow_dispatch:
+  push:
+    branches: [feat/himnoteca-source-audit]
+    paths:
+      - "scripts/audit-himnoteca-source.mjs"
+      - ".github/workflows/himnoteca-source-audit.yml"
 
 permissions:
   contents: read
