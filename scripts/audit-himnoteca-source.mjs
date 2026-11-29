@@ -101,7 +101,7 @@ function inspectLineSequence(line) {
       return;
     }
     if (node.tag === 'br') {
-      lyric += '\\n';
+      lyric += '\n';
       return;
     }
     for (const child of node.children ?? []) visit(child);
