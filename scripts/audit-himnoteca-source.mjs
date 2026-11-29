@@ -204,7 +204,8 @@ for (const target of targets) {
       contentType: response.headers.get('content-type'),
       title,
       htmlBytes: Buffer.byteLength(html, 'utf8'),
-      structure: inspectStructure(html)
+      structure: inspectStructure(html),
+      assets: await inspectAssets(html, response.url)
     });
   } catch (error) {
     results.push({
@@ -220,5 +221,5 @@ const report = {
   purpose: 'Inspección estructural de líneas, secciones, atributos y acordes. No conserva el texto de las letras.',
   results
 };
-await writeFile('himnoteca-structure-audit.json', JSON.stringify(report, null, 2) + '\\n');
+await writeFile('himnoteca-structure-audit.json', JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify(report, null, 2));
