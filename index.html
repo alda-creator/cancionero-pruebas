@@ -2072,6 +2072,8 @@
     if (himnotecaPanel) himnotecaPanel.open = false;
     const himnotecaResult = document.getElementById('himnoteca-import-result');
     if (himnotecaResult) himnotecaResult.textContent = 'Esperando un enlace de Himnoteca.';
+    const himnotecaUrl = document.getElementById('himnoteca-import-url');
+    if (himnotecaUrl) himnotecaUrl.value = '';
     const importField = document.getElementById('structured-import-text');
     if (importField) importField.value = '';
     const legacyPanel = document.getElementById('legacy-editor-panel');
