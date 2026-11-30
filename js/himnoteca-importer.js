@@ -345,34 +345,67 @@
     const model = settings.model || defaultModel;
     const urlInfo = parseUrl(value);
     if (!urlInfo.ok) return urlInfo;
+
+    const proxyUrl = String(settings.proxyUrl ||
+      (typeof globalThis !== 'undefined' && globalThis.HIMNOTECA_PROXY_URL) || '').trim();
+    if (!proxyUrl) {
+      return {
+        ok: false,
+        error: 'El servicio seguro de conexión con Himnoteca todavía no está configurado. No se intentó una consulta directa desde Safari.'
+      };
+    }
+
+    let endpoint;
+    try { endpoint = new URL(proxyUrl); }
+    catch (_) { return { ok: false, error: 'La dirección del servicio de Himnoteca no es válida.' }; }
+    if (endpoint.protocol !== 'https:') {
+      return { ok: false, error: 'El servicio de Himnoteca debe utilizar una conexión HTTPS.' };
+    }
+    endpoint.searchParams.set('url', urlInfo.url);
+
     const fetcher = settings.fetcher || (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
-    if (!fetcher) return { ok: false, error: 'Este navegador no permite realizar la consulta desde Cancionero.' };
+    if (!fetcher) return { ok: false, error: 'Este navegador no permite consultar el servicio de Himnoteca.' };
 
     const controller = typeof AbortController === 'function' ? new AbortController() : null;
-    const timeout = controller ? setTimeout(() => controller.abort(), settings.timeoutMs || 12000) : null;
+    const timeout = controller ? setTimeout(() => controller.abort(), settings.timeoutMs || 15000) : null;
     try {
-      const response = await fetcher(urlInfo.url, {
+      const response = await fetcher(endpoint.href, {
         method: 'GET',
-        mode: 'cors',
         credentials: 'omit',
-        redirect: 'follow',
-        headers: { Accept: 'text/html' },
+        redirect: 'error',
+        headers: { Accept: 'application/json' },
         signal: controller ? controller.signal : undefined
       });
       if (!response || !response.ok) {
-        return { ok: false, error: 'Himnoteca respondió con un error HTTP' + (response ? ' ' + response.status : '') + '.' };
+        let detail = '';
+        try {
+          const payload = await response.json();
+          detail = payload && payload.error ? ' ' + payload.error : '';
+        } catch (_) {}
+        return { ok: false, error: 'El servicio de conexión respondió con un error HTTP' +
+          (response ? ' ' + response.status : '') + '.' + detail };
       }
-      const html = await response.text();
-      if (typeof DOMParser !== 'function') return { ok: false, error: 'Este navegador no dispone de un analizador HTML compatible.' };
-      const parsedDocument = new DOMParser().parseFromString(html, 'text/html');
+      const payload = await response.json();
+      if (!payload || payload.ok !== true || typeof payload.html !== 'string') {
+        return { ok: false, error: payload && payload.error
+          ? payload.error
+          : 'El servicio de conexión no devolvió el contenido HTML esperado.' };
+      }
+      if (payload.sourceUrl && payload.sourceUrl !== urlInfo.url) {
+        return { ok: false, error: 'El servicio devolvió una página distinta a la solicitada.' };
+      }
+      if (typeof DOMParser !== 'function') {
+        return { ok: false, error: 'Este navegador no dispone de un analizador HTML compatible.' };
+      }
+      const parsedDocument = new DOMParser().parseFromString(payload.html, 'text/html');
       return extractPageData(parsedDocument, urlInfo.url, model);
     } catch (error) {
       const aborted = error && error.name === 'AbortError';
       return {
         ok: false,
         error: aborted
-          ? 'La página tardó demasiado en responder. Intenta nuevamente con conexión estable.'
-          : 'Safari no permitió leer la página directamente (posible restricción CORS de Himnoteca). No se modificó ninguna canción.'
+          ? 'El servicio de conexión tardó demasiado en responder. Intenta nuevamente con conexión estable.'
+          : 'No fue posible comunicarse con el servicio seguro de Himnoteca. No se modificó ninguna canción.'
       };
     } finally {
       if (timeout) clearTimeout(timeout);
