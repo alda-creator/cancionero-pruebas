@@ -107,7 +107,8 @@
             bass: parsed.bass,
             position: {
               offset,
-              affinity: sourceChord.affinity === 'after' ? 'after' : 'before'
+              affinity: sourceChord.affinity === 'after' ? 'after' : 'before',
+              ...(sourceChord.estimated ? { estimated: true } : {})
             }
           });
           chordCount++;
@@ -157,7 +158,12 @@
         }
       },
       stats: { sections: blocks.length, rows: rowCount, chords: chordCount },
-      warnings: Array.isArray(input.warnings) ? input.warnings.slice() : []
+      warnings: [
+        ...(Array.isArray(input.warnings) ? input.warnings : []),
+        ...(input.sections.some(section => (section.rows || []).some(row =>
+          (row.chords || []).some(chord => chord.estimated)
+        )) ? ['Se estimaron las posiciones horizontales de acordes en una o más líneas instrumentales; conviene revisarlas visualmente.'] : [])
+      ]
     };
   }
 
@@ -189,6 +195,7 @@
   function extractRow(element, model) {
     let lyric = '';
     const chords = [];
+    let nextEstimatedInstrumentalOffset = 0;
     function visit(node) {
       if (node.nodeType === 3) {
         lyric += node.nodeValue || '';
@@ -199,11 +206,28 @@
         const symbol = String(chordSymbolFromElement(node)).trim();
         const dataOffset = node.getAttribute('data-offset') || node.getAttribute('data-position');
         const left = (node.style && node.style.left) || node.getAttribute('style') || '';
-        const leftMatch = String(left).match(/left\s*:\s*(-?\d+(?:\.\d+)?)ch/i);
-        const offset = dataOffset !== null && dataOffset !== ''
-          ? Number(dataOffset)
-          : leftMatch ? Math.round(Number(leftMatch[1])) : Array.from(lyric).length;
-        chords.push({ symbol, offset, affinity: 'before' });
+        const leftMatch = String(left).match(/left\\s*:\\s*(-?\\d+(?:\\.\\d+)?)ch/i);
+        const hasExplicitOffset = (dataOffset !== null && dataOffset !== '') || !!leftMatch;
+        let offset;
+        let estimated = false;
+        if (dataOffset !== null && dataOffset !== '') {
+          offset = Number(dataOffset);
+        } else if (leftMatch) {
+          offset = Math.round(Number(leftMatch[1]));
+        } else if (!lyric.length) {
+          offset = nextEstimatedInstrumentalOffset;
+          nextEstimatedInstrumentalOffset = offset + Array.from(symbol).length + 1;
+          estimated = true;
+        } else {
+          offset = Array.from(lyric).length;
+        }
+        if (!estimated && hasExplicitOffset && !lyric.length) {
+          nextEstimatedInstrumentalOffset = Math.max(
+            nextEstimatedInstrumentalOffset,
+            offset + Array.from(symbol).length + 1
+          );
+        }
+        chords.push({ symbol, offset, affinity: 'before', ...(estimated ? { estimated: true } : {}) });
         return;
       }
       if (node.tagName === 'BR') {
