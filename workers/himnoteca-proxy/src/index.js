@@ -66,7 +66,7 @@ function validateTarget(value) {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
     const url = new URL(request.url);
 
@@ -87,6 +87,18 @@ export default {
     if (request.method !== "GET") return json({ ok: false, error: "Método no permitido." }, 405, origin);
     if (!ALLOWED_ORIGINS.has(origin)) return json({ ok: false, error: "Origen no autorizado." }, 403, "");
     if (url.pathname !== "/himnoteca") return json({ ok: false, error: "Ruta no encontrada." }, 404, origin);
+
+    // Cloudflare overwrites this header at its edge. The binding provides an
+    // approximate per-IP ceiling to discourage automated bulk retrieval.
+    const clientIp = request.headers.get("cf-connecting-ip") || "";
+    if (!clientIp || !env || !env.HIMNOTECA_RATE_LIMITER ||
+        typeof env.HIMNOTECA_RATE_LIMITER.limit !== "function") {
+      return json({ ok: false, error: "El control de uso del servicio no está disponible." }, 503, origin);
+    }
+    const { success } = await env.HIMNOTECA_RATE_LIMITER.limit({ key: clientIp });
+    if (!success) {
+      return json({ ok: false, error: "Se alcanzó el límite temporal de consultas. Intenta nuevamente en un minuto." }, 429, origin);
+    }
 
     const target = validateTarget(url.searchParams.get("url") || "");
     if (!target.ok) return json({ ok: false, error: target.error }, 400, origin);
