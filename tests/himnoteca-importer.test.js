@@ -53,6 +53,56 @@ test('convierte filas con acordes intercalados al modelo estructurado v2', () =>
   assert.match(result.song.rawText, /\[Coro\]/);
 });
 
+test('extrae acordes intercalados desde el orden DOM sin marcarlos como estimados', () => {
+  function textNode(value) {
+    return { nodeType: 3, nodeValue: value };
+  }
+  function element(tagName, className, children, attrs) {
+    const node = {
+      nodeType: 1,
+      tagName: tagName.toUpperCase(),
+      className: className || '',
+      childNodes: children || [],
+      style: {},
+      _attrs: attrs || {},
+      getAttribute(name) { return Object.prototype.hasOwnProperty.call(this._attrs, name) ? this._attrs[name] : null; },
+      hasAttribute(name) { return Object.prototype.hasOwnProperty.call(this._attrs, name); },
+      querySelector() { return null; },
+      matches(selector) { return selector.includes('h2') && this.tagName === 'H2'; }
+    };
+    Object.defineProperty(node, 'textContent', {
+      get() { return this.childNodes.map(child => child.nodeType === 3 ? child.nodeValue : child.textContent).join(''); }
+    });
+    return node;
+  }
+  const heading = element('h2', '', [textNode('Verso 1')]);
+  const chord = element('button', 'letraHimno__acorde', [textNode('Am')]);
+  const line = element('div', 'letraHimno__linea', [
+    textNode('Corazones'), chord, textNode(' siempre alegres')
+  ]);
+  const doc = {
+    body: { innerText: 'Tono C' },
+    querySelector(selector) { return selector === 'h1' ? { textContent: 'Canto DOM' } : null; },
+    querySelectorAll(selector) {
+      if (selector === 'a[href*="/himnarios/"]') return [];
+      if (selector.startsWith('h2,h3,h4,')) return [heading, line];
+      if (selector.startsWith('h2,h3,h4') || selector.startsWith('h2,h3')) return [heading];
+      if (selector === 'p,li,[data-line],[class*="line" i],[class*="row" i],[class*="lyric" i]') return [line];
+      return [];
+    }
+  };
+  const result = Importer.extractPageData(
+    doc,
+    'https://www.himnoteca.com/himnarios/prueba/alabanza/1-canto-dom',
+    Model
+  );
+  assert.equal(result.ok, true);
+  const row = result.song.structuredContent.blocks[0].rows[0];
+  assert.equal(row.lyric, 'Corazones siempre alegres');
+  assert.deepEqual(row.chords.map(item => item.position.offset), [9]);
+  assert.equal(result.warnings.length, 0);
+});
+
 test('estima offsets solo para líneas instrumentales y advierte la estimación', () => {
   const result = Importer.buildStructuredSong({
     title: 'Instrumental',
