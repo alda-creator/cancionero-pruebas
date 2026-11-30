@@ -81,6 +81,7 @@
     const blocks = [];
     let chordCount = 0;
     let rowCount = 0;
+    const warnings = Array.isArray(input.warnings) ? input.warnings.slice() : [];
     for (let bi = 0; bi < input.sections.length; bi++) {
       const section = input.sections[bi] || {};
       const label = String(section.label || ('ESTROFA ' + (bi + 1))).trim();
@@ -90,15 +91,28 @@
         const sourceRow = section.rows[ri] || {};
         const lyric = String(sourceRow.lyric || '');
         const chords = [];
-        for (let ci = 0; ci < (sourceRow.chords || []).length; ci++) {
-          const sourceChord = sourceRow.chords[ci] || {};
+        const sourceChords = sourceRow.chords || [];
+        const instrumentalEstimate = lyric.length === 0 &&
+          sourceChords.length > 1 &&
+          sourceChords.every(chord => chord && chord.estimatedPosition === true);
+        let instrumentalCursor = 0;
+        let usedEstimatedInstrumentalPositions = false;
+        for (let ci = 0; ci < sourceChords.length; ci++) {
+          const sourceChord = sourceChords[ci] || {};
           const parsed = chordModel.parseChordSymbol(sourceChord.symbol || '');
           if (!parsed) {
             return { ok: false, error: 'Acorde no reconocido en ' + label + ', línea ' + (ri + 1) + ': ' + String(sourceChord.symbol || '(vacío)') };
           }
-          const offset = Number(sourceChord.offset);
-          if (!Number.isInteger(offset) || offset < 0 || offset > Array.from(lyric).length + 20) {
+          const displayName = parsed.root + parsed.quality + (parsed.bass ? '/' + parsed.bass : '');
+          const suppliedOffset = Number(sourceChord.offset);
+          const offset = instrumentalEstimate ? instrumentalCursor : suppliedOffset;
+          if (!Number.isInteger(offset) || offset < 0 ||
+              (!instrumentalEstimate && offset > Array.from(lyric).length + 20)) {
             return { ok: false, error: 'Posición de acorde no válida en ' + label + ', línea ' + (ri + 1) + '.' };
+          }
+          if (instrumentalEstimate) {
+            instrumentalCursor = offset + Array.from(displayName).length + 1;
+            usedEstimatedInstrumentalPositions = true;
           }
           chords.push({
             id: makeId('chord-' + (bi + 1) + '-' + (ri + 1) + '-' + (ci + 1)),
@@ -111,6 +125,9 @@
             }
           });
           chordCount++;
+        }
+        if (usedEstimatedInstrumentalPositions) {
+          warnings.push('Se estimó la separación horizontal de los acordes en ' + label + ', línea ' + (ri + 1) + '; revisa visualmente esa línea.');
         }
         rows.push({
           id: makeId('row-' + (bi + 1) + '-' + (ri + 1)),
@@ -157,7 +174,7 @@
         }
       },
       stats: { sections: blocks.length, rows: rowCount, chords: chordCount },
-      warnings: Array.isArray(input.warnings) ? input.warnings.slice() : []
+      warnings
     };
   }
 
@@ -200,10 +217,18 @@
         const dataOffset = node.getAttribute('data-offset') || node.getAttribute('data-position');
         const left = (node.style && node.style.left) || node.getAttribute('style') || '';
         const leftMatch = String(left).match(/left\s*:\s*(-?\d+(?:\.\d+)?)ch/i);
-        const offset = dataOffset !== null && dataOffset !== ''
+        const hasDataOffset = dataOffset !== null && dataOffset !== '' && Number.isFinite(Number(dataOffset));
+        const hasLeftOffset = !!leftMatch;
+        const estimatedPosition = !hasDataOffset && !hasLeftOffset;
+        const offset = hasDataOffset
           ? Number(dataOffset)
-          : leftMatch ? Math.round(Number(leftMatch[1])) : Array.from(lyric).length;
-        chords.push({ symbol, offset, affinity: 'before' });
+          : hasLeftOffset ? Math.round(Number(leftMatch[1])) : Array.from(lyric).length;
+        chords.push({
+          symbol,
+          offset,
+          affinity: 'before',
+          hasExplicitPosition: hasDataOffset || hasLeftOffset
+        });
         return;
       }
       if (node.tagName === 'BR') {
@@ -213,7 +238,19 @@
       Array.from(node.childNodes || []).forEach(visit);
     }
     visit(element);
-    return { lyric: lyric.replace(/\u00a0/g, ' '), chords };
+    const cleanLyric = lyric.replace(/\u00a0/g, ' ');
+    const estimateChordOnlySpacing = !cleanLyric.trim() &&
+      chords.length > 1 &&
+      chords.every(chord => !chord.hasExplicitPosition);
+    return {
+      lyric: cleanLyric,
+      chords: chords.map(chord => ({
+        symbol: chord.symbol,
+        offset: chord.offset,
+        affinity: chord.affinity,
+        estimatedPosition: estimateChordOnlySpacing
+      }))
+    };
   }
 
   function extractPageData(documentNode, sourceUrl, model) {

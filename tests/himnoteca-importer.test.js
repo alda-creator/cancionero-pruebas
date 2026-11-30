@@ -53,6 +53,136 @@ test('convierte filas con acordes intercalados al modelo estructurado v2', () =>
   assert.match(result.song.rawText, /\[Coro\]/);
 });
 
+test('extrae acordes intercalados desde el orden DOM sin marcarlos como estimados', () => {
+  function textNode(value) {
+    return { nodeType: 3, nodeValue: value };
+  }
+  function element(tagName, className, children, attrs) {
+    const node = {
+      nodeType: 1,
+      tagName: tagName.toUpperCase(),
+      className: className || '',
+      childNodes: children || [],
+      style: {},
+      _attrs: attrs || {},
+      getAttribute(name) { return Object.prototype.hasOwnProperty.call(this._attrs, name) ? this._attrs[name] : null; },
+      hasAttribute(name) { return Object.prototype.hasOwnProperty.call(this._attrs, name); },
+      querySelector() { return null; },
+      matches(selector) { return selector.includes('h2') && this.tagName === 'H2'; }
+    };
+    Object.defineProperty(node, 'textContent', {
+      get() { return this.childNodes.map(child => child.nodeType === 3 ? child.nodeValue : child.textContent).join(''); }
+    });
+    return node;
+  }
+  const heading = element('h2', '', [textNode('Verso 1')]);
+  const chord = element('button', 'letraHimno__acorde', [textNode('Am')]);
+  const line = element('div', 'letraHimno__linea', [
+    textNode('Corazones'), chord, textNode(' siempre alegres')
+  ]);
+  const doc = {
+    body: { innerText: 'Tono C' },
+    querySelector(selector) { return selector === 'h1' ? { textContent: 'Canto DOM' } : null; },
+    querySelectorAll(selector) {
+      if (selector === 'a[href*="/himnarios/"]') return [];
+      if (selector.startsWith('h2,h3,h4,')) return [heading, line];
+      if (selector.startsWith('h2,h3,h4') || selector.startsWith('h2,h3')) return [heading];
+      if (selector === 'p,li,[data-line],[class*="line" i],[class*="row" i],[class*="lyric" i]') return [line];
+      return [];
+    }
+  };
+  const result = Importer.extractPageData(
+    doc,
+    'https://www.himnoteca.com/himnarios/prueba/alabanza/1-canto-dom',
+    Model
+  );
+  assert.equal(result.ok, true);
+  const row = result.song.structuredContent.blocks[0].rows[0];
+  assert.equal(row.lyric, 'Corazones siempre alegres');
+  assert.deepEqual(row.chords.map(item => item.position.offset), [9]);
+  assert.equal(result.warnings.length, 0);
+});
+
+test('detecta desde el DOM una línea instrumental y marca su separación como estimada', () => {
+  function node(tagName, className, children) {
+    const item = {
+      nodeType: 1, tagName: tagName.toUpperCase(), className: className || '',
+      childNodes: children || [], style: {},
+      getAttribute() { return null; }, hasAttribute() { return false; },
+      querySelector() { return null; },
+      matches(selector) { return selector.includes('h2') && this.tagName === 'H2'; }
+    };
+    Object.defineProperty(item, 'textContent', {
+      get() { return this.childNodes.map(child => child.nodeType === 3 ? child.nodeValue : child.textContent).join(''); }
+    });
+    return item;
+  }
+  const textNode = value => ({ nodeType: 3, nodeValue: value });
+  const heading = node('h2', '', [textNode('Intro')]);
+  const line = node('div', 'letraHimno__linea letraHimno__linea--acordes', [
+    node('button', 'letraHimno__acorde', [textNode('D')]),
+    node('button', 'letraHimno__acorde', [textNode('Dmaj7')]),
+    node('button', 'letraHimno__acorde', [textNode('D7')])
+  ]);
+  const doc = {
+    body: { innerText: 'Tono D' },
+    querySelector(selector) { return selector === 'h1' ? { textContent: 'Intro instrumental' } : null; },
+    querySelectorAll(selector) {
+      if (selector === 'a[href*="/himnarios/"]') return [];
+      if (selector.startsWith('h2,h3,h4,')) return [heading, line];
+      if (selector.startsWith('p,li,')) return [line];
+      return [];
+    }
+  };
+  const result = Importer.extractPageData(
+    doc, 'https://www.himnoteca.com/himnarios/prueba/alabanza/2-intro', Model
+  );
+  assert.equal(result.ok, true);
+  const chords = result.song.structuredContent.blocks[0].rows[0].chords;
+  assert.deepEqual(chords.map(chord => chord.position.offset), [0, 2, 8]);
+  assert.equal(result.warnings.length, 1);
+  assert.match(result.warnings[0], /separación horizontal/i);
+});
+
+test('estima offsets solo para líneas instrumentales y advierte la estimación', () => {
+  const result = Importer.buildStructuredSong({
+    title: 'Instrumental',
+    sections: [{ label: 'Intro', rows: [{
+      lyric: '',
+      chords: [
+        { symbol: 'D', offset: 0, estimatedPosition: true },
+        { symbol: 'Dmaj7', offset: 0, estimatedPosition: true },
+        { symbol: 'D7', offset: 0, estimatedPosition: true }
+      ]
+    }] }]
+  }, Model);
+  assert.equal(result.ok, true);
+  const chords = result.song.structuredContent.blocks[0].rows[0].chords;
+  assert.deepEqual(chords.map(chord => chord.position.offset), [0, 2, 8]);
+  assert.equal(result.warnings.length, 1);
+  assert.match(result.warnings[0], /separación horizontal.*Intro, línea 1/i);
+  assert.match(result.song.rawText, /D Dmaj7 D7/);
+});
+
+test('no modifica offsets de acordes sobre líneas con letra', () => {
+  const result = Importer.buildStructuredSong({
+    title: 'Con letra',
+    sections: [{ label: 'Verso', rows: [{
+      lyric: 'Corazones siempre',
+      chords: [
+        { symbol: 'Am', offset: 0, estimatedPosition: true },
+        { symbol: 'F', offset: 10, estimatedPosition: true }
+      ]
+    }] }]
+  }, Model);
+  assert.equal(result.ok, true);
+  assert.deepEqual(
+    result.song.structuredContent.blocks[0].rows[0].chords.map(chord => chord.position.offset),
+    [0, 10]
+  );
+  assert.equal(result.warnings.length, 0);
+});
+
 test('distingue tonalidad menor y conserva inversiones', () => {
   const result = Importer.buildStructuredSong({
     title: 'Canto menor',
