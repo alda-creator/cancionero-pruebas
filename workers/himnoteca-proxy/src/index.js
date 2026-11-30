@@ -21,6 +21,31 @@ function json(data, status, origin) {
   return new Response(JSON.stringify(data), { status, headers });
 }
 
+async function readHtmlWithinLimit(response) {
+  if (!response.body) return "";
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let totalBytes = 0;
+  let html = "";
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_HTML_BYTES) {
+        try { await reader.cancel(); } catch (_) {}
+        return null;
+      }
+      html += decoder.decode(value, { stream: true });
+    }
+    html += decoder.decode();
+    return html;
+  } finally {
+    try { reader.releaseLock(); } catch (_) {}
+  }
+}
+
 function validateTarget(value) {
   let url;
   try { url = new URL(value); }
@@ -86,8 +111,8 @@ export default {
         return json({ ok: false, error: "La página supera el tamaño máximo permitido." }, 413, origin);
       }
 
-      const html = await upstream.text();
-      if (new TextEncoder().encode(html).byteLength > MAX_HTML_BYTES) {
+      const html = await readHtmlWithinLimit(upstream);
+      if (html === null) {
         return json({ ok: false, error: "La página supera el tamaño máximo permitido." }, 413, origin);
       }
       if (!/<html[\s>]/i.test(html) || !/<\/html\s*>/i.test(html)) {
