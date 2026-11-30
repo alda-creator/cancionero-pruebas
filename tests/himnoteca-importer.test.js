@@ -53,6 +53,45 @@ test('convierte filas con acordes intercalados al modelo estructurado v2', () =>
   assert.match(result.song.rawText, /\[Coro\]/);
 });
 
+test('estima offsets solo para líneas instrumentales y advierte la estimación', () => {
+  const result = Importer.buildStructuredSong({
+    title: 'Instrumental',
+    sections: [{ label: 'Intro', rows: [{
+      lyric: '',
+      chords: [
+        { symbol: 'D', offset: 0, estimatedPosition: true },
+        { symbol: 'Dmaj7', offset: 0, estimatedPosition: true },
+        { symbol: 'D7', offset: 0, estimatedPosition: true }
+      ]
+    }] }]
+  }, Model);
+  assert.equal(result.ok, true);
+  const chords = result.song.structuredContent.blocks[0].rows[0].chords;
+  assert.deepEqual(chords.map(chord => chord.position.offset), [0, 2, 8]);
+  assert.equal(result.warnings.length, 1);
+  assert.match(result.warnings[0], /separación horizontal.*Intro, línea 1/i);
+  assert.match(result.song.rawText, /D Dmaj7 D7/);
+});
+
+test('no modifica offsets de acordes sobre líneas con letra', () => {
+  const result = Importer.buildStructuredSong({
+    title: 'Con letra',
+    sections: [{ label: 'Verso', rows: [{
+      lyric: 'Corazones siempre',
+      chords: [
+        { symbol: 'Am', offset: 0, estimatedPosition: true },
+        { symbol: 'F', offset: 10, estimatedPosition: true }
+      ]
+    }] }]
+  }, Model);
+  assert.equal(result.ok, true);
+  assert.deepEqual(
+    result.song.structuredContent.blocks[0].rows[0].chords.map(chord => chord.position.offset),
+    [0, 10]
+  );
+  assert.equal(result.warnings.length, 0);
+});
+
 test('distingue tonalidad menor y conserva inversiones', () => {
   const result = Importer.buildStructuredSong({
     title: 'Canto menor',
