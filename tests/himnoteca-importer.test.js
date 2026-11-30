@@ -198,6 +198,53 @@ test('distingue tonalidad menor y conserva inversiones', () => {
   assert.equal(chord.bass, 'G#');
 });
 
+test('no intenta una consulta directa cuando el Worker aún no está configurado', async () => {
+  const previous = globalThis.HIMNOTECA_PROXY_URL;
+  delete globalThis.HIMNOTECA_PROXY_URL;
+  let called = false;
+  try {
+    const result = await Importer.fetchAndParse(
+      'https://www.himnoteca.com/himnarios/prueba/alabanza/1-canto',
+      { model: Model, fetcher: async () => { called = true; throw new Error('unexpected'); } }
+    );
+    assert.equal(result.ok, false);
+    assert.match(result.error, /no está configurado/i);
+    assert.equal(called, false);
+  } finally {
+    if (previous === undefined) delete globalThis.HIMNOTECA_PROXY_URL;
+    else globalThis.HIMNOTECA_PROXY_URL = previous;
+  }
+});
+
+test('consulta el Worker configurado y nunca hace fallback directo al navegador', async () => {
+  const previous = globalThis.HIMNOTECA_PROXY_URL;
+  globalThis.HIMNOTECA_PROXY_URL = 'https://worker.example.workers.dev/himnoteca';
+  let requestedUrl = '';
+  try {
+    const result = await Importer.fetchAndParse(
+      'https://www.himnoteca.com/himnarios/prueba/alabanza/1-canto',
+      {
+        model: Model,
+        fetcher: async url => {
+          requestedUrl = url;
+          return { ok: true, json: async () => ({
+            ok: true,
+            html: '<!doctype html><html><body></body></html>',
+            sourceUrl: 'https://www.himnoteca.com/himnarios/prueba/alabanza/1-canto'
+          }) };
+        }
+      }
+    );
+    assert.match(requestedUrl, /^https:\/\/worker\.example\.workers\.dev\/himnoteca\?/);
+    assert.match(decodeURIComponent(requestedUrl), /himnoteca\.com\/himnarios\/prueba\/alabanza\/1-canto/);
+    assert.equal(result.ok, false);
+    assert.match(result.error, /analizador HTML compatible/i);
+  } finally {
+    if (previous === undefined) delete globalThis.HIMNOTECA_PROXY_URL;
+    else globalThis.HIMNOTECA_PROXY_URL = previous;
+  }
+});
+
 test('rechaza acordes y posiciones inválidas sin producir estructura parcial', () => {
   const badChord = Importer.buildStructuredSong({
     title: 'Inválida',
