@@ -136,6 +136,11 @@ test('distribuye en secuencia los acordes de una línea instrumental y advierte 
   assert.deepEqual(chords.map(chord => chord.position.offset), [0, 2, 8]);
   assert.ok(chords.every(chord => chord.position.estimated === true));
   assert.equal(result.song.rawText, 'D Dmaj7 D7');
+  const restored = Model.convertLegacy(result.song.rawText);
+  assert.equal(restored.ok, true);
+  const restoredChords = restored.structuredContent.blocks[0].rows[0].chords;
+  assert.deepEqual(restoredChords.map(chord => chord.position.offset), [0, 2, 8]);
+  assert.deepEqual(restoredChords.map(chord => chord.root + chord.quality), ['D', 'Dmaj7', 'D7']);
   assert.ok(result.warnings.some(warning => /Se estimaron las posiciones horizontales/i.test(warning)));
 });
 
