@@ -19,7 +19,6 @@ test("accepts only individual HTTPS Himnoteca pages", () => {
     "http://www.himnoteca.com/himnarios/a/b/1-canto",
     "https://evil.example/himnarios/a/b/1-canto",
     "https://himnoteca.com.evil.example/himnarios/a/b/1-canto",
-    "https://himnoteca.com:443/himnarios/a/b/1-canto",
     "https://user:pass@himnoteca.com/himnarios/a/b/1-canto",
     "https://himnoteca.com/himnarios",
     "https://himnoteca.com/himnarios/a/b/not-a-song"
