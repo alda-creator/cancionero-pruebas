@@ -1,0 +1,57 @@
+# Himnoteca fetch Worker (laboratory only)
+
+This Worker is a narrowly scoped HTML retrieval endpoint for the Cancionero laboratory importer. It is not a general-purpose proxy.
+
+## Local tests
+
+From this directory:
+
+```sh
+npm test
+```
+
+The tests use mocked upstream responses. They do not contact Himnoteca and do not require a Cloudflare account.
+
+## Deploy after review
+
+Requirements: a Cloudflare account and Wrangler CLI authentication.
+
+```sh
+npx wrangler login
+npx wrangler deploy
+```
+
+The Worker name is `cancionero-himnoteca-proxy-lab`. With Workers.dev enabled, Cloudflare will provide an endpoint similar to:
+
+```
+https://cancionero-himnoteca-proxy-lab.<account-subdomain>.workers.dev/himnoteca
+```
+
+Do not guess or hardcode the account subdomain. Copy the exact deployed URL from Cloudflare.
+
+## Connect the laboratory importer
+
+After a successful deployment and live smoke test, configure the laboratory page to set:
+
+```js
+window.HIMNOTECA_PROXY_URL = 'https://<exact-workers-dev-host>/himnoteca';
+```
+
+Set this before `js/himnoteca-importer.js` is loaded. Do not add this URL to production.
+
+## Security boundary
+
+- Only GET and CORS preflight are accepted.
+- Browser origins are allowlisted for the laboratory GitHub Pages origin and local Wrangler development.
+- The target must be HTTPS on `himnoteca.com` or `www.himnoteca.com`.
+- Only individual `/himnarios/{collection}/{category}/{number-title}` paths are accepted.
+- Redirects are rejected; the Worker does not follow redirects to another host.
+- No cookies, credentials, user-supplied headers, or arbitrary methods are forwarded.
+- Only HTML responses are accepted, with a 2 MiB body ceiling.
+- Responses are not cached.
+
+CORS is a browser boundary, not authentication: a non-browser caller can forge an Origin header. The endpoint is therefore intentionally limited to fetching public Himnoteca song pages and must never be extended to arbitrary URLs or authenticated resources. Review Cloudflare abuse/rate-limit controls before broad public use.
+
+## Current status
+
+The Worker is source-controlled and tested in CI, but not deployed. The importer deliberately refuses to fall back to direct Safari fetch when no Worker URL is configured. No account credentials or secrets are stored in this repository.
