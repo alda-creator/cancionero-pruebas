@@ -121,6 +121,8 @@ test('distribuye en secuencia los acordes de una línea instrumental y advierte 
     tagName: 'P',
     textContent: 'DDmaj7D7',
     childNodes: [chordNode('D'), chordNode('Dmaj7'), chordNode('D7')],
+    hasAttribute() { return false; },
+    getAttribute() { return null; },
     querySelector() { return null; },
     matches() { return false; }
   };
@@ -147,6 +149,8 @@ test('no estima posiciones cuando la línea contiene letra y conserva el offset 
       chordNode('D'),
       { nodeType: 3, nodeValue: ' Señor' }
     ],
+    hasAttribute() { return false; },
+    getAttribute() { return null; },
     querySelector() { return null; },
     matches() { return false; }
   };
