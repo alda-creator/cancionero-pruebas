@@ -84,5 +84,16 @@ test("rejects redirects, non-HTML and oversized upstream responses", async () =>
     });
     response = await worker.fetch(req());
     assert.equal(response.status, 413);
+
+    // Also enforce the limit while streaming when Content-Length is absent.
+    globalThis.fetch = async () => new Response(new ReadableStream({
+      start(controller) {
+        controller.enqueue(new Uint8Array(MAX_HTML_BYTES));
+        controller.enqueue(new Uint8Array(1));
+        controller.close();
+      }
+    }), { status: 200, headers: { "content-type": "text/html" } });
+    response = await worker.fetch(req());
+    assert.equal(response.status, 413);
   } finally { globalThis.fetch = originalFetch; }
 });
