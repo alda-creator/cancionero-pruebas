@@ -49,6 +49,7 @@ Set this before `js/himnoteca-importer.js` is loaded. Do not add this URL to pro
 - No cookies, credentials, user-supplied headers, or arbitrary methods are forwarded.
 - Only HTML responses are accepted, with a 2 MiB body ceiling.
 - Responses are not cached.
+- A Cloudflare Rate Limiting binding caps each client IP at 30 requests per 60 seconds. Cloudflare documents this as approximate and local to each Cloudflare location; it is an abuse deterrent, not a strict global quota. Mobile carrier NATs may cause multiple users to share an IP-based limit.
 
 CORS is a browser boundary, not authentication: a non-browser caller can forge an Origin header. The endpoint is therefore intentionally limited to fetching public Himnoteca song pages and must never be extended to arbitrary URLs or authenticated resources. Review Cloudflare abuse/rate-limit controls before broad public use.
 
