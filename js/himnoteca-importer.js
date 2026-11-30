@@ -223,7 +223,12 @@
         const offset = hasDataOffset
           ? Number(dataOffset)
           : hasLeftOffset ? Math.round(Number(leftMatch[1])) : Array.from(lyric).length;
-        chords.push({ symbol, offset, affinity: 'before', estimatedPosition });
+        chords.push({
+          symbol,
+          offset,
+          affinity: 'before',
+          hasExplicitPosition: hasDataOffset || hasLeftOffset
+        });
         return;
       }
       if (node.tagName === 'BR') {
@@ -233,7 +238,19 @@
       Array.from(node.childNodes || []).forEach(visit);
     }
     visit(element);
-    return { lyric: lyric.replace(/\u00a0/g, ' '), chords };
+    const cleanLyric = lyric.replace(/\u00a0/g, ' ');
+    const estimateChordOnlySpacing = !cleanLyric.trim() &&
+      chords.length > 1 &&
+      chords.every(chord => !chord.hasExplicitPosition);
+    return {
+      lyric: cleanLyric,
+      chords: chords.map(chord => ({
+        symbol: chord.symbol,
+        offset: chord.offset,
+        affinity: chord.affinity,
+        estimatedPosition: estimateChordOnlySpacing
+      }))
+    };
   }
 
   function extractPageData(documentNode, sourceUrl, model) {
