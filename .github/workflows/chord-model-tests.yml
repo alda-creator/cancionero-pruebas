@@ -26,6 +26,7 @@ on:
       - "tests/**"
       - "index.html"
       - "sw.js"
+      - "workers/himnoteca-proxy/**"
       - ".github/workflows/chord-model-tests.yml"
 
 jobs:
