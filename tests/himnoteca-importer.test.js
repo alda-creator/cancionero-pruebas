@@ -103,6 +103,47 @@ test('extrae acordes intercalados desde el orden DOM sin marcarlos como estimado
   assert.equal(result.warnings.length, 0);
 });
 
+test('detecta desde el DOM una línea instrumental y marca su separación como estimada', () => {
+  function node(tagName, className, children) {
+    const item = {
+      nodeType: 1, tagName: tagName.toUpperCase(), className: className || '',
+      childNodes: children || [], style: {},
+      getAttribute() { return null; }, hasAttribute() { return false; },
+      querySelector() { return null; },
+      matches(selector) { return selector.includes('h2') && this.tagName === 'H2'; }
+    };
+    Object.defineProperty(item, 'textContent', {
+      get() { return this.childNodes.map(child => child.nodeType === 3 ? child.nodeValue : child.textContent).join(''); }
+    });
+    return item;
+  }
+  const textNode = value => ({ nodeType: 3, nodeValue: value });
+  const heading = node('h2', '', [textNode('Intro')]);
+  const line = node('div', 'letraHimno__linea letraHimno__linea--acordes', [
+    node('button', 'letraHimno__acorde', [textNode('D')]),
+    node('button', 'letraHimno__acorde', [textNode('Dmaj7')]),
+    node('button', 'letraHimno__acorde', [textNode('D7')])
+  ]);
+  const doc = {
+    body: { innerText: 'Tono D' },
+    querySelector(selector) { return selector === 'h1' ? { textContent: 'Intro instrumental' } : null; },
+    querySelectorAll(selector) {
+      if (selector === 'a[href*="/himnarios/"]') return [];
+      if (selector.startsWith('h2,h3,h4,')) return [heading, line];
+      if (selector.startsWith('p,li,')) return [line];
+      return [];
+    }
+  };
+  const result = Importer.extractPageData(
+    doc, 'https://www.himnoteca.com/himnarios/prueba/alabanza/2-intro', Model
+  );
+  assert.equal(result.ok, true);
+  const chords = result.song.structuredContent.blocks[0].rows[0].chords;
+  assert.deepEqual(chords.map(chord => chord.position.offset), [0, 2, 8]);
+  assert.equal(result.warnings.length, 1);
+  assert.match(result.warnings[0], /separación horizontal/i);
+});
+
 test('estima offsets solo para líneas instrumentales y advierte la estimación', () => {
   const result = Importer.buildStructuredSong({
     title: 'Instrumental',
