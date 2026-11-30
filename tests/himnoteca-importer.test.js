@@ -85,3 +85,79 @@ test('rechaza acordes y posiciones inválidas sin producir estructura parcial', 
 test('rechaza una importación sin secciones en vez de crear una canción vacía', () => {
   assert.equal(Importer.buildStructuredSong({ title: 'Vacía', sections: [] }, Model).ok, false);
 });
+
+
+function chordNode(symbol, style) {
+  return {
+    nodeType: 1,
+    tagName: 'BUTTON',
+    className: 'letraHimno__acorde',
+    textContent: symbol,
+    style: style || {},
+    childNodes: [],
+    hasAttribute() { return false; },
+    getAttribute(name) { return name === 'style' && style ? Object.entries(style).map(([key, value]) => key + ': ' + value).join('; ') : null; }
+  };
+}
+
+function mockHimnotecaDocument(lineNode) {
+  const heading = { textContent: 'Canto de prueba' };
+  return {
+    body: { innerText: 'Tono D' },
+    querySelector(selector) {
+      return selector === 'h1' ? heading : null;
+    },
+    querySelectorAll(selector) {
+      if (selector === 'h2,h3,h4,[class*="section-title" i]') return [];
+      if (selector === 'a[href*="/himnarios/"]') return [];
+      return [lineNode];
+    }
+  };
+}
+
+test('distribuye en secuencia los acordes de una línea instrumental y advierte que son estimados', () => {
+  const line = {
+    nodeType: 1,
+    tagName: 'P',
+    textContent: 'DDmaj7D7',
+    childNodes: [chordNode('D'), chordNode('Dmaj7'), chordNode('D7')],
+    querySelector() { return null; },
+    matches() { return false; }
+  };
+  const result = Importer.extractPageData(
+    mockHimnotecaDocument(line),
+    'https://www.himnoteca.com/himnarios/prueba/alabanza/1-canto',
+    Model
+  );
+  assert.equal(result.ok, true);
+  const chords = result.song.structuredContent.blocks[0].rows[0].chords;
+  assert.deepEqual(chords.map(chord => chord.position.offset), [0, 2, 8]);
+  assert.ok(chords.every(chord => chord.position.estimated === true));
+  assert.equal(result.song.rawText, 'D Dmaj7 D7');
+  assert.ok(result.warnings.some(warning => /posiciones horizontales.*estimaron/i.test(warning)));
+});
+
+test('no estima posiciones cuando la línea contiene letra y conserva el offset DOM', () => {
+  const line = {
+    nodeType: 1,
+    tagName: 'P',
+    textContent: 'Venimos ante Ti',
+    childNodes: [
+      { nodeType: 3, nodeValue: 'Venimos ' },
+      chordNode('D'),
+      { nodeType: 3, nodeValue: ' Señor' }
+    ],
+    querySelector() { return null; },
+    matches() { return false; }
+  };
+  const result = Importer.extractPageData(
+    mockHimnotecaDocument(line),
+    'https://www.himnoteca.com/himnarios/prueba/alabanza/1-canto',
+    Model
+  );
+  assert.equal(result.ok, true);
+  const chord = result.song.structuredContent.blocks[0].rows[0].chords[0];
+  assert.equal(chord.position.offset, 8);
+  assert.equal(chord.position.estimated, undefined);
+  assert.equal(result.warnings.some(warning => /posiciones horizontales/i.test(warning)), false);
+});
