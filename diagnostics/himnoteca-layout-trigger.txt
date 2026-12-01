@@ -1,1 +1,1 @@
-Trigger browser layout diagnostic workflow.
+Trigger word-local index verification.
