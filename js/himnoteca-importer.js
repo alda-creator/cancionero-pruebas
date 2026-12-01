@@ -277,8 +277,8 @@
       (documentNode.querySelector('title') && documentNode.querySelector('title').textContent)
     );
     const unusableHeading = /^(secciones|letra|acordes|himnoteca|inicio)$/i.test(headingTitle);
-    const slugTitle = urlInfo.itemSlug.replace(/[-_]+/g, ' ')
-      .replace(/\b\w/g, character => character.toLocaleUpperCase('es'));
+    const slugWords = urlInfo.itemSlug.replace(/[-_]+/g, ' ').toLocaleLowerCase('es');
+    const slugTitle = slugWords.charAt(0).toLocaleUpperCase('es') + slugWords.slice(1);
     const title = (metadataTitle && !/^(secciones|letra|acordes)$/i.test(metadataTitle)
       ? metadataTitle
       : (!unusableHeading && headingTitle ? headingTitle : slugTitle));
