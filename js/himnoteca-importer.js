@@ -277,12 +277,13 @@
         symbol: chord.symbol,
         offset: chord.rawOffset + insertedBefore,
         affinity: chord.affinity,
+        hasExplicitPosition: chord.hasExplicitPosition,
         estimatedPosition: false
       };
     });
     const estimateChordOnlySpacing = !cleanLyric.trim() &&
       adjustedChords.length > 1 &&
-      adjustedChords.every(chord => !chords.find(source => source.symbol === chord.symbol && source.rawOffset === chord.offset));
+      adjustedChords.every(chord => !chord.hasExplicitPosition);
     return {
       lyric: cleanLyric,
       chords: adjustedChords.map(chord => ({
