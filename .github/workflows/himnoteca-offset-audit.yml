@@ -46,9 +46,31 @@ jobs:
                   const rows = [...document.querySelectorAll('.letraHimno__linea')];
                   const importedRows = imported.song.structuredContent.blocks.flatMap(block => block.rows);
                   const records = [];
+                  const lineLayouts = [];
                   rows.forEach((line,rowIndex) => {
                     const words = [...line.querySelectorAll('.letraHimno__palabra')];
                     const chords = [...line.querySelectorAll('.letraHimno__acorde')];
+                    lineLayouts.push({
+                      rowIndex,
+                      lyricTextLength:Array.from([...line.querySelectorAll('.letraHimno__palabra .letraHimno__tx')].map(n=>n.textContent||'').join('')).length,
+                      words:words.map((word,index)=>({
+                        index,
+                        textFragments:[...word.querySelectorAll('.letraHimno__tx')].map(tx=>Array.from(tx.textContent||'').length),
+                        directChildren:[...word.childNodes].map(node=>({
+                          type:node.nodeType===3?'text':'element',
+                          tag:node.nodeType===1?node.tagName:null,
+                          className:node.nodeType===1?(typeof node.className==='string'?node.className:''):'',
+                          textLength:node.nodeType===3?Array.from(node.nodeValue||'').length:
+                            node.nodeType===1?Array.from(node.textContent||'').length:0,
+                          dataI:node.nodeType===1?node.getAttribute('data-i'):null,
+                          isChord:node.nodeType===1&&node.matches('.letraHimno__acorde')
+                        }))
+                      })),
+                      importedRow:importedRows[rowIndex]?{
+                        lyricLength:Array.from(importedRows[rowIndex].lyric||'').length,
+                        chords:importedRows[rowIndex].chords.map(ch=>({symbol:ch.symbol,offset:ch.position.offset}))
+                      }:null
+                    });
                     chords.forEach((chord,chordIndex) => {
                       const word = chord.closest('.letraHimno__palabra');
                       const wordIndex = words.indexOf(word);
@@ -82,6 +104,7 @@ jobs:
                   return {
                     ok:true,title:document.title,sourceLineCount:rows.length,
                     importedRowCount:importedRows.length,chordCount:records.length,
+                    lineLayouts:lineLayouts.filter(line=>records.some(record=>record.rowIndex===line.rowIndex)),
                     comparison:{
                       comparable:comparable.length,
                       exact:comparable.filter(r=>r.importedMinusDataI===0).length,
@@ -98,7 +121,7 @@ jobs:
             }
             await browser.close();
             fs.mkdirSync('diagnostic-output',{recursive:true});
-            fs.writeFileSync('diagnostic-output/offset-audit-v2.json',JSON.stringify(results,null,2));
+            fs.writeFileSync('diagnostic-output/offset-audit-v3.json',JSON.stringify(results,null,2));
             console.log(JSON.stringify(results.map(r=>({url:r.url,ok:r.ok,chordCount:r.chordCount,comparison:r.comparison})),null,2));
           })().catch(error=>{console.error(error);process.exit(1)});
           NODE
@@ -106,7 +129,7 @@ jobs:
       - name: Guardar auditoría
         uses: actions/upload-artifact@v4
         with:
-          name: himnoteca-offset-audit-v2
+          name: himnoteca-offset-audit-v3
           path: diagnostic-output/offset-audit-v2.json
           if-no-files-found: error
           retention-days: 7
