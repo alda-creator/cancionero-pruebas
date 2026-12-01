@@ -40,7 +40,7 @@ jobs:
                 ok: body.ok === true,
                 error: body.error || null,
                 htmlBytes: typeof body.html === "string" ? Buffer.byteLength(body.html) : 0,
-                hasHtmlDocument: typeof body.html === "string" && /<html[\\s>]/i.test(body.html) && /<\\/html\\s*>/i.test(body.html),
+                hasHtmlDocument: typeof body.html === "string" && /<html[\s>]/i.test(body.html) && /<\/html\s*>/i.test(body.html),
                 finalUrl: body.finalUrl || null
               }));
             } catch (error) {
