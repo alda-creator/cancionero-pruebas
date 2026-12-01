@@ -480,3 +480,51 @@ test('usa el título legible del slug si Himnoteca solo muestra un encabezado ge
   assert.equal(result.ok, true);
   assert.equal(result.song.title, 'Corazones siempre alegres');
 });
+
+
+test('conserva posiciones distintas de acordes en wrappers vacíos consecutivos al final de una línea con letra', () => {
+  const textNode = value => ({ nodeType: 3, nodeValue: value });
+  function node(tagName, className, children, attrs) {
+    const item = {
+      nodeType: 1, tagName: tagName.toUpperCase(), className: className || '',
+      childNodes: children || [], style: {}, _attrs: attrs || {},
+      getAttribute(name) { return Object.prototype.hasOwnProperty.call(this._attrs, name) ? this._attrs[name] : null; },
+      hasAttribute(name) { return Object.prototype.hasOwnProperty.call(this._attrs, name); },
+      querySelector() { return null; },
+      matches(selector) { return selector.includes('h2') && this.tagName === 'H2'; }
+    };
+    Object.defineProperty(item, 'textContent', {
+      get() { return this.childNodes.map(child => child.nodeType === 3 ? child.nodeValue : child.textContent).join(''); }
+    });
+    return item;
+  }
+  const heading = node('h2', '', [textNode('Verso 1')]);
+  const word = value => node('span', 'letraHimno__palabra', [node('span', 'letraHimno__tx', [textNode(value)])]);
+  const chordOnlyWord = symbol => node('span', 'letraHimno__palabra', [
+    node('button', 'letraHimno__acorde', [textNode(symbol)], { 'data-i': '0' })
+  ]);
+  const line = node('div', 'letraHimno__linea', [
+    word('Luz'),
+    word('fiel'),
+    chordOnlyWord('A'),
+    chordOnlyWord('E')
+  ]);
+  const doc = {
+    body: { innerText: 'Tono E' },
+    querySelector(selector) { return selector === 'h1' ? { textContent: 'Canto' } : null; },
+    querySelectorAll(selector) {
+      if (selector === 'a[href*="/himnarios/"]') return [];
+      if (selector === '.letraHimno__linea') return [line];
+      if (selector === 'h2,h3,h4,[class*="section-title" i],.letraHimno__linea') return [heading, line];
+      if (selector === 'h2,h3,h4,[class*="section-title" i]') return [heading];
+      return [];
+    }
+  };
+  const result = Importer.extractPageData(
+    doc, 'https://www.himnoteca.com/himnarios/prueba/alabanza/11-acordes-finales', Model
+  );
+  assert.equal(result.ok, true, result.error);
+  const row = result.song.structuredContent.blocks[0].rows[0];
+  assert.equal(row.lyric, 'Luz fiel');
+  assert.deepEqual(row.chords.map(chord => chord.position.offset), [9, 10]);
+});
