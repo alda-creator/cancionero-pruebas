@@ -128,7 +128,7 @@ jobs:
                 await page.addScriptTag({path:'js/himnoteca-importer.js'});
                 const data = await page.evaluate((sourceUrl) => {
                   const rect = el => { const r=el.getBoundingClientRect(); return {x:+r.x.toFixed(3),y:+r.y.toFixed(3),width:+r.width.toFixed(3),height:+r.height.toFixed(3)}; };
-                  const style = el => { const s=getComputedStyle(el); return {position:s.position,left:s.left,top:s.top,transform:s.transform,font:s.font,fontSize:s.fontSize,letterSpacing:s.letterSpacing,width:s.width}; };
+                  const style = el => { const s=getComputedStyle(el); return {position:s.position,left:s.left,top:s.top,transform:s.transform,font:s.font,fontFamily:s.fontFamily,fontSize:s.fontSize,letterSpacing:s.letterSpacing,width:s.width}; };
                   const imported = window.HimnotecaImporter.extractPageData(document,sourceUrl,window.ChordModel);
                   const parsedRows = imported.ok ? imported.song.structuredContent.blocks.flatMap(block=>block.rows.map((row,rowIndex)=>({section:block.label,rowIndex,lyricLength:Array.from(row.lyric).length,chords:row.chords.map(c=>({symbol:c.root+c.quality+(c.bass?'/'+c.bass:''),offset:c.position.offset}))}))) : {error:imported.error};
                   const chords = [...document.querySelectorAll('.letraHimno__acorde')].map((el,i) => {
@@ -138,6 +138,13 @@ jobs:
                     const lineRect=line?.getBoundingClientRect();
                     const wordIndex=word&&line?[...line.querySelectorAll('.letraHimno__palabra')].indexOf(word):null;
                     const wordTextFragments=word?[...word.querySelectorAll('.letraHimno__tx')].map(t=>Array.from(t.textContent||'').length):[];
+                    const sourceText=word?.querySelector('.letraHimno__tx')||word;
+                    const sourceStyle=sourceText?getComputedStyle(sourceText):null;
+                    const canvas=document.createElement('canvas'); const ctx=canvas.getContext('2d');
+                    if(sourceStyle&&ctx) ctx.font=sourceStyle.font;
+                    const sourceZeroWidth=ctx?+ctx.measureText('0').width.toFixed(3):null;
+                    if(ctx) ctx.font='14px "Courier New", Courier, monospace';
+                    const editorZeroWidth=ctx?+ctx.measureText('0').width.toFixed(3):null;
                     const wordChildren=word?[...word.childNodes].map(n=>n.nodeType===3?{type:'text',length:Array.from(n.nodeValue||'').length}:({type:n.matches?.('.letraHimno__acorde')?'chord':n.matches?.('.letraHimno__tx')?'text-fragment':'element',className:n.className||'',dataI:n.getAttribute?.('data-i')||null,textLength:Array.from(n.matches?.('.letraHimno__tx')?(n.textContent||''):'').length})):[];
                     const chordRect=el.getBoundingClientRect();
                     const wordRect=word?.getBoundingClientRect();
@@ -159,6 +166,10 @@ jobs:
                       wordTextFragments,
                       wordChildren,
                       wordTextLength:wordTextFragments.reduce((a,b)=>a+b,0),
+                      sourceFont:sourceStyle?{family:sourceStyle.fontFamily,size:sourceStyle.fontSize}:null,
+                      sourceZeroWidth,editorZeroWidth,
+                      editorExpectedXForDataI:editorZeroWidth!==null?+(Number(el.getAttribute('data-i')||0)*editorZeroWidth).toFixed(3):null,
+                      sourceVsEditorXDelta:editorZeroWidth!==null?+(chordRect.x-(wordRect?.x||0)-Number(el.getAttribute('data-i')||0)*editorZeroWidth).toFixed(3):null,
                       wordStyle:word?.getAttribute('style')||null,
                       wordRect:word?rect(word):null,
                       wordComputed:word?style(word):null,
