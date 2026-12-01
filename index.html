@@ -2066,7 +2066,7 @@
     try {
       const result = await window.HimnotecaImporter.fetchAndParse(url, { model: window.ChordModel });
       if (!result.ok) {
-        status.textContent = 'No se pudo analizar la página.\\n' + (result.error || 'Error desconocido.');
+        status.textContent = 'No se pudo analizar la página.\n' + (result.error || 'Error desconocido.');
         return;
       }
       const song = result.song;
@@ -2082,9 +2082,9 @@
         'Renglones: ' + result.stats.rows,
         'Acordes recuperados: ' + result.stats.chords,
         'Colaborador en Himnoteca: ' + (source.contributor || 'No identificado'),
-        warnings.length ? '\\nADVERTENCIAS:\\n• ' + warnings.join('\\n• ') : '\\nSin advertencias del analizador.',
-        '\\nLa canción todavía no se ha guardado ni sincronizado.'
-      ].join('\\n');
+        warnings.length ? '\nADVERTENCIAS:\n• ' + warnings.join('\n• ') : '\nSin advertencias del analizador.',
+        '\nLa canción todavía no se ha guardado ni sincronizado.'
+      ].join('\n');
       status.textContent = report;
       const transferButton = document.createElement('button');
       transferButton.type = 'button';
