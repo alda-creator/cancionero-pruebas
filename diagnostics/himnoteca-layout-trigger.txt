@@ -1,1 +1,1 @@
-Live importer comparison run 2.
+Measure Himnoteca versus editor font metrics.
