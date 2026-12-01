@@ -332,7 +332,7 @@ test('usa un respaldo de letra sin acordes cuando el formato heredado no puede s
       lyric: 'Estamos juntos',
       chords: [
         { symbol: 'E', offset: 0 },
-        { symbol: 'B7', offset: 1 }
+        { symbol: 'B7', offset: 0 }
       ]
     }] }]
   }, Model);
