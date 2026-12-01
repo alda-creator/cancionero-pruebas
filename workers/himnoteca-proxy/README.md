@@ -45,7 +45,7 @@ Set this before `js/himnoteca-importer.js` is loaded. Do not add this URL to pro
 - Browser origins are allowlisted for the laboratory GitHub Pages origin and local Wrangler development.
 - The target must be HTTPS on `himnoteca.com` or `www.himnoteca.com`.
 - Only individual `/himnarios/{collection}/{category}/{number-title}` paths are accepted.
-- Redirects are rejected; the Worker does not follow redirects to another host.
+- Redirects are followed manually for at most three hops, only when every destination remains HTTPS on `himnoteca.com` or `www.himnoteca.com` and matches an individual song route. Redirects to other hosts are blocked before a second request.
 - No cookies, credentials, user-supplied headers, or arbitrary methods are forwarded.
 - Only HTML responses are accepted, with a 2 MiB body ceiling.
 - Responses are not cached.
@@ -55,7 +55,7 @@ CORS is a browser boundary, not authentication: a non-browser caller can forge a
 
 ## Current status
 
-The Worker is source-controlled and tested in CI, but not deployed. The importer deliberately refuses to fall back to direct Safari fetch when no Worker URL is configured. No account credentials or secrets are stored in this repository.
+The Worker is deployed for the laboratory importer at the Cloudflare Workers.dev URL configured in the lab page. Redirect handling changes are source-controlled; wait for the Cloudflare build and CI tests before treating the new behavior as live. The importer deliberately refuses to fall back to direct Safari fetch when no Worker URL is configured. No account credentials or secrets are stored in this repository.
 
 ## Cloudflare Git build trigger
 
