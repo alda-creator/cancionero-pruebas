@@ -70,7 +70,7 @@ test("returns HTML envelope from Himnoteca", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, options) => {
     assert.equal(url, GOOD_URL);
-    assert.equal(options.redirect, "error");
+    assert.equal(options.redirect, "manual");
     return new Response(HTML, { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
   };
   try {
@@ -80,6 +80,44 @@ test("returns HTML envelope from Himnoteca", async () => {
     assert.equal(body.ok, true);
     assert.equal(body.html, HTML);
     assert.equal(response.headers.get("access-control-allow-origin"), ORIGIN);
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("follows only HTTPS redirects that remain on allowed Himnoteca song pages", async () => {
+  const originalFetch = globalThis.fetch;
+  const canonical = "https://himnoteca.com/himnarios/himnario-id7/alabanza/3-corazones-siempre-alegres";
+  const calls = [];
+  try {
+    globalThis.fetch = async (url, options) => {
+      calls.push({ url: String(url), redirect: options.redirect });
+      if (calls.length === 1) {
+        return new Response(null, { status: 301, headers: { location: canonical } });
+      }
+      return new Response(HTML, { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
+    };
+    const response = await worker.fetch(req(), ALLOW_RATE_LIMIT);
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.ok, true);
+    assert.equal(body.sourceUrl, GOOD_URL);
+    assert.equal(body.finalUrl, canonical);
+    assert.equal(calls.length, 2);
+    assert.ok(calls.every(call => call.redirect === "manual"));
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("blocks redirects to external hosts before making a second request", async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  try {
+    globalThis.fetch = async () => {
+      calls++;
+      return new Response(null, { status: 302, headers: { location: "https://evil.example/steal" } });
+    };
+    const response = await worker.fetch(req(), ALLOW_RATE_LIMIT);
+    assert.equal(response.status, 502);
+    assert.match((await response.json()).error, /fuera de las páginas HTTPS permitidas/i);
+    assert.equal(calls, 1);
   } finally { globalThis.fetch = originalFetch; }
 });
 
