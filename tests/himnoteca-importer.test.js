@@ -262,3 +262,75 @@ test('rechaza acordes y posiciones inválidas sin producir estructura parcial', 
 test('rechaza una importación sin secciones en vez de crear una canción vacía', () => {
   assert.equal(Importer.buildStructuredSong({ title: 'Vacía', sections: [] }, Model).ok, false);
 });
+
+test('prefiere el título de metadatos cuando el encabezado visible dice Secciones', () => {
+  const textNode = value => ({ nodeType: 3, nodeValue: value });
+  function element(tagName, text, attrs) {
+    const node = {
+      nodeType: 1, tagName: tagName.toUpperCase(), className: '',
+      childNodes: [textNode(text)], style: {}, _attrs: attrs || {},
+      getAttribute(name) { return Object.prototype.hasOwnProperty.call(this._attrs, name) ? this._attrs[name] : null; },
+      hasAttribute(name) { return Object.prototype.hasOwnProperty.call(this._attrs, name); },
+      querySelector() { return null; },
+      matches(selector) { return selector.includes('h2') && this.tagName === 'H2'; }
+    };
+    Object.defineProperty(node, 'textContent', {
+      get() { return this.childNodes.map(child => child.nodeValue || child.textContent || '').join(''); }
+    });
+    return node;
+  }
+  const heading = element('h2', 'Verso 1');
+  const line = element('p', 'Venimos ante Ti Señor');
+  const h1 = element('h1', 'Secciones');
+  const meta = element('meta', '', { content: 'Venimos ante Ti Señor | Himnoteca' });
+  const doc = {
+    body: { innerText: 'Tono D' },
+    querySelector(selector) {
+      if (selector === 'h1') return h1;
+      if (selector === 'meta[property="og:title"]') return meta;
+      return null;
+    },
+    querySelectorAll(selector) {
+      if (selector === 'a[href*="/himnarios/"]') return [];
+      if (selector === 'h2,h3,h4,[class*="section-title" i]') return [heading];
+      if (selector.startsWith('h2,h3,h4,')) return [heading, line];
+      if (selector === 'p,li,[data-line],[class*="line" i],[class*="row" i],[class*="lyric" i]') return [line];
+      return [];
+    }
+  };
+  const result = Importer.extractPageData(
+    doc,
+    'https://www.himnoteca.com/himnarios/1745249736-dulces-alabanzas-2025/alabanza/13-venimos-ante-ti-senor',
+    Model
+  );
+  assert.equal(result.ok, true);
+  assert.equal(result.song.title, 'Venimos ante Ti Señor');
+});
+
+test('usa el título legible del slug si Himnoteca solo muestra un encabezado genérico', () => {
+  const heading = { textContent: 'Secciones' };
+  const line = {
+    nodeType: 1, tagName: 'P', className: '', childNodes: [{ nodeType: 3, nodeValue: 'Corazones siempre alegres' }],
+    style: {}, getAttribute() { return null; }, hasAttribute() { return false; },
+    querySelector() { return null; }, matches() { return false; }
+  };
+  Object.defineProperty(line, 'textContent', { get() { return 'Corazones siempre alegres'; } });
+  const doc = {
+    body: { innerText: 'Tono C' },
+    querySelector(selector) { return selector === 'h1' ? heading : null; },
+    querySelectorAll(selector) {
+      if (selector === 'a[href*="/himnarios/"]') return [];
+      if (selector === 'h2,h3,h4,[class*="section-title" i]') return [{ textContent: 'Verso 1', matches: () => true }];
+      if (selector.startsWith('h2,h3,h4,')) return [{ textContent: 'Verso 1', matches: () => true }, line];
+      if (selector === 'p,li,[data-line],[class*="line" i],[class*="row" i],[class*="lyric" i]') return [line];
+      return [];
+    }
+  };
+  const result = Importer.extractPageData(
+    doc,
+    'https://www.himnoteca.com/himnarios/himnario-id7/alabanza/3-corazones-siempre-alegres',
+    Model
+  );
+  assert.equal(result.ok, true);
+  assert.equal(result.song.title, 'Corazones Siempre Alegres');
+});
