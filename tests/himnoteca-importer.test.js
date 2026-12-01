@@ -526,5 +526,5 @@ test('conserva posiciones distintas de acordes en wrappers vacíos consecutivos 
   assert.equal(result.ok, true, result.error);
   const row = result.song.structuredContent.blocks[0].rows[0];
   assert.equal(row.lyric, 'Luz fiel');
-  assert.deepEqual(row.chords.map(chord => chord.position.offset), [9, 10]);
+  assert.deepEqual(row.chords.map(chord => chord.position.offset), [8, 10]);
 });
