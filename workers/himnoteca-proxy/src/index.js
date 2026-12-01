@@ -21,6 +21,38 @@ function json(data, status, origin) {
   return new Response(JSON.stringify(data), { status, headers });
 }
 
+async function fetchHimnotecaWithSafeRedirects(initialUrl, signal) {
+  let currentUrl = initialUrl;
+  const maxRedirects = 3;
+  for (let redirects = 0; redirects <= maxRedirects; redirects++) {
+    const response = await fetch(currentUrl, {
+      method: "GET",
+      redirect: "manual",
+      signal,
+      headers: { "Accept": "text/html" }
+    });
+    if (![301, 302, 303, 307, 308].includes(response.status)) {
+      return { response, finalUrl: currentUrl };
+    }
+    const location = response.headers.get("location");
+    if (!location) {
+      return { error: "Himnoteca intentó redirigir la página sin indicar un destino." };
+    }
+    let nextUrl;
+    try { nextUrl = new URL(location, currentUrl); }
+    catch (_) { return { error: "Himnoteca devolvió una dirección de redirección no válida." }; }
+    const validated = validateTarget(nextUrl.href);
+    if (!validated.ok) {
+      return { error: "Se bloqueó una redirección fuera de las páginas HTTPS permitidas de Himnoteca." };
+    }
+    if (redirects === maxRedirects) {
+      return { error: "Himnoteca realizó demasiadas redirecciones." };
+    }
+    currentUrl = validated.url;
+  }
+  return { error: "No fue posible resolver la dirección de Himnoteca." };
+}
+
 async function readHtmlWithinLimit(response) {
   if (!response.body) return "";
   const reader = response.body.getReader();
@@ -106,13 +138,12 @@ export default {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
     try {
-      const upstream = await fetch(target.url, {
-        method: "GET",
-        redirect: "error",
-        signal: controller.signal,
-        headers: { "Accept": "text/html" }
-      });
-      if (!upstream.ok) return json({ ok: false, error: "Himnoteca respondió HTTP " + upstream.status + "." }, 502, origin);
+      const fetched = await fetchHimnotecaWithSafeRedirects(target.url, controller.signal);
+      if (fetched.error) return json({ ok: false, error: fetched.error }, 502, origin);
+      const upstream = fetched.response;
+      if (!upstream.ok) {
+        return json({ ok: false, error: "Himnoteca respondió HTTP " + upstream.status + " al consultar la página." }, 502, origin);
+      }
 
       const contentType = upstream.headers.get("content-type") || "";
       if (!/text\/html/i.test(contentType)) {
@@ -131,7 +162,7 @@ export default {
         return json({ ok: false, error: "La respuesta de Himnoteca no parece ser una página HTML completa." }, 502, origin);
       }
 
-      return new Response(JSON.stringify({ ok: true, html, sourceUrl: target.url }), {
+      return new Response(JSON.stringify({ ok: true, html, sourceUrl: target.url, finalUrl: fetched.finalUrl }), {
         status: 200,
         headers: {
           "content-type": "application/json; charset=utf-8",
@@ -145,7 +176,7 @@ export default {
       const timedOut = error && error.name === "AbortError";
       return json({
         ok: false,
-        error: timedOut ? "Himnoteca tardó demasiado en responder." : "No fue posible consultar Himnoteca o la página redirigió a otro destino."
+        error: timedOut ? "Himnoteca tardó más de 10 segundos en responder." : "Falló la conexión con Himnoteca antes de recibir una respuesta. Revisa la disponibilidad del sitio e inténtalo nuevamente."
       }, 502, origin);
     } finally {
       clearTimeout(timeout);
