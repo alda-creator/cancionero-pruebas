@@ -269,8 +269,8 @@
       return node ? String(node.getAttribute('content') || node.textContent || '').trim() : '';
     };
     const cleanPageTitle = value => String(value || '')
-      .replace(/\\s*[|–—·]\\s*(?:himnoteca.*)$/i, '')
-      .replace(/\\s*[-–—]\\s*Himnoteca\\s*$/i, '').trim();
+      .replace(/\s*[|–—·]\s*(?:himnoteca.*)$/i, '')
+      .replace(/\s*[-–—]\s*Himnoteca\s*$/i, '').trim();
     const metadataTitle = cleanPageTitle(
       readMeta('meta[property="og:title"]') ||
       readMeta('meta[name="twitter:title"]') ||
@@ -278,7 +278,7 @@
     );
     const unusableHeading = /^(secciones|letra|acordes|himnoteca|inicio)$/i.test(headingTitle);
     const slugTitle = urlInfo.itemSlug.replace(/[-_]+/g, ' ')
-      .replace(/\\b\\w/g, character => character.toLocaleUpperCase('es'));
+      .replace(/\b\w/g, character => character.toLocaleUpperCase('es'));
     const title = (metadataTitle && !/^(secciones|letra|acordes)$/i.test(metadataTitle)
       ? metadataTitle
       : (!unusableHeading && headingTitle ? headingTitle : slugTitle));
