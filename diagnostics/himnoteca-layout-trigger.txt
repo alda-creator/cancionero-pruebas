@@ -1,1 +1,1 @@
-Trigger word-local index verification.
+Verify child order around chords.
