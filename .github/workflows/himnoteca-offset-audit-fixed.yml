@@ -1,0 +1,102 @@
+name: Auditoría de offsets Himnoteca
+
+on:
+  push:
+    branches:
+      - diagnostic/himnoteca-offset-audit-fixed
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código del laboratorio
+        uses: actions/checkout@v4
+      - name: Instalar Chromium
+        run: |
+          npm install --prefix /tmp/himnoteca-playwright playwright
+          /tmp/himnoteca-playwright/node_modules/.bin/playwright install --with-deps chromium
+      - name: Comparar offset DOM actual con data-i local por palabra
+        shell: bash
+        run: |
+          cat > /tmp/offset-audit.js <<'NODE'
+          const { chromium } = require('/tmp/himnoteca-playwright/node_modules/playwright');
+          const fs = require('node:fs');
+          (async () => {
+            const urls = [
+              'https://www.himnoteca.com/himnarios/1745249736-dulces-alabanzas-2025/alabanza/13-venimos-ante-ti-senor',
+              'https://www.himnoteca.com/himnarios/1745249736-dulces-alabanzas-2025/alabanza/14-estamos-juntos-otra-vez',
+              'https://www.himnoteca.com/himnarios/himnario-id7/alabanza/3-corazones-siempre-alegres'
+            ];
+            const browser = await chromium.launch({headless:true});
+            const results = [];
+            for (const url of urls) {
+              const page = await browser.newPage({viewport:{width:1280,height:900},deviceScaleFactor:1});
+              try {
+                await page.goto(url,{waitUntil:'networkidle',timeout:60000});
+                await page.waitForSelector('.letraHimno__acorde',{timeout:30000});
+                await page.addScriptTag({path:'js/chord-model.js'});
+                await page.addScriptTag({path:'js/himnoteca-importer.js'});
+                const result = await page.evaluate(sourceUrl => {
+                  const imported = window.HimnotecaImporter.extractPageData(document,sourceUrl,window.ChordModel);
+                  if (!imported.ok) return {ok:false,error:imported.error};
+                  const rows = [...document.querySelectorAll('.letraHimno__linea')];
+                  const importedRows = imported.song.structuredContent.blocks.flatMap(block => block.rows);
+                  const records = [], lineLayouts = [];
+                  rows.forEach((line,rowIndex) => {
+                    const words = [...line.querySelectorAll('.letraHimno__palabra')];
+                    const chords = [...line.querySelectorAll('.letraHimno__acorde')];
+                    lineLayouts.push({
+                      rowIndex,
+                      lyricTextLength:Array.from([...line.querySelectorAll('.letraHimno__palabra .letraHimno__tx')].map(n=>n.textContent||'').join('')).length,
+                      words:words.map((word,index)=>({
+                        index,
+                        textFragments:[...word.querySelectorAll('.letraHimno__tx')].map(tx=>Array.from(tx.textContent||'').length),
+                        directChildren:[...word.childNodes].map(node=>({
+                          type:node.nodeType===3?'text':'element',
+                          tag:node.nodeType===1?node.tagName:null,
+                          className:node.nodeType===1?(typeof node.className==='string'?node.className:''):'',
+                          textLength:node.nodeType===3?Array.from(node.nodeValue||'').length:node.nodeType===1?Array.from(node.textContent||'').length:0,
+                          dataI:node.nodeType===1?node.getAttribute('data-i'):null,
+                          isChord:node.nodeType===1&&node.matches('.letraHimno__acorde')
+                        }))
+                      })),
+                      importedRow:importedRows[rowIndex]?{
+                        lyricLength:Array.from(importedRows[rowIndex].lyric||'').length,
+                        chords:importedRows[rowIndex].chords.map(ch=>({symbol:ch.symbol,offset:ch.position.offset}))
+                      }:null
+                    });
+                    chords.forEach((chord,chordIndex) => {
+                      const word=chord.closest('.letraHimno__palabra'), wordIndex=words.indexOf(word);
+                      const precedingWordLength=words.slice(0,Math.max(0,wordIndex)).reduce((sum,node)=>sum+[...node.querySelectorAll('.letraHimno__tx')].reduce((n,tx)=>n+Array.from(tx.textContent||'').length,0),0);
+                      const dataI=Number(chord.getAttribute('data-i')), hasDataI=chord.hasAttribute('data-i')&&Number.isInteger(dataI)&&dataI>=0;
+                      const wordLocalLength=word?[...word.querySelectorAll('.letraHimno__tx')].reduce((n,tx)=>n+Array.from(tx.textContent||'').length,0):0;
+                      const dataIOffset=hasDataI&&wordIndex>=0?precedingWordLength+wordIndex+dataI:null;
+                      const importedChord=importedRows[rowIndex]?.chords?.[chordIndex], importedOffset=importedChord?.position?.offset??null;
+                      records.push({rowIndex,chordIndex,wordIndex,symbol:(chord.textContent||'').trim(),dataI:hasDataI?dataI:null,wordLocalLength,precedingWordLength,insertedWordSpaces:Math.max(0,wordIndex),dataIOffset,importedOffset,importedMinusDataI:importedOffset!==null&&dataIOffset!==null?importedOffset-dataIOffset:null,sourceXInLine:+(chord.getBoundingClientRect().x-line.getBoundingClientRect().x).toFixed(3),sourceXInWord:word?+(chord.getBoundingClientRect().x-word.getBoundingClientRect().x).toFixed(3):null});
+                    });
+                  });
+                  const comparable=records.filter(r=>r.importedOffset!==null&&r.dataIOffset!==null);
+                  return {ok:true,title:document.title,sourceLineCount:rows.length,importedRowCount:importedRows.length,chordCount:records.length,lineLayouts:lineLayouts.filter(line=>records.some(record=>record.rowIndex===line.rowIndex)),comparison:{comparable:comparable.length,exact:comparable.filter(r=>r.importedMinusDataI===0).length,importerOffsetGreater:comparable.filter(r=>r.importedMinusDataI>0).length,importerOffsetSmaller:comparable.filter(r=>r.importedMinusDataI<0).length,unavailable:records.length-comparable.length},records};
+                },url);
+                results.push({url,...result});
+              } catch(error) { results.push({url,ok:false,error:String(error)}); }
+              await page.close();
+            }
+            await browser.close();
+            fs.mkdirSync('diagnostic-output',{recursive:true});
+            fs.writeFileSync('diagnostic-output/offset-audit-v3.json',JSON.stringify(results,null,2));
+            console.log(JSON.stringify(results.map(r=>({url:r.url,ok:r.ok,chordCount:r.chordCount,comparison:r.comparison})),null,2));
+          })().catch(error=>{console.error(error);process.exit(1)});
+          NODE
+          node /tmp/offset-audit.js
+      - name: Guardar auditoría
+        uses: actions/upload-artifact@v4
+        with:
+          name: himnoteca-offset-audit-v3
+          path: diagnostic-output/offset-audit-v3.json
+          if-no-files-found: error
+          retention-days: 7
