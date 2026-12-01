@@ -229,7 +229,7 @@
         const symbol = String(chordSymbolFromElement(node)).trim();
         const dataOffset = node.getAttribute('data-offset') || node.getAttribute('data-position');
         const left = (node.style && node.style.left) || node.getAttribute('style') || '';
-        const leftMatch = String(left).match(/left\\s*:\\s*(-?\\d+(?:\\.\\d+)?)ch/i);
+        const leftMatch = String(left).match(/left\s*:\s*(-?\d+(?:\.\d+)?)ch/i);
         const hasDataOffset = dataOffset !== null && dataOffset !== '' && Number.isFinite(Number(dataOffset));
         const hasLeftOffset = !!leftMatch;
         const rawOffset = hasDataOffset
@@ -244,14 +244,14 @@
         return;
       }
       if (node.tagName === 'BR') {
-        lyric += '\\n';
+        lyric += '\n';
         return;
       }
 
       const className = typeof node.className === 'string' ? node.className : '';
-      const word = /(?:^|\\s)letraHimno__palabra(?:\\s|$)/.test(className) ? node : activeWord;
+      const word = /(?:^|\s)letraHimno__palabra(?:\s|$)/.test(className) ? node : activeWord;
       if (word && word !== lastWord) {
-        if (lastWord && lyric && !/\\s$/.test(lyric)) {
+        if (lastWord && lyric && !/\s$/.test(lyric)) {
           // Himnoteca separa visualmente algunas palabras mediante wrappers/CSS,
           // sin incluir un espacio en el nodo de texto. Recuperamos ese límite.
           wordBoundaries.push(Array.from(lyric).length);
@@ -263,13 +263,13 @@
     }
 
     visit(element, null);
-    const rawChars = Array.from(lyric.replace(/\\u00a0/g, ' '));
+    const rawChars = Array.from(lyric.replace(/\u00a0/g, ' '));
     const boundaries = Array.from(new Set(wordBoundaries)).sort((a, b) => a - b);
     const cleanChars = [];
     let boundaryIndex = 0;
     for (let i = 0; i <= rawChars.length; i++) {
       while (boundaryIndex < boundaries.length && boundaries[boundaryIndex] === i) {
-        if (cleanChars.length && !/\\s/.test(cleanChars[cleanChars.length - 1])) cleanChars.push(' ');
+        if (cleanChars.length && !/\s/.test(cleanChars[cleanChars.length - 1])) cleanChars.push(' ');
         boundaryIndex++;
       }
       if (i < rawChars.length) cleanChars.push(rawChars[i]);
@@ -306,7 +306,7 @@
       if (index > 0 || block.label !== 'ESTROFA 1') output.push('[' + block.label + ']');
       (block.rows || []).forEach(row => output.push(String(row.lyric || '')));
     });
-    return output.join('\\n').trim();
+    return output.join('\n').trim();
   }
 
   function extractPageData(documentNode, sourceUrl, model) {
