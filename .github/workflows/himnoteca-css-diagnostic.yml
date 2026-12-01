@@ -72,6 +72,31 @@ jobs:
               } catch (e) { jsMatches.push({ url, error: String(e) }); }
             }
             await fs.writeFile('diagnostic-output/js-matches.json', JSON.stringify(jsMatches, null, 2));
+            const musicalTags = [...html.matchAll(/<[^>]+>/g)].map(m => m[0]).filter(tag =>
+              /letraHimno__(?:linea|grupo|palabra|acorde)/i.test(tag)
+            );
+            const chordTags = musicalTags.filter(tag => /letraHimno__acorde/i.test(tag)).map(tag => ({
+              tagName: (tag.match(/^<\s*([a-z0-9-]+)/i) || [,''])[1],
+              className: (tag.match(/\bclass=["']([^"']+)["']/i) || [,''])[1],
+              style: (tag.match(/\bstyle=["']([^"']*)["']/i) || [,''])[1],
+              dataAttributes: [...tag.matchAll(/\b(data-[a-z0-9_-]+)=["']([^"']*)["']/gi)].map(m => [m[1],m[2]]),
+              ariaLabel: (tag.match(/\baria-label=["']([^"']*)["']/i) || [,''])[1],
+              title: (tag.match(/\btitle=["']([^"']*)["']/i) || [,''])[1]
+            }));
+            const htmlVariableHits = [];
+            for (const token of ['--zi','--zd','left:','left=']) {
+              let at = -1;
+              while ((at = html.indexOf(token, at + 1)) >= 0) {
+                htmlVariableHits.push({ token, index: at, context: html.slice(Math.max(0, at - 180), Math.min(html.length, at + 280)).replace(/>[^<]+</g, '><') });
+                if (htmlVariableHits.length >= 100) break;
+              }
+            }
+            await fs.writeFile('diagnostic-output/chord-dom-metadata.json', JSON.stringify({
+              matchingMusicalTagCount: musicalTags.length,
+              chordElementCount: chordTags.length,
+              chordTags,
+              htmlVariableHits
+            }, null, 2));
             console.log(JSON.stringify(report, null, 2));
             console.log('CSS and JS assets inspected:', cssFiles.length, jsMatches.length);
           })().catch(error => { console.error(error); process.exitCode = 1; });
