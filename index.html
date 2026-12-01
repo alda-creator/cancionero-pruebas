@@ -683,7 +683,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.3.36 · Diagnóstico de conexión Himnoteca · (PRUEBAS)</div>
+        <div class="app-version">v1.3.37 · Conexión segura Himnoteca · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -919,6 +919,7 @@
 <script src="./js/key-detector.js"></script>
 <script src="./js/song-adapter.js"></script>
 <script src="./js/song-document.js"></script>
+<script>globalThis.HIMNOTECA_PROXY_URL = 'https://cancionero-himnoteca-proxy-lab.aldair-mireles.workers.dev/himnoteca';</script>
 <script src="./js/himnoteca-importer.js"></script>
 
 <script>  
