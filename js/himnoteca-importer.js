@@ -317,13 +317,13 @@
     const adjustedChords = chords.map(chord => {
       const insertedBefore = boundaries.filter(position => position <= chord.rawOffset).length;
       let offset = chord.rawOffset + insertedBefore;
-      // Himnoteca puede colocar acordes al final dentro de wrappers vacíos
-      // consecutivos. Cada wrapper ocupa un espacio visual propio aunque no
-      // aporte letra; el recorrido de texto por sí solo les asigna el mismo
-      // offset. Recuperamos ese espacio únicamente en la cola instrumental
-      // posterior a la última palabra, sin alterar offsets intercalados.
+      // Himnoteca puede colocar varios acordes finales en wrappers vacíos
+      // consecutivos. El primero conserva el final de la letra; cada wrapper
+      // vacío posterior añade dos columnas visuales (aprox. un espacio entre
+      // botones en la fuente). Así no desplazamos canciones que solo tienen
+      // un acorde final y evitamos empalmar el segundo y siguientes.
       if (chord.wordIndex > lastLyricWordIndex && !chord.wordHasLyricText && lastLyricWordIndex >= 0) {
-        offset += chord.wordIndex - lastLyricWordIndex + chord.dataI;
+        offset += Math.max(0, chord.wordIndex - lastLyricWordIndex - 1) * 2 + chord.dataI;
       }
       return {
         symbol: chord.symbol,
