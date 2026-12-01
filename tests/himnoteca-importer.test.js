@@ -365,7 +365,7 @@ test('ignora wrappers que solo contienen acordes al reconstruir espacios entre p
   const result = Importer.extractPageData(
     doc, 'https://www.himnoteca.com/himnarios/prueba/alabanza/10-acordes-sin-letra', Model
   );
-  assert.equal(result.ok, true);
+  assert.equal(result.ok, true, result.error);
   const row = result.song.structuredContent.blocks[0].rows[0];
   assert.equal(row.lyric, 'Luz fiel');
   assert.deepEqual(row.chords.map(chord => chord.position.offset), [4, 8]);
