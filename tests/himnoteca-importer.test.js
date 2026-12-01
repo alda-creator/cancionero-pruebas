@@ -332,5 +332,5 @@ test('usa el título legible del slug si Himnoteca solo muestra un encabezado ge
     Model
   );
   assert.equal(result.ok, true);
-  assert.equal(result.song.title, 'Corazones Siempre Alegres');
+  assert.equal(result.song.title, 'Corazones siempre alegres');
 });
