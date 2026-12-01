@@ -101,6 +101,71 @@ jobs:
             console.log('CSS and JS assets inspected:', cssFiles.length, jsMatches.length);
           })().catch(error => { console.error(error); process.exitCode = 1; });
           NODE
+
+      - name: Medir posiciones reales con Chromium
+        shell: bash
+        run: |
+          npm install --prefix /tmp/himnoteca-playwright playwright
+          /tmp/himnoteca-playwright/node_modules/.bin/playwright install --with-deps chromium
+          cat > /tmp/himnoteca-layout.js <<'NODE'
+          const { chromium } = require('/tmp/himnoteca-playwright/node_modules/playwright');
+          (async () => {
+            const urls = [
+              'https://www.himnoteca.com/himnarios/1745249736-dulces-alabanzas-2025/alabanza/13-venimos-ante-ti-senor',
+              'https://www.himnoteca.com/himnarios/1745249736-dulces-alabanzas-2025/alabanza/14-estamos-juntos-otra-vez',
+              'https://www.himnoteca.com/himnarios/himnario-id7/alabanza/3-corazones-siempre-alegres'
+            ];
+            const browser = await chromium.launch({headless:true});
+            const results = [];
+            for (const url of urls) {
+              const page = await browser.newPage({viewport:{width:1280,height:900}, deviceScaleFactor:1});
+              try {
+                await page.goto(url,{waitUntil:'networkidle',timeout:60000});
+                await page.waitForSelector('.letraHimno__acorde',{timeout:30000});
+                const data = await page.evaluate(() => {
+                  const rect = el => { const r=el.getBoundingClientRect(); return {x:+r.x.toFixed(3),y:+r.y.toFixed(3),width:+r.width.toFixed(3),height:+r.height.toFixed(3)}; };
+                  const style = el => { const s=getComputedStyle(el); return {position:s.position,left:s.left,top:s.top,transform:s.transform,font:s.font,fontSize:s.fontSize,letterSpacing:s.letterSpacing,width:s.width}; };
+                  const chords = [...document.querySelectorAll('.letraHimno__acorde')].map((el,i) => {
+                    const word=el.closest('.letraHimno__palabra');
+                    const group=el.closest('.letraHimno__grupo');
+                    const line=el.closest('.letraHimno__linea');
+                    const lineRect=line?.getBoundingClientRect();
+                    const chordRect=el.getBoundingClientRect();
+                    const wordRect=word?.getBoundingClientRect();
+                    const groupRect=group?.getBoundingClientRect();
+                    return {
+                      order:i,
+                      chordText:(el.textContent||'').trim(),
+                      pseudoBefore:getComputedStyle(el,'::before').content,
+                      pseudoAfter:getComputedStyle(el,'::after').content,
+                      styleAttribute:el.getAttribute('style'),
+                      dataI:el.getAttribute('data-i'),
+                      chordRect:rect(el),
+                      chordXInLine:lineRect?+(chordRect.x-lineRect.x).toFixed(3):null,
+                      chordXInWord:wordRect?+(chordRect.x-wordRect.x).toFixed(3):null,
+                      chordXInGroup:groupRect?+(chordRect.x-groupRect.x).toFixed(3):null,
+                      chordComputed:style(el),
+                      wordClass:word?.className||null,
+                      wordStyle:word?.getAttribute('style')||null,
+                      wordRect:word?rect(word):null,
+                      wordComputed:word?style(word):null,
+                      groupRect:group?rect(group):null,
+                      lineRect:line?rect(line):null,
+                      lineFont:line?getComputedStyle(line).font:null
+                    };
+                  });
+                  return {title:document.title,chordCount:chords.length,lineCount:document.querySelectorAll('.letraHimno__linea').length,chords};
+                });
+                results.push({url,ok:true,...data});
+              } catch(e) { results.push({url,ok:false,error:String(e)}); }
+              await page.close();
+            }
+            await browser.close();
+            require('fs').writeFileSync('diagnostic-output/layout-measurements.json',JSON.stringify(results,null,2));
+            console.log('Chromium layout diagnostic:',results.map(r=>({url:r.url,ok:r.ok,chordCount:r.chordCount,lineCount:r.lineCount})));
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+          node /tmp/himnoteca-layout.js
       - name: Guardar informe técnico
         uses: actions/upload-artifact@v4
         with:
