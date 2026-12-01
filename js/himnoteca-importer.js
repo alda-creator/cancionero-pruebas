@@ -6,7 +6,9 @@
   'use strict';
 
   const ALLOWED_HOSTS = new Set(['himnoteca.com', 'www.himnoteca.com']);
-  const LINE_SELECTOR = 'p,li,[data-line],[class*="line" i],[class*="row" i],[class*="lyric" i]';
+  // Himnoteca publica las líneas musicales con esta clase. No usar p/li globales:
+  // esos selectores también capturan navegación, menús y metadatos de la página.
+  const LINE_SELECTOR = '.letraHimno__linea';
   const HEADING_SELECTOR = 'h2,h3,h4,[class*="section-title" i]';
   const TERMINAL_HEADINGS = /^(videos?|categor[ií]as|cr[eé]ditos|m[aá]s de|himnoteca|explorar|legal|redes sociales)$/i;
 
@@ -151,7 +153,15 @@
 
     const serialized = typeof chordModel.serializeLegacy === 'function'
       ? chordModel.serializeLegacy(structuredContent)
-      : { ok: false };
+      : { ok: false, warnings: ['El formato heredado no está disponible.'] };
+    // Algunos acordes pueden quedar tan próximos que el formato heredado no
+    // puede representarlos sin superposición. La estructura v2 sigue siendo
+    // válida: usamos un respaldo de letra sin acordes y conservamos los acordes
+    // únicamente en structuredContent, sin alterar sus posiciones.
+    const plainTextBackup = serialized.ok ? serialized.rawText : buildPlainTextBackup(structuredContent);
+    if (!serialized.ok && plainTextBackup) {
+      warnings.push('El respaldo de texto se generó solo con la letra porque el formato heredado no puede representar todos los acordes sin superposición. Los acordes originales se conservaron en la estructura musical.');
+    }
     const key = parseKey(input.originalKey);
     const metadata = input.metadata || {};
     return {
@@ -160,7 +170,7 @@
         title: String(input.title || '').trim(),
         originalKey: key ? key.key : 'C',
         originalMode: key ? key.mode : 'major',
-        rawText: serialized.ok ? serialized.rawText : '',
+        rawText: plainTextBackup,
         structuredContent,
         source: {
           provider: 'himnoteca',
@@ -206,7 +216,10 @@
   function extractRow(element, model) {
     let lyric = '';
     const chords = [];
-    function visit(node) {
+    const wordBoundaries = [];
+    let lastWord = null;
+
+    function visit(node, activeWord) {
       if (node.nodeType === 3) {
         lyric += node.nodeValue || '';
         return;
@@ -219,13 +232,12 @@
         const leftMatch = String(left).match(/left\s*:\s*(-?\d+(?:\.\d+)?)ch/i);
         const hasDataOffset = dataOffset !== null && dataOffset !== '' && Number.isFinite(Number(dataOffset));
         const hasLeftOffset = !!leftMatch;
-        const estimatedPosition = !hasDataOffset && !hasLeftOffset;
-        const offset = hasDataOffset
+        const rawOffset = hasDataOffset
           ? Number(dataOffset)
           : hasLeftOffset ? Math.round(Number(leftMatch[1])) : Array.from(lyric).length;
         chords.push({
           symbol,
-          offset,
+          rawOffset,
           affinity: 'before',
           hasExplicitPosition: hasDataOffset || hasLeftOffset
         });
@@ -235,22 +247,66 @@
         lyric += '\n';
         return;
       }
-      Array.from(node.childNodes || []).forEach(visit);
+
+      const className = typeof node.className === 'string' ? node.className : '';
+      const word = /(?:^|\s)letraHimno__palabra(?:\s|$)/.test(className) ? node : activeWord;
+      if (word && word !== lastWord) {
+        if (lastWord && lyric && !/\s$/.test(lyric)) {
+          // Himnoteca separa visualmente algunas palabras mediante wrappers/CSS,
+          // sin incluir un espacio en el nodo de texto. Recuperamos ese límite.
+          wordBoundaries.push(Array.from(lyric).length);
+        }
+        lastWord = word;
+      }
+      const nextActiveWord = word || activeWord;
+      Array.from(node.childNodes || []).forEach(child => visit(child, nextActiveWord));
     }
-    visit(element);
-    const cleanLyric = lyric.replace(/\u00a0/g, ' ');
+
+    visit(element, null);
+    const rawChars = Array.from(lyric.replace(/\u00a0/g, ' '));
+    const boundaries = Array.from(new Set(wordBoundaries)).sort((a, b) => a - b);
+    const cleanChars = [];
+    let boundaryIndex = 0;
+    for (let i = 0; i <= rawChars.length; i++) {
+      while (boundaryIndex < boundaries.length && boundaries[boundaryIndex] === i) {
+        if (cleanChars.length && !/\s/.test(cleanChars[cleanChars.length - 1])) cleanChars.push(' ');
+        boundaryIndex++;
+      }
+      if (i < rawChars.length) cleanChars.push(rawChars[i]);
+    }
+    const cleanLyric = cleanChars.join('');
+    const adjustedChords = chords.map(chord => {
+      const insertedBefore = boundaries.filter(position => position <= chord.rawOffset).length;
+      return {
+        symbol: chord.symbol,
+        offset: chord.rawOffset + insertedBefore,
+        affinity: chord.affinity,
+        hasExplicitPosition: chord.hasExplicitPosition,
+        estimatedPosition: false
+      };
+    });
     const estimateChordOnlySpacing = !cleanLyric.trim() &&
-      chords.length > 1 &&
-      chords.every(chord => !chord.hasExplicitPosition);
+      adjustedChords.length > 1 &&
+      adjustedChords.every(chord => !chord.hasExplicitPosition);
     return {
       lyric: cleanLyric,
-      chords: chords.map(chord => ({
+      chords: adjustedChords.map(chord => ({
         symbol: chord.symbol,
         offset: chord.offset,
         affinity: chord.affinity,
         estimatedPosition: estimateChordOnlySpacing
       }))
     };
+  }
+
+  function buildPlainTextBackup(structuredContent) {
+    if (!structuredContent || !Array.isArray(structuredContent.blocks)) return '';
+    const output = [];
+    structuredContent.blocks.forEach((block, index) => {
+      if (index > 0 || block.label !== 'ESTROFA 1') output.push('[' + block.label + ']');
+      (block.rows || []).forEach(row => output.push(String(row.lyric || '')));
+    });
+    return output.join('\n').trim();
   }
 
   function extractPageData(documentNode, sourceUrl, model) {
@@ -296,32 +352,46 @@
     const collectionTitle = collectionLink ? collectionLink.textContent.trim() : '';
 
     const sections = [];
-    const headings = Array.from(documentNode.querySelectorAll(HEADING_SELECTOR));
-    const recognizedHeadings = headings.map(node => ({ node, label: sectionLabel(node.textContent) }));
-    const headingNodes = new Set(recognizedHeadings.filter(item => item.label).map(item => item.node));
-    const candidates = Array.from(documentNode.querySelectorAll(LINE_SELECTOR)).filter(node => {
-      if (!node.textContent || !node.textContent.trim()) return false;
-      return !node.querySelector(LINE_SELECTOR);
+    const candidates = Array.from(documentNode.querySelectorAll(LINE_SELECTOR)).filter(node =>
+      node.textContent && node.textContent.trim() && !node.querySelector(LINE_SELECTOR)
+    );
+    if (!candidates.length) {
+      return { ok: false, error: 'No se detectaron las líneas musicales de Himnoteca (.letraHimno__linea). No se analizarán párrafos ni elementos de navegación como si fueran letra.' };
+    }
+
+    // Un mismo nombre de sección puede aparecer en el índice de navegación y
+    // en la letra. Solo aceptamos encabezados a los que siguen líneas musicales
+    // antes del siguiente encabezado reconocido.
+    const ordered = Array.from(documentNode.querySelectorAll(
+      'h2,h3,h4,[class*="section-title" i],' + LINE_SELECTOR
+    ));
+    const candidateSet = new Set(candidates);
+    const headingEntries = ordered
+      .filter(node => node.matches && node.matches(HEADING_SELECTOR))
+      .map(node => ({ node, label: sectionLabel(node.textContent) }))
+      .filter(item => item.label);
+    const headingNodes = new Map();
+    headingEntries.forEach((item, index) => {
+      const position = ordered.indexOf(item.node);
+      const nextHeadingPosition = index + 1 < headingEntries.length
+        ? ordered.indexOf(headingEntries[index + 1].node)
+        : ordered.length;
+      const hasFollowingMusicalRows = ordered
+        .slice(position + 1, nextHeadingPosition)
+        .some(node => candidateSet.has(node));
+      if (hasFollowingMusicalRows) headingNodes.set(item.node, item.label);
     });
 
-    const ordered = Array.from(documentNode.querySelectorAll(
-      'h2,h3,h4,[class*="section-title" i],p,li,[data-line],[class*="line" i],[class*="row" i],[class*="lyric" i]'
-    ));
     let activeSection = null;
     let sawSectionHeading = false;
     for (const node of ordered) {
       if (headingNodes.has(node)) {
-        const match = recognizedHeadings.find(item => item.node === node);
-        activeSection = { label: match.label, rows: [] };
+        activeSection = { label: headingNodes.get(node), rows: [] };
         sections.push(activeSection);
         sawSectionHeading = true;
         continue;
       }
-      if (node.matches && node.matches(HEADING_SELECTOR)) {
-        if (TERMINAL_HEADINGS.test(node.textContent.trim())) activeSection = null;
-        continue;
-      }
-      if (!candidates.includes(node)) continue;
+      if (!candidateSet.has(node)) continue;
       if (!activeSection && !sawSectionHeading) {
         activeSection = { label: 'ESTROFA 1', rows: [] };
         sections.push(activeSection);
