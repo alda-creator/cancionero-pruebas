@@ -56,3 +56,7 @@ CORS is a browser boundary, not authentication: a non-browser caller can forge a
 ## Current status
 
 The Worker is source-controlled and tested in CI, but not deployed. The importer deliberately refuses to fall back to direct Safari fetch when no Worker URL is configured. No account credentials or secrets are stored in this repository.
+
+## Cloudflare Git build trigger
+
+The laboratory Worker source is deployed from this directory only. Cloudflare Builds is connected exclusively to `alda-creator/cancionero-pruebas`, branch `main`, with this directory as its project path. A documentation-only commit in this directory can be used to trigger the initial build; it does not change Worker runtime behavior.
