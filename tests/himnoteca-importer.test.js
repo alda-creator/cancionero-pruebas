@@ -85,6 +85,7 @@ test('extrae acordes intercalados desde el orden DOM sin marcarlos como estimado
     querySelector(selector) { return selector === 'h1' ? { textContent: 'Canto DOM' } : null; },
     querySelectorAll(selector) {
       if (selector === 'a[href*="/himnarios/"]') return [];
+      if (selector === '.letraHimno__linea') return [line];
       if (selector.startsWith('h2,h3,h4,')) return [heading, line];
       if (selector.startsWith('h2,h3,h4') || selector.startsWith('h2,h3')) return [heading];
       if (selector === 'p,li,[data-line],[class*="line" i],[class*="row" i],[class*="lyric" i]') return [line];
@@ -129,6 +130,7 @@ test('detecta desde el DOM una línea instrumental y marca su separación como e
     querySelector(selector) { return selector === 'h1' ? { textContent: 'Intro instrumental' } : null; },
     querySelectorAll(selector) {
       if (selector === 'a[href*="/himnarios/"]') return [];
+      if (selector === '.letraHimno__linea') return [line];
       if (selector.startsWith('h2,h3,h4,')) return [heading, line];
       if (selector.startsWith('p,li,')) return [line];
       return [];
@@ -245,6 +247,101 @@ test('consulta el Worker configurado y nunca hace fallback directo al navegador'
   }
 });
 
+
+test('ignora encabezados duplicados del índice y solo crea secciones con líneas musicales debajo', () => {
+  const textNode = value => ({ nodeType: 3, nodeValue: value });
+  function node(tagName, className, text) {
+    const item = {
+      nodeType: 1, tagName: tagName.toUpperCase(), className: className || '',
+      childNodes: [textNode(text)], style: {},
+      getAttribute() { return null; }, hasAttribute() { return false; },
+      querySelector() { return null; },
+      matches(selector) { return selector.includes('h2') && /^H[234]$/.test(this.tagName); }
+    };
+    Object.defineProperty(item, 'textContent', { get() { return this.childNodes.map(x => x.nodeValue || '').join(''); } });
+    return item;
+  }
+  const nav1 = node('h2', '', 'Verso 1');
+  const nav2 = node('h2', '', 'Verso 3');
+  const verse1 = node('h2', '', 'Verso 1');
+  const verse3 = node('h2', '', 'Verso 3');
+  const line1 = node('div', 'letraHimno__linea', 'Primera parte');
+  const line3 = node('div', 'letraHimno__linea', 'Tercera parte');
+  const ordered = [nav1, nav2, verse1, line1, verse3, line3];
+  const doc = {
+    body: { innerText: 'Tono D' },
+    querySelector(selector) { return selector === 'h1' ? { textContent: 'Secciones' } : null; },
+    querySelectorAll(selector) {
+      if (selector === 'a[href*="/himnarios/"]') return [];
+      if (selector === '.letraHimno__linea') return [line1, line3];
+      if (selector === 'h2,h3,h4,[class*="section-title" i]') return [nav1, nav2, verse1, verse3];
+      if (selector === 'h2,h3,h4,[class*="section-title" i],.letraHimno__linea') return ordered;
+      return [];
+    }
+  };
+  const result = Importer.extractPageData(doc,
+    'https://www.himnoteca.com/himnarios/prueba/alabanza/8-dos-versos', Model);
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.song.structuredContent.blocks.map(block => block.label), ['Verso 1', 'Verso 3']);
+  assert.deepEqual(result.song.structuredContent.blocks.map(block => block.rows[0].lyric), ['Primera parte', 'Tercera parte']);
+});
+
+test('recupera espacios entre wrappers de palabras y ajusta el offset del acorde', () => {
+  const textNode = value => ({ nodeType: 3, nodeValue: value });
+  function node(tagName, className, children, attrs) {
+    const item = {
+      nodeType: 1, tagName: tagName.toUpperCase(), className: className || '',
+      childNodes: children || [], style: {}, _attrs: attrs || {},
+      getAttribute(name) { return Object.prototype.hasOwnProperty.call(this._attrs, name) ? this._attrs[name] : null; },
+      hasAttribute(name) { return Object.prototype.hasOwnProperty.call(this._attrs, name); },
+      querySelector() { return null; },
+      matches(selector) { return selector.includes('h2') && this.tagName === 'H2'; }
+    };
+    Object.defineProperty(item, 'textContent', { get() { return this.childNodes.map(x => x.nodeValue || x.textContent || '').join(''); } });
+    return item;
+  }
+  const heading = node('h2', '', [textNode('Verso 1')]);
+  const word = value => node('span', 'letraHimno__palabra', [textNode(value)]);
+  const chord = node('button', 'letraHimno__acorde', [textNode('D')]);
+  const line = node('div', 'letraHimno__linea', [
+    word('Porque'), chord, word('Tú'), word('eres'), word('Rey'), word('de'), word('reyes')
+  ]);
+  const doc = {
+    body: { innerText: 'Tono D' },
+    querySelector(selector) { return selector === 'h1' ? { textContent: 'Canto' } : null; },
+    querySelectorAll(selector) {
+      if (selector === 'a[href*="/himnarios/"]') return [];
+      if (selector === '.letraHimno__linea') return [line];
+      if (selector === 'h2,h3,h4,[class*="section-title" i]') return [heading];
+      if (selector === 'h2,h3,h4,[class*="section-title" i],.letraHimno__linea') return [heading, line];
+      return [];
+    }
+  };
+  const result = Importer.extractPageData(doc,
+    'https://www.himnoteca.com/himnarios/prueba/alabanza/9-espacios', Model);
+  assert.equal(result.ok, true);
+  const row = result.song.structuredContent.blocks[0].rows[0];
+  assert.equal(row.lyric, 'Porque Tú eres Rey de reyes');
+  assert.equal(row.chords[0].position.offset, 7);
+});
+
+test('usa un respaldo de letra sin acordes cuando el formato heredado no puede serializar acordes superpuestos', () => {
+  const result = Importer.buildStructuredSong({
+    title: 'Acordes cercanos',
+    sections: [{ label: 'Verso 1', rows: [{
+      lyric: 'Estamos juntos',
+      chords: [
+        { symbol: 'E', offset: 0 },
+        { symbol: 'B7', offset: 1 }
+      ]
+    }] }]
+  }, Model);
+  assert.equal(result.ok, true);
+  assert.equal(result.song.rawText, '[Verso 1]\\nEstamos juntos');
+  assert.equal(result.song.structuredContent.blocks[0].rows[0].chords.length, 2);
+  assert.ok(result.warnings.some(warning => /respaldo de texto se generó solo con la letra/i.test(warning)));
+});
+
 test('rechaza acordes y posiciones inválidas sin producir estructura parcial', () => {
   const badChord = Importer.buildStructuredSong({
     title: 'Inválida',
@@ -280,7 +377,7 @@ test('prefiere el título de metadatos cuando el encabezado visible dice Seccion
     return node;
   }
   const heading = element('h2', 'Verso 1');
-  const line = element('p', 'Venimos ante Ti Señor');
+  const line = element('div', 'letraHimno__linea', [textNode('Venimos ante Ti Señor')]);
   const h1 = element('h1', 'Secciones');
   const meta = element('meta', '', { content: 'Venimos ante Ti Señor | Himnoteca' });
   const doc = {
@@ -292,6 +389,7 @@ test('prefiere el título de metadatos cuando el encabezado visible dice Seccion
     },
     querySelectorAll(selector) {
       if (selector === 'a[href*="/himnarios/"]') return [];
+      if (selector === '.letraHimno__linea') return [line];
       if (selector === 'h2,h3,h4,[class*="section-title" i]') return [heading];
       if (selector.startsWith('h2,h3,h4,')) return [heading, line];
       if (selector === 'p,li,[data-line],[class*="line" i],[class*="row" i],[class*="lyric" i]') return [line];
@@ -310,7 +408,7 @@ test('prefiere el título de metadatos cuando el encabezado visible dice Seccion
 test('usa el título legible del slug si Himnoteca solo muestra un encabezado genérico', () => {
   const heading = { textContent: 'Secciones' };
   const line = {
-    nodeType: 1, tagName: 'P', className: '', childNodes: [{ nodeType: 3, nodeValue: 'Corazones siempre alegres' }],
+    nodeType: 1, tagName: 'DIV', className: 'letraHimno__linea', childNodes: [{ nodeType: 3, nodeValue: 'Corazones siempre alegres' }],
     style: {}, getAttribute() { return null; }, hasAttribute() { return false; },
     querySelector() { return null; }, matches() { return false; }
   };
@@ -320,6 +418,7 @@ test('usa el título legible del slug si Himnoteca solo muestra un encabezado ge
     querySelector(selector) { return selector === 'h1' ? heading : null; },
     querySelectorAll(selector) {
       if (selector === 'a[href*="/himnarios/"]') return [];
+      if (selector === '.letraHimno__linea') return [line];
       if (selector === 'h2,h3,h4,[class*="section-title" i]') return [{ textContent: 'Verso 1', matches: () => true }];
       if (selector.startsWith('h2,h3,h4,')) return [{ textContent: 'Verso 1', matches: () => true }, line];
       if (selector === 'p,li,[data-line],[class*="line" i],[class*="row" i],[class*="lyric" i]') return [line];
