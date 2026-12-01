@@ -338,6 +338,7 @@ test('usa un respaldo de letra sin acordes cuando el formato heredado no puede s
   }, Model);
   assert.equal(result.ok, true);
   assert.equal(result.song.rawText, '[Verso 1]\nEstamos juntos');
+  assert.doesNotMatch(result.song.rawText, /\\b(?:E|B7)\\b/);
   assert.equal(result.song.structuredContent.blocks[0].rows[0].chords.length, 2);
   assert.ok(result.warnings.some(warning => /respaldo de texto se generó solo con la letra/i.test(warning)));
 });
