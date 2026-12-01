@@ -263,8 +263,26 @@
 
     const bodyText = documentNode.body ? documentNode.body.innerText || documentNode.body.textContent || '' : '';
     const titleNode = documentNode.querySelector('h1');
-    const title = titleNode ? titleNode.textContent.trim() : '';
-    if (!title) return { ok: false, error: 'La página no contiene un título reconocible.' };
+    const headingTitle = titleNode ? titleNode.textContent.trim() : '';
+    const readMeta = selector => {
+      const node = documentNode.querySelector(selector);
+      return node ? String(node.getAttribute('content') || node.textContent || '').trim() : '';
+    };
+    const cleanPageTitle = value => String(value || '')
+      .replace(/\s*[|–—·]\s*(?:himnoteca.*)$/i, '')
+      .replace(/\s*[-–—]\s*Himnoteca\s*$/i, '').trim();
+    const metadataTitle = cleanPageTitle(
+      readMeta('meta[property="og:title"]') ||
+      readMeta('meta[name="twitter:title"]') ||
+      (documentNode.querySelector('title') && documentNode.querySelector('title').textContent)
+    );
+    const unusableHeading = /^(secciones|letra|acordes|himnoteca|inicio)$/i.test(headingTitle);
+    const slugWords = urlInfo.itemSlug.replace(/[-_]+/g, ' ').toLocaleLowerCase('es');
+    const slugTitle = slugWords.charAt(0).toLocaleUpperCase('es') + slugWords.slice(1);
+    const title = (metadataTitle && !/^(secciones|letra|acordes)$/i.test(metadataTitle)
+      ? metadataTitle
+      : (!unusableHeading && headingTitle ? headingTitle : slugTitle));
+    if (!title) return { ok: false, error: 'No fue posible identificar el título de la canción desde la página ni desde su enlace.' };
 
     const keyMatch = bodyText.match(/Tono\s*[:：]?\s*([A-G](?:#|b)?(?:m|min|minor)?)/i);
     const originalKey = keyMatch ? keyMatch[1] : 'C';

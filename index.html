@@ -683,7 +683,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.3.37 · Conexión segura Himnoteca · (PRUEBAS)</div>
+        <div class="app-version">v1.3.38 · Importación Himnoteca al editor · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -2001,6 +2001,52 @@
     }
   }
 
+  function loadHimnotecaSongIntoEditor(song, stats, warnings) {
+    if (!song || !song.structuredContent || !window.ChordModel ||
+        !window.ChordModel.validateStructuredContent(song.structuredContent).valid) {
+      alert('La canción importada no contiene una estructura musical válida. No se abrió en el editor.');
+      return;
+    }
+    const rawText = String(song.rawText || '');
+    if (!rawText.trim()) {
+      alert('La canción no contiene un respaldo de texto válido. No se abrió en el editor.');
+      return;
+    }
+
+    openEditor();
+    document.getElementById('edit-title').value = String(song.title || '').trim();
+    document.getElementById('edit-author').value = String(song.source && song.source.contributor || '').trim();
+    document.getElementById('edit-original-key').value =
+      (song.originalKey || 'C') + '|' + (song.originalMode === 'minor' ? 'minor' : 'major');
+    document.getElementById('edit-raw').value = rawText;
+
+    // Transferimos la estructura validada directamente: no la reconstruimos
+    // desde rawText, porque eso podría perder offsets y acordes estimados.
+    structuredDraft = JSON.parse(JSON.stringify(song.structuredContent));
+    structuredDraftSource = 'himnoteca';
+    structuredDraftDirty = true;
+    structuredDraftSyncError = null;
+    selectedDraftRowId = null;
+    selectedDraftChordId = null;
+    editingDraftRowId = null;
+    editingDraftBlockId = null;
+
+    renderRawEditorPreview();
+    renderStructuredEditor();
+    const legacyPanel = document.getElementById('legacy-editor-panel');
+    if (legacyPanel) legacyPanel.open = false;
+    const editorStatus = document.getElementById('structured-editor-status');
+    if (editorStatus) {
+      const warningCount = Array.isArray(warnings) ? warnings.length : 0;
+      editorStatus.textContent = 'Importación de Himnoteca cargada para revisión: ' +
+        (stats && stats.sections || structuredDraft.blocks.length) + ' secciones, ' +
+        (stats && stats.rows || 0) + ' renglones y ' +
+        (stats && stats.chords || 0) + ' acordes. ' +
+        (warningCount ? warningCount + ' advertencia(s) requieren revisión antes de guardar.' :
+          'Revisa el contenido y guarda cuando estés conforme.');
+    }
+  }
+
   async function previewHimnotecaImport() {
     const input = document.getElementById('himnoteca-import-url');
     const status = document.getElementById('himnoteca-import-result');
@@ -2026,7 +2072,7 @@
       const song = result.song;
       const source = song.source || {};
       const warnings = result.warnings || [];
-      status.textContent = [
+      const report = [
         'ANÁLISIS TÉCNICO COMPLETADO',
         'Título: ' + (song.title || 'No identificado'),
         'Colección: ' + (source.collectionTitle || source.collectionSlug || 'No identificada'),
@@ -2037,8 +2083,18 @@
         'Acordes recuperados: ' + result.stats.chords,
         'Colaborador en Himnoteca: ' + (source.contributor || 'No identificado'),
         warnings.length ? '\nADVERTENCIAS:\n• ' + warnings.join('\n• ') : '\nSin advertencias del analizador.',
-        '\nEsta vista previa no guardó ni sincronizó contenido.'
+        '\nLa canción todavía no se ha guardado ni sincronizado.'
       ].join('\n');
+      status.textContent = report;
+      const transferButton = document.createElement('button');
+      transferButton.type = 'button';
+      transferButton.className = 'btn-primary';
+      transferButton.textContent = 'Abrir canción en el editor para revisar';
+      transferButton.addEventListener('click', () =>
+        loadHimnotecaSongIntoEditor(song, result.stats, warnings)
+      );
+      status.appendChild(document.createElement('br'));
+      status.appendChild(transferButton);
     } catch (error) {
       status.textContent = 'Ocurrió un error inesperado al analizar la página. No se modificó ninguna canción.';
     } finally {
