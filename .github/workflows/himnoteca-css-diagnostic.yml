@@ -130,6 +130,8 @@ jobs:
                     const group=el.closest('.letraHimno__grupo');
                     const line=el.closest('.letraHimno__linea');
                     const lineRect=line?.getBoundingClientRect();
+                    const wordIndex=word&&line?[...line.querySelectorAll('.letraHimno__palabra')].indexOf(word):null;
+                    const wordTextFragments=word?[...word.querySelectorAll('.letraHimno__tx')].map(t=>Array.from(t.textContent||'').length):[];
                     const chordRect=el.getBoundingClientRect();
                     const wordRect=word?.getBoundingClientRect();
                     const groupRect=group?.getBoundingClientRect();
@@ -146,6 +148,9 @@ jobs:
                       chordXInGroup:groupRect?+(chordRect.x-groupRect.x).toFixed(3):null,
                       chordComputed:style(el),
                       wordClass:word?.className||null,
+                      wordIndex,
+                      wordTextFragments,
+                      wordTextLength:wordTextFragments.reduce((a,b)=>a+b,0),
                       wordStyle:word?.getAttribute('style')||null,
                       wordRect:word?rect(word):null,
                       wordComputed:word?style(word):null,
