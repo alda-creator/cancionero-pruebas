@@ -213,6 +213,21 @@
       element.textContent || '';
   }
 
+  function hasLyricText(node, model) {
+    let found = false;
+    function inspect(current) {
+      if (found || !current) return;
+      if (current.nodeType === 3) {
+        if (String(current.nodeValue || '').trim()) found = true;
+        return;
+      }
+      if (current.nodeType !== 1 || isChordElement(current, model)) return;
+      Array.from(current.childNodes || []).forEach(inspect);
+    }
+    inspect(node);
+    return found;
+  }
+
   function extractRow(element, model) {
     let lyric = '';
     const chords = [];
@@ -250,7 +265,9 @@
 
       const className = typeof node.className === 'string' ? node.className : '';
       const word = /(?:^|\s)letraHimno__palabra(?:\s|$)/.test(className) ? node : activeWord;
-      if (word && word !== lastWord) {
+      // Algunos wrappers solo agrupan acordes y no contienen letra.
+      // No deben crear límites de palabra ni espacios al final del renglón.
+      if (word && word !== lastWord && hasLyricText(word, model)) {
         if (lastWord && lyric && !/\s$/.test(lyric)) {
           // Himnoteca separa visualmente algunas palabras mediante wrappers/CSS,
           // sin incluir un espacio en el nodo de texto. Recuperamos ese límite.

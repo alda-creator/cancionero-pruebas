@@ -325,6 +325,52 @@ test('recupera espacios entre wrappers de palabras y ajusta el offset del acorde
   assert.equal(row.chords[0].position.offset, 7);
 });
 
+test('ignora wrappers que solo contienen acordes al reconstruir espacios entre palabras', () => {
+  const textNode = value => ({ nodeType: 3, nodeValue: value });
+  function node(tagName, className, children, attrs) {
+    const item = {
+      nodeType: 1, tagName: tagName.toUpperCase(), className: className || '',
+      childNodes: children || [], style: {}, _attrs: attrs || {},
+      getAttribute(name) { return Object.prototype.hasOwnProperty.call(this._attrs, name) ? this._attrs[name] : null; },
+      hasAttribute(name) { return Object.prototype.hasOwnProperty.call(this._attrs, name); },
+      querySelector() { return null; },
+      matches(selector) { return selector.includes('h2') && this.tagName === 'H2'; }
+    };
+    Object.defineProperty(item, 'textContent', {
+      get() { return this.childNodes.map(child => child.nodeType === 3 ? child.nodeValue : child.textContent).join(''); }
+    });
+    return item;
+  }
+  const heading = node('h2', '', [textNode('Verso 1')]);
+  const word = value => node('span', 'letraHimno__palabra', [node('span', 'letraHimno__tx', [textNode(value)])]);
+  const chord = symbol => node('button', 'letraHimno__acorde', [textNode(symbol)]);
+  const chordOnlyWord = symbol => node('span', 'letraHimno__palabra', [chord(symbol)]);
+  const line = node('div', 'letraHimno__linea', [
+    word('Luz'),
+    chordOnlyWord('D'),
+    word('fiel'),
+    chordOnlyWord('A')
+  ]);
+  const doc = {
+    body: { innerText: 'Tono D' },
+    querySelector(selector) { return selector === 'h1' ? { textContent: 'Canto' } : null; },
+    querySelectorAll(selector) {
+      if (selector === 'a[href*="/himnarios/"]') return [];
+      if (selector === '.letraHimno__linea') return [line];
+      if (selector === 'h2,h3,h4,[class*="section-title" i],.letraHimno__linea') return [heading, line];
+      if (selector === 'h2,h3,h4,[class*="section-title" i]') return [heading];
+      return [];
+    }
+  };
+  const result = Importer.extractPageData(
+    doc, 'https://www.himnoteca.com/himnarios/prueba/alabanza/10-acordes-sin-letra', Model
+  );
+  assert.equal(result.ok, true, result.error);
+  const row = result.song.structuredContent.blocks[0].rows[0];
+  assert.equal(row.lyric, 'Luz fiel');
+  assert.deepEqual(row.chords.map(chord => chord.position.offset), [4, 8]);
+});
+
 test('usa un respaldo de letra sin acordes cuando el formato heredado no puede serializar acordes superpuestos', () => {
   const result = Importer.buildStructuredSong({
     title: 'Acordes cercanos',
