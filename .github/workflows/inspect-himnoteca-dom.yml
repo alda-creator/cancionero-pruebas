@@ -1,0 +1,58 @@
+name: Inspect Himnoteca DOM and CSS (diagnostic only)
+on:
+  push:
+    branches: [diag/himnoteca-dom-css]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect public chord markup and styles through lab proxy
+        run: |
+          python - <<'PY'
+          import json,re,urllib.request
+          from html.parser import HTMLParser
+          from urllib.parse import urljoin
+          page="https://www.himnoteca.com/himnarios/1745249736-dulces-alabanzas-2025/alabanza/13-venimos-ante-ti-senor"
+          proxy="https://cancionero-himnoteca-proxy-lab.aldair-mireles.workers.dev/himnoteca?url="+page
+          req=urllib.request.Request(proxy,headers={"Origin":"https://alda-creator.github.io","Accept":"application/json"})
+          with urllib.request.urlopen(req,timeout=25) as r: payload=json.loads(r.read().decode())
+          if not payload.get("ok"): raise SystemExit("Proxy error: "+str(payload))
+          class N:
+            def __init__(self,t,a): self.t=t; self.a=dict(a); self.c=[]
+          class P(HTMLParser):
+            void={"area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"}
+            def __init__(self): super().__init__(convert_charrefs=True); self.root=N("doc",{}); self.st=[self.root]; self.links=[]
+            def handle_starttag(self,t,a):
+              n=N(t,a); self.st[-1].c.append(n)
+              if t=="link" and "stylesheet" in n.a.get("rel",""): self.links.append(n.a.get("href",""))
+              if t not in self.void: self.st.append(n)
+            def handle_startendtag(self,t,a): self.handle_starttag(t,a); self.handle_endtag(t)
+            def handle_endtag(self,t):
+              for i in range(len(self.st)-1,0,-1):
+                if self.st[i].t==t: self.st=self.st[:i]; break
+            def handle_data(self,d):
+              if d.strip(): self.st[-1].c.append({"len":len(d)})
+          p=P(); p.feed(payload["html"])
+          def ln(n): return n["len"] if isinstance(n,dict) else sum(ln(x) for x in n.c)
+          def walk(n,path=""):
+            if isinstance(n,dict): return
+            cl=n.a.get("class",""); here=path+"/"+n.t+("."+ ".".join(cl.split()) if cl else "")
+            if any(x in cl for x in ("letraHimno__linea","letraHimno__acorde")):
+              a={k:v for k,v in n.a.items() if k in ("class","style","data-i","data-offset","data-position","data-chord","data-acorde","data-symbol","aria-label","title")}
+              print("DOM",json.dumps({"path":here,"textLength":ln(n),"attrs":a},ensure_ascii=False))
+            for x in n.c: walk(x,here)
+          print("=== DOM: lyric text redacted, lengths retained ==="); walk(p.root)
+          print("=== CSS LINKS AND RELEVANT RULES ===")
+          for h in p.links:
+            u=urljoin(page,h)
+            try:
+              q=urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0"})
+              with urllib.request.urlopen(q,timeout=15) as r: css=r.read(2000000).decode("utf-8","replace")
+              print("CSS_URL",u)
+              for rule in re.findall(r"[^{}]+\\{[^{}]*\\}",css):
+                if re.search(r"letraHimno__(?:acorde|palabra|linea)|--zi|--zd",rule,re.I):
+                  print("CSS_RULE",json.dumps(rule[:1600],ensure_ascii=False))
+            except Exception as e: print("CSS_ERROR",u,str(e))
+          PY
