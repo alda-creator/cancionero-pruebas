@@ -217,6 +217,7 @@
     let lyric = '';
     const chords = [];
     const wordBoundaries = [];
+    let lastWord = null;
 
     function visit(node, activeWord) {
       if (node.nodeType === 3) {
@@ -249,10 +250,13 @@
 
       const className = typeof node.className === 'string' ? node.className : '';
       const word = /(?:^|\\s)letraHimno__palabra(?:\\s|$)/.test(className) ? node : activeWord;
-      if (word && word !== activeWord && activeWord && lyric && !/\\s$/.test(lyric)) {
-        // Himnoteca separa visualmente algunas palabras mediante wrappers/CSS,
-        // sin incluir un espacio en el nodo de texto. Recuperamos ese límite.
-        wordBoundaries.push(Array.from(lyric).length);
+      if (word && word !== lastWord) {
+        if (lastWord && lyric && !/\\s$/.test(lyric)) {
+          // Himnoteca separa visualmente algunas palabras mediante wrappers/CSS,
+          // sin incluir un espacio en el nodo de texto. Recuperamos ese límite.
+          wordBoundaries.push(Array.from(lyric).length);
+        }
+        lastWord = word;
       }
       const nextActiveWord = word || activeWord;
       Array.from(node.childNodes || []).forEach(child => visit(child, nextActiveWord));
