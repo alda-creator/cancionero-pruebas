@@ -1,0 +1,118 @@
+name: Auditoría de offsets Himnoteca
+
+on:
+  push:
+    branches:
+      - diagnostic/himnoteca-offset-audit
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener código del laboratorio
+        uses: actions/checkout@v4
+      - name: Instalar Chromium
+        run: |
+          npm install --prefix /tmp/himnoteca-playwright playwright
+          /tmp/himnoteca-playwright/node_modules/.bin/playwright install --with-deps chromium
+      - name: Medir offsets sin almacenar letras
+        shell: bash
+        run: |
+          cat > /tmp/offset-audit.js <<'NODE'
+          const { chromium } = require('/tmp/himnoteca-playwright/node_modules/playwright');
+          const fs = require('node:fs');
+          (async () => {
+            const urls = [
+              'https://www.himnoteca.com/himnarios/1745249736-dulces-alabanzas-2025/alabanza/13-venimos-ante-ti-senor',
+              'https://www.himnoteca.com/himnarios/1745249736-dulces-alabanzas-2025/alabanza/14-estamos-juntos-otra-vez',
+              'https://www.himnoteca.com/himnarios/himnario-id7/alabanza/3-corazones-siempre-alegres'
+            ];
+            const browser = await chromium.launch({headless:true});
+            const results = [];
+            for (const url of urls) {
+              const page = await browser.newPage({viewport:{width:1280,height:900},deviceScaleFactor:1});
+              try {
+                await page.goto(url,{waitUntil:'networkidle',timeout:60000});
+                await page.waitForSelector('.letraHimno__acorde',{timeout:30000});
+                await page.addScriptTag({path:'js/chord-model.js'});
+                await page.addScriptTag({path:'js/himnoteca-importer.js'});
+                const result = await page.evaluate(sourceUrl => {
+                  const imported = window.HimnotecaImporter.extractPageData(document,sourceUrl,window.ChordModel);
+                  if (!imported.ok) return {ok:false,error:imported.error};
+                  const rows = [...document.querySelectorAll('.letraHimno__linea')];
+                  const importedRows = imported.song.structuredContent.blocks.flatMap(block => block.rows);
+                  const records = [];
+                  rows.forEach((line,rowIndex) => {
+                    const words = [...line.querySelectorAll('.letraHimno__palabra')];
+                    const lineChords = [...line.querySelectorAll('.letraHimno__acorde')];
+                    lineChords.forEach(chord => {
+                      const word = chord.closest('.letraHimno__palabra');
+                      const wordIndex = words.indexOf(word);
+                      const precedingWordLength = words.slice(0,Math.max(0,wordIndex))
+                        .reduce((sum,node)=>sum+Array.from(node.textContent||'').length,0);
+                      const inferredSpaces = Math.max(0,wordIndex);
+                      let localDomOffset = 0;
+                      if (word) {
+                        const walker = document.createTreeWalker(word,NodeFilter.SHOW_TEXT);
+                        let node;
+                        while ((node=walker.nextNode())) {
+                          if (node.parentElement?.closest('.letraHimno__acorde')===chord) break;
+                          localDomOffset += Array.from(node.nodeValue||'').length;
+                        }
+                      }
+                      const domOffset = precedingWordLength + inferredSpaces + localDomOffset;
+                      const dataI = Number(chord.getAttribute('data-i'));
+                      const importedChords = importedRows[rowIndex]?.chords || [];
+                      const symbol = (chord.textContent||'').trim();
+                      const matching = importedChords.find(c => c.symbol === symbol &&
+                        !records.some(r=>r.rowIndex===rowIndex&&r.symbol===symbol&&r.usedImportedOffsets?.includes(c.offset)));
+                      records.push({
+                        rowIndex,
+                        wordIndex,
+                        symbol,
+                        dataI:Number.isFinite(dataI)?dataI:null,
+                        localDomOffset,
+                        dataIMatchesLocalDomOffset:Number.isFinite(dataI)?dataI===localDomOffset:null,
+                        precedingWordLength,
+                        inferredSpaces,
+                        domOffset,
+                        importedOffsetsForRow:importedChords.map(c=>({symbol:c.symbol,offset:c.offset})),
+                        sourceXInLine:+(chord.getBoundingClientRect().x-line.getBoundingClientRect().x).toFixed(3),
+                        sourceXInWord:word?+(chord.getBoundingClientRect().x-word.getBoundingClientRect().x).toFixed(3):null
+                      });
+                    });
+                  });
+                  return {
+                    ok:true,
+                    title:document.title,
+                    sourceLineCount:rows.length,
+                    importedRowCount:importedRows.length,
+                    chordCount:records.length,
+                    dataIComparison:{matches:records.filter(r=>r.dataIMatchesLocalDomOffset===true).length,
+                      mismatches:records.filter(r=>r.dataIMatchesLocalDomOffset===false).length,
+                      unavailable:records.filter(r=>r.dataIMatchesLocalDomOffset===null).length},
+                    records
+                  };
+                },url);
+                results.push({url,...result});
+              } catch(error) { results.push({url,ok:false,error:String(error)}); }
+              await page.close();
+            }
+            await browser.close();
+            fs.mkdirSync('diagnostic-output',{recursive:true});
+            fs.writeFileSync('diagnostic-output/offset-audit.json',JSON.stringify(results,null,2));
+            console.log(JSON.stringify(results.map(r=>({url:r.url,ok:r.ok,chordCount:r.chordCount,dataIComparison:r.dataIComparison})),null,2));
+          })().catch(error=>{console.error(error);process.exit(1)});
+          NODE
+          node /tmp/offset-audit.js
+      - name: Guardar auditoría
+        uses: actions/upload-artifact@v4
+        with:
+          name: himnoteca-offset-audit
+          path: diagnostic-output/offset-audit.json
+          if-no-files-found: error
+          retention-days: 7
