@@ -132,6 +132,7 @@ jobs:
                     const lineRect=line?.getBoundingClientRect();
                     const wordIndex=word&&line?[...line.querySelectorAll('.letraHimno__palabra')].indexOf(word):null;
                     const wordTextFragments=word?[...word.querySelectorAll('.letraHimno__tx')].map(t=>Array.from(t.textContent||'').length):[];
+                    const wordChildren=word?[...word.childNodes].map(n=>n.nodeType===3?{type:'text',length:Array.from(n.nodeValue||'').length}:({type:n.matches?.('.letraHimno__acorde')?'chord':n.matches?.('.letraHimno__tx')?'text-fragment':'element',className:n.className||'',dataI:n.getAttribute?.('data-i')||null,textLength:Array.from(n.matches?.('.letraHimno__tx')?(n.textContent||''):'').length})):[];
                     const chordRect=el.getBoundingClientRect();
                     const wordRect=word?.getBoundingClientRect();
                     const groupRect=group?.getBoundingClientRect();
@@ -150,6 +151,7 @@ jobs:
                       wordClass:word?.className||null,
                       wordIndex,
                       wordTextFragments,
+                      wordChildren,
                       wordTextLength:wordTextFragments.reduce((a,b)=>a+b,0),
                       wordStyle:word?.getAttribute('style')||null,
                       wordRect:word?rect(word):null,
