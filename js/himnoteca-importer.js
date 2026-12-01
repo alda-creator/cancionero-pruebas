@@ -232,6 +232,8 @@
     let lyric = '';
     const chords = [];
     const wordBoundaries = [];
+    const wordEntries = [];
+    const wordEntryByNode = new Map();
     let lastWord = null;
 
     function visit(node, activeWord) {
@@ -240,6 +242,18 @@
         return;
       }
       if (node.nodeType !== 1) return;
+      const className = typeof node.className === 'string' ? node.className : '';
+      const isWordWrapper = /(?:^|\s)letraHimno__palabra(?:\s|$)/.test(className);
+      const word = isWordWrapper ? node : activeWord;
+      if (isWordWrapper && !wordEntryByNode.has(node)) {
+        const entry = {
+          index: wordEntries.length,
+          hasLyricText: hasLyricText(node, model)
+        };
+        wordEntries.push(entry);
+        wordEntryByNode.set(node, entry);
+      }
+
       if (isChordElement(node, model)) {
         const symbol = String(chordSymbolFromElement(node)).trim();
         const dataOffset = node.getAttribute('data-offset') || node.getAttribute('data-position');
@@ -250,9 +264,16 @@
         const rawOffset = hasDataOffset
           ? Number(dataOffset)
           : hasLeftOffset ? Math.round(Number(leftMatch[1])) : Array.from(lyric).length;
+        const rawDataI = node.getAttribute('data-i');
+        const hasDataI = rawDataI !== null && rawDataI !== '' &&
+          Number.isInteger(Number(rawDataI)) && Number(rawDataI) >= 0;
+        const wordEntry = word ? wordEntryByNode.get(word) : null;
         chords.push({
           symbol,
           rawOffset,
+          wordIndex: wordEntry ? wordEntry.index : -1,
+          wordHasLyricText: wordEntry ? wordEntry.hasLyricText : false,
+          dataI: hasDataI ? Number(rawDataI) : 0,
           affinity: 'before',
           hasExplicitPosition: hasDataOffset || hasLeftOffset
         });
@@ -263,8 +284,6 @@
         return;
       }
 
-      const className = typeof node.className === 'string' ? node.className : '';
-      const word = /(?:^|\s)letraHimno__palabra(?:\s|$)/.test(className) ? node : activeWord;
       // Algunos wrappers solo agrupan acordes y no contienen letra.
       // No deben crear límites de palabra ni espacios al final del renglón.
       if (word && word !== lastWord && hasLyricText(word, model)) {
@@ -292,11 +311,23 @@
       if (i < rawChars.length) cleanChars.push(rawChars[i]);
     }
     const cleanLyric = cleanChars.join('');
+    const lastLyricWordIndex = wordEntries.reduce(
+      (last, entry) => entry.hasLyricText ? entry.index : last, -1
+    );
     const adjustedChords = chords.map(chord => {
       const insertedBefore = boundaries.filter(position => position <= chord.rawOffset).length;
+      let offset = chord.rawOffset + insertedBefore;
+      // Himnoteca puede colocar varios acordes finales en wrappers vacíos
+      // consecutivos. El primero conserva el final de la letra; cada wrapper
+      // vacío posterior añade dos columnas visuales (aprox. un espacio entre
+      // botones en la fuente). Así no desplazamos canciones que solo tienen
+      // un acorde final y evitamos empalmar el segundo y siguientes.
+      if (chord.wordIndex > lastLyricWordIndex && !chord.wordHasLyricText && lastLyricWordIndex >= 0) {
+        offset += Math.max(0, chord.wordIndex - lastLyricWordIndex - 1) * 2 + chord.dataI;
+      }
       return {
         symbol: chord.symbol,
-        offset: chord.rawOffset + insertedBefore,
+        offset,
         affinity: chord.affinity,
         hasExplicitPosition: chord.hasExplicitPosition,
         estimatedPosition: false
@@ -315,7 +346,6 @@
       }))
     };
   }
-
   function buildPlainTextBackup(structuredContent) {
     if (!structuredContent || !Array.isArray(structuredContent.blocks)) return '';
     const output = [];
