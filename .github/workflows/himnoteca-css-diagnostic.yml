@@ -18,39 +18,41 @@ jobs:
         run: |
           mkdir -p diagnostic-output
           node <<'NODE'
-          const fs = require('node:fs/promises');
-          const page = 'https://www.himnoteca.com/himnarios/1745249736-dulces-alabanzas-2025/alabanza/13-venimos-ante-ti-senor';
-          const response = await fetch(page, { headers: { 'user-agent': 'CancioneroLab-Diagnostic/1.0', 'accept': 'text/html' } });
-          if (!response.ok) throw new Error('Himnoteca HTTP ' + response.status);
-          const html = await response.text();
-          const links = [...html.matchAll(/<link\\b[^>]*>/gi)].map(m => m[0]);
-          const hrefs = links.flatMap(tag => {
-            if (!/rel=["'][^"']*stylesheet/i.test(tag)) return [];
-            const m = tag.match(/href=["']([^"']+)["']/i);
-            return m ? [new URL(m[1], page).href] : [];
-          });
-          const scripts = [...html.matchAll(/<script\\b[^>]*src=["']([^"']+)["'][^>]*>/gi)].map(m => new URL(m[1], page).href);
-          const report = { pageStatus: response.status, pageUrl: page, stylesheetUrls: [...new Set(hrefs)], scriptUrls: [...new Set(scripts)], htmlBytes: Buffer.byteLength(html) };
-          await fs.writeFile('diagnostic-output/assets.json', JSON.stringify(report, null, 2));
-          const cssFiles = [];
-          for (const url of report.stylesheetUrls) {
-            try {
-              const r = await fetch(url, { headers: { 'user-agent': 'CancioneroLab-Diagnostic/1.0' } });
-              if (!r.ok) { cssFiles.push({ url, status: r.status }); continue; }
-              const css = await r.text();
-              const lines = css.split(/\\r?\\n/);
-              const hits = [];
-              for (let i = 0; i < lines.length; i++) {
-                if (/--zi|--zd|letraHimno__acorde|letraHimno__palabra|letraHimno__linea/i.test(lines[i])) {
-                  hits.push({ line: i + 1, context: lines.slice(Math.max(0, i - 2), Math.min(lines.length, i + 3)).join('\\n').slice(0, 2500) });
+          (async () => {
+            const fs = require('node:fs/promises');
+            const page = 'https://www.himnoteca.com/himnarios/1745249736-dulces-alabanzas-2025/alabanza/13-venimos-ante-ti-senor';
+            const response = await fetch(page, { headers: { 'user-agent': 'CancioneroLab-Diagnostic/1.0', 'accept': 'text/html' } });
+            if (!response.ok) throw new Error('Himnoteca HTTP ' + response.status);
+            const html = await response.text();
+            const links = [...html.matchAll(/<link\b[^>]*>/gi)].map(m => m[0]);
+            const hrefs = links.flatMap(tag => {
+              if (!/rel=["'][^"']*stylesheet/i.test(tag)) return [];
+              const m = tag.match(/href=["']([^"']+)["']/i);
+              return m ? [new URL(m[1], page).href] : [];
+            });
+            const scripts = [...html.matchAll(/<script\b[^>]*src=["']([^"']+)["'][^>]*>/gi)].map(m => new URL(m[1], page).href);
+            const report = { pageStatus: response.status, pageUrl: page, stylesheetUrls: [...new Set(hrefs)], scriptUrls: [...new Set(scripts)], htmlBytes: Buffer.byteLength(html) };
+            await fs.writeFile('diagnostic-output/assets.json', JSON.stringify(report, null, 2));
+            const cssFiles = [];
+            for (const url of report.stylesheetUrls) {
+              try {
+                const r = await fetch(url, { headers: { 'user-agent': 'CancioneroLab-Diagnostic/1.0' } });
+                if (!r.ok) { cssFiles.push({ url, status: r.status }); continue; }
+                const css = await r.text();
+                const lines = css.split(/\r?\n/);
+                const hits = [];
+                for (let i = 0; i < lines.length; i++) {
+                  if (/--zi|--zd|letraHimno__acorde|letraHimno__palabra|letraHimno__linea/i.test(lines[i])) {
+                    hits.push({ line: i + 1, context: lines.slice(Math.max(0, i - 2), Math.min(lines.length, i + 3)).join('\n').slice(0, 2500) });
+                  }
                 }
-              }
-              cssFiles.push({ url, status: r.status, bytes: Buffer.byteLength(css), hits });
-            } catch (e) { cssFiles.push({ url, error: String(e) }); }
-          }
-          await fs.writeFile('diagnostic-output/css-matches.json', JSON.stringify(cssFiles, null, 2));
-          console.log(JSON.stringify(report, null, 2));
-          console.log('CSS files inspected:', cssFiles.length);
+                cssFiles.push({ url, status: r.status, bytes: Buffer.byteLength(css), hits });
+              } catch (e) { cssFiles.push({ url, error: String(e) }); }
+            }
+            await fs.writeFile('diagnostic-output/css-matches.json', JSON.stringify(cssFiles, null, 2));
+            console.log(JSON.stringify(report, null, 2));
+            console.log('CSS files inspected:', cssFiles.length);
+          })().catch(error => { console.error(error); process.exitCode = 1; });
           NODE
       - name: Guardar informe técnico
         uses: actions/upload-artifact@v4
