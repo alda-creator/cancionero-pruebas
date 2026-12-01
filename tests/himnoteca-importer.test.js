@@ -357,8 +357,8 @@ test('ignora wrappers que solo contienen acordes al reconstruir espacios entre p
     querySelectorAll(selector) {
       if (selector === 'a[href*="/himnarios/"]') return [];
       if (selector === '.letraHimno__linea') return [line];
-      if (selector.startsWith('h2,h3,h4,[class*="section-title" i]')) return [heading];
-      if (selector.startsWith('h2,h3,h4,')) return [heading, line];
+      if (selector === 'h2,h3,h4,[class*="section-title" i],.letraHimno__linea') return [heading, line];
+      if (selector === 'h2,h3,h4,[class*="section-title" i]') return [heading];
       return [];
     }
   };
