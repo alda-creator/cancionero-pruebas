@@ -3,6 +3,12 @@ const assert = require('node:assert/strict');
 const Model = require('../js/chord-model.js');
 const Importer = require('../js/himnoteca-importer.js');
 
+function asyncTest(name, fn) {
+  Promise.resolve().then(fn)
+    .then(() => console.log('✓ ' + name))
+    .catch(error => { console.error('✗ ' + name + '\\n' + error.stack); process.exitCode = 1; });
+}
+
 function test(name, fn) {
   try { fn(); console.log('✓ ' + name); }
   catch (error) { console.error('✗ ' + name + '\n' + error.stack); process.exitCode = 1; }
@@ -592,4 +598,47 @@ test('rechaza índices incompletos y números duplicados', () => {
   assert.equal(Importer.extractCatalogEntries(
     makeDoc(duplicate.slice(0, 10)), 'https://www.himnoteca.com/himnarios/1745249736-dulces-alabanzas-2025'
   ).ok, false);
+});
+
+asyncTest('consulta el índice usando el proxy y valida la URL de origen', async () => {
+  const catalogUrl = 'https://www.himnoteca.com/himnarios/1745249736-dulces-alabanzas-2025';
+  const anchors = Array.from({ length: 321 }, (_, index) => {
+    const number = index + 1;
+    return {
+      getAttribute() {
+        return '/himnarios/1745249736-dulces-alabanzas-2025/alabanza/' +
+          (number === 2 ? '1745260824' : String(number)) + '-canto-' + number;
+      },
+      textContent: number + ' Canto ' + number
+    };
+  });
+  const parsedDocument = {
+    body: { innerText: 'Dulces Alabanzas (2025) 321 himnos' },
+    querySelector() { return { textContent: 'Dulces Alabanzas (2025)' }; },
+    querySelectorAll() { return anchors; }
+  };
+  class FakeDOMParser {
+    parseFromString(html, type) {
+      assert.equal(html, '<html>catalog</html>');
+      assert.equal(type, 'text/html');
+      return parsedDocument;
+    }
+  }
+  let requestedUrl = '';
+  const result = await Importer.fetchCatalogIndex(catalogUrl, {
+    proxyUrl: 'https://proxy.example/himnoteca',
+    DOMParser: FakeDOMParser,
+    fetcher: async url => {
+      requestedUrl = String(url);
+      return {
+        ok: true, status: 200,
+        json: async () => ({ ok: true, html: '<html>catalog</html>', sourceUrl: catalogUrl })
+      };
+    }
+  });
+  assert.equal(result.ok, true, result.error);
+  assert.equal(result.entries.length, 321);
+  assert.equal(new URL(requestedUrl).searchParams.get('url'), catalogUrl);
+  assert.equal(result.entries[1].number, 2);
+  assert.ok(result.entries[1].url.includes('/1745260824-canto-2'));
 });
