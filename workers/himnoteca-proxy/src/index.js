@@ -89,9 +89,12 @@ function validateTarget(value) {
   }
 
   const parts = url.pathname.split("/").filter(Boolean);
-  if (parts.length !== 4 || parts[0] !== "himnarios" ||
-      !/^\d+-[^/]+$/.test(parts[3])) {
-    return { ok: false, error: "La URL no corresponde a un canto individual de Himnoteca." };
+  const allowedCatalogs = new Set(["1745249736-dulces-alabanzas-2025", "himnario-id7"]);
+  const isCatalogIndex = parts.length === 2 && parts[0] === "himnarios" && allowedCatalogs.has(parts[1]);
+  const isIndividualSong = parts.length === 4 && parts[0] === "himnarios" &&
+    /^\\d+-[^/]+$/.test(parts[3]);
+  if (!isCatalogIndex && !isIndividualSong) {
+    return { ok: false, error: "La URL no corresponde a un catálogo autorizado ni a un canto individual de Himnoteca." };
   }
   url.hash = "";
   return { ok: true, url: url.href };
