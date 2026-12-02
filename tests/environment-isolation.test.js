@@ -33,7 +33,7 @@ assert(index.includes('data-row-split-id'));
 assert(index.includes('./js/himnoteca-importer.js'));
 assert(serviceWorker.includes('./js/himnoteca-importer.js'));
 assert(index.includes('const draft = ensureStructuredDraft();\n    if (!draft || !window.ChordModel'));
-assert(index.includes('v1.4.0 · Importación de catálogos oficiales (piloto) · (PRUEBAS)'));
+assert(index.includes('v1.4.1 · Validación del índice Himnario ID7 · (PRUEBAS)'));
 assert(index.includes("navigator.serviceWorker.addEventListener('controllerchange'"));
 assert(serviceWorker.includes('fetchWithTimeout(request, timeoutMs = 2500)'));
 assert(serviceWorker.includes('isValidAppShellResponse(networkResponse)'));
