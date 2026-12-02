@@ -688,3 +688,31 @@ asyncTest('consulta el índice usando el proxy y valida la URL de origen', async
   assert.equal(result.entries[1].number, 2);
   assert.ok(result.entries[1].url.includes('/1745260824-canto-2'));
 });
+
+
+test('ordena los enlaces del índice por número sin alterar los números ni las URLs originales', () => {
+  const anchors = Array.from({ length: 365 }, (_, index) => {
+    const number = 365 - index;
+    return {
+      getAttribute(name) {
+        return name === 'href'
+          ? '/himnarios/himnario-id7/alabanza/' + number + '-canto-' + number
+          : null;
+      },
+      textContent: number + ' Canto ' + number
+    };
+  });
+  const documentNode = {
+    body: { innerText: 'Himnario ID7' },
+    querySelector() { return { textContent: 'Secciones' }; },
+    querySelectorAll(selector) { return selector === 'a[href]' ? anchors : []; }
+  };
+  const result = Importer.extractCatalogEntries(
+    documentNode, 'https://www.himnoteca.com/himnarios/himnario-id7'
+  );
+  assert.equal(result.ok, true, result.error);
+  assert.deepEqual(result.entries.slice(0, 3).map(entry => entry.number), [1, 2, 3]);
+  assert.deepEqual(result.entries.slice(0, 3).map(entry => entry.title), ['Canto 1', 'Canto 2', 'Canto 3']);
+  assert.ok(result.entries[0].url.endsWith('/1-canto-1'));
+  assert.equal(result.entries[364].number, 365);
+});
