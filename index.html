@@ -2174,11 +2174,15 @@
         'Ya existentes y verificadas: ' + skipped,
         'Total correcto en esta prueba: ' + completed + ' de 5',
         failures.length ? 'INCIDENCIAS:\n• ' + failures.join('\n• ') :
-          'Los documentos se guardaron en Firebase del laboratorio. La lista se actualizará mediante la sincronización normal.'
+          'Los documentos se guardaron en Firebase del laboratorio. La lista se actualizará mediante la sincronización normal.',
+        parserWarnings.length ? 'ADVERTENCIAS DEL ANALIZADOR:\n• ' + parserWarnings.join('\n• ') :
+          'Sin advertencias del analizador.'
       ].join('\n');
     } catch (error) {
-      status.textContent = 'NO SE COMPLETÓ LA IMPORTACIÓN PILOTO\n' +
+      status.textContent = 'IMPORTACIÓN PILOTO INTERRUMPIDA\n' +
         (error && error.message ? error.message : 'Error inesperado.') +
+        '\nGuardadas antes de la interrupción: ' + imported +
+        '\nYa existentes y verificadas: ' + skipped +
         '\nNo se modificó producción.';
     } finally {
       buttons.forEach(button => { button.disabled = false; });
