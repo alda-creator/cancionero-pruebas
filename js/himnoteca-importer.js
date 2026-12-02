@@ -475,6 +475,155 @@
     }, chordModel);
   }
 
+
+  // Catálogos oficiales autorizados para importación por lotes en el laboratorio.
+  // El número esperado se valida contra los enlaces reales de la página; no se
+  // generan números ni URLs por secuencia.
+  const ALLOWED_CATALOGS = Object.freeze({
+    '1745249736-dulces-alabanzas-2025': {
+      title: 'Dulces Alabanzas (2025)', expectedCount: 321, kind: 'estribillero'
+    },
+    'himnario-id7': {
+      title: 'Himnario ID7', expectedCount: 365, kind: 'himnario'
+    }
+  });
+
+  function parseCatalogUrl(value) {
+    let url;
+    try { url = new URL(String(value || '').trim()); }
+    catch (_) { return { ok: false, error: 'El enlace del catálogo no es una URL válida.' }; }
+    if (url.protocol !== 'https:' || !ALLOWED_HOSTS.has(url.hostname.toLowerCase())) {
+      return { ok: false, error: 'Por seguridad, solo se aceptan catálogos HTTPS de himnoteca.com.' };
+    }
+    const parts = url.pathname.split('/').filter(Boolean);
+    if (parts.length !== 2 || parts[0] !== 'himnarios' || !ALLOWED_CATALOGS[parts[1]]) {
+      return { ok: false, error: 'Este catálogo no está autorizado para la importación por lotes.' };
+    }
+    url.hash = '';
+    return { ok: true, url: url.href, collectionSlug: parts[1], ...ALLOWED_CATALOGS[parts[1]] };
+  }
+
+  function extractCatalogEntries(documentNode, sourceUrl) {
+    if (!documentNode || typeof documentNode.querySelectorAll !== 'function') {
+      return { ok: false, error: 'No fue posible analizar el índice del catálogo.' };
+    }
+    const catalog = parseCatalogUrl(sourceUrl);
+    if (!catalog.ok) return catalog;
+    const heading = documentNode.querySelector && documentNode.querySelector('h1');
+    const headingText = String(heading && heading.textContent || '').trim();
+    const bodyText = String(documentNode.body && (documentNode.body.innerText || documentNode.body.textContent) || '');
+    const countMatch = bodyText.match(new RegExp('\\b' + catalog.expectedCount + '\\s+himnos\\b', 'i'));
+    if (!countMatch) {
+      return { ok: false, error: 'El índice no confirma los ' + catalog.expectedCount +
+        ' himnos esperados de ' + catalog.title + '. No se importará una lista incompleta o distinta.' };
+    }
+    if (headingText && headingText.toLocaleLowerCase('es') !== catalog.title.toLocaleLowerCase('es')) {
+      return { ok: false, error: 'El título del índice no coincide con el catálogo autorizado: ' + headingText };
+    }
+
+    const entriesByNumber = new Map();
+    const anchors = Array.from(documentNode.querySelectorAll('a[href]'));
+    for (const anchor of anchors) {
+      const href = anchor.getAttribute ? anchor.getAttribute('href') : anchor.href;
+      if (!href) continue;
+      let absoluteUrl;
+      try { absoluteUrl = new URL(href, catalog.url).href; } catch (_) { continue; }
+      const song = parseUrl(absoluteUrl);
+      if (!song.ok || song.collectionSlug !== catalog.collectionSlug) continue;
+      const linkText = String(anchor.textContent || '').trim();
+      const listedSong = linkText.match(/^\s*(\d+)\s+(.+)$/);
+      if (!listedSong) {
+        return { ok: false, error: 'Un enlace del catálogo no muestra su número y título originales; se detuvo la lectura para no renumerar cantos.' };
+      }
+      const catalogNumber = Number(listedSong[1]);
+      const title = listedSong[2].trim();
+      if (!Number.isSafeInteger(catalogNumber) || catalogNumber < 1 ||
+          !title || entriesByNumber.has(catalogNumber)) {
+        return { ok: false, error: 'El índice contiene un número duplicado o un título vacío (n.º ' + catalogNumber + ').' };
+      }
+      entriesByNumber.set(catalogNumber, {
+        number: catalogNumber, title, categorySlug: song.categorySlug,
+        url: song.url, collectionSlug: catalog.collectionSlug
+      });
+    }
+
+    const entries = Array.from(entriesByNumber.values()).sort((a, b) => a.number - b.number);
+    if (entries.length !== catalog.expectedCount) {
+      return { ok: false, error: 'Se esperaban ' + catalog.expectedCount + ' enlaces individuales, pero se detectaron ' +
+        entries.length + '. No se iniciará la importación para evitar omisiones.' };
+    }
+    return {
+      ok: true,
+      catalog: {
+        slug: catalog.collectionSlug, title: catalog.title, kind: catalog.kind,
+        expectedCount: catalog.expectedCount, sourceUrl: catalog.url
+      },
+      entries
+    };
+  }
+
+
+  async function fetchCatalogIndex(value, options) {
+    const settings = options || {};
+    const catalog = parseCatalogUrl(value);
+    if (!catalog.ok) return catalog;
+    const proxyUrl = String(settings.proxyUrl ||
+      (typeof globalThis !== 'undefined' && globalThis.HIMNOTECA_PROXY_URL) || '').trim();
+    if (!proxyUrl) {
+      return { ok: false, error: 'El servicio seguro de conexión con Himnoteca todavía no está configurado.' };
+    }
+
+    let endpoint;
+    try { endpoint = new URL(proxyUrl); }
+    catch (_) { return { ok: false, error: 'La dirección del servicio de Himnoteca no es válida.' }; }
+    if (endpoint.protocol !== 'https:') {
+      return { ok: false, error: 'El servicio de Himnoteca debe utilizar una conexión HTTPS.' };
+    }
+    endpoint.searchParams.set('url', catalog.url);
+    const fetcher = settings.fetcher || (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
+    if (!fetcher) return { ok: false, error: 'Este navegador no permite consultar el servicio de Himnoteca.' };
+
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timeout = controller ? setTimeout(() => controller.abort(), settings.timeoutMs || 15000) : null;
+    try {
+      const response = await fetcher(endpoint.href, {
+        method: 'GET', credentials: 'omit', redirect: 'error',
+        headers: { Accept: 'application/json' },
+        signal: controller ? controller.signal : undefined
+      });
+      if (!response || !response.ok) {
+        let detail = '';
+        try {
+          const payload = await response.json();
+          detail = payload && payload.error ? ' ' + payload.error : '';
+        } catch (_) {}
+        return { ok: false, error: 'El servicio de conexión respondió con un error HTTP' +
+          (response ? ' ' + response.status : '') + '.' + detail };
+      }
+      const payload = await response.json();
+      if (!payload || payload.ok !== true || typeof payload.html !== 'string') {
+        return { ok: false, error: payload && payload.error
+          ? payload.error : 'El servicio no devolvió el índice HTML esperado.' };
+      }
+      if (payload.sourceUrl && payload.sourceUrl !== catalog.url) {
+        return { ok: false, error: 'El servicio devolvió un catálogo distinto al solicitado.' };
+      }
+      const Parser = settings.DOMParser || (typeof DOMParser === 'function' ? DOMParser : null);
+      if (!Parser) return { ok: false, error: 'Este navegador no dispone de un analizador HTML compatible.' };
+      const parsedDocument = new Parser().parseFromString(payload.html, 'text/html');
+      return extractCatalogEntries(parsedDocument, catalog.url);
+    } catch (error) {
+      return {
+        ok: false,
+        error: error && error.name === 'AbortError'
+          ? 'El índice de Himnoteca tardó demasiado en responder.'
+          : 'No fue posible consultar el índice de Himnoteca. No se modificó ninguna canción.'
+      };
+    } finally {
+      if (timeout) clearTimeout(timeout);
+    }
+  }
+
   async function fetchAndParse(value, options) {
     const settings = options || {};
     const model = settings.model || defaultModel;
@@ -533,7 +682,13 @@
         return { ok: false, error: 'Este navegador no dispone de un analizador HTML compatible.' };
       }
       const parsedDocument = new DOMParser().parseFromString(payload.html, 'text/html');
-      return extractPageData(parsedDocument, urlInfo.url, model);
+      const result = extractPageData(parsedDocument, urlInfo.url, model);
+      // La ruta individual puede contener un ID interno de Himnoteca, no el
+      // número impreso del himnario. En lotes prevalece el número leído del índice.
+      if (result.ok && Number.isSafeInteger(settings.catalogNumber) && settings.catalogNumber > 0) {
+        result.song.source.number = settings.catalogNumber;
+      }
+      return result;
     } catch (error) {
       const aborted = error && error.name === 'AbortError';
       return {
@@ -550,6 +705,9 @@
   return {
     version: 1,
     parseUrl,
+    parseCatalogUrl,
+    extractCatalogEntries,
+    fetchCatalogIndex,
     buildStructuredSong,
     extractPageData,
     fetchAndParse

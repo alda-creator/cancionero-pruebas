@@ -3,6 +3,12 @@ const assert = require('node:assert/strict');
 const Model = require('../js/chord-model.js');
 const Importer = require('../js/himnoteca-importer.js');
 
+function asyncTest(name, fn) {
+  Promise.resolve().then(fn)
+    .then(() => console.log('✓ ' + name))
+    .catch(error => { console.error('✗ ' + name + '\\n' + error.stack); process.exitCode = 1; });
+}
+
 function test(name, fn) {
   try { fn(); console.log('✓ ' + name); }
   catch (error) { console.error('✗ ' + name + '\n' + error.stack); process.exitCode = 1; }
@@ -527,4 +533,112 @@ test('conserva posiciones distintas de acordes en wrappers vacíos consecutivos 
   const row = result.song.structuredContent.blocks[0].rows[0];
   assert.equal(row.lyric, 'Luz fiel');
   assert.deepEqual(row.chords.map(chord => chord.position.offset), [8, 10]);
+});
+
+test('reconoce únicamente los dos catálogos oficiales autorizados', () => {
+  const da = Importer.parseCatalogUrl('https://www.himnoteca.com/himnarios/1745249736-dulces-alabanzas-2025');
+  assert.equal(da.ok, true);
+  assert.equal(da.expectedCount, 321);
+  assert.equal(da.kind, 'estribillero');
+  const id7 = Importer.parseCatalogUrl('https://www.himnoteca.com/himnarios/himnario-id7');
+  assert.equal(id7.ok, true);
+  assert.equal(id7.expectedCount, 365);
+  assert.equal(id7.kind, 'himnario');
+  assert.equal(Importer.parseCatalogUrl('https://www.himnoteca.com/himnarios/dulces-alabanzas-id7').ok, false);
+  assert.equal(Importer.parseCatalogUrl('http://www.himnoteca.com/himnarios/himnario-id7').ok, false);
+});
+
+test('extrae enlaces reales, conserva números y ordena el catálogo sin inventar rutas', () => {
+  const anchors = [];
+  for (let number = 321; number >= 1; number--) {
+    anchors.push({
+      getAttribute(name) {
+        return name === 'href'
+          ? '/himnarios/1745249736-dulces-alabanzas-2025/alabanza/' +
+            (number === 1 ? '1' : '1745260000' + number) + '-canto-' + number
+          : null;
+      },
+      textContent: number + ' Canto ' + number
+    });
+  }
+  const documentNode = {
+    body: { innerText: 'Dulces Alabanzas (2025) 321 himnos' },
+    querySelector(selector) { return selector === 'h1' ? { textContent: 'Dulces Alabanzas (2025)' } : null; },
+    querySelectorAll(selector) { return selector === 'a[href]' ? anchors : []; }
+  };
+  const result = Importer.extractCatalogEntries(
+    documentNode, 'https://www.himnoteca.com/himnarios/1745249736-dulces-alabanzas-2025'
+  );
+  assert.equal(result.ok, true, result.error);
+  assert.equal(result.entries.length, 321);
+  assert.deepEqual(result.entries.slice(0, 5).map(entry => entry.number), [1, 2, 3, 4, 5]);
+  assert.equal(result.entries[1].number, 2);
+  assert.ok(result.entries[1].url.includes('/17452600002-canto-2'));
+  assert.deepEqual(result.entries.slice(0, 5).map(entry => entry.title),
+    ['Canto 1', 'Canto 2', 'Canto 3', 'Canto 4', 'Canto 5']);
+  assert.ok(result.entries[0].url.endsWith('/1-canto-1'));
+});
+
+test('rechaza índices incompletos y números duplicados', () => {
+  const makeDoc = anchors => ({
+    body: { innerText: 'Dulces Alabanzas (2025) 321 himnos' },
+    querySelector() { return { textContent: 'Dulces Alabanzas (2025)' }; },
+    querySelectorAll() { return anchors; }
+  });
+  const duplicate = Array.from({ length: 321 }, (_, index) => {
+    const number = index === 320 ? 1 : index + 1;
+    return {
+      getAttribute() { return '/himnarios/1745249736-dulces-alabanzas-2025/alabanza/' + number + '-canto-' + number; },
+      textContent: number + ' Canto ' + number
+    };
+  });
+  assert.equal(Importer.extractCatalogEntries(
+    makeDoc(duplicate), 'https://www.himnoteca.com/himnarios/1745249736-dulces-alabanzas-2025'
+  ).ok, false);
+  assert.equal(Importer.extractCatalogEntries(
+    makeDoc(duplicate.slice(0, 10)), 'https://www.himnoteca.com/himnarios/1745249736-dulces-alabanzas-2025'
+  ).ok, false);
+});
+
+asyncTest('consulta el índice usando el proxy y valida la URL de origen', async () => {
+  const catalogUrl = 'https://www.himnoteca.com/himnarios/1745249736-dulces-alabanzas-2025';
+  const anchors = Array.from({ length: 321 }, (_, index) => {
+    const number = index + 1;
+    return {
+      getAttribute() {
+        return '/himnarios/1745249736-dulces-alabanzas-2025/alabanza/' +
+          (number === 2 ? '1745260824' : String(number)) + '-canto-' + number;
+      },
+      textContent: number + ' Canto ' + number
+    };
+  });
+  const parsedDocument = {
+    body: { innerText: 'Dulces Alabanzas (2025) 321 himnos' },
+    querySelector() { return { textContent: 'Dulces Alabanzas (2025)' }; },
+    querySelectorAll() { return anchors; }
+  };
+  class FakeDOMParser {
+    parseFromString(html, type) {
+      assert.equal(html, '<html>catalog</html>');
+      assert.equal(type, 'text/html');
+      return parsedDocument;
+    }
+  }
+  let requestedUrl = '';
+  const result = await Importer.fetchCatalogIndex(catalogUrl, {
+    proxyUrl: 'https://proxy.example/himnoteca',
+    DOMParser: FakeDOMParser,
+    fetcher: async url => {
+      requestedUrl = String(url);
+      return {
+        ok: true, status: 200,
+        json: async () => ({ ok: true, html: '<html>catalog</html>', sourceUrl: catalogUrl })
+      };
+    }
+  });
+  assert.equal(result.ok, true, result.error);
+  assert.equal(result.entries.length, 321);
+  assert.equal(new URL(requestedUrl).searchParams.get('url'), catalogUrl);
+  assert.equal(result.entries[1].number, 2);
+  assert.ok(result.entries[1].url.includes('/1745260824-canto-2'));
 });
