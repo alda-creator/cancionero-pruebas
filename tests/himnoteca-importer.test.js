@@ -548,7 +548,8 @@ test('extrae enlaces reales, conserva números y ordena el catálogo sin inventa
     anchors.push({
       getAttribute(name) {
         return name === 'href'
-          ? '/himnarios/1745249736-dulces-alabanzas-2025/alabanza/' + number + '-canto-' + number
+          ? '/himnarios/1745249736-dulces-alabanzas-2025/alabanza/' +
+            (number === 1 ? '1' : '1745260000' + number) + '-canto-' + number
           : null;
       },
       textContent: number + ' Canto ' + number
@@ -565,6 +566,8 @@ test('extrae enlaces reales, conserva números y ordena el catálogo sin inventa
   assert.equal(result.ok, true, result.error);
   assert.equal(result.entries.length, 321);
   assert.deepEqual(result.entries.slice(0, 5).map(entry => entry.number), [1, 2, 3, 4, 5]);
+  assert.equal(result.entries[1].number, 2);
+  assert.ok(result.entries[1].url.includes('/17452600002-canto-2'));
   assert.deepEqual(result.entries.slice(0, 5).map(entry => entry.title),
     ['Canto 1', 'Canto 2', 'Canto 3', 'Canto 4', 'Canto 5']);
   assert.ok(result.entries[0].url.endsWith('/1-canto-1'));
