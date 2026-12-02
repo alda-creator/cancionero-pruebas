@@ -2092,6 +2092,7 @@
     let imported = 0;
     let skipped = 0;
     const failures = [];
+    const parserWarnings = [];
     try {
       status.textContent = 'Verificando autenticación anónima y leyendo el índice completo de ' + catalog.title + '…';
       if (!await ensureFirebaseAuthentication()) {
@@ -2122,6 +2123,7 @@
           break;
         }
         const song = parsed.song;
+        (parsed.warnings || []).forEach(warning => parserWarnings.push('N.º ' + entry.number + ': ' + warning));
         const docId = 'official_' + slug.replace(/[^a-z0-9_-]/gi, '_') + '_' + entry.number;
         const docRef = songsCollection.doc(docId);
         const existing = await docRef.get();
@@ -2129,7 +2131,10 @@
           const current = existing.data() || {};
           const sameCatalogEntry = current.isOfficial === true &&
             current.officialCatalog && current.officialCatalog.slug === slug &&
-            Number(current.officialCatalog.number) === entry.number;
+            Number(current.officialCatalog.number) === entry.number &&
+            current.officialCatalog.sourceUrl === entry.url &&
+            !!current.rawText && !!current.structuredContent &&
+            window.ChordModel.validateStructuredContent(current.structuredContent).valid;
           if (sameCatalogEntry) {
             skipped++;
             status.textContent = 'n.º ' + entry.number + ' ya estaba importado correctamente; se conserva sin sobrescribirlo…';
