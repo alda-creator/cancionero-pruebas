@@ -530,15 +530,19 @@
       try { absoluteUrl = new URL(href, catalog.url).href; } catch (_) { continue; }
       const song = parseUrl(absoluteUrl);
       if (!song.ok || song.collectionSlug !== catalog.collectionSlug) continue;
-      const titleFromLink = String(anchor.textContent || '').trim()
-        .replace(/^\s*\d+\s*/, '').trim();
-      const slugTitle = song.itemSlug.replace(/[-_]+/g, ' ');
-      const title = titleFromLink || slugTitle;
-      if (!title || entriesByNumber.has(song.number)) {
-        return { ok: false, error: 'El índice contiene un número duplicado o un título vacío (n.º ' + song.number + ').' };
+      const linkText = String(anchor.textContent || '').trim();
+      const listedSong = linkText.match(/^\s*(\d+)\s+(.+)$/);
+      if (!listedSong) {
+        return { ok: false, error: 'Un enlace del catálogo no muestra su número y título originales; se detuvo la lectura para no renumerar cantos.' };
       }
-      entriesByNumber.set(song.number, {
-        number: song.number, title, categorySlug: song.categorySlug,
+      const catalogNumber = Number(listedSong[1]);
+      const title = listedSong[2].trim();
+      if (!Number.isSafeInteger(catalogNumber) || catalogNumber < 1 ||
+          !title || entriesByNumber.has(catalogNumber)) {
+        return { ok: false, error: 'El índice contiene un número duplicado o un título vacío (n.º ' + catalogNumber + ').' };
+      }
+      entriesByNumber.set(catalogNumber, {
+        number: catalogNumber, title, categorySlug: song.categorySlug,
         url: song.url, collectionSlug: catalog.collectionSlug
       });
     }
@@ -616,7 +620,13 @@
         return { ok: false, error: 'Este navegador no dispone de un analizador HTML compatible.' };
       }
       const parsedDocument = new DOMParser().parseFromString(payload.html, 'text/html');
-      return extractPageData(parsedDocument, urlInfo.url, model);
+      const result = extractPageData(parsedDocument, urlInfo.url, model);
+      // La ruta individual puede contener un ID interno de Himnoteca, no el
+      // número impreso del himnario. En lotes prevalece el número leído del índice.
+      if (result.ok && Number.isSafeInteger(settings.catalogNumber) && settings.catalogNumber > 0) {
+        result.song.source.number = settings.catalogNumber;
+      }
+      return result;
     } catch (error) {
       const aborted = error && error.name === 'AbortError';
       return {
