@@ -150,3 +150,10 @@ test("rejects redirects, non-HTML and oversized upstream responses", async () =>
     assert.equal(response.status, 413);
   } finally { globalThis.fetch = originalFetch; }
 });
+
+test("allows only the two configured catalog index pages", () => {
+  assert.equal(validateTarget("https://www.himnoteca.com/himnarios/1745249736-dulces-alabanzas-2025").ok, true);
+  assert.equal(validateTarget("https://www.himnoteca.com/himnarios/himnario-id7").ok, true);
+  assert.equal(validateTarget("https://www.himnoteca.com/himnarios/dulces-alabanzas-id7").ok, false);
+  assert.equal(validateTarget("https://www.himnoteca.com/himnarios/otra-coleccion").ok, false);
+});
