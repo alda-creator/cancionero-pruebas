@@ -607,7 +607,7 @@ test('acepta Himnario ID7 cuando el contador visible no está en el HTML, valida
 
 test('rechaza catálogos con numeración no consecutiva aunque tengan el total de enlaces', () => {
   const anchors = Array.from({ length: 365 }, (_, index) => {
-    const number = index === 100 ? 102 : index + 1;
+    const number = index < 100 ? index + 1 : index + 2;
     return {
       getAttribute() { return '/himnarios/himnario-id7/alabanza/' + number + '-canto-' + number; },
       textContent: number + ' Canto ' + number
