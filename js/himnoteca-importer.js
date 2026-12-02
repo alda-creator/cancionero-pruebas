@@ -475,6 +475,89 @@
     }, chordModel);
   }
 
+
+  // Catálogos oficiales autorizados para importación por lotes en el laboratorio.
+  // El número esperado se valida contra los enlaces reales de la página; no se
+  // generan números ni URLs por secuencia.
+  const ALLOWED_CATALOGS = Object.freeze({
+    '1745249736-dulces-alabanzas-2025': {
+      title: 'Dulces Alabanzas (2025)', expectedCount: 321, kind: 'estribillero'
+    },
+    'himnario-id7': {
+      title: 'Himnario ID7', expectedCount: 365, kind: 'himnario'
+    }
+  });
+
+  function parseCatalogUrl(value) {
+    let url;
+    try { url = new URL(String(value || '').trim()); }
+    catch (_) { return { ok: false, error: 'El enlace del catálogo no es una URL válida.' }; }
+    if (url.protocol !== 'https:' || !ALLOWED_HOSTS.has(url.hostname.toLowerCase())) {
+      return { ok: false, error: 'Por seguridad, solo se aceptan catálogos HTTPS de himnoteca.com.' };
+    }
+    const parts = url.pathname.split('/').filter(Boolean);
+    if (parts.length !== 2 || parts[0] !== 'himnarios' || !ALLOWED_CATALOGS[parts[1]]) {
+      return { ok: false, error: 'Este catálogo no está autorizado para la importación por lotes.' };
+    }
+    url.hash = '';
+    return { ok: true, url: url.href, collectionSlug: parts[1], ...ALLOWED_CATALOGS[parts[1]] };
+  }
+
+  function extractCatalogEntries(documentNode, sourceUrl) {
+    if (!documentNode || typeof documentNode.querySelectorAll !== 'function') {
+      return { ok: false, error: 'No fue posible analizar el índice del catálogo.' };
+    }
+    const catalog = parseCatalogUrl(sourceUrl);
+    if (!catalog.ok) return catalog;
+    const heading = documentNode.querySelector && documentNode.querySelector('h1');
+    const headingText = String(heading && heading.textContent || '').trim();
+    const bodyText = String(documentNode.body && (documentNode.body.innerText || documentNode.body.textContent) || '');
+    const countMatch = bodyText.match(new RegExp('\\\\b' + catalog.expectedCount + '\\\\s+himnos\\\\b', 'i'));
+    if (!countMatch) {
+      return { ok: false, error: 'El índice no confirma los ' + catalog.expectedCount +
+        ' himnos esperados de ' + catalog.title + '. No se importará una lista incompleta o distinta.' };
+    }
+    if (headingText && headingText.toLocaleLowerCase('es') !== catalog.title.toLocaleLowerCase('es')) {
+      return { ok: false, error: 'El título del índice no coincide con el catálogo autorizado: ' + headingText };
+    }
+
+    const entriesByNumber = new Map();
+    const anchors = Array.from(documentNode.querySelectorAll('a[href]'));
+    for (const anchor of anchors) {
+      const href = anchor.getAttribute ? anchor.getAttribute('href') : anchor.href;
+      if (!href) continue;
+      let absoluteUrl;
+      try { absoluteUrl = new URL(href, catalog.url).href; } catch (_) { continue; }
+      const song = parseUrl(absoluteUrl);
+      if (!song.ok || song.collectionSlug !== catalog.collectionSlug) continue;
+      const titleFromLink = String(anchor.textContent || '').trim()
+        .replace(/^\\s*\\d+\\s*/, '').trim();
+      const slugTitle = song.itemSlug.replace(/[-_]+/g, ' ');
+      const title = titleFromLink || slugTitle;
+      if (!title || entriesByNumber.has(song.number)) {
+        return { ok: false, error: 'El índice contiene un número duplicado o un título vacío (n.º ' + song.number + ').' };
+      }
+      entriesByNumber.set(song.number, {
+        number: song.number, title, categorySlug: song.categorySlug,
+        url: song.url, collectionSlug: catalog.collectionSlug
+      });
+    }
+
+    const entries = Array.from(entriesByNumber.values()).sort((a, b) => a.number - b.number);
+    if (entries.length !== catalog.expectedCount) {
+      return { ok: false, error: 'Se esperaban ' + catalog.expectedCount + ' enlaces individuales, pero se detectaron ' +
+        entries.length + '. No se iniciará la importación para evitar omisiones.' };
+    }
+    return {
+      ok: true,
+      catalog: {
+        slug: catalog.collectionSlug, title: catalog.title, kind: catalog.kind,
+        expectedCount: catalog.expectedCount, sourceUrl: catalog.url
+      },
+      entries
+    };
+  }
+
   async function fetchAndParse(value, options) {
     const settings = options || {};
     const model = settings.model || defaultModel;
@@ -550,6 +633,8 @@
   return {
     version: 1,
     parseUrl,
+    parseCatalogUrl,
+    extractCatalogEntries,
     buildStructuredSong,
     extractPageData,
     fetchAndParse
