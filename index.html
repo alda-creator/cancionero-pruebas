@@ -818,12 +818,20 @@
     <h2 id="editor-heading" style="margin-top:0;">Agregar Nueva Canción</h2>  
 
     <details id="himnoteca-import-panel" class="structured-import-panel">
-      <summary>Analizar enlace de Himnoteca (experimental)</summary>
+      <summary>Importación desde Himnoteca</summary>
       <div class="himnoteca-import-content">
-        <p>Esta primera etapa solo inspecciona la página y muestra qué datos se pueden recuperar. No guarda, sincroniza ni modifica canciones.</p>
-        <input type="url" id="himnoteca-import-url" placeholder="Pega aquí el enlace de un himno o estribillo" autocomplete="url" inputmode="url">
-        <button type="button" class="btn-action primary" id="himnoteca-import-analyze" onclick="previewHimnotecaImport()">Analizar página</button>
-        <div id="himnoteca-import-result" class="himnoteca-import-result" role="status" aria-live="polite">Esperando un enlace de Himnoteca.</div>
+        <p>La importación de prueba guarda directamente en el Firebase del laboratorio. Primero carga cinco cantos; no modifica producción.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;">
+          <button type="button" class="btn-action primary" id="himnoteca-pilot-dulces" onclick="runHimnotecaCatalogPilot('1745249736-dulces-alabanzas-2025')">Probar 5 de Dulces Alabanzas (2025)</button>
+          <button type="button" class="btn-action" id="himnoteca-pilot-id7" onclick="runHimnotecaCatalogPilot('himnario-id7')">Probar 5 del Himnario ID7</button>
+        </div>
+        <div id="himnoteca-batch-result" class="himnoteca-import-result" role="status" aria-live="polite">Esperando que inicies una importación de prueba.</div>
+        <details style="margin-top:14px;">
+          <summary>Analizar un enlace individual</summary>
+          <input type="url" id="himnoteca-import-url" placeholder="Pega aquí el enlace de un himno o estribillo" autocomplete="url" inputmode="url">
+          <button type="button" class="btn-action primary" id="himnoteca-import-analyze" onclick="previewHimnotecaImport()">Analizar página</button>
+          <div id="himnoteca-import-result" class="himnoteca-import-result" role="status" aria-live="polite">Esperando un enlace de Himnoteca.</div>
+        </details>
       </div>
     </details>
     <input type="text" class="search-bar" id="edit-title" placeholder="Título de la canción">  
@@ -2044,6 +2052,131 @@
         (stats && stats.chords || 0) + ' acordes. ' +
         (warningCount ? warningCount + ' advertencia(s) requieren revisión antes de guardar.' :
           'Revisa el contenido y guarda cuando estés conforme.');
+    }
+  }
+
+  // Importación piloto de catálogos oficiales: solo escribe en el Firebase
+  // configurado en esta compilación del laboratorio.
+  const HIMNOTECA_PILOT_CATALOGS = {
+    '1745249736-dulces-alabanzas-2025': {
+      url: 'https://www.himnoteca.com/himnarios/1745249736-dulces-alabanzas-2025',
+      title: 'Dulces Alabanzas (2025)', expectedCount: 321, kind: 'estribillero'
+    },
+    'himnario-id7': {
+      url: 'https://www.himnoteca.com/himnarios/himnario-id7',
+      title: 'Himnario ID7', expectedCount: 365, kind: 'himnario'
+    }
+  };
+
+  function waitForHimnotecaImport(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  async function runHimnotecaCatalogPilot(slug) {
+    const status = document.getElementById('himnoteca-batch-result');
+    const buttons = [
+      document.getElementById('himnoteca-pilot-dulces'),
+      document.getElementById('himnoteca-pilot-id7')
+    ].filter(Boolean);
+    const catalog = HIMNOTECA_PILOT_CATALOGS[slug];
+    if (!status || !catalog) return;
+    if (!window.HimnotecaImporter || !window.ChordModel) {
+      status.textContent = 'No se cargó el analizador musical. No se guardó ninguna canción.';
+      return;
+    }
+    if (!songsCollection) {
+      status.textContent = 'Firebase del laboratorio no está disponible. No se guardó ninguna canción.';
+      return;
+    }
+    buttons.forEach(button => { button.disabled = true; });
+    let imported = 0;
+    let skipped = 0;
+    const failures = [];
+    try {
+      status.textContent = 'Verificando autenticación anónima y leyendo el índice completo de ' + catalog.title + '…';
+      if (!await ensureFirebaseAuthentication()) {
+        throw new Error('No se pudo iniciar sesión en Firebase de pruebas.');
+      }
+      const index = await window.HimnotecaImporter.fetchCatalogIndex(catalog.url);
+      if (!index.ok) throw new Error(index.error || 'No se pudo validar el índice del catálogo.');
+      if (index.entries.length !== catalog.expectedCount) {
+        throw new Error('El índice no contiene exactamente ' + catalog.expectedCount + ' cantos. Se canceló la importación.');
+      }
+      const pilotEntries = index.entries.slice(0, 5);
+      status.textContent = 'Índice validado: ' + index.entries.length + ' cantos. Iniciando la prueba de los primeros cinco…';
+      for (let i = 0; i < pilotEntries.length; i++) {
+        const entry = pilotEntries[i];
+        status.textContent = 'Analizando ' + (i + 1) + ' de 5 · n.º ' + entry.number + ' · ' + entry.title + '…';
+        const parsed = await window.HimnotecaImporter.fetchAndParse(entry.url, {
+          model: window.ChordModel,
+          catalogNumber: entry.number
+        });
+        if (!parsed.ok) {
+          failures.push('N.º ' + entry.number + ' (' + entry.title + '): ' + parsed.error);
+          break;
+        }
+        if (!parsed.song || !parsed.song.title || !parsed.song.rawText ||
+            !parsed.song.structuredContent ||
+            !window.ChordModel.validateStructuredContent(parsed.song.structuredContent).valid) {
+          failures.push('N.º ' + entry.number + ': el contenido no superó la validación musical.');
+          break;
+        }
+        const song = parsed.song;
+        const docId = 'official_' + slug.replace(/[^a-z0-9_-]/gi, '_') + '_' + entry.number;
+        const docRef = songsCollection.doc(docId);
+        const existing = await docRef.get();
+        if (existing.exists) {
+          const current = existing.data() || {};
+          const sameCatalogEntry = current.isOfficial === true &&
+            current.officialCatalog && current.officialCatalog.slug === slug &&
+            Number(current.officialCatalog.number) === entry.number;
+          if (sameCatalogEntry) {
+            skipped++;
+            status.textContent = 'n.º ' + entry.number + ' ya estaba importado correctamente; se conserva sin sobrescribirlo…';
+          } else {
+            failures.push('Conflicto con el identificador reservado del n.º ' + entry.number + '. No se sobrescribió el documento existente.');
+            break;
+          }
+        } else {
+          const source = { ...song.source, number: entry.number, collectionSlug: slug, collectionTitle: catalog.title, url: entry.url };
+          const songData = {
+            id: docId,
+            title: song.title,
+            author: source.contributor || 'Iglesia de Dios 7d',
+            originalKey: song.originalKey,
+            originalMode: song.originalMode,
+            rawText: song.rawText,
+            editorVersion: 2,
+            structuredContent: song.structuredContent,
+            source,
+            isOfficial: true,
+            officialCatalog: {
+              slug, title: catalog.title, kind: catalog.kind,
+              number: entry.number, sourceUrl: entry.url
+            }
+          };
+          await docRef.set(songData);
+          imported++;
+        }
+        if (i < pilotEntries.length - 1) await waitForHimnotecaImport(2300);
+      }
+      const completed = imported + skipped;
+      status.textContent = [
+        failures.length ? 'IMPORTACIÓN PILOTO DETENIDA' : 'IMPORTACIÓN PILOTO TERMINADA',
+        'Catálogo: ' + catalog.title,
+        'Índice verificado: ' + index.entries.length + ' de ' + catalog.expectedCount,
+        'Nuevas canciones guardadas: ' + imported,
+        'Ya existentes y verificadas: ' + skipped,
+        'Total correcto en esta prueba: ' + completed + ' de 5',
+        failures.length ? 'INCIDENCIAS:\n• ' + failures.join('\n• ') :
+          'Los documentos se guardaron en Firebase del laboratorio. La lista se actualizará mediante la sincronización normal.'
+      ].join('\n');
+    } catch (error) {
+      status.textContent = 'NO SE COMPLETÓ LA IMPORTACIÓN PILOTO\n' +
+        (error && error.message ? error.message : 'Error inesperado.') +
+        '\nNo se modificó producción.';
+    } finally {
+      buttons.forEach(button => { button.disabled = false; });
     }
   }
 
