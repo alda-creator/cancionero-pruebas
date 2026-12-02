@@ -562,6 +562,68 @@
     };
   }
 
+
+  async function fetchCatalogIndex(value, options) {
+    const settings = options || {};
+    const catalog = parseCatalogUrl(value);
+    if (!catalog.ok) return catalog;
+    const proxyUrl = String(settings.proxyUrl ||
+      (typeof globalThis !== 'undefined' && globalThis.HIMNOTECA_PROXY_URL) || '').trim();
+    if (!proxyUrl) {
+      return { ok: false, error: 'El servicio seguro de conexión con Himnoteca todavía no está configurado.' };
+    }
+
+    let endpoint;
+    try { endpoint = new URL(proxyUrl); }
+    catch (_) { return { ok: false, error: 'La dirección del servicio de Himnoteca no es válida.' }; }
+    if (endpoint.protocol !== 'https:') {
+      return { ok: false, error: 'El servicio de Himnoteca debe utilizar una conexión HTTPS.' };
+    }
+    endpoint.searchParams.set('url', catalog.url);
+    const fetcher = settings.fetcher || (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
+    if (!fetcher) return { ok: false, error: 'Este navegador no permite consultar el servicio de Himnoteca.' };
+
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timeout = controller ? setTimeout(() => controller.abort(), settings.timeoutMs || 15000) : null;
+    try {
+      const response = await fetcher(endpoint.href, {
+        method: 'GET', credentials: 'omit', redirect: 'error',
+        headers: { Accept: 'application/json' },
+        signal: controller ? controller.signal : undefined
+      });
+      if (!response || !response.ok) {
+        let detail = '';
+        try {
+          const payload = await response.json();
+          detail = payload && payload.error ? ' ' + payload.error : '';
+        } catch (_) {}
+        return { ok: false, error: 'El servicio de conexión respondió con un error HTTP' +
+          (response ? ' ' + response.status : '') + '.' + detail };
+      }
+      const payload = await response.json();
+      if (!payload || payload.ok !== true || typeof payload.html !== 'string') {
+        return { ok: false, error: payload && payload.error
+          ? payload.error : 'El servicio no devolvió el índice HTML esperado.' };
+      }
+      if (payload.sourceUrl && payload.sourceUrl !== catalog.url) {
+        return { ok: false, error: 'El servicio devolvió un catálogo distinto al solicitado.' };
+      }
+      const Parser = settings.DOMParser || (typeof DOMParser === 'function' ? DOMParser : null);
+      if (!Parser) return { ok: false, error: 'Este navegador no dispone de un analizador HTML compatible.' };
+      const parsedDocument = new Parser().parseFromString(payload.html, 'text/html');
+      return extractCatalogEntries(parsedDocument, catalog.url);
+    } catch (error) {
+      return {
+        ok: false,
+        error: error && error.name === 'AbortError'
+          ? 'El índice de Himnoteca tardó demasiado en responder.'
+          : 'No fue posible consultar el índice de Himnoteca. No se modificó ninguna canción.'
+      };
+    } finally {
+      if (timeout) clearTimeout(timeout);
+    }
+  }
+
   async function fetchAndParse(value, options) {
     const settings = options || {};
     const model = settings.model || defaultModel;
@@ -645,6 +707,7 @@
     parseUrl,
     parseCatalogUrl,
     extractCatalogEntries,
+    fetchCatalogIndex,
     buildStructuredSong,
     extractPageData,
     fetchAndParse
