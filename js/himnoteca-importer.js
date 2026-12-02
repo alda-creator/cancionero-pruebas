@@ -512,7 +512,7 @@
     const heading = documentNode.querySelector && documentNode.querySelector('h1');
     const headingText = String(heading && heading.textContent || '').trim();
     const bodyText = String(documentNode.body && (documentNode.body.innerText || documentNode.body.textContent) || '');
-    const countMatch = bodyText.match(new RegExp('\\b' + catalog.expectedCount + '\\\\s+himnos\\\\b', 'i'));
+    const countMatch = bodyText.match(new RegExp('\\b' + catalog.expectedCount + '\\s+himnos\\b', 'i'));
     if (!countMatch) {
       return { ok: false, error: 'El índice no confirma los ' + catalog.expectedCount +
         ' himnos esperados de ' + catalog.title + '. No se importará una lista incompleta o distinta.' };
