@@ -92,7 +92,7 @@ function validateTarget(value) {
   const allowedCatalogs = new Set(["1745249736-dulces-alabanzas-2025", "himnario-id7"]);
   const isCatalogIndex = parts.length === 2 && parts[0] === "himnarios" && allowedCatalogs.has(parts[1]);
   const isIndividualSong = parts.length === 4 && parts[0] === "himnarios" &&
-    /^\\d+-[^/]+$/.test(parts[3]);
+    /^\d+-[^/]+$/.test(parts[3]);
   if (!isCatalogIndex && !isIndividualSong) {
     return { ok: false, error: "La URL no corresponde a un catálogo autorizado ni a un canto individual de Himnoteca." };
   }
