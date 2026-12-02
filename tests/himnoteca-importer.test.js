@@ -563,7 +563,7 @@ test('extrae enlaces reales, conserva números y ordena el catálogo sin inventa
   }
   const documentNode = {
     body: { innerText: 'Dulces Alabanzas (2025) 321 himnos' },
-    querySelector(selector) { return selector === 'h1' ? { textContent: 'Dulces Alabanzas (2025)' } : null; },
+    querySelector(selector) { return selector === 'h1' ? { textContent: 'Secciones' } : null; },
     querySelectorAll(selector) { return selector === 'a[href]' ? anchors : []; }
   };
   const result = Importer.extractCatalogEntries(

@@ -517,7 +517,12 @@
       return { ok: false, error: 'El índice no confirma los ' + catalog.expectedCount +
         ' himnos esperados de ' + catalog.title + '. No se importará una lista incompleta o distinta.' };
     }
-    if (headingText && headingText.toLocaleLowerCase('es') !== catalog.title.toLocaleLowerCase('es')) {
+    // Himnoteca puede usar "Secciones" como encabezado genérico del índice.
+    // El H1 no identifica necesariamente el catálogo; la identidad se valida
+    // con el slug autorizado de la URL, el total esperado y los enlaces reales.
+    const genericHeadings = /^(secciones|himnarios|cat[aá]logos)$/i;
+    if (headingText && !genericHeadings.test(headingText) &&
+        headingText.toLocaleLowerCase('es') !== catalog.title.toLocaleLowerCase('es')) {
       return { ok: false, error: 'El título del índice no coincide con el catálogo autorizado: ' + headingText };
     }
 
