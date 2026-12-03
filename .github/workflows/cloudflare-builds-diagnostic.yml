@@ -38,7 +38,7 @@ jobs:
 
           worker_tag="$(jq -er --arg name "$worker_name" '.result[] | select(.id == $name) | .tag' <<<"$scripts")"
           settings_url="${api}/accounts/${CLOUDFLARE_ACCOUNT_ID}/builds/workers/${worker_tag}"
-          patch_url="${settings_url}?patch_existing_previews=true"
+          patch_url="${settings_url}"
 
           before="$(curl --silent --show-error "${headers[@]}" "$settings_url")"
           if [[ "$(jq -r '.success // false' <<<"$before")" != "true" ]]; then
@@ -66,7 +66,7 @@ jobs:
           fi
 
           patch_body="$(jq -n --arg command "$desired_command" '{previews_base_config: {deploy_command: $command}}')"
-          echo "Actualizando previews_base_config y aplicando el cambio a todas las Previews existentes de ESTE Worker de laboratorio..."
+          echo "Actualizando únicamente la configuración base para nuevas Previews de ESTE Worker de laboratorio..."
           response_file="$(mktemp)"
           http_code="$(curl --silent --show-error -o "$response_file" -w '%{http_code}' "${headers[@]}" -H "Content-Type: application/json" --request PATCH --data "$patch_body" "${patch_url}")"
           response="$(cat "$response_file")"
@@ -99,30 +99,5 @@ jobs:
             exit 1
           fi
 
-          previews="$(curl --silent --show-error "${headers[@]}" "${settings_url}/previews")"
-          if [[ "$(jq -r '.success // false' <<<"$previews")" != "true" ]]; then
-            echo "::error::No se pudo verificar la lista de Previews."
-            jq -c '{errors: [.errors[]? | {code, message}]}' <<<"$previews"
-            exit 1
-          fi
-
-          count="$(jq '.result | length' <<<"$previews")"
-          echo "Previews existentes encontradas: $count"
-          while IFS=$'\t' read -r preview_id branch; do
-            [[ -n "$preview_id" ]] || continue
-            preview="$(curl --silent --show-error "${headers[@]}" "${settings_url}/previews/${preview_id}")"
-            if [[ "$(jq -r '.success // false' <<<"$preview")" != "true" ]]; then
-              echo "::error::No se pudo verificar la Preview de la rama $branch."
-              jq -c '{errors: [.errors[]? | {code, message}]}' <<<"$preview"
-              exit 1
-            fi
-            actual="$(jq -r '.result.settings.deploy_command // ""' <<<"$preview")"
-            echo "Preview $branch: $actual"
-            if [[ "$actual" != "$desired_command" ]]; then
-              echo "::error::La Preview de $branch no refleja el comando solicitado."
-              exit 1
-            fi
-          done < <(jq -r '.result[] | [.preview_id, .branch] | @tsv' <<<"$previews")
-
-          echo "CONFIRMADO: el comando de todas las Previews existentes y futuras es npx wrangler preview."
+          echo "CONFIRMADO: el comando base para nuevas Previews es npx wrangler preview."
           echo "CONFIRMADO: producción conserva npx wrangler deploy."
