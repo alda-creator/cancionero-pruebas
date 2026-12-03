@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cancionero-lab-cache-v87';
+const CACHE_NAME = 'cancionero-lab-cache-v88';
 const LEGACY_CACHE_NAMES = ['cancionero-cache-v65'];
 const ASSETS_TO_CACHE = [
   './',
@@ -73,6 +73,7 @@ self.addEventListener('install', (event) => {
       './js/song-document.js',
       './js/catalog-order.js',
       './js/himnoteca-importer.js',
+      './js/offline-song-store.js',
       './director-fix.js'
     ]);
 
