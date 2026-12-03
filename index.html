@@ -699,7 +699,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.4.3 · Clasificación manual de catálogo · (PRUEBAS)</div>
+        <div class="app-version">v1.4.4 · Catálogo ampliado y gestos · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -865,9 +865,9 @@
         <option value="himnario">Himnario ID7</option>
         <option value="estribillero">Dulces Alabanzas (2025)</option>
       </select>
-      <label for="edit-catalog-number" style="display:block;font-size:13px;color:var(--text-muted);margin-bottom:5px;">Número oficial</label>
-      <input type="number" class="search-bar" id="edit-catalog-number" min="1" step="1" inputmode="numeric" placeholder="Ej. 025" style="margin:0;">
-      <p style="font-size:12px;color:var(--text-muted);margin:7px 0 0;">Solo clasifica la canción y registra su número. No cambia la letra, los acordes ni su identidad.</p>
+      <label for="edit-catalog-number" style="display:block;font-size:13px;color:var(--text-muted);margin-bottom:5px;">Número adicional</label>
+      <input type="number" class="search-bar" id="edit-catalog-number" min="322" step="1" inputmode="numeric" placeholder="Ej. 322" style="margin:0;">
+      <p id="edit-catalog-number-hint" style="font-size:12px;color:var(--text-muted);margin:7px 0 0;">Se reservan los números 001–321 para Dulces Alabanzas y 001–365 para Himnario ID7. Los cantos adicionales comienzan después de esos rangos.</p>
     </section>
     <div class="editor-key-card">
       <label class="editor-key-label" for="edit-original-key">Tonalidad original</label>
@@ -1387,7 +1387,7 @@
         ? `<span class="song-card-number">${String(catalogMeta.number).padStart(3, '0')} ·</span>`
         : '';
       const secondaryMeta = catalogMeta
-        ? `<span class="song-card-kind">${catalogMeta.kind === 'himnario' ? 'Himno' : 'Estribillo'}</span> · ${catalogMeta.collectionTitle || 'Catálogo oficial'}`
+        ? `<span class="song-card-kind">${catalogMeta.kind === 'himnario' ? 'Himno' : 'Estribillo'}</span> · ${song.author || 'Autor no registrado'}`
         : (song.author || 'Iglesia de Dios 7d');
 
       card.innerHTML = `  
@@ -2312,11 +2312,23 @@
   function updateCatalogNumberLimit() {
     const kind = document.getElementById('edit-catalog-kind');
     const number = document.getElementById('edit-catalog-number');
+    const hint = document.getElementById('edit-catalog-number-hint');
     if (!kind || !number) return;
     const active = kind.value !== 'none';
-    number.disabled = !active;
-    number.required = active;
-    number.max = kind.value === 'himnario' ? '365' : '321';
+    const currentSong = editingSongId ? songs.find(song => song.id === editingSongId) : null;
+    const importedFromHimnoteca = !!(currentSong && currentSong.source && currentSong.source.provider === 'himnoteca');
+    const firstManualNumber = kind.value === 'himnario' ? 366 : 322;
+    kind.disabled = importedFromHimnoteca;
+    number.disabled = !active || importedFromHimnoteca;
+    number.required = active && !importedFromHimnoteca;
+    number.min = String(firstManualNumber);
+    number.removeAttribute('max');
+    number.placeholder = 'Ej. ' + firstManualNumber;
+    if (hint) {
+      hint.textContent = importedFromHimnoteca
+        ? 'Esta canción fue importada de Himnoteca. Su colección y numeración original se conservan protegidas.'
+        : 'Los números anteriores están reservados para los cantos importados. Los adicionales comienzan en ' + firstManualNumber + ' para esta colección.';
+    }
     if (!active) number.value = '';
   }
 
@@ -4221,30 +4233,43 @@
     const catalogKind = document.getElementById('edit-catalog-kind').value;
     const catalogNumber = document.getElementById('edit-catalog-number').value.trim();
     if (catalogKind !== 'none') {
-      const assignment = window.CancioneroCatalogAssignment.buildCatalogMetadata(catalogKind, catalogNumber);
-      if (!assignment.ok) {
-        alert(assignment.error);
-        return;
-      }
-      const conflict = window.CancioneroCatalogAssignment.findNumberConflict(
-        songs, catalogKind, assignment.metadata.number, newId, window.CancioneroCatalogOrder
-      );
-      if (conflict) {
-        alert('El número ' + assignment.metadata.number + ' ya está asignado a «' + conflict.title + '» en esta colección. No se guardó ningún cambio.');
-        return;
+      const existingCatalogMeta = existingSong && window.CancioneroCatalogOrder
+        ? window.CancioneroCatalogOrder.getCatalogMeta(existingSong) : null;
+      const unchangedExistingNumber = !!(existingCatalogMeta &&
+        existingCatalogMeta.kind === catalogKind &&
+        existingCatalogMeta.number === Number(catalogNumber));
+      let metadata;
+      if (unchangedExistingNumber) {
+        // Permite editar una canción ya clasificada o importada sin forzar
+        // que su número histórico pase la nueva regla de numeración adicional.
+        metadata = { ...(existingSong.officialCatalog || {}), ...existingCatalogMeta };
+      } else {
+        const assignment = window.CancioneroCatalogAssignment.buildCatalogMetadata(catalogKind, catalogNumber);
+        if (!assignment.ok) {
+          alert(assignment.error);
+          return;
+        }
+        metadata = assignment.metadata;
+        const conflict = window.CancioneroCatalogAssignment.findNumberConflict(
+          songs, catalogKind, metadata.number, newId, window.CancioneroCatalogOrder
+        );
+        if (conflict) {
+          alert('El número ' + metadata.number + ' ya está asignado a «' + conflict.title + '» en esta colección. No se guardó ningún cambio.');
+          return;
+        }
       }
       const previousSource = existingSong && existingSong.source && typeof existingSong.source === 'object'
         ? existingSong.source : {};
       songData.isOfficial = true;
       songData.officialCatalog = {
         ...(existingSong && existingSong.officialCatalog || {}),
-        ...assignment.metadata
+        ...metadata
       };
       songData.source = {
         ...previousSource,
-        number: assignment.metadata.number,
-        collectionSlug: assignment.metadata.slug,
-        collectionTitle: assignment.metadata.title
+        number: metadata.number,
+        collectionSlug: metadata.slug || previousSource.collectionSlug,
+        collectionTitle: metadata.title || previousSource.collectionTitle
       };
     } else if (existingSong && existingSong.isOfficial === true) {
       songData.isOfficial = false;
@@ -4479,19 +4504,28 @@
   let touchStartY = 0;
   let touchStartTime = 0;
   let touchTracking = false;
+  let touchStartInCatalogFilters = false;
 
   document.addEventListener('touchstart', (event) => {
-    if (event.touches.length !== 1) return;
+    if (event.touches.length !== 1) {
+      touchTracking = false;
+      touchStartInCatalogFilters = false;
+      return;
+    }
     const touch = event.touches[0];
     touchStartX = touch.clientX;
     touchStartY = touch.clientY;
     touchStartTime = Date.now();
     touchTracking = true;
+    const startTarget = event.target instanceof Element ? event.target : null;
+    touchStartInCatalogFilters = !!(startTarget && startTarget.closest('#catalog-filters'));
   }, { passive: true });
 
   document.addEventListener('touchend', (event) => {
     if (!touchTracking || event.changedTouches.length !== 1) return;
     touchTracking = false;
+    const startedInCatalogFilters = touchStartInCatalogFilters;
+    touchStartInCatalogFilters = false;
 
     const touch = event.changedTouches[0];
     const deltaX = touch.clientX - touchStartX;
@@ -4518,6 +4552,15 @@
     // el gesto desde el borde aunque la letra ocupe toda la pantalla.
     if (isEditorVisible && edgeBackSwipe) {
       cancelEditor();
+      return;
+    }
+
+    // Dentro de la barra de filtros, los swipes recorren Todos -> Himnos -> Estribillos.
+    // El gesto queda limitado a esta barra para conservar Todas <-> Mi Set en el resto de la lista.
+    if (isListVisible && currentTab === 'all' && startedInCatalogFilters) {
+      const direction = deltaX < 0 ? 1 : -1;
+      const nextFilter = window.CancioneroCatalogOrder.adjacentFilter(currentCatalogFilter, direction);
+      if (nextFilter !== currentCatalogFilter) filterCatalog(nextFilter);
       return;
     }
 
