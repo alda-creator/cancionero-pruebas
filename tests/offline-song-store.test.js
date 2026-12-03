@@ -15,7 +15,7 @@ assert.match(store, /async function saveSongAndQueue\(song, operation\)[\s\S]*?t
   'Canción y cola pendiente deben persistirse en una transacción atómica.');
 assert.match(store, /async function deleteSongAndQueue\(id, operation\)[\s\S]*?transaction\(\[SONGS_STORE, PENDING_STORE\], 'readwrite'\)/,
   'Eliminación y operación pendiente deben persistirse en una transacción atómica.');
-assert.match(html, /async function loadLocalSongs\(\)[\s\S]*?ensureOfflineStoreReady\(\)[\s\S]*?state\.songs/);
+assert.match(html, /async function loadLocalSongs\(\)[\s\S]*?ensureOfflineStoreReady\(\)[\s\S]*?getAllSongs\(\)/);
 assert.match(html, /async function listenToSongs\(\)[\s\S]*?await loadLocalSongs\(\)[\s\S]*?if \(!songsCollection \|\| !navigator\.onLine\)/,
   'El catálogo local debe cargar antes de depender de Firebase.');
 assert.match(html, /await window\.CancioneroOfflineStore\.replaceSongs\(songs\)/);
