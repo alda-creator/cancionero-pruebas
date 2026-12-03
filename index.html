@@ -4354,15 +4354,15 @@
     try {
       if (index >= 0) songs[index] = localSongData;
       else songs.push(localSongData);
+      // Conserva el ID desde antes de la primera escritura local: incluso si IndexedDB falla,
+      // un reintento actualiza el mismo borrador y no genera una canción duplicada.
+      editingSongId = newId;
+
       // Canción y operación pendiente se guardan en una sola transacción local.
       // Así, un cierre inesperado nunca deja el borrador sin su registro de sincronización.
       await ensureOfflineStoreReady();
       const pendingOperation = { type: 'set', firestoreId, data: songData };
       await window.CancioneroOfflineStore.saveSongAndQueue(localSongData, pendingOperation);
-
-      // Conserva el ID desde el primer intento: si falla la red y se reintenta,
-      // se actualiza el mismo documento en lugar de crear otra canción.
-      editingSongId = newId;
       await queueFirestoreSync(pendingOperation);
 
       const stillPending = readPendingFirestoreSync().some(item => item.firestoreId === firestoreId);
