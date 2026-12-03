@@ -37,7 +37,13 @@
     <div id="catalogs"></div>
     <h2>Incidencias detectadas</h2>
     <div class="card"><pre id="issues">Sin incidencias.</pre></div>
-    <h2>Registros oficiales fuera de los dos catálogos importados</h2>
+    <h2>Detalle de números duplicados</h2>
+    <div class="card"><pre id="duplicates">Ninguno.</pre></div>
+    <h2>Cantos sin acordes estructurados</h2>
+    <div class="card"><pre id="withoutChords">Ninguno.</pre></div>
+    <h2>Registros oficiales adicionales</h2>
+    <div class="card"><pre id="additional">Ninguno.</pre></div>
+    <h2>Otros registros oficiales fuera de los dos catálogos</h2>
     <div class="card"><pre id="extras">Ninguno.</pre></div>
     <button id="copy" type="button">Copiar informe</button>
   </section>
@@ -156,6 +162,12 @@
       ),
       'INCIDENCIAS:',
       $('issues').textContent,
+      'DETALLE DE DUPLICADOS:',
+      $('duplicates').textContent,
+      'CANTOS SIN ACORDES:',
+      $('withoutChords').textContent,
+      'REGISTROS ADICIONALES:',
+      $('additional').textContent,
       'OTROS REGISTROS OFICIALES:',
       $('extras').textContent,
       'Solo lectura: no se realizaron escrituras.'
