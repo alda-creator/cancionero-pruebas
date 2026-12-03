@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f19">
+  <title>Auditoría de catálogos · Cancionero</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b0f19;--card:#151c2c;--line:#293449;--text:#f8fafc;--muted:#a5b4c8;--blue:#60a5fa;--green:#34d399;--red:#f87171;--amber:#fbbf24}
+    *{box-sizing:border-box}body{margin:0;padding:18px;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    main{max-width:760px;margin:auto}h1{font-size:23px;margin:0 0 5px}h2{font-size:17px;margin:22px 0 8px}
+    p{color:var(--muted)}.tag{display:inline-block;padding:3px 8px;border:1px solid var(--line);border-radius:7px;color:var(--blue);font-size:12px;font-weight:700}
+    .card{margin:14px 0;padding:15px;border:1px solid var(--line);border-radius:13px;background:var(--card)}
+    button{width:100%;padding:13px;border:0;border-radius:10px;background:#2563eb;color:white;font-size:15px;font-weight:700}
+    button:disabled{opacity:.55}#status{white-space:pre-wrap;color:var(--muted);font-size:13px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{padding:11px;border:1px solid var(--line);border-radius:9px}
+    .metric strong{display:block;font-size:22px;font-variant-numeric:tabular-nums}.metric span{font-size:12px;color:var(--muted)}
+    .good{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,monospace;color:var(--muted)}
+    .small{font-size:12px}.hidden{display:none}
+  </style>
+</head>
+<body>
+<main>
+  <span class="tag">SOLO LECTURA · FIREBASE DE PRUEBAS</span>
+  <h1>Auditoría de los catálogos oficiales</h1>
+  <p>Consulta los documentos de <strong>cancionero-pruebas</strong> y revisa numeración, duplicados, metadatos y estructura musical. Esta herramienta no guarda, modifica ni elimina datos.</p>
+  <div class="card">
+    <p id="guard">Comprobando que estás en el entorno correcto…</p>
+    <button id="run" disabled>Ejecutar auditoría de solo lectura</button>
+    <p id="status" role="status">No se ha consultado Firebase.</p>
+  </div>
+  <section id="results" class="hidden">
+    <h2>Resultado general</h2>
+    <div id="metrics" class="grid"></div>
+    <h2>Detalle por catálogo</h2>
+    <div id="catalogs"></div>
+    <h2>Incidencias detectadas</h2>
+    <div class="card"><pre id="issues">Sin incidencias.</pre></div>
+    <h2>Registros oficiales fuera de los dos catálogos importados</h2>
+    <div class="card"><pre id="extras">Ninguno.</pre></div>
+    <button id="copy" type="button">Copiar informe</button>
+  </section>
+  <p class="small">La auditoría lee la colección <code>songs</code> desde el servidor con la autenticación anónima ya utilizada por Cancionero. No utiliza la caché local del dispositivo como fuente de resultados.</p>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script src="./js/chord-model.js"></script>
+<script src="./js/catalog-audit.js"></script>
+<script>
+(() => {
+  'use strict';
+  const LAB_PATH = '/cancionero-pruebas/auditoria-catalogos.html';
+  const firebaseConfig = {
+    apiKey: 'AIzaSyBQmONsN_TaOaPG7MKdm_sl62r_1DXvlcY',
+    authDomain: 'cancionero-pruebas.firebaseapp.com',
+    projectId: 'cancionero-pruebas',
+    storageBucket: 'cancionero-pruebas.firebasestorage.app',
+    messagingSenderId: '799161688543',
+    appId: '1:799161688543:web:b5115cf32bd81c6915e46a'
+  };
+  const $ = id => document.getElementById(id);
+  const runButton = $('run');
+  let reportText = '';
+
+  if (location.hostname !== 'alda-creator.github.io' || location.pathname !== LAB_PATH) {
+    $('guard').textContent = 'Bloqueado: esta página solo puede ejecutarse desde GitHub Pages del laboratorio.';
+    $('status').textContent = 'No se realizó ninguna conexión.';
+    return;
+  }
+
+  try {
+    if (firebase.apps.length && firebase.app().options.projectId !== 'cancionero-pruebas') {
+      throw new Error('La aplicación Firebase activa no corresponde al proyecto de pruebas.');
+    }
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    if (firebase.app().options.projectId !== 'cancionero-pruebas') {
+      throw new Error('El proyecto Firebase no coincide con cancionero-pruebas.');
+    }
+    $('guard').textContent = 'Entorno confirmado: cancionero-pruebas. La consulta será exclusivamente de lectura.';
+    runButton.disabled = false;
+  } catch (error) {
+    $('guard').textContent = 'Bloqueado por seguridad: ' + error.message;
+    return;
+  }
+
+  runButton.addEventListener('click', async () => {
+    runButton.disabled = true;
+    $('status').textContent = 'Autenticando y leyendo documentos del servidor…';
+    $('results').classList.add('hidden');
+    try {
+      const auth = firebase.auth();
+      if (!auth.currentUser) await auth.signInAnonymously();
+      const snapshot = await firebase.firestore().collection('songs').get({ source: 'server' });
+      const documents = snapshot.docs.map(doc => ({ id: doc.id, data: doc.data() || {} }));
+      const result = window.CancioneroCatalogAudit.auditDocuments(documents, window.ChordModel);
+      render(result);
+      $('results').classList.remove('hidden');
+      $('status').textContent = 'Lectura terminada. Se recibieron ' + result.totalDocuments +
+        ' documentos desde Firestore. No se ejecutó ninguna escritura.';
+    } catch (error) {
+      $('status').textContent = 'La auditoría no pudo completarse: ' + (error && error.message || error) +
+        '\nNo se modificó ningún documento.';
+    } finally {
+      runButton.disabled = false;
+    }
+  });
+
+  function metric(label, value) {
+    return '<div class="metric"><strong>' + escapeHtml(value) + '</strong><span>' + escapeHtml(label) + '</span></div>';
+  }
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[char]));
+  }
+  function render(result) {
+    $('metrics').innerHTML =
+      metric('Documentos leídos en total', result.totalDocuments) +
+      metric('Documentos oficiales', result.officialCount) +
+      metric('Canciones comunitarias', result.communityCount) +
+      '<div class="metric"><strong class="' + (result.success ? 'good' : 'bad') + '">' +
+      (result.success ? 'COMPLETA' : 'REVISAR') + '</strong><span>Validación de los 686 números</span></div>';
+    $('catalogs').innerHTML = Object.values(result.summaries).map(item =>
+      '<div class="card"><strong>' + escapeHtml(item.title) + '</strong>' +
+      '<p>' + item.found + ' / ' + item.expected + ' números encontrados · ' +
+      item.valid + ' registros válidos</p><p>' + item.blocks + ' secciones · ' +
+      item.rows + ' renglones · ' + item.chords + ' acordes estructurados</p>' +
+      '<p class="' + (item.complete ? 'good' : 'bad') + '">' +
+      (item.complete ? 'Numeración completa, sin duplicados y estructura válida' :
+        'Faltantes: ' + item.missingNumbers + ' · duplicados: ' + item.duplicateNumbers) +
+      '</p><p class="small">Registros oficiales adicionales desde el número siguiente: ' +
+      item.additionalManual + ' · canciones sin acordes detectados: ' + item.withoutChords + '</p></div>'
+    ).join('');
+    const issueLines = result.issues.slice(0, 200).map(issue =>
+      (issue.catalog || 'Catálogo') + ' · n.º ' + issue.number + ' · ' +
+      issue.message + (issue.id && issue.id !== '—' ? ' [' + issue.id + ']' : '')
+    );
+    if (result.issues.length > 200) issueLines.push('… y ' + (result.issues.length - 200) + ' incidencias más.');
+    $('issues').textContent = issueLines.length ? issueLines.join('\n') : 'Sin incidencias detectadas.';
+    $('extras').textContent = result.extras.length
+      ? result.extras.map(item => item.title + ' · ' + item.slug + ' [' + item.id + ']').join('\n')
+      : 'Ninguno.';
+    reportText = [
+      'AUDITORÍA DE CATÁLOGOS — FIREBASE cancionero-pruebas',
+      'Resultado general: ' + (result.success ? 'COMPLETA' : 'REVISAR'),
+      'Documentos leídos: ' + result.totalDocuments,
+      'Oficiales: ' + result.officialCount,
+      'Comunitarios: ' + result.communityCount,
+      ...Object.values(result.summaries).map(item =>
+        item.title + ': ' + item.found + '/' + item.expected + ', válidos ' + item.valid +
+        ', secciones ' + item.blocks + ', renglones ' + item.rows + ', acordes ' + item.chords +
+        ', faltantes ' + item.missingNumbers + ', duplicados ' + item.duplicateNumbers +
+        ', adicionales manuales ' + item.additionalManual + ', sin acordes ' + item.withoutChords
+      ),
+      'INCIDENCIAS:',
+      $('issues').textContent,
+      'OTROS REGISTROS OFICIALES:',
+      $('extras').textContent,
+      'Solo lectura: no se realizaron escrituras.'
+    ].join('\n');
+  }
+
+  $('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(reportText);
+      $('copy').textContent = 'Informe copiado';
+    } catch (_) {
+      $('copy').textContent = 'No se pudo copiar; puedes seleccionar el informe de incidencias.';
+    }
+  });
+})();
+</script>
+</body>
+</html>

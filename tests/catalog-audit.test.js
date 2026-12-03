@@ -1,0 +1,77 @@
+'use strict';
+const assert = require('node:assert/strict');
+const audit = require('../js/catalog-audit.js');
+
+const model = {
+  validateStructuredContent(value) {
+    return value && value.version === 2 && Array.isArray(value.blocks)
+      ? { valid: true, errors: [] }
+      : { valid: false, errors: ['estructura inválida'] };
+  }
+};
+
+function makeDoc(slug, kind, title, number) {
+  const sourceUrl = 'https://www.himnoteca.com/himnarios/' + slug + '/categoria/' + number + '-canto';
+  const structure = {
+    version: 2,
+    blocks: [{
+      id: 'block-' + number, label: 'ESTROFA 1',
+      rows: [{
+        id: 'row-' + number, lyric: 'Letra de prueba',
+        chords: [{ id: 'chord-' + number, root: 'C', quality: '', bass: null,
+          position: { offset: 0, affinity: 'before' } }]
+      }]
+    }]
+  };
+  return {
+    id: 'official_' + slug.replace(/[^a-z0-9_-]/gi, '_') + '_' + number,
+    data: {
+      id: 'official_' + slug.replace(/[^a-z0-9_-]/gi, '_') + '_' + number,
+      title: 'Canto ' + number, rawText: 'Letra de prueba',
+      isOfficial: true, structuredContent: structure,
+      source: { provider: 'himnoteca', collectionSlug: slug, number,
+        url: sourceUrl, collectionTitle: title },
+      officialCatalog: { slug, title, kind, number, sourceUrl }
+    }
+  };
+}
+
+const es = audit.catalogs['1745249736-dulces-alabanzas-2025'];
+const hi = audit.catalogs['himnario-id7'];
+const docs = [];
+for (let n = 1; n <= es.expected; n++) docs.push(makeDoc('1745249736-dulces-alabanzas-2025', es.kind, es.title, n));
+for (let n = 1; n <= hi.expected; n++) docs.push(makeDoc('himnario-id7', hi.kind, hi.title, n));
+docs.push({ id: 'community-1', data: { title: 'Canción comunitaria' } });
+
+const good = audit.auditDocuments(docs, model);
+assert.equal(good.totalDocuments, 687);
+assert.equal(good.officialCount, 686);
+assert.equal(good.communityCount, 1);
+assert.equal(good.success, true);
+assert.equal(good.summaries['1745249736-dulces-alabanzas-2025'].valid, 321);
+assert.equal(good.summaries['himnario-id7'].valid, 365);
+
+const broken = docs.filter(doc => !(doc.data.officialCatalog && doc.data.officialCatalog.number === 12 &&
+  doc.data.officialCatalog.slug === 'himnario-id7'));
+const bad = audit.auditDocuments(broken, model);
+assert.equal(bad.success, false);
+assert.equal(bad.summaries['himnario-id7'].missingNumbers, 1);
+assert.ok(bad.issues.some(issue => issue.message === 'Número faltante.'));
+
+const duplicate = docs.concat([makeDoc('himnario-id7', hi.kind, hi.title, 12)]);
+const duplicated = audit.auditDocuments(duplicate, model);
+assert.equal(duplicated.success, false);
+assert.equal(duplicated.summaries['himnario-id7'].duplicateNumbers, 1);
+
+const invalid = docs.map(doc => {
+  if (doc.data.officialCatalog && doc.data.officialCatalog.slug === 'himnario-id7' &&
+      doc.data.officialCatalog.number === 3) {
+    return { ...doc, data: { ...doc.data, structuredContent: null } };
+  }
+  return doc;
+});
+const invalidResult = audit.auditDocuments(invalid, model);
+assert.equal(invalidResult.success, false);
+assert.ok(invalidResult.issues.some(issue => issue.number === 3 && issue.message.includes('estructura musical')));
+
+console.log('Pruebas de auditoría de catálogos: OK');
