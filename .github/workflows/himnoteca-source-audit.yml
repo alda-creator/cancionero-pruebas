@@ -1,0 +1,37 @@
+name: Himnoteca source audit
+# Re-run after correcting the audit script syntax.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [feat/himnoteca-source-audit]
+    paths:
+      - "scripts/audit-himnoteca-source.mjs"
+      - ".github/workflows/himnoteca-source-audit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-public-pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Inspect authorized public pages
+        run: node scripts/audit-himnoteca-source.mjs
+      - name: Save technical report
+        uses: actions/upload-artifact@v4
+        with:
+          name: himnoteca-structure-audit
+          path: himnoteca-structure-audit.json
+          if-no-files-found: error
+          retention-days: 7
