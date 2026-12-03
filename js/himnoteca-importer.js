@@ -511,12 +511,9 @@
     if (!catalog.ok) return catalog;
     const heading = documentNode.querySelector && documentNode.querySelector('h1');
     const headingText = String(heading && heading.textContent || '').trim();
-    const bodyText = String(documentNode.body && (documentNode.body.innerText || documentNode.body.textContent) || '');
-    const countMatch = bodyText.match(new RegExp('\\b' + catalog.expectedCount + '\\s+himnos\\b', 'i'));
-    if (!countMatch) {
-      return { ok: false, error: 'El índice no confirma los ' + catalog.expectedCount +
-        ' himnos esperados de ' + catalog.title + '. No se importará una lista incompleta o distinta.' };
-    }
+    // No exigir el contador del texto visible: algunos índices construyen ese
+    // dato dinámicamente y DOMParser recibe HTML sin ejecutar JavaScript.
+    // La validación fiable se hace sobre los enlaces reales y su numeración.
     // Himnoteca puede usar "Secciones" como encabezado genérico del índice.
     // El H1 no identifica necesariamente el catálogo; la identidad se valida
     // con el slug autorizado de la URL, el total esperado y los enlaces reales.
@@ -556,6 +553,13 @@
     if (entries.length !== catalog.expectedCount) {
       return { ok: false, error: 'Se esperaban ' + catalog.expectedCount + ' enlaces individuales, pero se detectaron ' +
         entries.length + '. No se iniciará la importación para evitar omisiones.' };
+    }
+    const firstMissingOrOutOfOrder = entries.findIndex((entry, index) => entry.number !== index + 1);
+    if (firstMissingOrOutOfOrder >= 0) {
+      const expectedNumber = firstMissingOrOutOfOrder + 1;
+      const actualNumber = entries[firstMissingOrOutOfOrder].number;
+      return { ok: false, error: 'La numeración del índice no es consecutiva: se esperaba el n.º ' +
+        expectedNumber + ' y se encontró el n.º ' + actualNumber + '. No se iniciará la importación.' };
     }
     return {
       ok: true,
