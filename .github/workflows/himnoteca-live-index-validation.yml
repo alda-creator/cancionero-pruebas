@@ -28,7 +28,8 @@ jobs:
           import sys
           from html.parser import HTMLParser
           from urllib.parse import urlencode, urljoin, urlparse
-          from urllib.request import Request, urlopen
+          from urllib.error import HTTPError
+from urllib.request import Request, urlopen
 
           proxy = os.environ["PROXY_URL"]
           catalog = os.environ["CATALOG_URL"]
