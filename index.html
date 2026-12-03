@@ -4234,14 +4234,14 @@
       const deleteId = currentSong.id;
       const songToDelete = songs.find(song => song.id === deleteId);
       const firestoreId = songToDelete?.firestoreId || deleteId;
-      songs = songs.filter(song => song.id !== deleteId);
-      songSetIds = songSetIds.filter(id => id !== deleteId);
-      removeSetTonePreference(deleteId);
-      removeSetSongSequence(deleteId);
       try {
         await ensureOfflineStoreReady();
         const pendingOperation = { type: 'delete', firestoreId };
         await window.CancioneroOfflineStore.deleteSongAndQueue(firestoreId, pendingOperation);
+        songs = songs.filter(song => song.id !== deleteId);
+        songSetIds = songSetIds.filter(id => id !== deleteId);
+        removeSetTonePreference(deleteId);
+        removeSetSongSequence(deleteId);
         pendingFirestoreSyncItems = pendingFirestoreSyncItems.filter(item => item.firestoreId !== firestoreId);
         pendingFirestoreSyncItems.push(pendingOperation);
         localStorage.setItem('cancionero_lab_song_set', JSON.stringify(songSetIds));
