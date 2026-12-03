@@ -11,7 +11,7 @@ assert(index.includes("window.confirm("));
 assert(index.includes("await waitForHimnotecaImport(2300)"));
 assert(index.includes("completed === catalog.expectedCount"));
 assert(index.includes("No se sobrescribió el documento existente."));
-assert(index.includes("Puedes reanudar este mismo catálogo"));
+assert(index.includes("Puedes volver a iniciar este mismo catálogo"));
 assert(index.includes("Destino: Firebase cancionero-pruebas. Producción no fue modificada."));
 assert(index.includes("projectId: \"cancionero-pruebas\""));
 assert(index.includes("Importar 321 · Dulces Alabanzas (2025)"));
