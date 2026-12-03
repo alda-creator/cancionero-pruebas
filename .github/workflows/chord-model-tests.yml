@@ -16,7 +16,6 @@ on:
       - "index.html"
       - "sw.js"
       - "firestore.rules"
-      - "firestore.rules"
       - "workers/himnoteca-proxy/**"
       - ".github/workflows/chord-model-tests.yml"
   push:
@@ -32,6 +31,7 @@ on:
       - "tests/**"
       - "index.html"
       - "sw.js"
+      - "firestore.rules"
       - "workers/himnoteca-proxy/**"
       - ".github/workflows/chord-model-tests.yml"
 
