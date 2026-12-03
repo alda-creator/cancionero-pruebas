@@ -162,10 +162,26 @@
     await transactionDone(tx);
   }
 
+  async function saveSongAndQueue(song, operation) {
+    const database = await openDatabase();
+    const tx = database.transaction([SONGS_STORE, PENDING_STORE], 'readwrite');
+    tx.objectStore(SONGS_STORE).put(songRecord(song));
+    tx.objectStore(PENDING_STORE).put(operation);
+    await transactionDone(tx);
+  }
+
   async function deleteSong(id) {
     const database = await openDatabase();
     const tx = database.transaction(SONGS_STORE, 'readwrite');
     tx.objectStore(SONGS_STORE).delete(String(id));
+    await transactionDone(tx);
+  }
+
+  async function deleteSongAndQueue(id, operation) {
+    const database = await openDatabase();
+    const tx = database.transaction([SONGS_STORE, PENDING_STORE], 'readwrite');
+    tx.objectStore(SONGS_STORE).delete(String(id));
+    tx.objectStore(PENDING_STORE).put(operation);
     await transactionDone(tx);
   }
 
@@ -191,7 +207,7 @@
   }
 
   global.CancioneroOfflineStore = {
-    initialize, getAllSongs, replaceSongs, putSong, deleteSong,
+    initialize, getAllSongs, replaceSongs, putSong, saveSongAndQueue, deleteSong, deleteSongAndQueue,
     getAllPending, putPending, removePending
   };
 })(window);
