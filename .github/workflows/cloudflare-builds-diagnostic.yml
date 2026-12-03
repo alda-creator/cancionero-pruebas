@@ -53,6 +53,16 @@ jobs:
             exit 1
           fi
 
+          builds="$(curl --silent --show-error --fail-with-body \
+            --header "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            "${api}/accounts/${CLOUDFLARE_ACCOUNT_ID}/builds/workers/${worker_tag}/builds?per_page=50")"
+
+          if [[ "$(jq -r '.success // false' <<<"$builds")" != "true" ]]; then
+            echo "::error::No se pudo consultar el historial de compilaciones."
+            jq -c '{errors: [.errors[]? | {code, message}]}' <<<"$builds"
+            exit 1
+          fi
+
           echo "Worker encontrado: ${worker_name}"
           echo "Configuracion de Builds (se excluyen tokens y variables):"
           jq '.result | {
@@ -65,3 +75,17 @@ jobs:
               build_command, deploy_command, root_directory, path_includes, path_excludes
             })
           }' <<<"$settings"
+
+          echo "Historial reciente (sin UUIDs de tokens ni variables):"
+          jq '[.result[] | {
+            build_uuid,
+            status,
+            build_outcome,
+            branch: .build_trigger_metadata.branch,
+            commit_hash: .build_trigger_metadata.commit_hash,
+            build_command: .build_trigger_metadata.build_command,
+            deploy_command: .build_trigger_metadata.deploy_command,
+            build_trigger_source: .build_trigger_metadata.build_trigger_source,
+            created_on,
+            preview_url
+          }][:20]' <<<"$builds"
