@@ -38,7 +38,7 @@ jobs:
 
           worker_tag="$(jq -er --arg name "$worker_name" '.result[] | select(.id == $name) | .tag' <<<"$scripts")"
           settings_url="${api}/accounts/${CLOUDFLARE_ACCOUNT_ID}/builds/workers/${worker_tag}"
-          previews_url="${settings_url}/previews?patch_existing_previews=true"
+          patch_url="${settings_url}?patch_existing_previews=true"
 
           before="$(curl --silent --show-error "${headers[@]}" "$settings_url")"
           if [[ "$(jq -r '.success // false' <<<"$before")" != "true" ]]; then
@@ -68,7 +68,7 @@ jobs:
           patch_body="$(jq -n --arg command "$desired_command" '{previews_base_config: {deploy_command: $command}}')"
           echo "Actualizando previews_base_config y aplicando el cambio a todas las Previews existentes de ESTE Worker de laboratorio..."
           response_file="$(mktemp)"
-          http_code="$(curl --silent --show-error -o "$response_file" -w '%{http_code}' "${headers[@]}" -H "Content-Type: application/json" --request PATCH --data "$patch_body" "${previews_url}")"
+          http_code="$(curl --silent --show-error -o "$response_file" -w '%{http_code}' "${headers[@]}" -H "Content-Type: application/json" --request PATCH --data "$patch_body" "${patch_url}")"
           response="$(cat "$response_file")"
           rm -f "$response_file"
 
