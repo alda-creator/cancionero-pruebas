@@ -65,6 +65,8 @@ jobs:
         run: node tests/catalog-assignment.test.js
       - name: Test Himnoteca importer
         run: node tests/himnoteca-importer.test.js
+      - name: Test full catalog import safeguards
+        run: node tests/himnoteca-batch.test.js
       - name: Test Himnoteca Cloudflare Worker
         run: npm test
         working-directory: workers/himnoteca-proxy
