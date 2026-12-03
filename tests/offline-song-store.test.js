@@ -1,0 +1,31 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const html = fs.readFileSync('index.html', 'utf8');
+const store = fs.readFileSync('js/offline-song-store.js', 'utf8');
+const sw = fs.readFileSync('sw.js', 'utf8');
+
+assert.match(store, /indexedDB\.open\(DB_NAME, DB_VERSION\)/);
+assert.match(store, /createObjectStore\(SONGS_STORE, \{ keyPath: 'storageKey' \}\)/);
+assert.match(store, /createObjectStore\(PENDING_STORE, \{ keyPath: 'firestoreId' \}\)/);
+assert.match(store, /async function migrateLegacyData\(database\)/);
+assert.match(store, /await transactionDone\(tx\)[\s\S]*?countStore\(database, SONGS_STORE\)[\s\S]*?removeItem\(LEGACY_SONGS_KEY\)/,
+  'La copia heredada solo se retira después de completar y verificar la migración.');
+assert.match(store, /async function saveSongAndQueue\(song, operation\)[\s\S]*?transaction\(\[SONGS_STORE, PENDING_STORE\], 'readwrite'\)/,
+  'Canción y cola pendiente deben persistirse en una transacción atómica.');
+assert.match(store, /async function deleteSongAndQueue\(id, operation\)[\s\S]*?transaction\(\[SONGS_STORE, PENDING_STORE\], 'readwrite'\)/,
+  'Eliminación y operación pendiente deben persistirse en una transacción atómica.');
+assert.match(html, /async function loadLocalSongs\(\)[\s\S]*?ensureOfflineStoreReady\(\)[\s\S]*?state\.songs/);
+assert.match(html, /async function listenToSongs\(\)[\s\S]*?await loadLocalSongs\(\)[\s\S]*?if \(!songsCollection \|\| !navigator\.onLine\)/,
+  'El catálogo local debe cargar antes de depender de Firebase.');
+assert.match(html, /await window\.CancioneroOfflineStore\.replaceSongs\(songs\)/);
+assert.match(html, /await window\.CancioneroOfflineStore\.saveSongAndQueue\(localSongData, pendingOperation\)/);
+assert.match(html, /await window\.CancioneroOfflineStore\.deleteSongAndQueue\(firestoreId, pendingOperation\)/);
+assert.doesNotMatch(html, /localStorage\.setItem\(['"]cancionero_lab_songs['"]/,
+  'No debe volver a serializar el catálogo completo en localStorage.');
+assert.doesNotMatch(html, /localStorage\.setItem\(PENDING_SYNC_KEY/,
+  'La cola de sincronización no debe ocupar una clave grande de localStorage.');
+assert.match(sw, /cancionero-lab-cache-v87/);
+assert.match(sw, /\.\/js\/offline-song-store\.js/);
+
+console.log('IndexedDB offline persistence and migration safeguards: all tests passed.');
