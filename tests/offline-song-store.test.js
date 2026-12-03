@@ -25,7 +25,7 @@ assert.doesNotMatch(html, /localStorage\.setItem\(['"]cancionero_lab_songs['"]/,
   'No debe volver a serializar el catálogo completo en localStorage.');
 assert.doesNotMatch(html, /localStorage\.setItem\(PENDING_SYNC_KEY/,
   'La cola de sincronización no debe ocupar una clave grande de localStorage.');
-assert.match(sw, /cancionero-lab-cache-v87/);
+assert.match(sw, /cancionero-lab-cache-v88/);
 assert.match(sw, /\.\/js\/offline-song-store\.js/);
 
 console.log('IndexedDB offline persistence and migration safeguards: all tests passed.');

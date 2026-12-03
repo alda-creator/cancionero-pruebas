@@ -22,4 +22,13 @@ assert.match(html, /return syncPendingFirestoreChanges\(\);/,
 assert.match(html, /finally \{[\s\S]*?saveSongInFlight = false;/,
   'El bloqueo debe liberarse incluso si ocurre un error.');
 
+assert.match(html, /editorReturnContext = currentSong[\s\S]*?type: 'viewer', songId: currentSong\.id, origin: songViewOrigin/,
+  'Editar una canción debe conservar el visor y el origen de navegación.');
+assert.match(html, /function returnAfterSongSave\(\)[\s\S]*?openSong\(context\.songId, context\.origin \|\| null\)[\s\S]*?showList\(\);/,
+  'Al guardar debe regresar al visor previo o al listado según el contexto.');
+assert.match(html, /if \(stillPending\)[\s\S]*?returnAfterSongSave\(\);[\s\S]*?return;/,
+  'Un guardado local pendiente debe cerrar el editor sin alerta y conservar la cola.');
+assert.match(html, /v1\.4\.8 · Retorno contextual al guardar · \(PRUEBAS\)/,
+  'La versión de laboratorio debe identificar el cambio de navegación.');
+
 console.log('Editor save/sync safeguards: all tests passed.');
