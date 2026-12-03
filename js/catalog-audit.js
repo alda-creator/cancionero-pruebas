@@ -19,6 +19,9 @@
     const summaries = {};
     const recordsByCatalog = {};
     const extras = [];
+    const duplicateRecords = [];
+    const withoutChordRecords = [];
+    const additionalRecords = [];
     let officialCount = 0;
     let communityCount = 0;
 
@@ -57,6 +60,7 @@
       }
       if (number > catalog.expected) {
         summary.additionalManual++;
+        additionalRecords.push({ id, catalog: catalog.title, number, title: data.title || '', sourceProvider: source.provider || '', sourceNumber: source.number ?? '', sourceUrl: source.url || '', officialSourceUrl: meta.sourceUrl || '' });
         return;
       }
 
@@ -65,6 +69,7 @@
       if (!numbered.has(number)) numbered.set(number, []);
       numbered.get(number).push(id);
       const label = catalog.title + ' n.º ' + number;
+      let hasChord = false;
       let valid = true;
       function issue(message) {
         valid = false;
@@ -95,11 +100,13 @@
           rows.forEach(row => {
             const chords = Array.isArray(row && row.chords) ? row.chords : [];
             summary.chords += chords.length;
+            if (chords.length) hasChord = true;
           });
         });
         if (validation.valid && blocks.length) valid = valid && true;
-        if (!blocks.some(block => (block.rows || []).some(row => (row.chords || []).length))) {
+        if (!hasChord) {
           summary.withoutChords++;
+          withoutChordRecords.push({ id, catalog: catalog.title, number, title: data.title || '', blocks: blocks.length, rows: blocks.reduce((total, block) => total + ((block.rows || []).length), 0), rawTextLength: String(data.rawText || '').length });
         }
       }
       if (valid) summary.valid++;
@@ -118,8 +125,17 @@
           issues.push({ id: ids.join(', '), catalog: catalog.title, number, message: 'Número duplicado en varios documentos.' });
         }
       }
-      summary.duplicateNumbers = Array.from(numbered.entries())
-        .filter(([, ids]) => ids.length > 1).length;
+      const duplicateEntries = Array.from(numbered.entries()).filter(([, ids]) => ids.length > 1);
+      summary.duplicateNumbers = duplicateEntries.length;
+      duplicateEntries.forEach(([number, ids]) => {
+        ids.forEach(id => {
+          const entry = (Array.isArray(documents) ? documents : []).find(item => String(item && item.id || '') === id);
+          const data = entry && entry.data || {};
+          const meta = data.officialCatalog || {};
+          const source = data.source || {};
+          duplicateRecords.push({ id, catalog: catalog.title, number, title: data.title || '', kind: meta.kind || '', provider: source.provider || '', sourceNumber: source.number ?? '', sourceSlug: source.collectionSlug || '', sourceUrl: source.url || '', officialSourceUrl: meta.sourceUrl || '', hasStructuredContent: !!data.structuredContent, structuredVersion: data.structuredContent && data.structuredContent.version || '', createdAt: data.createdAt || '', updatedAt: data.updatedAt || '' });
+        });
+      });
       summary.missingNumbers = Array.from({ length: catalog.expected }, (_, i) => i + 1)
         .filter(number => !numbered.has(number)).length;
       summary.complete = summary.found === catalog.expected &&
@@ -130,6 +146,7 @@
     return {
       totalDocuments: Array.isArray(documents) ? documents.length : 0,
       officialCount, communityCount, summaries, extras, issues,
+      duplicateRecords, withoutChordRecords, additionalRecords,
       success: Object.values(summaries).every(item => item.complete)
     };
   }
