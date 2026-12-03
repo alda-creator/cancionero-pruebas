@@ -21,6 +21,7 @@ jobs:
           set -euo pipefail
           api="https://api.cloudflare.com/client/v4"
           worker_name="cancionero-himnoteca-proxy-lab"
+          target_branch="fix/himnario-id7-index-count"
 
           if [[ -z "${CLOUDFLARE_API_TOKEN:-}" || -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]]; then
             echo "::error::Faltan los secretos CLOUDFLARE_API_TOKEN o CLOUDFLARE_ACCOUNT_ID."
@@ -30,12 +31,10 @@ jobs:
           headers=(-H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}")
           scripts="$(curl --silent --show-error --fail-with-body "${headers[@]}" "${api}/accounts/${CLOUDFLARE_ACCOUNT_ID}/workers/scripts")"
           worker_tag="$(jq -er --arg name "$worker_name" '.result[] | select(.id == $name) | .tag' <<<"$scripts")"
-
           settings="$(curl --silent --show-error --fail-with-body "${headers[@]}" "${api}/accounts/${CLOUDFLARE_ACCOUNT_ID}/builds/workers/${worker_tag}")"
-          builds="$(curl --silent --show-error --fail-with-body "${headers[@]}" "${api}/accounts/${CLOUDFLARE_ACCOUNT_ID}/builds/workers/${worker_tag}/builds?per_page=100&page=1")"
           previews="$(curl --silent --show-error --fail-with-body "${headers[@]}" "${api}/accounts/${CLOUDFLARE_ACCOUNT_ID}/builds/workers/${worker_tag}/previews")"
 
-          for response in "$scripts" "$settings" "$builds" "$previews"; do
+          for response in "$scripts" "$settings" "$previews"; do
             if [[ "$(jq -r '.success // false' <<<"$response")" != "true" ]]; then
               echo "::error::Cloudflare API devolvió un error."
               jq -c '{errors: [.errors[]? | {code, message}]}' <<<"$response"
@@ -43,49 +42,41 @@ jobs:
             fi
           done
 
-          echo "CONFIGURACION:"
+          echo "CONFIGURACION GENERAL:"
           jq '.result | {
             git_repository,
-            production_settings: (.production_settings | {
-              deploy_command, root_directory, path_includes, path_excludes
-            }),
+            production_settings: (.production_settings | {deploy_command, root_directory, path_includes}),
             previews_enabled,
-            previews_base_config: (.previews_base_config | {
-              deploy_command, root_directory, path_includes, path_excludes
-            })
+            previews_base_config: (.previews_base_config | {deploy_command, root_directory, path_includes})
           }' <<<"$settings"
 
-          echo "PREVIEWS CREADAS:"
-          jq '[.result[] | {preview_id, branch, auto_build, auto_delete}]' <<<"$previews"
+          preview_id="$(jq -er --arg branch "$target_branch" '.result[] | select(.branch == $branch) | .preview_id' <<<"$previews")"
+          echo "CONFIGURACION ESPECIFICA DE LA PREVIEW: $target_branch"
+          preview="$(curl --silent --show-error --fail-with-body "${headers[@]}" "${api}/accounts/${CLOUDFLARE_ACCOUNT_ID}/builds/workers/${worker_tag}/previews/${preview_id}")"
+          if [[ "$(jq -r '.success // false' <<<"$preview")" != "true" ]]; then
+            echo "::error::No se pudo consultar la Preview especifica."
+            jq -c '{errors: [.errors[]? | {code, message}]}' <<<"$preview"
+            exit 1
+          fi
+          jq '.result | {
+            preview_id, branch, auto_build, auto_delete,
+            settings: (.settings | {
+              build_command, deploy_command, root_directory, path_includes, path_excludes
+            })
+          }' <<<"$preview"
 
-          echo "COMPILACIONES DE PRODUCCION (solo resumen):"
-          jq '{
-            pagination: .result_info,
-            builds: [.result[] | {
-              status, build_outcome,
-              branch: .build_trigger_metadata.branch,
-              commit_hash: .build_trigger_metadata.commit_hash,
-              deploy_command: .build_trigger_metadata.deploy_command,
-              build_trigger_source: .build_trigger_metadata.build_trigger_source,
-              created_on
-            }][:30]
-          }' <<<"$builds"
-
-          echo "COMPILACIONES DE CADA PREVIEW:"
-          while IFS=$'\t' read -r preview_id preview_branch; do
-            [[ -z "$preview_id" ]] && continue
-            echo "PREVIEW: $preview_branch"
-            preview_builds="$(curl --silent --show-error --fail-with-body "${headers[@]}" "${api}/accounts/${CLOUDFLARE_ACCOUNT_ID}/builds/workers/${worker_tag}/previews/${preview_id}/builds?per_page=100&page=1")"
-            if [[ "$(jq -r '.success // false' <<<"$preview_builds")" != "true" ]]; then
-              jq -c '{errors: [.errors[]? | {code, message}]}' <<<"$preview_builds"
-              continue
-            fi
-            jq '[.result[] | {
-              status, build_outcome,
-              branch: .build_trigger_metadata.branch,
-              commit_hash: .build_trigger_metadata.commit_hash,
-              deploy_command: .build_trigger_metadata.deploy_command,
-              build_trigger_source: .build_trigger_metadata.build_trigger_source,
-              created_on
-            }][:30]' <<<"$preview_builds"
-          done < <(jq -r '.result[]? | [.preview_id, .branch] | @tsv' <<<"$previews")
+          echo "ULTIMAS COMPILACIONES DE ESA PREVIEW:"
+          builds="$(curl --silent --show-error --fail-with-body "${headers[@]}" "${api}/accounts/${CLOUDFLARE_ACCOUNT_ID}/builds/workers/${worker_tag}/previews/${preview_id}/builds?per_page=10&page=1")"
+          if [[ "$(jq -r '.success // false' <<<"$builds")" != "true" ]]; then
+            echo "::error::No se pudo consultar el historial de esa Preview."
+            jq -c '{errors: [.errors[]? | {code, message}]}' <<<"$builds"
+            exit 1
+          fi
+          jq '[.result[] | {
+            status, build_outcome,
+            branch: .build_trigger_metadata.branch,
+            commit_hash: .build_trigger_metadata.commit_hash,
+            deploy_command: .build_trigger_metadata.deploy_command,
+            build_trigger_source: .build_trigger_metadata.build_trigger_source,
+            created_on
+          }]' <<<"$builds"
