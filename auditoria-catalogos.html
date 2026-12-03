@@ -145,8 +145,40 @@
     );
     if (result.issues.length > 200) issueLines.push('… y ' + (result.issues.length - 200) + ' incidencias más.');
     $('issues').textContent = issueLines.length ? issueLines.join('\n') : 'Sin incidencias detectadas.';
+    $('duplicates').textContent = result.duplicateRecords.length
+      ? result.duplicateRecords.map(item =>
+        item.catalog + ' · n.º ' + item.number + ' · ' + item.title +
+        ' [' + item.id + ']\\n' +
+        '  Tipo: ' + (item.kind || '—') + ' · Proveedor: ' + (item.provider || '—') +
+        ' · Número origen: ' + (item.sourceNumber || '—') + '\\n' +
+        '  Slug origen: ' + (item.sourceSlug || '—') + '\\n' +
+        '  URL origen: ' + (item.sourceUrl || '—') + '\\n' +
+        '  URL catálogo: ' + (item.officialSourceUrl || '—') + '\\n' +
+        '  Estructura musical: ' + (item.hasStructuredContent ? 'sí' : 'no') +
+        ' · Versión: ' + (item.structuredVersion || '—') +
+        ' · Creado: ' + (item.createdAt || '—') +
+        ' · Actualizado: ' + (item.updatedAt || '—')
+      ).join('\\n\\n')
+      : 'Ninguno.';
+    $('withoutChords').textContent = result.withoutChordRecords.length
+      ? result.withoutChordRecords.map(item =>
+        item.catalog + ' · n.º ' + item.number + ' · ' + item.title +
+        ' [' + item.id + '] · secciones: ' + item.blocks +
+        ' · renglones: ' + item.rows + ' · caracteres de respaldo: ' + item.rawTextLength
+      ).join('\\n')
+      : 'Ninguno.';
+    $('additional').textContent = result.additionalRecords.length
+      ? result.additionalRecords.map(item =>
+        item.catalog + ' · n.º ' + item.number + ' · ' + item.title +
+        ' [' + item.id + ']\\n' +
+        '  Proveedor: ' + (item.sourceProvider || '—') +
+        ' · Número origen: ' + (item.sourceNumber || '—') + '\\n' +
+        '  URL origen: ' + (item.sourceUrl || '—') +
+        ' · URL catálogo: ' + (item.officialSourceUrl || '—')
+      ).join('\\n\\n')
+      : 'Ninguno.';
     $('extras').textContent = result.extras.length
-      ? result.extras.map(item => item.title + ' · ' + item.slug + ' [' + item.id + ']').join('\n')
+      ? result.extras.map(item => item.title + ' · ' + item.slug + ' [' + item.id + ']').join('\\n')
       : 'Ninguno.';
     reportText = [
       'AUDITORÍA DE CATÁLOGOS — FIREBASE cancionero-pruebas',
