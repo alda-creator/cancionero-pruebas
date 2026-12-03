@@ -20,20 +20,24 @@ for (const sharedKey of ['church_songs', 'church_song_set', 'church_notation']) 
 }
 
 // El Service Worker solo limpia sus propias cachés y la caché anterior conocida del laboratorio.
-assert(serviceWorker.includes("const CACHE_NAME = 'cancionero-lab-cache-v81'"));
+assert(serviceWorker.includes("const CACHE_NAME = 'cancionero-lab-cache-v82'"));
 assert(serviceWorker.includes("const LEGACY_CACHE_NAMES = ['cancionero-cache-v65']"));
 assert(serviceWorker.includes("cacheName.startsWith('cancionero-lab-cache-')"));
 assert(serviceWorker.includes('LEGACY_CACHE_NAMES.includes(cacheName)'));
 
 
-assert(index.includes('let hasRemoteSongSnapshot = false'));
-assert(index.includes('if (hasRemoteSongSnapshot)'));
+assert(index.includes('function readCachedSongsForMiSet()'));
+assert(index.includes('const cachedSetSongs = readCachedSongsForMiSet()'));
+assert(!index.includes('cleanedSetIds'));
+assert(index.includes('window.CancioneroCatalogOrder.filterAndSort(songs, currentCatalogFilter)'));
 assert(index.includes("loadLocalSongs();\n    if (!songsCollection || !navigator.onLine)"));
 assert(index.includes('data-row-split-id'));
+assert(index.includes('./js/catalog-order.js'));
+assert(serviceWorker.includes('./js/catalog-order.js'));
 assert(index.includes('./js/himnoteca-importer.js'));
 assert(serviceWorker.includes('./js/himnoteca-importer.js'));
 assert(index.includes('const draft = ensureStructuredDraft();\n    if (!draft || !window.ChordModel'));
-assert(index.includes('v1.4.1 · Validación del índice Himnario ID7 · (PRUEBAS)'));
+assert(index.includes('v1.4.2 · Catálogo numérico y protección de Mi Set · (PRUEBAS)'));
 assert(index.includes("navigator.serviceWorker.addEventListener('controllerchange'"));
 assert(serviceWorker.includes('fetchWithTimeout(request, timeoutMs = 2500)'));
 assert(serviceWorker.includes('isValidAppShellResponse(networkResponse)'));

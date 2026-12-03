@@ -1,0 +1,23 @@
+const assert = require('assert');
+const CatalogOrder = require('../js/catalog-order.js');
+const official = (kind, number, title, slug, collectionTitle) => ({
+  id: kind + '_' + number, title, isOfficial: true,
+  officialCatalog: { kind, number, slug, title: collectionTitle }
+});
+const songs = [
+  official('himnario', 10, 'Abeja', 'himnario-id7', 'Himnario ID7'),
+  official('himnario', 2, 'Zarza', 'himnario-id7', 'Himnario ID7'),
+  official('estribillero', 12, 'Alabanza', '1745249736-dulces-alabanzas-2025', 'Dulces Alabanzas (2025)'),
+  official('estribillero', 3, 'Canto', '1745249736-dulces-alabanzas-2025', 'Dulces Alabanzas (2025)'),
+  { id: 'community', title: 'A canción comunitaria', author: 'Autor' }
+];
+assert.deepStrictEqual(CatalogOrder.filterAndSort(songs, 'himnario').map(song => song.officialCatalog.number), [2, 10]);
+assert.deepStrictEqual(CatalogOrder.filterAndSort(songs, 'estribillero').map(song => song.officialCatalog.number), [3, 12]);
+assert.deepStrictEqual(CatalogOrder.filterAndSort(songs, 'all').map(song => song.id),
+  ['estribillero_3', 'estribillero_12', 'himnario_2', 'himnario_10', 'community']);
+const legacy = { isOfficial: true, title: 'Entrada antigua',
+  source: { collectionSlug: 'himnario-id7', number: 7, collectionTitle: 'Himnario ID7' } };
+assert.strictEqual(CatalogOrder.getCatalogMeta(legacy).number, 7);
+const invalid = official('himnario', 'not-a-number', 'Inválido', 'himnario-id7', 'Himnario ID7');
+assert.strictEqual(CatalogOrder.getCatalogMeta(invalid), null);
+console.log('Official catalog numeric ordering and filters passed.');
