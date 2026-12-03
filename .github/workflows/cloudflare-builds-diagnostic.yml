@@ -1,0 +1,67 @@
+name: Diagnostico de Cloudflare Builds (solo lectura)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    name: Consultar configuracion del Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Consultar Cloudflare API (solo GET)
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${CLOUDFLARE_API_TOKEN:-}" || -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]]; then
+            echo "::error::Faltan los secretos CLOUDFLARE_API_TOKEN o CLOUDFLARE_ACCOUNT_ID."
+            exit 1
+          fi
+
+          api="https://api.cloudflare.com/client/v4"
+          worker_name="cancionero-himnoteca-proxy-lab"
+
+          scripts="$(curl --silent --show-error --fail-with-body \
+            --header "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            "${api}/accounts/${CLOUDFLARE_ACCOUNT_ID}/workers/scripts")"
+
+          if [[ "$(jq -r '.success // false' <<<"$scripts")" != "true" ]]; then
+            echo "::error::Cloudflare no permitió consultar la lista de Workers. Revisa permisos del token."
+            jq -c '{errors: [.errors[]? | {code, message}]}' <<<"$scripts"
+            exit 1
+          fi
+
+          worker_tag="$(jq -er --arg name "$worker_name" '.result[] | select(.id == $name) | .tag' <<<"$scripts")" || {
+            echo "::error::No se encontró el Worker esperado en esta cuenta."
+            exit 1
+          }
+
+          settings="$(curl --silent --show-error --fail-with-body \
+            --header "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            "${api}/accounts/${CLOUDFLARE_ACCOUNT_ID}/builds/workers/${worker_tag}")"
+
+          if [[ "$(jq -r '.success // false' <<<"$settings")" != "true" ]]; then
+            echo "::error::No se pudo leer la configuracion de Builds. Revisa el permiso Workers Builds Configuration."
+            jq -c '{errors: [.errors[]? | {code, message}]}' <<<"$settings"
+            exit 1
+          fi
+
+          echo "Worker encontrado: ${worker_name}"
+          echo "Configuracion de Builds (se excluyen tokens y variables):"
+          jq '{
+            git_repository,
+            production_settings: (.production_settings | {
+              build_command, deploy_command, root_directory, path_includes, path_excludes
+            }),
+            previews_enabled,
+            previews_base_config: (.previews_base_config | {
+              build_command, deploy_command, root_directory, path_includes, path_excludes
+            })
+          }' <<<"$settings"
