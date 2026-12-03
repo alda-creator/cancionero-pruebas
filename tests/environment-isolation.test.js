@@ -3,6 +3,7 @@ const assert = require('assert');
 
 const index = fs.readFileSync('index.html', 'utf8');
 const serviceWorker = fs.readFileSync('sw.js', 'utf8');
+const offlineStore = fs.readFileSync('js/offline-song-store.js', 'utf8');
 
 // El laboratorio no debe leer ni escribir las claves locales de producción.
 for (const key of [
@@ -13,14 +14,14 @@ for (const key of [
   'cancionero_lab_song_set_transpose_v1',
   'cancionero_lab_song_set_sequences_v1'
 ]) {
-  assert(index.includes(key), `Falta la clave aislada de laboratorio: ${key}`);
+  assert((index + offlineStore).includes(key), `Falta la clave aislada de laboratorio: ${key}`);
 }
 for (const sharedKey of ['church_songs', 'church_song_set', 'church_notation']) {
   assert(!index.includes(sharedKey), `El laboratorio todavía usa la clave compartida: ${sharedKey}`);
 }
 
 // El Service Worker solo limpia sus propias cachés y la caché anterior conocida del laboratorio.
-assert(serviceWorker.includes("const CACHE_NAME = 'cancionero-lab-cache-v86'"));
+assert(serviceWorker.includes("const CACHE_NAME = 'cancionero-lab-cache-v87'"));
 assert(serviceWorker.includes("const LEGACY_CACHE_NAMES = ['cancionero-cache-v65']"));
 assert(serviceWorker.includes("cacheName.startsWith('cancionero-lab-cache-')"));
 assert(serviceWorker.includes('LEGACY_CACHE_NAMES.includes(cacheName)'));
@@ -35,11 +36,13 @@ assert(index.includes('data-row-split-id'));
 assert(index.includes('./js/catalog-order.js'));
 assert(index.includes('./js/catalog-assignment.js'));
 assert(serviceWorker.includes('./js/catalog-assignment.js'));
+assert(index.includes('<script src="./js/offline-song-store.js"></script>'));
+assert(serviceWorker.includes('./js/offline-song-store.js'));
 assert(serviceWorker.includes('./js/catalog-order.js'));
 assert(index.includes('./js/himnoteca-importer.js'));
 assert(serviceWorker.includes('./js/himnoteca-importer.js'));
 assert(index.includes('const draft = ensureStructuredDraft();\n    if (!draft || !window.ChordModel'));
-assert(index.includes('v1.4.6 · Guardado con confirmación Firebase · (PRUEBAS)'));
+assert(index.includes('v1.4.7 · Almacenamiento offline IndexedDB · (PRUEBAS)'));
 assert(index.includes("navigator.serviceWorker.addEventListener('controllerchange'"));
 assert(serviceWorker.includes('fetchWithTimeout(request, timeoutMs = 2500)'));
 assert(serviceWorker.includes('isValidAppShellResponse(networkResponse)'));
