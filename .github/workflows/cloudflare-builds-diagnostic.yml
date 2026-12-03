@@ -1,4 +1,4 @@
-name: Diagnostico de Cloudflare Builds (solo lectura)
+name: Corregir Preview de Cloudflare (solo laboratorio)
 
 on:
   workflow_dispatch:
@@ -7,12 +7,12 @@ permissions:
   contents: read
 
 jobs:
-  diagnose:
-    name: Consultar configuracion del Worker
+  update-preview:
+    name: Corregir comando de Preview de laboratorio
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Consultar Cloudflare API (solo GET)
+      - name: Actualizar solo la Preview de la rama autorizada
         shell: bash
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -22,6 +22,7 @@ jobs:
           api="https://api.cloudflare.com/client/v4"
           worker_name="cancionero-himnoteca-proxy-lab"
           target_branch="fix/himnario-id7-index-count"
+          desired_command="npx wrangler preview"
 
           if [[ -z "${CLOUDFLARE_API_TOKEN:-}" || -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]]; then
             echo "::error::Faltan los secretos CLOUDFLARE_API_TOKEN o CLOUDFLARE_ACCOUNT_ID."
@@ -31,52 +32,44 @@ jobs:
           headers=(-H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}")
           scripts="$(curl --silent --show-error --fail-with-body "${headers[@]}" "${api}/accounts/${CLOUDFLARE_ACCOUNT_ID}/workers/scripts")"
           worker_tag="$(jq -er --arg name "$worker_name" '.result[] | select(.id == $name) | .tag' <<<"$scripts")"
-          settings="$(curl --silent --show-error --fail-with-body "${headers[@]}" "${api}/accounts/${CLOUDFLARE_ACCOUNT_ID}/builds/workers/${worker_tag}")"
-          previews="$(curl --silent --show-error --fail-with-body "${headers[@]}" "${api}/accounts/${CLOUDFLARE_ACCOUNT_ID}/builds/workers/${worker_tag}/previews")"
+          previews_url="${api}/accounts/${CLOUDFLARE_ACCOUNT_ID}/builds/workers/${worker_tag}/previews"
+          previews="$(curl --silent --show-error --fail-with-body "${headers[@]}" "$previews_url")"
 
-          for response in "$scripts" "$settings" "$previews"; do
-            if [[ "$(jq -r '.success // false' <<<"$response")" != "true" ]]; then
-              echo "::error::Cloudflare API devolvió un error."
-              jq -c '{errors: [.errors[]? | {code, message}]}' <<<"$response"
-              exit 1
-            fi
-          done
-
-          echo "CONFIGURACION GENERAL:"
-          jq '.result | {
-            git_repository,
-            production_settings: (.production_settings | {deploy_command, root_directory, path_includes}),
-            previews_enabled,
-            previews_base_config: (.previews_base_config | {deploy_command, root_directory, path_includes})
-          }' <<<"$settings"
+          if [[ "$(jq -r '.success // false' <<<"$previews")" != "true" ]]; then
+            echo "::error::No se pudo consultar la lista de Previews."
+            jq -c '{errors: [.errors[]? | {code, message}]}' <<<"$previews"
+            exit 1
+          fi
 
           preview_id="$(jq -er --arg branch "$target_branch" '.result[] | select(.branch == $branch) | .preview_id' <<<"$previews")"
-          echo "CONFIGURACION ESPECIFICA DE LA PREVIEW: $target_branch"
-          preview="$(curl --silent --show-error --fail-with-body "${headers[@]}" "${api}/accounts/${CLOUDFLARE_ACCOUNT_ID}/builds/workers/${worker_tag}/previews/${preview_id}")"
-          if [[ "$(jq -r '.success // false' <<<"$preview")" != "true" ]]; then
-            echo "::error::No se pudo consultar la Preview especifica."
-            jq -c '{errors: [.errors[]? | {code, message}]}' <<<"$preview"
-            exit 1
-          fi
-          jq '.result | {
-            preview_id, branch, auto_build, auto_delete,
-            settings: (.settings | {
-              build_command, deploy_command, root_directory, path_includes, path_excludes
-            })
-          }' <<<"$preview"
+          preview_url="${previews_url}/${preview_id}"
 
-          echo "ULTIMAS COMPILACIONES DE ESA PREVIEW:"
-          builds="$(curl --silent --show-error --fail-with-body "${headers[@]}" "${api}/accounts/${CLOUDFLARE_ACCOUNT_ID}/builds/workers/${worker_tag}/previews/${preview_id}/builds?per_page=10&page=1")"
-          if [[ "$(jq -r '.success // false' <<<"$builds")" != "true" ]]; then
-            echo "::error::No se pudo consultar el historial de esa Preview."
-            jq -c '{errors: [.errors[]? | {code, message}]}' <<<"$builds"
+          echo "Preview objetivo: $target_branch"
+          echo "ID: $preview_id"
+          echo "Se cambiará únicamente settings.deploy_command a: $desired_command"
+
+          patch_body="$(jq -n --arg command "$desired_command" '{settings: {deploy_command: $command}}')"
+          updated="$(curl --silent --show-error --fail-with-body "${headers[@]}" -H "Content-Type: application/json" --request PATCH --data "$patch_body" "$preview_url")"
+
+          if [[ "$(jq -r '.success // false' <<<"$updated")" != "true" ]]; then
+            echo "::error::Cloudflare rechazó la actualización de la Preview."
+            jq -c '{errors: [.errors[]? | {code, message}]}' <<<"$updated"
             exit 1
           fi
-          jq '[.result[] | {
-            status, build_outcome,
-            branch: .build_trigger_metadata.branch,
-            commit_hash: .build_trigger_metadata.commit_hash,
-            deploy_command: .build_trigger_metadata.deploy_command,
-            build_trigger_source: .build_trigger_metadata.build_trigger_source,
-            created_on
-          }]' <<<"$builds"
+
+          verified="$(curl --silent --show-error --fail-with-body "${headers[@]}" "$preview_url")"
+          if [[ "$(jq -r '.success // false' <<<"$verified")" != "true" ]]; then
+            echo "::error::No se pudo verificar la configuración después del cambio."
+            jq -c '{errors: [.errors[]? | {code, message}]}' <<<"$verified"
+            exit 1
+          fi
+
+          actual="$(jq -er '.result.settings.deploy_command' <<<"$verified")"
+          jq '.result | {preview_id, branch, auto_build, settings: (.settings | {deploy_command, root_directory, path_includes})}' <<<"$verified"
+
+          if [[ "$actual" != "$desired_command" ]]; then
+            echo "::error::La verificación no coincide con el comando solicitado."
+            exit 1
+          fi
+
+          echo "CONFIRMADO: la Preview de laboratorio ya tiene el comando npx wrangler preview."
