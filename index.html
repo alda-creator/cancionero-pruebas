@@ -120,7 +120,23 @@
       background: var(--accent);  
       color: white;  
       border-color: var(--accent);  
-    }  
+    }
+
+    .catalog-filters { display:flex; gap:7px; margin:-5px 0 12px; }
+    .catalog-filter-btn {
+      flex:1; min-width:0; padding:9px 6px;
+      border:1px solid var(--card-border); border-radius:9px;
+      background:var(--card); color:var(--text-muted);
+      font-size:12px; font-weight:700; cursor:pointer;
+    }
+    .catalog-filter-btn.active {
+      border-color:var(--accent); color:var(--accent); background:var(--badge-bg);
+    }
+    .song-card-number {
+      color:var(--accent); font-variant-numeric:tabular-nums;
+      margin-right:5px; white-space:nowrap;
+    }
+    .song-card-kind { display:inline-block; margin-right:5px; font-weight:700; color:var(--accent); }  
 
     .song-list { display: flex; flex-direction: column; gap: 10px; }  
 
@@ -683,7 +699,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.4.1 · Validación del índice Himnario ID7 · (PRUEBAS)</div>
+        <div class="app-version">v1.4.2 · Catálogo numérico y protección de Mi Set · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -724,6 +740,12 @@
       <button class="tab-btn active" id="tab-all" onclick="switchTab('all')">Todas</button>  
       <button class="tab-btn" id="tab-set" onclick="switchTab('set')">★ Mi Set (<span id="set-count">0</span>)</button>  
     </div>  
+
+    <div id="catalog-filters" class="catalog-filters" role="group" aria-label="Filtrar catálogo">
+      <button type="button" class="catalog-filter-btn active" id="catalog-filter-all" onclick="filterCatalog('all')">Todos</button>
+      <button type="button" class="catalog-filter-btn" id="catalog-filter-hymns" onclick="filterCatalog('himnario')">Himnos</button>
+      <button type="button" class="catalog-filter-btn" id="catalog-filter-choruses" onclick="filterCatalog('estribillero')">Estribillos</button>
+    </div>
 
     <div style="display: flex; gap: 8px;">  
       <input type="text" class="search-bar" id="search-input" placeholder="Buscar título, letra o tono..." oninput="filterSongs()">  
@@ -927,6 +949,7 @@
 <script src="./js/key-detector.js"></script>
 <script src="./js/song-adapter.js"></script>
 <script src="./js/song-document.js"></script>
+<script src="./js/catalog-order.js"></script>
 <script>globalThis.HIMNOTECA_PROXY_URL = 'https://cancionero-himnoteca-proxy-lab.aldair-mireles.workers.dev/himnoteca';</script>
 <script src="./js/himnoteca-importer.js"></script>
 
@@ -1040,9 +1063,9 @@
 
   let songs = [];  
   // Solo depuramos Mi Set cuando Firestore entrega una lista remota confirmada.
-  let hasRemoteSongSnapshot = false;
   let songSetIds = JSON.parse(localStorage.getItem('cancionero_lab_song_set') || '[]');  
   let currentTab = 'all';  
+  let currentCatalogFilter = 'all';
   let currentSong = null;
   // Contexto de origen de la canción abierta: permite que los gestos
   // respeten la navegación desde resultados de búsqueda.
@@ -1185,11 +1208,17 @@
     await syncPendingFirestoreChanges();
     if (songsUnsubscribe) return;
     songsUnsubscribe = songsCollection.orderBy('title').onSnapshot(snapshot => {
+      // Una actualización remota no debe borrar la selección ni las preferencias
+      // de Mi Set si algún documento falta temporalmente en el snapshot.
+      const cachedSetSongs = readCachedSongsForMiSet();
       songs = [];
-      hasRemoteSongSnapshot = true;
       snapshot.forEach(doc => {
         const data = doc.data() || {};
         songs.push({ ...data, id: data.id || doc.id, firestoreId: doc.id });
+      });
+      const remoteSongIds = new Set(songs.map(song => song.id));
+      cachedSetSongs.forEach(localSong => {
+        if (!remoteSongIds.has(localSong.id)) songs.push(localSong);
       });
 
       // Una operación local pendiente tiene prioridad visual sobre el snapshot
@@ -1215,6 +1244,17 @@
       updateSyncStatus();
     });
   }  
+
+  function readCachedSongsForMiSet() {
+    try {
+      const cached = JSON.parse(localStorage.getItem('cancionero_lab_songs') || '[]');
+      if (!Array.isArray(cached)) return [];
+      return cached.filter(song => song && typeof song.id === 'string' && songSetIds.includes(song.id));
+    } catch (error) {
+      console.warn('No se pudo recuperar la copia local de Mi Set:', error);
+      return [];
+    }
+  }
 
   function loadLocalSongs() {  
     const saved = localStorage.getItem('cancionero_lab_songs');  
@@ -1261,7 +1301,18 @@
     currentTab = tab;  
     document.getElementById('tab-all').classList.toggle('active', tab === 'all');  
     document.getElementById('tab-set').classList.toggle('active', tab === 'set');  
+    const filters = document.getElementById('catalog-filters');
+    if (filters) filters.style.display = tab === 'all' ? 'flex' : 'none';
     renderCurrentTab();  
+  }
+
+  function filterCatalog(filter) {
+    if (!['all', 'himnario', 'estribillero'].includes(filter)) return;
+    currentCatalogFilter = filter;
+    document.getElementById('catalog-filter-all').classList.toggle('active', filter === 'all');
+    document.getElementById('catalog-filter-hymns').classList.toggle('active', filter === 'himnario');
+    document.getElementById('catalog-filter-choruses').classList.toggle('active', filter === 'estribillero');
+    renderCurrentTab();
   }  
 
   function toggleSetItem(e, id) {  
@@ -1277,26 +1328,19 @@
     renderCurrentTab();  
   }  
 
-  function renderCurrentTab() {  
-    // Mi Set guarda únicamente IDs de canciones existentes. Esto evita que
-    // referencias antiguas o canciones eliminadas queden ocupando el contador
-    // y rompan la navegación del Setlist.
-    if (hasRemoteSongSnapshot) {
-      const validSongIds = new Set(songs.map(song => song.id));
-      const cleanedSetIds = songSetIds.filter(id => validSongIds.has(id));
-      if (cleanedSetIds.length !== songSetIds.length) {
-        songSetIds = cleanedSetIds;
-        localStorage.setItem('cancionero_lab_song_set', JSON.stringify(songSetIds));
-      }
-    }
+  function renderCurrentTab() {
+    // Las referencias de Mi Set son preferencias del usuario. No se eliminan
+    // automáticamente por una diferencia temporal entre la copia local y Firestore.
 
-    document.getElementById('set-count').innerText = songSetIds.length;  
-    
+    document.getElementById('set-count').innerText = songSetIds.length;
+
     let listToRender = [];
     if (currentTab === 'set') {
       listToRender = songSetIds.map(id => songs.find(s => s.id === id)).filter(Boolean);
     } else {
-      listToRender = [...songs].sort((a,b) => a.title.localeCompare(b.title));
+      listToRender = window.CancioneroCatalogOrder
+        ? window.CancioneroCatalogOrder.filterAndSort(songs, currentCatalogFilter)
+        : [...songs].sort((a,b) => a.title.localeCompare(b.title));
     }
 
     const query = document.getElementById('search-input').value.toLowerCase();  
@@ -1324,12 +1368,21 @@
       const inSet = songSetIds.includes(song.id);  
 
       const dragHandleHTML = (currentTab === 'set') ? `<span class="drag-handle">☰</span>` : '';
+      const catalogMeta = window.CancioneroCatalogOrder
+        ? window.CancioneroCatalogOrder.getCatalogMeta(song)
+        : null;
+      const numberPrefix = catalogMeta
+        ? `<span class="song-card-number">${String(catalogMeta.number).padStart(3, '0')} ·</span>`
+        : '';
+      const secondaryMeta = catalogMeta
+        ? `<span class="song-card-kind">${catalogMeta.kind === 'himnario' ? 'Himno' : 'Estribillo'}</span> · ${catalogMeta.collectionTitle || 'Catálogo oficial'}`
+        : (song.author || 'Iglesia de Dios 7d');
 
       card.innerHTML = `  
         ${dragHandleHTML}
         <div class="song-card-info" onclick="openSong('${song.id}')">  
-          <div class="song-card-title">${song.title}</div>  
-          <div class="song-card-author">${song.author || 'Iglesia de Dios 7d'}</div>  
+          <div class="song-card-title">${numberPrefix}${song.title}</div>  
+          <div class="song-card-author">${secondaryMeta}</div>  
         </div>  
         <div style="display:flex; align-items:center;">  
           <span class="badge-key">${formatKeyDisplay(song.originalKey, song.originalMode || 'major')}</span>  
