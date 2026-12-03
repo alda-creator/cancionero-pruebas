@@ -699,7 +699,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.4.7 · Almacenamiento offline IndexedDB · (PRUEBAS)</div>
+        <div class="app-version">v1.4.8 · Retorno contextual al guardar · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -1096,6 +1096,7 @@
   // respeten la navegación desde resultados de búsqueda.
   let songViewOrigin = 'list';  
   let editingSongId = null;
+  let editorReturnContext = null;
   let saveSongInFlight = false;
   let structuredDraft = null;
   let structuredDraftSource = null;
@@ -2383,6 +2384,7 @@
   }
 
   function openEditor() {
+    editorReturnContext = { type: 'list' };
     keySuggestionSignature = '';
     keySuggestionDismissedSignature = '';
     structuredDraft = null;
@@ -2421,6 +2423,9 @@
   }  
 
   function editCurrentSong() {
+    editorReturnContext = currentSong
+      ? { type: 'viewer', songId: currentSong.id, origin: songViewOrigin }
+      : { type: 'list' };
     keySuggestionSignature = '';
     keySuggestionDismissedSignature = '';
     structuredDraftDirty = false;
@@ -2509,6 +2514,19 @@
     // cuando la conversión no es segura.
     const legacyPanel = document.getElementById('legacy-editor-panel');
     if (legacyPanel) legacyPanel.open = !structuredDraft;
+  }
+
+  // Después de guardar, regresamos al contexto real desde el que se abrió el editor.
+  // Una edición conserva el visor y su origen (Todas, búsqueda o Mi Set); una canción
+  // nueva regresa al listado. No altera el flujo de cancelación ni los gestos.
+  function returnAfterSongSave() {
+    const context = editorReturnContext;
+    editorReturnContext = null;
+    if (context && context.type === 'viewer' && context.songId) {
+      openSong(context.songId, context.origin || null);
+      return;
+    }
+    showList();
   }
 
   // Salir del editor descarta el borrador. Si se estaba editando una canción,
@@ -4369,13 +4387,13 @@
       if (stillPending) {
         const message = 'El cambio quedó guardado en este iPhone, pero Firebase todavía no lo confirmó. No se creó otra canción; puedes reintentar Guardar cuando vuelva la conexión.';
         if (saveStatus) saveStatus.textContent = message;
-        alert(message);
+        returnAfterSongSave();
         return;
       }
 
       if (saveStatus) saveStatus.textContent = '✓ Guardado y sincronizado con Firebase.';
       document.getElementById('pending-sync').innerText = '✓ Guardado y sincronizado';
-      showList();
+      returnAfterSongSave();
     } catch (error) {
       console.error('No se pudo completar el guardado de la canción:', error);
       const message = 'No se pudo confirmar el guardado. El borrador permanece abierto y se conservará el mismo identificador al reintentar. ' + (error && error.message ? error.message : '');
