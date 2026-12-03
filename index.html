@@ -1288,8 +1288,8 @@
   }
 
   async function loadLocalSongs() {
-    const state = await ensureOfflineStoreReady();
-    songs = state.songs;
+    await ensureOfflineStoreReady();
+    songs = await window.CancioneroOfflineStore.getAllSongs();
     renderCurrentTab();
   }  
 
