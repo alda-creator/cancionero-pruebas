@@ -28,7 +28,7 @@ assert(serviceWorker.includes('LEGACY_CACHE_NAMES.includes(cacheName)'));
 
 
 assert(index.includes('function readCachedSongsForMiSet()'));
-assert(index.includes('const cachedSetSongs = readCachedSongsForMiSet()'));
+assert(index.includes('const cachedSetSongs = await readCachedSongsForMiSet()'));
 assert(!index.includes('cleanedSetIds'));
 assert(index.includes('window.CancioneroCatalogOrder.filterAndSort(songs, currentCatalogFilter)'));
 assert(index.includes("loadLocalSongs();\n    if (!songsCollection || !navigator.onLine)"));
