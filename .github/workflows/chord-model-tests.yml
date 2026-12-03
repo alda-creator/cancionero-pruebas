@@ -61,6 +61,8 @@ jobs:
         run: node tests/song-document.test.js
       - name: Test official catalog ordering and filters
         run: node tests/catalog-order.test.js
+      - name: Test manual official catalog assignment
+        run: node tests/catalog-assignment.test.js
       - name: Test Himnoteca importer
         run: node tests/himnoteca-importer.test.js
       - name: Test Himnoteca Cloudflare Worker
