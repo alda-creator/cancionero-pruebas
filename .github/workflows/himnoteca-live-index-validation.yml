@@ -25,11 +25,10 @@ jobs:
           import json
           import os
           import re
-          import sys
           from html.parser import HTMLParser
-          from urllib.parse import urlencode, urljoin, urlparse
           from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+          from urllib.parse import urlencode, urljoin, urlparse
+          from urllib.request import Request, urlopen
 
           proxy = os.environ["PROXY_URL"]
           catalog = os.environ["CATALOG_URL"]
@@ -39,8 +38,16 @@ from urllib.request import Request, urlopen
               "Origin": "https://alda-creator.github.io",
           })
 
-          with urlopen(request, timeout=20) as response:
-              payload = json.loads(response.read().decode("utf-8"))
+          try:
+              with urlopen(request, timeout=20) as response:
+                  payload = json.loads(response.read().decode("utf-8"))
+          except HTTPError as error:
+              detail = error.read().decode("utf-8", errors="replace")
+              try:
+                  detail = json.loads(detail).get("error", detail)
+              except Exception:
+                  pass
+              raise SystemExit(f"El Worker respondió HTTP {error.code}: {detail}")
 
           if payload.get("ok") is not True or not isinstance(payload.get("html"), str):
               raise SystemExit("El Worker no devolvió HTML válido: " + str(payload.get("error", "respuesta inesperada")))
