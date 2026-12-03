@@ -8,11 +8,11 @@ permissions:
 
 jobs:
   update-preview:
-    name: Actualizar comando de todas las Previews de laboratorio
+    name: Comprobar comando base de nuevas Previews de laboratorio
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Actualizar y verificar configuración de Previews sin tocar producción
+      - name: Actualizar y verificar configuración base sin tocar producción
         shell: bash
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
