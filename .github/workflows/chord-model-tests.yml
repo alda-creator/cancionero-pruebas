@@ -10,6 +10,8 @@ on:
       - "js/song-adapter.js"
       - "js/song-document.js"
       - "js/himnoteca-importer.js"
+      - "js/catalog-audit.js"
+      - "auditoria-catalogos.html"
       - "tests/**"
       - "index.html"
       - "sw.js"
@@ -23,6 +25,8 @@ on:
       - "js/song-adapter.js"
       - "js/song-document.js"
       - "js/himnoteca-importer.js"
+      - "js/catalog-audit.js"
+      - "auditoria-catalogos.html"
       - "tests/**"
       - "index.html"
       - "sw.js"
@@ -67,6 +71,8 @@ jobs:
         run: node tests/himnoteca-importer.test.js
       - name: Test full catalog import safeguards
         run: node tests/himnoteca-batch.test.js
+      - name: Test read-only catalog audit
+        run: node tests/catalog-audit.test.js
       - name: Test Himnoteca Cloudflare Worker
         run: npm test
         working-directory: workers/himnoteca-proxy
