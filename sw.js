@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cancionero-lab-cache-v83';
+const CACHE_NAME = 'cancionero-lab-cache-v84';
 const LEGACY_CACHE_NAMES = ['cancionero-cache-v65'];
 const ASSETS_TO_CACHE = [
   './',

@@ -21,3 +21,10 @@ assert.strictEqual(CatalogOrder.getCatalogMeta(legacy).number, 7);
 const invalid = official('himnario', 'not-a-number', 'Inválido', 'himnario-id7', 'Himnario ID7');
 assert.strictEqual(CatalogOrder.getCatalogMeta(invalid), null);
 console.log('Official catalog numeric ordering and filters passed.');
+
+assert.equal(CatalogOrder.adjacentFilter('all', 1), 'himnario');
+assert.equal(CatalogOrder.adjacentFilter('himnario', 1), 'estribillero');
+assert.equal(CatalogOrder.adjacentFilter('estribillero', 1), 'estribillero');
+assert.equal(CatalogOrder.adjacentFilter('estribillero', -1), 'himnario');
+assert.equal(CatalogOrder.adjacentFilter('himnario', -1), 'all');
+assert.equal(CatalogOrder.adjacentFilter('all', -1), 'all');
