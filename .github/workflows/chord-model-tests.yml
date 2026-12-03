@@ -64,5 +64,91 @@ jobs:
       - name: Test Himnoteca Cloudflare Worker
         run: npm test
         working-directory: workers/himnoteca-proxy
+      - name: Validate real Himnoteca ID7 index through the lab Worker
+        env:
+          PROXY_URL: https://cancionero-himnoteca-proxy-lab.aldair-mireles.workers.dev/himnoteca
+          CATALOG_URL: https://www.himnoteca.com/himnarios/himnario-id7
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import re
+          from html.parser import HTMLParser
+          from urllib.error import HTTPError
+          from urllib.parse import urlencode, urljoin, urlparse
+          from urllib.request import Request, urlopen
+
+          proxy = os.environ["PROXY_URL"]
+          catalog = os.environ["CATALOG_URL"]
+          endpoint = proxy + "?" + urlencode({"url": catalog})
+          request = Request(endpoint, headers={
+              "Accept": "application/json",
+              "Origin": "https://alda-creator.github.io",
+          })
+          try:
+              with urlopen(request, timeout=20) as response:
+                  payload = json.loads(response.read().decode("utf-8"))
+          except HTTPError as error:
+              detail = error.read().decode("utf-8", errors="replace")
+              try:
+                  detail = json.loads(detail).get("error", detail)
+              except Exception:
+                  pass
+              raise SystemExit(f"El Worker respondió HTTP {error.code}: {detail}")
+
+          if payload.get("ok") is not True or not isinstance(payload.get("html"), str):
+              raise SystemExit("El Worker no devolvió HTML válido: " + str(payload.get("error", "respuesta inesperada")))
+          if payload.get("sourceUrl") != catalog:
+              raise SystemExit("El Worker devolvió una URL de origen distinta al catálogo solicitado.")
+
+          class IndexParser(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=True)
+                  self.links = []
+                  self.current = None
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "a":
+                      href = dict(attrs).get("href")
+                      if href:
+                          self.current = {"href": href, "text": []}
+              def handle_data(self, data):
+                  if self.current is not None:
+                      self.current["text"].append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower() == "a" and self.current is not None:
+                      self.links.append(self.current)
+                      self.current = None
+
+          parser = IndexParser()
+          parser.feed(payload["html"])
+          entries = []
+          prefix = "/himnarios/himnario-id7/"
+          for link in parser.links:
+              absolute = urljoin(catalog.rstrip("/") + "/", link["href"])
+              parsed = urlparse(absolute)
+              if parsed.scheme != "https" or parsed.netloc.lower() not in ("himnoteca.com", "www.himnoteca.com"):
+                  continue
+              if not parsed.path.startswith(prefix):
+                  continue
+              if not re.match(r"^\\d+-.+", parsed.path.rstrip("/").split("/")[-1]):
+                  continue
+              text = " ".join("".join(link["text"]).split())
+              listed = re.match(r"^(\\d+)\\s+(.+)$", text)
+              if not listed:
+                  raise SystemExit("Enlace sin número y título legibles: " + absolute)
+              entries.append((int(listed.group(1)), listed.group(2).strip(), absolute))
+
+          numbers = [entry[0] for entry in entries]
+          if len(entries) != 365:
+              raise SystemExit(f"FALLO: se detectaron {len(entries)} enlaces individuales; se esperaban 365.")
+          if len(set(numbers)) != 365 or sorted(numbers) != list(range(1, 366)):
+              raise SystemExit("FALLO: el índice contiene duplicados, saltos o numeración distinta de 1–365.")
+
+          print("ÉXITO: índice real de Himnoteca: 365 enlaces, títulos y números consecutivos 1–365.")
+          print("Primeros cinco registros:")
+          for number, title, url in sorted(entries)[:5]:
+              print(f"{number}. {title} | {url}")
+          print("Validación de solo lectura: no se importaron canciones ni se escribió en Firebase.")
+          PY
       - name: Check inline JavaScript syntax
         run: node tests/check-inline-scripts.js
