@@ -130,10 +130,10 @@ jobs:
                   continue
               if not parsed.path.startswith(prefix):
                   continue
-              if not re.match(r"^\\d+-.+", parsed.path.rstrip("/").split("/")[-1]):
+              if not re.match(r"^\d+-.+", parsed.path.rstrip("/").split("/")[-1]):
                   continue
               text = " ".join("".join(link["text"]).split())
-              listed = re.match(r"^(\\d+)\\s+(.+)$", text)
+              listed = re.match(r"^(\d+)\s+(.+)$", text)
               if not listed:
                   raise SystemExit("Enlace sin número y título legibles: " + absolute)
               entries.append((int(listed.group(1)), listed.group(2).strip(), absolute))
