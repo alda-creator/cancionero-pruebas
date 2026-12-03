@@ -62,6 +62,20 @@ const duplicate = docs.concat([makeDoc('himnario-id7', hi.kind, hi.title, 12)]);
 const duplicated = audit.auditDocuments(duplicate, model);
 assert.equal(duplicated.success, false);
 assert.equal(duplicated.summaries['himnario-id7'].duplicateNumbers, 1);
+assert.equal(duplicated.duplicateRecords.length, 2);
+assert.ok(duplicated.duplicateRecords.every(item => item.number === 12 && item.title === 'Canto 12'));
+
+const noChordDocs = docs.map(doc => {
+  if (doc.data.officialCatalog && doc.data.officialCatalog.slug === 'himnario-id7' &&
+      doc.data.officialCatalog.number === 4) {
+    const data = { ...doc.data, structuredContent: { version: 2, blocks: [{ id: 'b', label: 'ESTROFA', rows: [{ id: 'r', lyric: 'Solo letra', chords: [] }] }] } };
+    return { ...doc, data };
+  }
+  return doc;
+});
+const noChordResult = audit.auditDocuments(noChordDocs, model);
+assert.equal(noChordResult.withoutChordRecords.length, 1);
+assert.equal(noChordResult.withoutChordRecords[0].number, 4);
 
 const invalid = docs.map(doc => {
   if (doc.data.officialCatalog && doc.data.officialCatalog.slug === 'himnario-id7' &&
