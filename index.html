@@ -699,7 +699,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.4.5 · Importación completa de catálogos · (PRUEBAS)</div>
+        <div class="app-version">v1.4.6 · Guardado con confirmación Firebase · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -926,7 +926,8 @@
       </div>
     </div>
 
-    <button class="btn-action primary" style="width: 100%; padding: 14px;" onclick="saveSong()">Guardar Canción</button>  
+    <button class="btn-action primary" id="save-song-button" style="width: 100%; padding: 14px;" onclick="saveSong()">Guardar Canción</button>
+    <p id="save-song-status" role="status" aria-live="polite" style="min-height: 18px; margin: 7px 0 0; text-align: center; font-size: 12px; color: var(--text-muted);"></p>  
   </div>  
 
 </div>  
@@ -1043,7 +1044,8 @@
     if (index >= 0) items[index] = operation;
     else items.push(operation);
     localStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(items));
-    syncPendingFirestoreChanges();
+    updateSyncStatus();
+    return syncPendingFirestoreChanges();
   }
 
   function syncPendingFirestoreChanges() {
@@ -1083,6 +1085,7 @@
   // respeten la navegación desde resultados de búsqueda.
   let songViewOrigin = 'list';  
   let editingSongId = null;
+  let saveSongInFlight = false;
   let structuredDraft = null;
   let structuredDraftSource = null;
   let structuredDraftDirty = false;
@@ -4235,7 +4238,8 @@
     }
   }  
 
-    function saveSong() {
+    async function saveSong() {
+    if (saveSongInFlight) return;
     const title = document.getElementById('edit-title').value.trim();
     const author = document.getElementById('edit-author').value.trim();
     const rawText = document.getElementById('edit-raw').value;
@@ -4322,11 +4326,48 @@
     }
     const firestoreId = existingSong?.firestoreId || newId;
     const localSongData = firestoreId === newId ? songData : { ...songData, firestoreId };
-    if (index >= 0) songs[index] = localSongData;
-    else songs.push(localSongData);
-    localStorage.setItem('cancionero_lab_songs', JSON.stringify(songs));
-    showList();
-    if (songsCollection) queueFirestoreSync({ type: 'set', firestoreId, data: songData });
+    saveSongInFlight = true;
+    const saveButton = document.getElementById('save-song-button');
+    const saveStatus = document.getElementById('save-song-status');
+    if (saveButton) {
+      saveButton.disabled = true;
+      saveButton.textContent = 'Guardando…';
+    }
+    if (saveStatus) saveStatus.textContent = 'Guardando y esperando confirmación de Firebase…';
+
+    try {
+      if (index >= 0) songs[index] = localSongData;
+      else songs.push(localSongData);
+      localStorage.setItem('cancionero_lab_songs', JSON.stringify(songs));
+
+      // Conserva el ID desde el primer intento: si falla la red y se reintenta,
+      // se actualiza el mismo documento en lugar de crear otra canción.
+      editingSongId = newId;
+      await queueFirestoreSync({ type: 'set', firestoreId, data: songData });
+
+      const stillPending = readPendingFirestoreSync().some(item => item.firestoreId === firestoreId);
+      if (stillPending) {
+        const message = 'El cambio quedó guardado en este iPhone, pero Firebase todavía no lo confirmó. No se creó otra canción; puedes reintentar Guardar cuando vuelva la conexión.';
+        if (saveStatus) saveStatus.textContent = message;
+        alert(message);
+        return;
+      }
+
+      if (saveStatus) saveStatus.textContent = '✓ Guardado y sincronizado con Firebase.';
+      document.getElementById('pending-sync').innerText = '✓ Guardado y sincronizado';
+      showList();
+    } catch (error) {
+      console.error('No se pudo completar el guardado de la canción:', error);
+      const message = 'No se pudo confirmar el guardado. El borrador permanece abierto y se conservará el mismo identificador al reintentar. ' + (error && error.message ? error.message : '');
+      if (saveStatus) saveStatus.textContent = message;
+      alert(message);
+    } finally {
+      saveSongInFlight = false;
+      if (saveButton) {
+        saveButton.disabled = false;
+        saveButton.textContent = 'Guardar Canción';
+      }
+    }
   }
 
   function toggleDarkMode() {  
