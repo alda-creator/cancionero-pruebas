@@ -55,7 +55,7 @@ jobs:
 
           echo "Worker encontrado: ${worker_name}"
           echo "Configuracion de Builds (se excluyen tokens y variables):"
-          jq '{
+          jq '.result | {
             git_repository,
             production_settings: (.production_settings | {
               build_command, deploy_command, root_directory, path_includes, path_excludes
