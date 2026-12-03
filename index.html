@@ -4240,10 +4240,13 @@
       removeSetSongSequence(deleteId);
       try {
         await ensureOfflineStoreReady();
-        await window.CancioneroOfflineStore.deleteSong(firestoreId);
+        const pendingOperation = { type: 'delete', firestoreId };
+        await window.CancioneroOfflineStore.deleteSongAndQueue(firestoreId, pendingOperation);
+        pendingFirestoreSyncItems = pendingFirestoreSyncItems.filter(item => item.firestoreId !== firestoreId);
+        pendingFirestoreSyncItems.push(pendingOperation);
         localStorage.setItem('cancionero_lab_song_set', JSON.stringify(songSetIds));
         showList();
-        await queueFirestoreSync({ type: 'delete', firestoreId });
+        await syncPendingFirestoreChanges();
       } catch (error) {
         console.error('No se pudo guardar la eliminación localmente:', error);
         alert('No se pudo confirmar la eliminación local. La canción se conservará: ' + (error.message || error));
@@ -4351,14 +4354,16 @@
     try {
       if (index >= 0) songs[index] = localSongData;
       else songs.push(localSongData);
-      // El borrador se persiste en IndexedDB antes de intentar cualquier escritura remota.
+      // Canción y operación pendiente se guardan en una sola transacción local.
+      // Así, un cierre inesperado nunca deja el borrador sin su registro de sincronización.
       await ensureOfflineStoreReady();
-      await window.CancioneroOfflineStore.putSong(localSongData);
+      const pendingOperation = { type: 'set', firestoreId, data: songData };
+      await window.CancioneroOfflineStore.saveSongAndQueue(localSongData, pendingOperation);
 
       // Conserva el ID desde el primer intento: si falla la red y se reintenta,
       // se actualiza el mismo documento en lugar de crear otra canción.
       editingSongId = newId;
-      await queueFirestoreSync({ type: 'set', firestoreId, data: songData });
+      await queueFirestoreSync(pendingOperation);
 
       const stillPending = readPendingFirestoreSync().some(item => item.firestoreId === firestoreId);
       if (stillPending) {
