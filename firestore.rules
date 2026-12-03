@@ -2,10 +2,49 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // El cancionero es compartido: los clientes autenticados pueden leer
-    // y editar canciones. La app inicia sesión con Firebase Anonymous Auth.
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isCollaborator() {
+      return signedIn() && request.auth.token.role == 'collaborator';
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.role == 'admin';
+    }
+
+    function isCommunitySong(data) {
+      return data.isOfficial == false && !('officialCatalog' in data);
+    }
+
     match /songs/{songId} {
-      allow read, write: if request.auth != null;
+      // El catálogo es público: consultar no requiere crear una cuenta.
+      allow read: if true;
+
+      // Solo colaboradores con rol emitido por un servidor confiable pueden
+      // publicar canciones comunitarias y quedan como propietarios por UID.
+      allow create: if isCollaborator()
+        && request.resource.data.ownerUid == request.auth.uid
+        && isCommunitySong(request.resource.data);
+
+      // El propietario puede editar únicamente su canción comunitaria.
+      // No puede transferirla, convertirla en oficial ni asignarle catálogo.
+      allow update: if isAdmin() || (
+        isCollaborator()
+        && resource.data.ownerUid == request.auth.uid
+        && isCommunitySong(resource.data)
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && isCommunitySong(request.resource.data)
+      );
+
+      // Las canciones antiguas sin ownerUid quedan protegidas para usuarios
+      // comunes. El borrado administrativo requiere un claim de servidor.
+      allow delete: if isAdmin() || (
+        isCollaborator()
+        && resource.data.ownerUid == request.auth.uid
+        && isCommunitySong(resource.data)
+      );
     }
 
     // Ninguna otra colección queda expuesta por estas reglas.
