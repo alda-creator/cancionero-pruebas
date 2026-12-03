@@ -699,7 +699,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.4.2 · Catálogo numérico y protección de Mi Set · (PRUEBAS)</div>
+        <div class="app-version">v1.4.3 · Clasificación manual de catálogo · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -858,6 +858,17 @@
     </details>
     <input type="text" class="search-bar" id="edit-title" placeholder="Título de la canción">  
     <input type="text" class="search-bar" id="edit-author" placeholder="Autor / Grupo (Opcional)">
+    <section id="editor-catalog-assignment" style="margin:12px 0;padding:12px;border:1px solid var(--card-border);border-radius:10px;background:var(--card);">
+      <label for="edit-catalog-kind" style="display:block;font-weight:600;margin-bottom:8px;">Catálogo oficial (opcional)</label>
+      <select id="edit-catalog-kind" class="search-bar" style="margin:0 0 8px;" onchange="updateCatalogNumberLimit()">
+        <option value="none">Sin catálogo oficial</option>
+        <option value="himnario">Himnario ID7</option>
+        <option value="estribillero">Dulces Alabanzas (2025)</option>
+      </select>
+      <label for="edit-catalog-number" style="display:block;font-size:13px;color:var(--text-muted);margin-bottom:5px;">Número oficial</label>
+      <input type="number" class="search-bar" id="edit-catalog-number" min="1" step="1" inputmode="numeric" placeholder="Ej. 025" style="margin:0;">
+      <p style="font-size:12px;color:var(--text-muted);margin:7px 0 0;">Solo clasifica la canción y registra su número. No cambia la letra, los acordes ni su identidad.</p>
+    </section>
     <div class="editor-key-card">
       <label class="editor-key-label" for="edit-original-key">Tonalidad original</label>
       <select id="edit-original-key" class="search-bar" aria-label="Seleccionar tonalidad original">
@@ -950,6 +961,7 @@
 <script src="./js/song-adapter.js"></script>
 <script src="./js/song-document.js"></script>
 <script src="./js/catalog-order.js"></script>
+<script src="./js/catalog-assignment.js"></script>
 <script>globalThis.HIMNOTECA_PROXY_URL = 'https://cancionero-himnoteca-proxy-lab.aldair-mireles.workers.dev/himnoteca';</script>
 <script src="./js/himnoteca-importer.js"></script>
 
@@ -2297,6 +2309,17 @@
     }
   }
 
+  function updateCatalogNumberLimit() {
+    const kind = document.getElementById('edit-catalog-kind');
+    const number = document.getElementById('edit-catalog-number');
+    if (!kind || !number) return;
+    const active = kind.value !== 'none';
+    number.disabled = !active;
+    number.required = active;
+    number.max = kind.value === 'himnario' ? '365' : '321';
+    if (!active) number.value = '';
+  }
+
   function openEditor() {
     keySuggestionSignature = '';
     keySuggestionDismissedSignature = '';
@@ -2315,6 +2338,9 @@
     document.getElementById('song-editor').style.display = 'block';  
     document.getElementById('edit-title').value = '';  
     document.getElementById('edit-author').value = '';  
+    document.getElementById('edit-catalog-kind').value = 'none';
+    document.getElementById('edit-catalog-number').value = '';
+    updateCatalogNumberLimit();
     document.getElementById('edit-raw').value = '';  
     document.getElementById('edit-original-key').value = 'C|major';
     handleEditorInput();
@@ -2360,6 +2386,12 @@
     document.getElementById('editor-heading').innerText = "Editar Canción";  
     document.getElementById('edit-title').value = currentSong.title || '';  
     document.getElementById('edit-author').value = currentSong.author || '';  
+    const currentCatalogMeta = window.CancioneroCatalogOrder
+      ? window.CancioneroCatalogOrder.getCatalogMeta(currentSong)
+      : null;
+    document.getElementById('edit-catalog-kind').value = currentCatalogMeta ? currentCatalogMeta.kind : 'none';
+    document.getElementById('edit-catalog-number').value = currentCatalogMeta ? String(currentCatalogMeta.number) : '';
+    updateCatalogNumberLimit();
     document.getElementById('edit-original-key').value = (currentSong.originalKey || parseRawSongWithBlocks(getSongRawText(currentSong)).key || 'C') + '|' + (currentSong.originalMode === 'minor' ? 'minor' : 'major');
     
     const container = document.getElementById('field-selector-container');
@@ -4186,6 +4218,43 @@
     }
     const index = songs.findIndex(song => song.id === newId);
     const existingSong = index >= 0 ? songs[index] : null;
+    const catalogKind = document.getElementById('edit-catalog-kind').value;
+    const catalogNumber = document.getElementById('edit-catalog-number').value.trim();
+    if (catalogKind !== 'none') {
+      const assignment = window.CancioneroCatalogAssignment.buildCatalogMetadata(catalogKind, catalogNumber);
+      if (!assignment.ok) {
+        alert(assignment.error);
+        return;
+      }
+      const conflict = window.CancioneroCatalogAssignment.findNumberConflict(
+        songs, catalogKind, assignment.metadata.number, newId, window.CancioneroCatalogOrder
+      );
+      if (conflict) {
+        alert('El número ' + assignment.metadata.number + ' ya está asignado a «' + conflict.title + '» en esta colección. No se guardó ningún cambio.');
+        return;
+      }
+      const previousSource = existingSong && existingSong.source && typeof existingSong.source === 'object'
+        ? existingSong.source : {};
+      songData.isOfficial = true;
+      songData.officialCatalog = {
+        ...(existingSong && existingSong.officialCatalog || {}),
+        ...assignment.metadata
+      };
+      songData.source = {
+        ...previousSource,
+        number: assignment.metadata.number,
+        collectionSlug: assignment.metadata.slug,
+        collectionTitle: assignment.metadata.title
+      };
+    } else if (existingSong && existingSong.isOfficial === true) {
+      songData.isOfficial = false;
+      const previousSource = existingSong.source && typeof existingSong.source === 'object'
+        ? { ...existingSong.source } : {};
+      delete previousSource.number;
+      delete previousSource.collectionSlug;
+      delete previousSource.collectionTitle;
+      songData.source = previousSource;
+    }
     const firestoreId = existingSong?.firestoreId || newId;
     const localSongData = firestoreId === newId ? songData : { ...songData, firestoreId };
     if (index >= 0) songs[index] = localSongData;
