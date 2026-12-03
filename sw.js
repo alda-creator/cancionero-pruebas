@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cancionero-lab-cache-v86';
+const CACHE_NAME = 'cancionero-lab-cache-v87';
 const LEGACY_CACHE_NAMES = ['cancionero-cache-v65'];
 const ASSETS_TO_CACHE = [
   './',
@@ -12,6 +12,7 @@ const ASSETS_TO_CACHE = [
   './js/catalog-order.js',
   './js/catalog-assignment.js',
   './js/himnoteca-importer.js',
+  './js/offline-song-store.js',
   './director-fix.js'
 ];
 
