@@ -8,11 +8,11 @@ permissions:
 
 jobs:
   update-preview:
-    name: Corregir comando de Preview de laboratorio
+    name: Diagnosticar y corregir Preview de laboratorio
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Actualizar solo la Preview de la rama autorizada
+      - name: Actualizar y verificar solo la Preview autorizada
         shell: bash
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -30,11 +30,15 @@ jobs:
           fi
 
           headers=(-H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}")
-          scripts="$(curl --silent --show-error --fail-with-body "${headers[@]}" "${api}/accounts/${CLOUDFLARE_ACCOUNT_ID}/workers/scripts")"
+          scripts="$(curl --silent --show-error "${headers[@]}" "${api}/accounts/${CLOUDFLARE_ACCOUNT_ID}/workers/scripts")"
+          if [[ "$(jq -r '.success // false' <<<"$scripts")" != "true" ]]; then
+            echo "::error::No se pudo localizar el Worker."
+            jq -c '{errors: [.errors[]? | {code, message}]}' <<<"$scripts"
+            exit 1
+          fi
           worker_tag="$(jq -er --arg name "$worker_name" '.result[] | select(.id == $name) | .tag' <<<"$scripts")"
           previews_url="${api}/accounts/${CLOUDFLARE_ACCOUNT_ID}/builds/workers/${worker_tag}/previews"
-          previews="$(curl --silent --show-error --fail-with-body "${headers[@]}" "$previews_url")"
-
+          previews="$(curl --silent --show-error "${headers[@]}" "$previews_url")"
           if [[ "$(jq -r '.success // false' <<<"$previews")" != "true" ]]; then
             echo "::error::No se pudo consultar la lista de Previews."
             jq -c '{errors: [.errors[]? | {code, message}]}' <<<"$previews"
@@ -43,21 +47,24 @@ jobs:
 
           preview_id="$(jq -er --arg branch "$target_branch" '.result[] | select(.branch == $branch) | .preview_id' <<<"$previews")"
           preview_url="${previews_url}/${preview_id}"
-
           echo "Preview objetivo: $target_branch"
           echo "ID: $preview_id"
-          echo "Se cambiará únicamente settings.deploy_command a: $desired_command"
 
           patch_body="$(jq -n --arg command "$desired_command" '{settings: {deploy_command: $command}}')"
-          updated="$(curl --silent --show-error --fail-with-body "${headers[@]}" -H "Content-Type: application/json" --request PATCH --data "$patch_body" "$preview_url")"
+          echo "Enviando PATCH únicamente para settings.deploy_command..."
+          response_file="$(mktemp)"
+          http_code="$(curl --silent --show-error -o "$response_file" -w '%{http_code}' "${headers[@]}" -H "Content-Type: application/json" --request PATCH --data "$patch_body" "$preview_url")"
+          response="$(cat "$response_file")"
+          rm -f "$response_file"
 
-          if [[ "$(jq -r '.success // false' <<<"$updated")" != "true" ]]; then
-            echo "::error::Cloudflare rechazó la actualización de la Preview."
-            jq -c '{errors: [.errors[]? | {code, message}]}' <<<"$updated"
+          echo "HTTP de actualización: $http_code"
+          if [[ "$(jq -r '.success // false' <<<"$response")" != "true" ]]; then
+            echo "::error::Cloudflare rechazó el cambio. Detalle devuelto por la API:"
+            jq -c '{errors: [.errors[]? | {code, message, documentation_url, source}]}' <<<"$response"
             exit 1
           fi
 
-          verified="$(curl --silent --show-error --fail-with-body "${headers[@]}" "$preview_url")"
+          verified="$(curl --silent --show-error "${headers[@]}" "$preview_url")"
           if [[ "$(jq -r '.success // false' <<<"$verified")" != "true" ]]; then
             echo "::error::No se pudo verificar la configuración después del cambio."
             jq -c '{errors: [.errors[]? | {code, message}]}' <<<"$verified"
@@ -66,10 +73,8 @@ jobs:
 
           actual="$(jq -er '.result.settings.deploy_command' <<<"$verified")"
           jq '.result | {preview_id, branch, auto_build, settings: (.settings | {deploy_command, root_directory, path_includes})}' <<<"$verified"
-
           if [[ "$actual" != "$desired_command" ]]; then
             echo "::error::La verificación no coincide con el comando solicitado."
             exit 1
           fi
-
           echo "CONFIRMADO: la Preview de laboratorio ya tiene el comando npx wrangler preview."
