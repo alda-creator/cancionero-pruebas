@@ -73,4 +73,49 @@ assert.match(html, /removePending\(operation\.firestoreId, operation\.operationI
 assert.match(html, /item\.firestoreId !== operation\.firestoreId \|\| item\.operationId !== operation\.operationId/,
   'La cola en memoria debe conservar la versión nueva del mismo canto.');
 
-console.log('IndexedDB offline persistence and migration safeguards: all tests passed.');
+// Prueba de comportamiento real con IndexedDB simulado: una sincronización
+// antigua nunca debe retirar una edición nueva que reemplazó la misma clave.
+async function verifyPendingOperationRace() {
+  require('./firestore-rules/node_modules/fake-indexeddb/auto');
+  global.window = global;
+  global.localStorage = {
+    getItem() { return null; },
+    setItem() {},
+    removeItem() {}
+  };
+  require('../js/offline-song-store.js');
+  const offline = global.CancioneroOfflineStore;
+  await offline.initialize();
+
+  const id = 'race-song';
+  const first = {
+    type: 'set', firestoreId: id, authUid: 'same-user',
+    operationId: 'operation-v1',
+    data: { title: 'Versión 1' }
+  };
+  const latest = {
+    type: 'set', firestoreId: id, authUid: 'same-user',
+    operationId: 'operation-v2',
+    data: { title: 'Versión 2' }
+  };
+
+  await offline.saveSongAndQueue({ id, firestoreId: id, title: 'Versión 1' }, first);
+  await offline.saveSongAndQueue({ id, firestoreId: id, title: 'Versión 2' }, latest);
+  await offline.removePending(id, first.operationId);
+
+  let pending = await offline.getAllPending();
+  assert.equal(pending.length, 1, 'La edición nueva debe permanecer pendiente.');
+  assert.equal(pending[0].operationId, latest.operationId);
+  assert.equal(pending[0].data.title, 'Versión 2');
+
+  await offline.removePending(id, latest.operationId);
+  pending = await offline.getAllPending();
+  assert.equal(pending.length, 0, 'La versión exacta que terminó de sincronizarse sí debe retirarse.');
+}
+
+verifyPendingOperationRace()
+  .then(() => console.log('IndexedDB offline persistence, migration, and operation-race tests passed.'))
+  .catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });
