@@ -1044,7 +1044,7 @@
       // Solo después se crea o conserva la sesión anónima de visitante.
       firebaseAuthReady = firebaseAuth.getRedirectResult()
         .then(result => {
-          authRedirectDiagnostic = result && result.user ? 'resultado con usuario' : 'sin resultado de redirect';
+          authRedirectDiagnostic = result && result.user ? 'resultado con usuario' : 'sin redirect pendiente';
           if (result && result.user) {
             return result.user.reload().catch(error => {
               console.warn('No se pudo actualizar el perfil tras el retorno Google:', error);
@@ -1152,7 +1152,7 @@
         ' · Anónima: ' + (user ? String(!!user.isAnonymous) : '—') +
         ' · Google verificado: ' + (user ? String(!!user.emailVerified) : '—') +
         ' · Proveedores: ' + providers +
-        ' · Redirect: ' + authRedirectDiagnostic +
+        ' · Acceso: ' + authRedirectDiagnostic +
         (authDiagnosticError ? ' · Error: ' + authDiagnosticError : '');
     }
   }
@@ -1169,23 +1169,36 @@
         await ensureFirebaseAuthentication();
         return;
       }
-      if (!firebaseAuth.currentUser) await ensureFirebaseAuthentication();
+
+      // GitHub Pages y firebaseapp.com son dominios distintos. En Safari,
+      // Firebase documenta que el redirect puede fallar por el bloqueo de
+      // almacenamiento de terceros; popup evita ese flujo entre dominios.
       const current = firebaseAuth.currentUser;
       if (current && current.isAnonymous) {
         try {
-          await current.linkWithRedirect(provider);
+          const result = await current.linkWithPopup(provider);
+          authRedirectDiagnostic = 'popup vinculado correctamente';
+          if (result && result.user) await result.user.reload();
         } catch (error) {
           if (error && error.code === 'auth/credential-already-in-use') {
-            await firebaseAuth.signInWithRedirect(provider);
-            return;
+            const result = await firebaseAuth.signInWithPopup(provider);
+            authRedirectDiagnostic = 'popup iniciado con cuenta existente';
+            if (result && result.user) await result.user.reload();
+          } else {
+            throw error;
           }
-          throw error;
         }
       } else {
-        await firebaseAuth.signInWithRedirect(provider);
+        const result = await firebaseAuth.signInWithPopup(provider);
+        authRedirectDiagnostic = 'popup iniciado correctamente';
+        if (result && result.user) await result.user.reload();
       }
+      authDiagnosticError = '';
+      updateAuthUI();
+      updateSyncStatus();
     } catch (error) {
       authDiagnosticError = error && error.code ? error.code : 'error sin código';
+      authRedirectDiagnostic = 'popup no completado';
       console.error('No fue posible iniciar sesión con Google:', error);
       updateAuthUI();
       alert('No se pudo iniciar sesión con Google. No se modificó ninguna canción. ' +
