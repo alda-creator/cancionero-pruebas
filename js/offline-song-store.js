@@ -13,6 +13,10 @@
   const LEGACY_PENDING_KEY = 'cancionero_lab_firestore_pending_sync_v1';
   let dbPromise;
 
+  function createOperationId() {
+    return 'op_' + (global.crypto && typeof global.crypto.randomUUID === 'function' ? global.crypto.randomUUID() : Date.now().toString(36) + '_' + Math.random().toString(36).slice(2));
+  }
+
   function requestResult(request) {
     return new Promise((resolve, reject) => {
       request.onsuccess = () => resolve(request.result);
@@ -107,7 +111,7 @@
     if (migratePending) {
       const store = tx.objectStore(PENDING_STORE);
       legacyPending.forEach(item => {
-        if (item && item.firestoreId) store.put(item);
+        if (item && item.firestoreId) store.put({ ...item, operationId: item.operationId || createOperationId() });
       });
     }
     await transactionDone(tx);
@@ -229,8 +233,16 @@
 
   async function getAllPending() {
     const database = await openDatabase();
-    const tx = database.transaction(PENDING_STORE, 'readonly');
-    return requestResult(tx.objectStore(PENDING_STORE).getAll());
+    const tx = database.transaction(PENDING_STORE, 'readwrite');
+    const pendingStore = tx.objectStore(PENDING_STORE);
+    const request = pendingStore.getAll();
+    const done = transactionDone(tx);
+    request.onsuccess = () => request.result.forEach(operation => {
+      if (!operation.operationId) pendingStore.put({ ...operation, operationId: createOperationId() });
+    });
+    const operations = await requestResult(request);
+    await done;
+    return operations.map(operation => operation.operationId ? operation : { ...operation, operationId: createOperationId() });
   }
 
   async function putPending(operation) {
@@ -262,10 +274,15 @@
     await done;
   }
 
-  async function removePending(firestoreId) {
+  async function removePending(firestoreId, expectedOperationId) {
     const database = await openDatabase();
     const tx = database.transaction(PENDING_STORE, 'readwrite');
-    tx.objectStore(PENDING_STORE).delete(String(firestoreId));
+    const pendingStore = tx.objectStore(PENDING_STORE);
+    const request = pendingStore.get(String(firestoreId));
+    request.onsuccess = () => {
+      const current = request.result;
+      if (current && current.operationId === expectedOperationId) pendingStore.delete(String(firestoreId));
+    };
     await transactionDone(tx);
   }
 
