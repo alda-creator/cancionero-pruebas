@@ -73,4 +73,20 @@ Este documento no ejecuta ninguna operación sobre Firebase ni modifica document
 
 ## Estado
 
-Estas reglas y el flujo de autenticación son cambios de laboratorio. **No publicarlos todavía en Firebase**: falta habilitar/verificar el proveedor Google y los dominios autorizados, configurar el correo del administrador en reglas y cliente, y ejecutar y revisar la nueva batería de pruebas reales con Firebase Emulator Suite. Se agregó una batería con `@firebase/rules-unit-testing` y Firestore Emulator para verificar lectura pública, creación y edición comunitaria entre usuarios, bloqueos de eliminación, protección del catálogo oficial y permisos administrativos. La ejecución de CI debe terminar correctamente antes de considerar validada la propuesta. El proyecto se mantiene en Firebase Spark, sin habilitar servicios que requieran Blaze.
+Los cambios permanecen en la rama de laboratorio y en el PR #150, todavía en borrador y sin fusionar.
+
+La ejecución de GitHub Actions **#340** terminó correctamente sobre el commit `42d867e1f66f50f05fa2368f0fbf6fa340dd9133`. Pasaron:
+- Las comprobaciones estructurales de reglas y del contrato de autenticación/permisos de interfaz.
+- Las pruebas de reglas con Firestore Emulator: lectura pública, creación y edición comunitaria entre cuentas Google verificadas, prohibición de borrado para usuarios normales, protección del catálogo oficial y permisos administrativos.
+- Las pruebas de la cola offline: operaciones vinculadas al UID que las originó, validación de identidad antes de escribir y conservación/bloqueo de operaciones antiguas sin UID o de otra cuenta.
+- Las suites existentes de editor, navegación, almacenamiento offline, importador, catálogos y Worker.
+
+Estas pruebas validan el código en un emulador y en CI; **no sustituyen** la prueba real de inicio de sesión Google en iPhone/PWA ni la configuración en Firebase Console.
+
+Antes de publicar reglas o desplegar la aplicación todavía falta:
+1. Habilitar/verificar el proveedor Google y los dominios autorizados en Firebase Console del proyecto de laboratorio.
+2. Confirmar el correo Google verificado del administrador y configurarlo de forma idéntica en `firestore.rules` y `ADMIN_EMAILS`.
+3. Fusionar el PR solo después de completar la revisión y recibir autorización expresa.
+4. Desplegar únicamente al entorno de laboratorio y probar en iPhone el acceso público, inicio/cierre de sesión, colaboración, permisos administrativos y comportamiento offline.
+
+No se han publicado reglas, modificado documentos, migrado datos ni tocado producción. El proyecto se mantiene en Firebase Spark, sin habilitar servicios que requieran Blaze.
