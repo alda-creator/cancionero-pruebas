@@ -713,6 +713,9 @@
       <span id="account-status" style="font-size:11px;color:var(--text-muted);">Modo visitante</span>
       <button class="btn-action" id="google-signin-btn" type="button" onclick="toggleGoogleSignIn()">Iniciar sesión con Google</button>
     </div>
+    <div id="auth-diagnostic" style="font-size:10px;color:var(--text-muted);text-align:right;margin:-8px 0 12px;">Diagnóstico de acceso: esperando Firebase…</div>
+    <div style="display:none">
+    </div>
 
     <!-- PANEL MODO DIRECTOR / SINCRONIZACIÓN -->
     <div class="controls-bar" id="director-panel" style="flex-direction: column; align-items: stretch; gap: 8px;">
@@ -991,6 +994,8 @@
   let songsUnsubscribe = null;
   const ADMIN_EMAILS = ['aldairmireles11@gmail.com']; // Debe coincidir con el correo configurado en firestore.rules.
   let googleSignInInFlight = false;
+  let authRedirectDiagnostic = 'pendiente';
+  let authDiagnosticError = '';
   let pendingFirestoreSync = Promise.resolve();
   const PENDING_SYNC_KEY = 'cancionero_lab_firestore_pending_sync_v1';
   let pendingFirestoreSyncItems = [];
@@ -1041,6 +1046,7 @@
       // Solo después se crea o conserva la sesión anónima de visitante.
       firebaseAuthReady = firebaseAuth.getRedirectResult()
         .then(result => {
+          authRedirectDiagnostic = result && result.user ? 'resultado con usuario' : 'sin resultado de redirect';
           if (result && result.user) {
             return result.user.reload().catch(error => {
               console.warn('No se pudo actualizar el perfil tras el retorno Google:', error);
@@ -1049,6 +1055,8 @@
           return null;
         })
         .catch(error => {
+          authRedirectDiagnostic = 'error al recuperar redirect';
+          authDiagnosticError = error && error.code ? error.code : 'error sin código';
           firebaseAuthError = error;
           console.error('No fue posible completar el retorno de autenticación Google:', error);
           updateAuthUI();
@@ -1137,6 +1145,18 @@
     if (deleteAction) deleteAction.style.display = adminUser ? '' : 'none';
     if (importPanel) importPanel.style.display = adminUser ? '' : 'none';
     if (catalogKind) catalogKind.disabled = !adminUser;
+    const diagnostic = document.getElementById('auth-diagnostic');
+    if (diagnostic) {
+      const providers = user && Array.isArray(user.providerData)
+        ? user.providerData.map(provider => provider && provider.providerId).filter(Boolean).join(', ') || 'ninguno'
+        : 'ninguno';
+      diagnostic.textContent = 'Firebase: ' + (user ? 'sesión activa' : 'sin sesión') +
+        ' · Anónima: ' + (user ? String(!!user.isAnonymous) : '—') +
+        ' · Google verificado: ' + (user ? String(!!user.emailVerified) : '—') +
+        ' · Proveedores: ' + providers +
+        ' · Redirect: ' + authRedirectDiagnostic +
+        (authDiagnosticError ? ' · Error: ' + authDiagnosticError : '');
+    }
   }
 
   async function toggleGoogleSignIn() {
@@ -1167,7 +1187,9 @@
         await firebaseAuth.signInWithRedirect(provider);
       }
     } catch (error) {
+      authDiagnosticError = error && error.code ? error.code : 'error sin código';
       console.error('No fue posible iniciar sesión con Google:', error);
+      updateAuthUI();
       alert('No se pudo iniciar sesión con Google. No se modificó ninguna canción. ' +
         (error && error.message ? error.message : ''));
     } finally {
