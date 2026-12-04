@@ -80,6 +80,27 @@ async function main() {
     const userB = googleContext(env, 'user-b', 'b@example.com');
     const admin = googleContext(env, 'admin-user', ADMIN_EMAIL);
 
+    // El correo del administrador por sí solo no concede privilegios:
+    // también se exige identidad Google y correo verificado.
+    const forgedAdminWithoutGoogle = env.authenticatedContext('forged-admin', {
+      email: ADMIN_EMAIL,
+      email_verified: true,
+      firebase: { sign_in_provider: 'password', identities: {} }
+    }).firestore();
+    const unverifiedAdmin = env.authenticatedContext('unverified-admin', {
+      email: ADMIN_EMAIL,
+      email_verified: false,
+      firebase: {
+        sign_in_provider: 'google.com',
+        identities: { 'google.com': ['unverified-google-id'] }
+      }
+    }).firestore();
+
+    await assertFails(updateDoc(doc(forgedAdminWithoutGoogle, 'songs/community-one'), {
+      title: 'Intento con correo sin proveedor Google'
+    }));
+    await assertFails(deleteDoc(doc(unverifiedAdmin, 'songs/community-one')));
+
     // La consulta pública sigue disponible sin iniciar sesión.
     await assertSucceeds(getDoc(doc(visitor, 'songs/community-one')));
     await assertSucceeds(getDoc(doc(visitor, 'songs/official_himnario-id7_1')));
@@ -91,6 +112,14 @@ async function main() {
     await assertFails(setDoc(doc(anonymousUser, 'songs/anonymous-create'), {
       title: 'No autorizado',
       rawText: 'Texto'
+    }));
+
+    // El permiso de escritura no se extiende a colecciones ajenas a canciones.
+    await assertFails(setDoc(doc(userA, 'private-data/record-one'), {
+      value: 'No autorizado'
+    }));
+    await assertFails(setDoc(doc(admin, 'private-data/admin-record'), {
+      value: 'Tampoco el administrador escribe fuera de songs'
     }));
 
     // Visitantes no pueden crear.
