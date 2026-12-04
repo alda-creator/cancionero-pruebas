@@ -44,6 +44,10 @@ assert.match(app, /new firebase\.auth\.GoogleAuthProvider\(\)/, 'Google provider
 assert.match(app, /linkWithPopup\(provider\)/, 'Anonymous account linking must use popup for Safari compatibility.');
 assert.match(app, /signInWithPopup\(provider\)/, 'Google sign-in must use popup for Safari compatibility.');
 assert.match(app, /auth\/credential-already-in-use/, 'Existing Google credentials must have a sign-in fallback.');
+assert.match(app, /GoogleAuthProvider\.credentialFromError\(error\)/,
+  'Existing Google credentials must be recovered from the completed popup error.');
+assert.match(app, /firebaseAuth\.signInWithCredential\(credential\)/,
+  'Existing Google accounts must reuse the completed OAuth credential without opening a second popup.');
 assert.match(app, /function requireGoogleSession\(actionLabel\)/, 'Write guard required.');
 assert.match(app, /if \(!isAdminSession\(\)\)[\s\S]*?Solo el administrador puede eliminar canciones/, 'Admin-only delete guard required.');
 assert.match(app, /importación del catálogo oficial está reservada al administrador/, 'Admin-only catalog import guard required.');
