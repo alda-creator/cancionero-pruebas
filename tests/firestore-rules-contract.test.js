@@ -16,8 +16,8 @@ assert.match(rules, /function isAdmin\(\)/,
   'Debe existir una comprobación administrativa.');
 assert.match(rules, /ADMIN_EMAIL_PENDING_CONFIGURATION/,
   'El correo del administrador debe configurarse explícitamente antes de publicar.');
-assert.match(rules, /allow create: if isGoogleUser\(\)[\s\S]*?isCommunitySong\(request\.resource\.data\)/,
-  'Cualquier usuario Google puede crear canciones comunitarias.');
+assert.match(rules, /allow create: if isAdmin\(\) \|\| \([\s\S]*?isGoogleUser\(\)[\s\S]*?isCommunitySong\(request\.resource\.data\)/,
+  'El administrador puede importar contenido oficial y cualquier usuario Google puede crear canciones comunitarias.');
 assert.match(rules, /allow update: if isAdmin\(\) \|\| \([\s\S]*?isGoogleUser\(\)[\s\S]*?isCommunitySong\(resource\.data\)[\s\S]*?isCommunitySong\(request\.resource\.data\)/,
   'Cualquier usuario Google puede editar canciones comunitarias, pero no convertirlas en oficiales.');
 assert.match(rules, /allow delete: if isAdmin\(\);/,
