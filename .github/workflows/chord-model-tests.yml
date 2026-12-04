@@ -44,7 +44,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       - name: Test Firestore rules contract (structural only)
         run: node tests/firestore-rules-contract.test.js
       - name: Set up Java for Firestore Emulator
