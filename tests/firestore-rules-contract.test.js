@@ -8,20 +8,22 @@ const rules = fs.readFileSync('firestore.rules', 'utf8');
 
 assert.match(rules, /allow read: if true;/,
   'La lectura pública del catálogo debe conservarse.');
-assert.match(rules, /request\.auth\.token\.role == 'collaborator'/,
-  'La escritura comunitaria requiere claim de colaborador.');
-assert.match(rules, /request\.resource\.data\.ownerUid == request\.auth\.uid/,
-  'El propietario debe coincidir con el UID autenticado al crear.');
-assert.match(rules, /resource\.data\.ownerUid == request\.auth\.uid/,
-  'La edición/eliminación debe limitarse al propietario.');
-assert.match(rules, /request\.resource\.data\.ownerUid == resource\.data\.ownerUid/,
-  'El propietario no puede transferirse mediante una actualización.');
+assert.match(rules, /request\.auth\.token\.firebase\.sign_in_provider == 'google\.com'/,
+  'La escritura requiere una sesión Google.');
+assert.match(rules, /request\.auth\.token\.email_verified == true/,
+  'La cuenta Google debe tener correo verificado.');
+assert.match(rules, /function isAdmin\(\)/,
+  'Debe existir una comprobación administrativa.');
+assert.match(rules, /ADMIN_EMAIL_PENDING_CONFIGURATION/,
+  'El correo del administrador debe configurarse explícitamente antes de publicar.');
+assert.match(rules, /allow create: if isGoogleUser\(\)[\s\S]*?isCommunitySong\(request\.resource\.data\)/,
+  'Cualquier usuario Google puede crear canciones comunitarias.');
+assert.match(rules, /allow update: if isAdmin\(\) \|\| \([\s\S]*?isGoogleUser\(\)[\s\S]*?isCommunitySong\(resource\.data\)[\s\S]*?isCommunitySong\(request\.resource\.data\)/,
+  'Cualquier usuario Google puede editar canciones comunitarias, pero no convertirlas en oficiales.');
+assert.match(rules, /allow delete: if isAdmin\(\);/,
+  'Solo el administrador puede eliminar canciones.');
 assert.match(rules, /function isCommunitySong\(data\)/,
-  'Debe existir una barrera común para impedir escritura de canciones oficiales.');
-assert.match(rules, /allow update: if isAdmin\(\) \|\|/,
-  'La edición privilegiada requiere rol administrativo.');
-assert.match(rules, /allow delete: if isAdmin\(\) \|\|/,
-  'El borrado privilegiado requiere rol administrativo.');
+  'Debe existir una barrera común para proteger el catálogo oficial.');
 assert.match(rules, /match \/\{document=\*\*\}[\s\S]*?allow read, write: if false;/,
   'Las demás colecciones deben permanecer cerradas.');
 
