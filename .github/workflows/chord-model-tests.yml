@@ -47,6 +47,15 @@ jobs:
           node-version: 22
       - name: Test Firestore rules contract (structural only)
         run: node tests/firestore-rules-contract.test.js
+      - name: Set up Java for Firestore Emulator
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Firestore Emulator test dependencies
+        run: npm install --prefix tests/firestore-rules --no-audit --no-fund
+      - name: Run Firestore Security Rules Emulator tests
+        run: tests/firestore-rules/node_modules/.bin/firebase emulators:exec --only firestore --project demo-cancionero-rules "node tests/firestore-rules/test.cjs"
       - name: Test chord model
         run: node tests/chord-model.test.js
       - name: Test automatic key detection
