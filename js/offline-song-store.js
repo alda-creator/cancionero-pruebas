@@ -163,11 +163,33 @@
   }
 
   async function saveSongAndQueue(song, operation) {
+    if (!operation || !operation.firestoreId || !operation.authUid) {
+      throw new Error('El cambio pendiente debe conservar el identificador y la cuenta que lo originó.');
+    }
     const database = await openDatabase();
     const tx = database.transaction([SONGS_STORE, PENDING_STORE], 'readwrite');
-    tx.objectStore(SONGS_STORE).put(songRecord(song));
-    tx.objectStore(PENDING_STORE).put(operation);
-    await transactionDone(tx);
+    let identityConflict = false;
+    const done = transactionDone(tx).catch(error => {
+      if (identityConflict) {
+        throw new Error('Esta canción tiene un cambio pendiente de otra cuenta. Inicia sesión con esa cuenta para sincronizarlo antes de continuar.');
+      }
+      throw error;
+    });
+    const pendingStore = tx.objectStore(PENDING_STORE);
+    const request = pendingStore.get(String(operation.firestoreId));
+    request.onsuccess = () => {
+      const existing = request.result;
+      // La comprobación y la escritura ocurren dentro de la misma transacción
+      // IndexedDB, evitando carreras entre pestañas o instalaciones abiertas.
+      if (existing && existing.authUid !== operation.authUid) {
+        identityConflict = true;
+        tx.abort();
+        return;
+      }
+      tx.objectStore(SONGS_STORE).put(songRecord(song));
+      pendingStore.put(operation);
+    };
+    await done;
   }
 
   async function deleteSong(id) {
@@ -178,11 +200,31 @@
   }
 
   async function deleteSongAndQueue(id, operation) {
+    if (!operation || !operation.firestoreId || !operation.authUid) {
+      throw new Error('La eliminación pendiente debe conservar el identificador y la cuenta que la originó.');
+    }
     const database = await openDatabase();
     const tx = database.transaction([SONGS_STORE, PENDING_STORE], 'readwrite');
-    tx.objectStore(SONGS_STORE).delete(String(id));
-    tx.objectStore(PENDING_STORE).put(operation);
-    await transactionDone(tx);
+    let identityConflict = false;
+    const done = transactionDone(tx).catch(error => {
+      if (identityConflict) {
+        throw new Error('Esta canción tiene un cambio pendiente de otra cuenta. Sincronízalo antes de eliminarla.');
+      }
+      throw error;
+    });
+    const pendingStore = tx.objectStore(PENDING_STORE);
+    const request = pendingStore.get(String(operation.firestoreId));
+    request.onsuccess = () => {
+      const existing = request.result;
+      if (existing && existing.authUid !== operation.authUid) {
+        identityConflict = true;
+        tx.abort();
+        return;
+      }
+      tx.objectStore(SONGS_STORE).delete(String(id));
+      pendingStore.put(operation);
+    };
+    await done;
   }
 
   async function getAllPending() {
