@@ -699,7 +699,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.4.8 · Retorno contextual al guardar · (PRUEBAS)</div>
+        <div class="app-version">v1.4.9 · Almacenamiento local sin caché duplicada · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -1018,8 +1018,10 @@
     if (typeof firebase !== 'undefined') {  
       firebase.initializeApp(firebaseConfig);  
       firebaseAuth = firebase.auth();
-      db = firebase.firestore();  
-      db.enablePersistence().catch(() => {});  
+      db = firebase.firestore();
+      // El catálogo offline y la cola pendiente ya se conservan en IndexedDB propio.
+      // Evitamos duplicar cientos de documentos en la caché persistente interna de Firestore,
+      // que compite por la cuota local de Safari. Las escrituras offline usan pendingSync.
       songsCollection = db.collection('songs');
 
       firebaseAuth.onAuthStateChanged(user => {
