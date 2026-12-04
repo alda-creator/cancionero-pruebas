@@ -1153,6 +1153,12 @@
     return pendingFirestoreSyncItems.slice();
   }
 
+  function hasPendingOperationForOtherAccount(firestoreId, activeUid) {
+    return pendingFirestoreSyncItems.some(item =>
+      item.firestoreId === firestoreId && item.authUid !== activeUid
+    );
+  }
+
   async function queueFirestoreSync(operation) {
     await ensureOfflineStoreReady();
     const user = firebaseAuth && firebaseAuth.currentUser;
@@ -1161,9 +1167,12 @@
     }
     // Cada operación queda vinculada a la cuenta que la creó. Nunca se
     // ejecutará posteriormente bajo la identidad de otra persona.
-    const operationUid = operation.authUid || user.uid;
-    if (operationUid !== user.uid) {
+    const operationUid = operation.authUid;
+    if (!operationUid || operationUid !== user.uid) {
       throw new Error('La cuenta cambió antes de registrar la sincronización. La operación original se conserva pendiente.');
+    }
+    if (hasPendingOperationForOtherAccount(operation.firestoreId, operationUid)) {
+      throw new Error('Esta canción tiene un cambio pendiente de otra cuenta. Inicia sesión con esa cuenta para sincronizarlo antes de continuar.');
     }
     const authorizedOperation = { ...operation, authUid: operationUid };
     const index = pendingFirestoreSyncItems.findIndex(item => item.firestoreId === authorizedOperation.firestoreId);
@@ -4396,11 +4405,19 @@
     if (!currentSong) return;
     if (confirm(`¿Eliminar "${currentSong.title}"?`)) {
       const deleteId = currentSong.id;
+      const deleteAuthUid = firebaseAuth.currentUser.uid;
       const songToDelete = songs.find(song => song.id === deleteId);
       const firestoreId = songToDelete?.firestoreId || deleteId;
       try {
         await ensureOfflineStoreReady();
-        const pendingOperation = { type: 'delete', firestoreId, authUid: firebaseAuth.currentUser.uid };
+        if (!isAdminSession() || !firebaseAuth.currentUser ||
+            firebaseAuth.currentUser.uid !== deleteAuthUid) {
+          throw new Error('La cuenta administradora cambió antes de confirmar la eliminación. No se eliminó la canción.');
+        }
+        if (hasPendingOperationForOtherAccount(firestoreId, deleteAuthUid)) {
+          throw new Error('Esta canción tiene un cambio pendiente de otra cuenta. Sincronízalo antes de eliminarla.');
+        }
+        const pendingOperation = { type: 'delete', firestoreId, authUid: deleteAuthUid };
         await window.CancioneroOfflineStore.deleteSongAndQueue(firestoreId, pendingOperation);
         songs = songs.filter(song => song.id !== deleteId);
         songSetIds = songSetIds.filter(id => id !== deleteId);
@@ -4421,6 +4438,7 @@
     async function saveSong() {
     if (!requireGoogleSession('guardar canciones')) return;
     if (saveSongInFlight) return;
+    const saveAuthUid = firebaseAuth.currentUser.uid;
     const title = document.getElementById('edit-title').value.trim();
     const author = document.getElementById('edit-author').value.trim();
     const rawText = document.getElementById('edit-raw').value;
@@ -4517,17 +4535,25 @@
     if (saveStatus) saveStatus.textContent = 'Guardando y esperando confirmación de Firebase…';
 
     try {
-      if (index >= 0) songs[index] = localSongData;
-      else songs.push(localSongData);
       // Conserva el ID desde antes de la primera escritura local: incluso si IndexedDB falla,
       // un reintento actualiza el mismo borrador y no genera una canción duplicada.
       editingSongId = newId;
 
-      // Canción y operación pendiente se guardan en una sola transacción local.
-      // Así, un cierre inesperado nunca deja el borrador sin su registro de sincronización.
+      // Esperar al almacén local puede coincidir con un cambio de cuenta.
+      // Capturamos el UID al iniciar y lo revalidamos antes de persistir.
       await ensureOfflineStoreReady();
-      const pendingOperation = { type: 'set', firestoreId, data: songData, authUid: firebaseAuth.currentUser.uid };
+      if (!isGoogleUserSession() || !firebaseAuth.currentUser ||
+          firebaseAuth.currentUser.uid !== saveAuthUid) {
+        throw new Error('La cuenta cambió durante el guardado. Vuelve a iniciar sesión con la cuenta original y reintenta.');
+      }
+      if (hasPendingOperationForOtherAccount(firestoreId, saveAuthUid)) {
+        throw new Error('Esta canción tiene un cambio pendiente de otra cuenta. Inicia sesión con esa cuenta para sincronizarlo antes de continuar.');
+      }
+      const pendingOperation = { type: 'set', firestoreId, data: songData, authUid: saveAuthUid };
       await window.CancioneroOfflineStore.saveSongAndQueue(localSongData, pendingOperation);
+      const latestIndex = songs.findIndex(song => song.id === newId);
+      if (latestIndex >= 0) songs[latestIndex] = localSongData;
+      else songs.push(localSongData);
       await queueFirestoreSync(pendingOperation);
 
       const stillPending = readPendingFirestoreSync().some(item => item.firestoreId === firestoreId);
