@@ -28,6 +28,9 @@ assert(serviceWorker.includes('LEGACY_CACHE_NAMES.includes(cacheName)'));
 
 
 assert(index.includes('function readCachedSongsForMiSet()'));
+// Firestore no debe duplicar el catálogo offline: Cancionero usa su propia IndexedDB.
+assert(!index.includes('db.enablePersistence('), 'No activar una segunda caché persistente completa en Safari.');
+assert(index.includes('Las escrituras offline usan pendingSync') || index.includes('Las escrituras offline usan pendingSync.'), 'La cola local debe seguir siendo la ruta de escrituras offline.');
 assert(index.includes('const cachedSetSongs = await readCachedSongsForMiSet()'));
 assert(!index.includes('cleanedSetIds'));
 assert(index.includes('window.CancioneroCatalogOrder.filterAndSort(songs, currentCatalogFilter)'));
