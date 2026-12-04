@@ -29,7 +29,7 @@ No existe eliminación para usuarios normales, ni siquiera de canciones que ello
 
 En `firestore.rules`, el marcador `ADMIN_EMAIL_PENDING_CONFIGURATION` debe sustituirse por el correo Google verificado del administrador antes de publicar reglas. Hasta entonces, las operaciones administrativas quedan cerradas por diseño.
 
-La aplicación todavía debe implementar y probar el inicio de sesión Google. El flujo actual utiliza autenticación anónima, por lo que estas reglas no se deben publicar todavía.
+La aplicación de laboratorio ya incorpora el botón de inicio/cierre de sesión Google, el intento de vincular la cuenta anónima con Google mediante redirección y bloqueos de interfaz para escrituras, edición oficial, eliminación e importación. La autenticación anónima se conserva para lectura pública. El proveedor Google y los dominios autorizados todavía deben habilitarse/verificarse en Firebase Console; el correo administrativo sigue pendiente de confirmación.
 
 ## Alcance de datos: confirmado
 
@@ -73,4 +73,4 @@ Este documento no ejecuta ninguna operación sobre Firebase ni modifica document
 
 ## Estado
 
-Estas reglas son una propuesta de código en laboratorio. **No publicarlas todavía en Firebase**: falta implementar y probar el inicio de sesión Google, el rol administrativo, el comportamiento del cliente y los casos de seguridad con Firebase Emulator Suite. El proyecto se mantiene en Firebase Spark, sin habilitar servicios que requieran Blaze.
+Estas reglas y el flujo de autenticación son cambios de laboratorio. **No publicarlos todavía en Firebase**: falta habilitar/verificar el proveedor Google y los dominios autorizados, configurar el correo del administrador en reglas y cliente, y ejecutar pruebas reales con Firebase Emulator Suite. Las pruebas estructurales de GitHub Actions no sustituyen la validación del emulador. El proyecto se mantiene en Firebase Spark, sin habilitar servicios que requieran Blaze.
