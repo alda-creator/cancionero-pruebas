@@ -43,6 +43,8 @@ assert.match(html, /const operationUid = operation\.authUid;[\s\S]*?if \(!operat
   'Una operación sin UID no debe adoptar la identidad de la sesión actual.');
 assert.match(html, /const deleteAuthUid = firebaseAuth\.currentUser\.uid;[\s\S]*?firebaseAuth\.currentUser\.uid !== deleteAuthUid/,
   'La eliminación administrativa debe revalidar el UID antes de guardarse localmente.');
+assert.match(html, /saveSongAndQueue\(localSongData, pendingOperation\)[\s\S]*?pendingFirestoreSyncItems\.push\(pendingOperation\)[\s\S]*?queueFirestoreSync\(pendingOperation\)/,
+  'Una operación persistida debe seguir en la cola en memoria aunque cambie la sesión antes de sincronizar.');
 assert.doesNotMatch(html, /localStorage\.setItem\(['"]cancionero_lab_songs['"]/,
   'No debe volver a serializar el catálogo completo en localStorage.');
 assert.doesNotMatch(html, /localStorage\.setItem\(PENDING_SYNC_KEY/,
