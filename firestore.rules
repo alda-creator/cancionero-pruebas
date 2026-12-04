@@ -34,10 +34,11 @@ service cloud.firestore {
       );
 
       // Cualquier usuario con Google verificado puede corregir canciones
-      // comunitarias. La condición se aplica al documento anterior y al nuevo,
-      // para impedir convertir una canción comunitaria en oficial.
+      // comunitarias, salvo IDs reservados del catálogo oficial.
+      // Se valida el documento anterior y el nuevo para impedir convertirlo.
       allow update: if isAdmin() || (
         isGoogleUser()
+        && !songId.matches('^official_.*')
         && isCommunitySong(resource.data)
         && isCommunitySong(request.resource.data)
       );
