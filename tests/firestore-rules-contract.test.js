@@ -14,8 +14,16 @@ assert.match(rules, /request\.auth\.token\.email_verified == true/,
   'La cuenta Google debe tener correo verificado.');
 assert.match(rules, /function isAdmin\(\)/,
   'Debe existir una comprobación administrativa.');
-assert.match(rules, /ADMIN_EMAIL_PENDING_CONFIGURATION/,
-  'El correo del administrador debe configurarse explícitamente antes de publicar.');
+const adminEmailMatch = rules.match(/request\\.auth\\.token\\.email\\s*==\\s*['"]([^'"]+@[^'"]+)['"]/);
+assert.ok(adminEmailMatch, 'Debe configurarse un correo administrador explícito en las reglas.');
+const adminEmail = adminEmailMatch[1].toLowerCase();
+assert.match(adminEmail, /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/,
+  'El correo administrador debe tener un formato válido.');
+const appAdminEmailsMatch = app.match(/const ADMIN_EMAILS = \\[(.*?)\\];/);
+assert.ok(appAdminEmailsMatch, 'La aplicación debe declarar la lista de administradores.');
+assert.ok(appAdminEmailsMatch[1].split(',').some(value =>
+  value.trim().replace(/^['"]|['"]$/g, '').toLowerCase() === adminEmail
+), 'El correo administrador debe coincidir entre la aplicación y las reglas.');
 assert.match(rules, /allow create: if isAdmin\(\) \|\| \([\s\S]*?isGoogleUser\(\)[\s\S]*?isCommunitySong\(request\.resource\.data\)/,
   'El administrador puede importar contenido oficial y cualquier usuario Google puede crear canciones comunitarias.');
 assert.match(rules, /allow update: if isAdmin\(\) \|\| \([\s\S]*?isGoogleUser\(\)[\s\S]*?isCommunitySong\(resource\.data\)[\s\S]*?isCommunitySong\(request\.resource\.data\)/,
