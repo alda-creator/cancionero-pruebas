@@ -16,7 +16,7 @@ const {
 } = require('firebase/firestore');
 
 const PROJECT_ID = 'demo-cancionero-rules';
-const ADMIN_EMAIL = 'ADMIN_EMAIL_PENDING_CONFIGURATION';
+const ADMIN_EMAIL = 'aldairmireles11@gmail.com';
 const rules = fs.readFileSync(path.join(__dirname, '../../firestore.rules'), 'utf8');
 
 function googleContext(env, uid, email) {
