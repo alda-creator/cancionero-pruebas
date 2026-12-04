@@ -1021,10 +1021,7 @@
 
       firebaseAuth.onAuthStateChanged(user => {
         firebaseAuthenticated = !!user;
-        if (!user) {
-          firebaseAuthReady = null;
-          firebaseAuthError = null;
-        }
+        if (!user) firebaseAuthError = null;
         updateAuthUI();
         updateSyncStatus();
         if (user) {
