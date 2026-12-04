@@ -27,7 +27,7 @@ assert.match(html, /const pendingOperation = \{ type: 'delete', firestoreId, aut
   'Cada eliminación pendiente debe conservar la cuenta administradora que la originó.');
 assert.match(html, /const operationIndex = pendingFirestoreSyncItems\.findIndex\(item => item\.authUid === activeUid\)/,
   'La cola solo debe sincronizar operaciones creadas por la cuenta actualmente autenticada.');
-assert.match(html, /if \(operationUid !== user\.uid\)/,
+assert.match(html, /if \(!operationUid \|\| operationUid !== user\.uid\)/,
   'Una operación nunca debe reasignarse a otra cuenta si cambia la sesión.');
 assert.match(html, /firebaseAuth\.currentUser\.uid !== activeUid/,
   'La identidad debe revalidarse antes de cada escritura pendiente.');
