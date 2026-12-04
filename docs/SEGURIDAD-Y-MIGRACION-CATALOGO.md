@@ -27,9 +27,9 @@ No existe eliminación para usuarios normales, ni siquiera de canciones que ello
 
 ## Configuración administrativa pendiente
 
-En `firestore.rules`, el marcador `ADMIN_EMAIL_PENDING_CONFIGURATION` debe sustituirse por el correo Google verificado del administrador antes de publicar reglas. Hasta entonces, las operaciones administrativas quedan cerradas por diseño.
+El correo Google del administrador ya está configurado en `firestore.rules` y en `ADMIN_EMAILS` dentro de la aplicación de laboratorio. La comprobación estructural verifica que ambos valores coincidan. Antes de publicar reglas, el administrador debe iniciar sesión con esa cuenta y confirmar que Google la reporta como verificada.
 
-La aplicación de laboratorio ya incorpora el botón de inicio/cierre de sesión Google, el intento de vincular la cuenta anónima con Google mediante redirección y bloqueos de interfaz para escrituras, edición oficial, eliminación e importación. La autenticación anónima se conserva para lectura pública. El proveedor Google y los dominios autorizados todavía deben habilitarse/verificarse en Firebase Console; el correo administrativo sigue pendiente de confirmación.
+La aplicación de laboratorio ya incorpora el botón de inicio/cierre de sesión Google, el intento de vincular la cuenta anónima con Google mediante redirección y bloqueos de interfaz para escrituras, edición oficial, eliminación e importación. La autenticación anónima se conserva para lectura pública. El proveedor Google y los dominios autorizados todavía deben habilitarse/verificarse en Firebase Console; la autenticación real en iPhone/PWA aún está pendiente de prueba.
 
 ## Alcance de datos: confirmado
 
@@ -75,7 +75,7 @@ Este documento no ejecuta ninguna operación sobre Firebase ni modifica document
 
 Los cambios permanecen en la rama de laboratorio y en el PR #150, todavía en borrador y sin fusionar.
 
-Las ejecuciones de GitHub Actions **#350, #351 y #352** terminaron correctamente. La última corrección de la cola offline quedó en los commits `74002501dcd30d4667ef4edb5a9c9e16c87e1baf` y `aff2bc7d687492e9924bfe05f213240eb1170d7c`. Pasaron:
+Las ejecuciones de GitHub Actions **#350, #351, #352 y #357** terminaron correctamente. La ejecución #357 validó la configuración administrativa ya sincronizada entre reglas, aplicación y emulador. La última corrección de la cola offline quedó en los commits `74002501dcd30d4667ef4edb5a9c9e16c87e1baf` y `aff2bc7d687492e9924bfe05f213240eb1170d7c`. Pasaron:
 - Las comprobaciones estructurales de reglas y del contrato de autenticación/permisos de interfaz.
 - Las pruebas de reglas con Firestore Emulator: lectura pública, creación y edición comunitaria entre cuentas Google verificadas, prohibición de borrado para usuarios normales, protección del catálogo oficial y permisos administrativos.
 - Las pruebas de la cola offline: operaciones vinculadas al UID que las originó, captura y revalidación de identidad antes de persistir, rechazo de operaciones sin UID, y bloqueo para impedir que una cuenta sobrescriba una operación pendiente de otra cuenta sobre el mismo canto.
@@ -86,7 +86,7 @@ Estas pruebas validan el código en un emulador y en CI; **no sustituyen** la pr
 
 Antes de publicar reglas o desplegar la aplicación todavía falta:
 1. Habilitar/verificar el proveedor Google y los dominios autorizados en Firebase Console del proyecto de laboratorio.
-2. Confirmar el correo Google verificado del administrador y configurarlo de forma idéntica en `firestore.rules` y `ADMIN_EMAILS`.
+2. Confirmar en la prueba real que el administrador inicia sesión con la cuenta Google verificada cuyo correo ya está configurado de forma idéntica en `firestore.rules` y `ADMIN_EMAILS`.
 3. Completar la revisión y recibir autorización expresa antes de fusionar el PR.
 4. Desplegar únicamente al entorno de laboratorio y probar en iPhone el acceso público, inicio/cierre de sesión, colaboración, permisos administrativos y comportamiento offline.
 
