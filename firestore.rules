@@ -12,7 +12,7 @@ service cloud.firestore {
     // antes de habilitar las operaciones administrativas en Firebase.
     function isAdmin() {
       return isGoogleUser()
-        && request.auth.token.email in ['ADMIN_EMAIL_PENDING_CONFIGURATION'];
+        && request.auth.token.email == 'aldairmireles11@gmail.com';
     }
 
     function isCommunitySong(data) {
