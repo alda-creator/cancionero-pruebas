@@ -21,6 +21,14 @@ assert.match(html, /async function listenToSongs\(\)[\s\S]*?await loadLocalSongs
 assert.match(html, /await window\.CancioneroOfflineStore\.replaceSongs\(songs\)/);
 assert.match(html, /await window\.CancioneroOfflineStore\.saveSongAndQueue\(localSongData, pendingOperation\)/);
 assert.match(html, /await window\.CancioneroOfflineStore\.deleteSongAndQueue\(firestoreId, pendingOperation\)/);
+assert.match(html, /const pendingOperation = \{ type: 'set', firestoreId, data: songData, authUid: firebaseAuth\.currentUser\.uid \}/,
+  'Cada guardado offline debe conservar la cuenta Google que lo originó.');
+assert.match(html, /const pendingOperation = \{ type: 'delete', firestoreId, authUid: firebaseAuth\.currentUser\.uid \}/,
+  'Cada eliminación pendiente debe conservar la cuenta administradora que la originó.');
+assert.match(html, /const operationIndex = pendingFirestoreSyncItems\.findIndex\(item => item\.authUid === activeUid\)/,
+  'La cola solo debe sincronizar operaciones creadas por la cuenta actualmente autenticada.');
+assert.match(html, /if \(operationIndex < 0\) break;/,
+  'Operaciones antiguas o de otra cuenta deben permanecer pendientes, no ejecutarse bajo otra identidad.');
 assert.doesNotMatch(html, /localStorage\.setItem\(['"]cancionero_lab_songs['"]/,
   'No debe volver a serializar el catálogo completo en localStorage.');
 assert.doesNotMatch(html, /localStorage\.setItem\(PENDING_SYNC_KEY/,
