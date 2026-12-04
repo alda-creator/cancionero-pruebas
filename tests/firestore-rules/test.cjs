@@ -1,0 +1,142 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const {
+  initializeTestEnvironment,
+  assertFails,
+  assertSucceeds
+} = require('@firebase/rules-unit-testing');
+const {
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  deleteDoc
+} = require('firebase/firestore');
+
+const PROJECT_ID = 'demo-cancionero-rules';
+const ADMIN_EMAIL = 'ADMIN_EMAIL_PENDING_CONFIGURATION';
+const rules = fs.readFileSync(path.join(__dirname, '../../firestore.rules'), 'utf8');
+
+function googleContext(env, uid, email) {
+  return env.authenticatedContext(uid, {
+    email,
+    email_verified: true,
+    firebase: { sign_in_provider: 'google.com' }
+  }).firestore();
+}
+
+async function main() {
+  const env = await initializeTestEnvironment({
+    projectId: PROJECT_ID,
+    firestore: {
+      host: '127.0.0.1',
+      port: 8080,
+      rules
+    }
+  });
+
+  try {
+    const communityData = {
+      id: 'community-one',
+      title: 'Canción comunitaria',
+      rawText: 'Letra de prueba',
+      isOfficial: false
+    };
+    const officialData = {
+      id: 'official_himnario-id7_1',
+      title: 'Canto oficial',
+      rawText: 'Letra oficial',
+      isOfficial: true,
+      officialCatalog: { slug: 'himnario-id7', number: 1 }
+    };
+
+    await env.withSecurityRulesDisabled(async context => {
+      const db = context.firestore();
+      await setDoc(doc(db, 'songs/community-one'), communityData);
+      await setDoc(doc(db, 'songs/official_himnario-id7_1'), officialData);
+    });
+
+    const visitor = env.unauthenticatedContext().firestore();
+    const userA = googleContext(env, 'user-a', 'a@example.com');
+    const userB = googleContext(env, 'user-b', 'b@example.com');
+    const admin = googleContext(env, 'admin-user', ADMIN_EMAIL);
+
+    // La consulta pública sigue disponible sin iniciar sesión.
+    await assertSucceeds(getDoc(doc(visitor, 'songs/community-one')));
+    await assertSucceeds(getDoc(doc(visitor, 'songs/official_himnario-id7_1')));
+
+    // Visitantes no pueden crear.
+    await assertFails(setDoc(doc(visitor, 'songs/visitor-create'), {
+      title: 'No autorizado',
+      rawText: 'Texto'
+    }));
+
+    // Cualquier usuario Google verificado puede crear contenido comunitario.
+    await assertSucceeds(setDoc(doc(userA, 'songs/community-created-by-a'), {
+      title: 'Nueva canción',
+      rawText: 'Letra',
+      isOfficial: false
+    }));
+
+    // Otro usuario autenticado puede corregir la canción de A.
+    await assertSucceeds(updateDoc(doc(userB, 'songs/community-created-by-a'), {
+      title: 'Nueva canción corregida'
+    }));
+    await assertSucceeds(updateDoc(doc(userB, 'songs/community-one'), {
+      rawText: 'Letra corregida por otro usuario'
+    }));
+
+    // Usuarios normales no pueden borrar canciones comunitarias.
+    await assertFails(deleteDoc(doc(userB, 'songs/community-one')));
+
+    // Usuarios normales no pueden editar ni borrar el catálogo oficial.
+    await assertFails(updateDoc(doc(userB, 'songs/official_himnario-id7_1'), {
+      title: 'Intento de alterar catálogo'
+    }));
+    await assertFails(deleteDoc(doc(userB, 'songs/official_himnario-id7_1')));
+
+    // No pueden crear contenido con metadatos oficiales ni IDs reservados.
+    await assertFails(setDoc(doc(userB, 'songs/fake-official'), {
+      title: 'Falso oficial',
+      rawText: 'Texto',
+      isOfficial: true,
+      officialCatalog: { slug: 'himnario-id7', number: 999 }
+    }));
+    await assertFails(setDoc(doc(userB, 'songs/official_himnario-id7_999'), {
+      title: 'ID reservado',
+      rawText: 'Texto',
+      isOfficial: false
+    }));
+
+    // Tampoco pueden convertir una canción comunitaria existente en oficial.
+    await assertFails(updateDoc(doc(userB, 'songs/community-one'), {
+      isOfficial: true,
+      officialCatalog: { slug: 'himnario-id7', number: 999 }
+    }));
+
+    // El administrador puede importar y corregir contenido oficial,
+    // además de eliminar canciones comunitarias y oficiales.
+    await assertSucceeds(setDoc(doc(admin, 'songs/official_himnario-id7_2'), {
+      title: 'Nuevo canto oficial',
+      rawText: 'Texto oficial',
+      isOfficial: true,
+      officialCatalog: { slug: 'himnario-id7', number: 2 }
+    }));
+    await assertSucceeds(updateDoc(doc(admin, 'songs/official_himnario-id7_1'), {
+      title: 'Canto oficial corregido'
+    }));
+    await assertSucceeds(deleteDoc(doc(admin, 'songs/community-one')));
+    await assertSucceeds(deleteDoc(doc(admin, 'songs/official_himnario-id7_1')));
+
+    console.log('Firestore Emulator rules tests passed: public read, Google community create/edit, admin-only delete and official catalog protection.');
+  } finally {
+    await env.cleanup();
+  }
+}
+
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
