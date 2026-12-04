@@ -1181,8 +1181,14 @@
           if (result && result.user) await result.user.reload();
         } catch (error) {
           if (error && error.code === 'auth/credential-already-in-use') {
-            const result = await firebaseAuth.signInWithPopup(provider);
-            authRedirectDiagnostic = 'popup iniciado con cuenta existente';
+            // linkWithPopup ya completó la selección de Google y devuelve la
+            // credencial OAuth en el error. Reutilizarla evita abrir un segundo
+            // popup fuera del gesto del usuario (Safari puede bloquearlo).
+            const credential = error.credential ||
+              firebase.auth.GoogleAuthProvider.credentialFromError(error);
+            if (!credential) throw error;
+            const result = await firebaseAuth.signInWithCredential(credential);
+            authRedirectDiagnostic = 'sesión iniciada con credencial Google existente';
             if (result && result.user) await result.user.reload();
           } else {
             throw error;
