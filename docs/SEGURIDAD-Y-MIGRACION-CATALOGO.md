@@ -37,7 +37,7 @@ La prueba real en Safari confirmó el acceso de:
 - Cuenta normal: `minimundostore23@gmail.com`.
 - Cuenta administradora: `aldairmireles11@gmail.com`.
 
-En ambas sesiones, la interfaz reportó `Anónima: false`, `Google verificado: true` y proveedor `google.com`. La cuenta administradora mostró el rol de administrador. La cuenta normal pudo editar canciones comunitarias, no pudo editar canciones oficiales y no tuvo permisos de eliminación. La cuenta administradora pudo abrir las opciones administrativas; durante esta prueba no se modificó ni eliminó ninguna canción oficial.
+En ambas sesiones, la interfaz reportó `Anónima: false`, `Google verificado: true` y proveedor `google.com`. La cuenta administradora mostró el rol de administrador. En la validación real posterior a publicar las reglas, el administrador pudo iniciar sesión, editar y eliminar canciones oficiales. La cuenta Google normal pudo crear y editar canciones comunitarias, pero no eliminar canciones. El visitante sin sesión pudo consultar el catálogo, pero la aplicación bloqueó la creación y edición con mensajes que solicitan iniciar sesión con Google y tener una cuenta verificada.
 
 ## Alcance de datos: confirmado
 
@@ -102,12 +102,20 @@ Se completaron además estas comprobaciones manuales en el laboratorio:
 - Al recuperar conexión desapareció el aviso de pendientes. Tras recargar, el cambio seguía presente.
 - Se retiró el texto temporal de prueba y la aplicación confirmó `En línea · Guardado y sincronizado`. El usuario confirmó que la canción quedó limpia.
 
-Estas pruebas manuales verifican el comportamiento de la PWA en el dispositivo probado. Las pruebas del emulador y de CI no sustituyen la validación contra las reglas publicadas en Firebase.
+Estas pruebas manuales verifican el comportamiento de la PWA y de las reglas efectivamente publicadas en el proyecto Firebase de laboratorio. Se comprobaron los tres perfiles: visitante, usuario Google verificado y administrador. La lectura pública se conserva; las escrituras comunitarias requieren Google verificado; la eliminación y la edición de canciones oficiales quedan reservadas al administrador.
 
-## Pendientes antes de publicar
+## Estado de publicación de reglas
 
-1. Realizar respaldo y obtener autorización expresa antes de publicar reglas o fusionar el PR.
-2. Publicar primero únicamente en el proyecto Firebase de laboratorio y comprobar permisos reales contra Firestore.
-3. Mantener producción intacta hasta una aprobación posterior e independiente.
+- Se respaldó en la conversación el contenido previo de las reglas de Firestore del proyecto de laboratorio.
+- El usuario confirmó que el proyecto seleccionado era `cancionero-pruebas`.
+- Las reglas de este PR se publicaron manualmente en Firebase Console, exclusivamente en `cancionero-pruebas`, el 4 de diciembre de 2026.
+- El editor de Firebase aceptó las reglas sin errores de sintaxis.
+- Las pruebas manuales posteriores confirmaron los permisos esperados para administrador, usuario Google verificado y visitante.
 
-**No se han publicado reglas en Firebase, modificado documentos oficiales, migrado datos ni tocado producción.** El proyecto debe permanecer en Firebase Spark, sin servicios que requieran Blaze.
+## Pendientes antes de cerrar el PR
+
+1. Registrar esta validación en la descripción del PR y revisar el estado final de CI.
+2. Mantener el PR #150 abierto y sin fusionar hasta una autorización expresa posterior.
+3. Mantener producción intacta; cualquier publicación de reglas en producción requiere respaldo, revisión y autorización independientes.
+
+**No se han modificado documentos oficiales ni migrado datos. No se ha tocado Firebase de producción.** El proyecto debe permanecer en Firebase Spark, sin servicios que requieran Blaze.
