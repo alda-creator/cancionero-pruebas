@@ -234,11 +234,32 @@
   }
 
   async function putPending(operation) {
-    if (!operation || !operation.firestoreId) throw new Error('La operación pendiente no tiene identificador.');
+    if (!operation || !operation.firestoreId || !operation.authUid) {
+      throw new Error('La operación pendiente debe conservar el identificador y la cuenta que la originó.');
+    }
     const database = await openDatabase();
     const tx = database.transaction(PENDING_STORE, 'readwrite');
-    tx.objectStore(PENDING_STORE).put(operation);
-    await transactionDone(tx);
+    let identityConflict = false;
+    const done = transactionDone(tx).catch(error => {
+      if (identityConflict) {
+        throw new Error('Esta canción tiene un cambio pendiente de otra cuenta. Inicia sesión con esa cuenta para sincronizarlo antes de continuar.');
+      }
+      throw error;
+    });
+    const store = tx.objectStore(PENDING_STORE);
+    const request = store.get(String(operation.firestoreId));
+    request.onsuccess = () => {
+      const existing = request.result;
+      // Incluso las escrituras auxiliares deben respetar la identidad que
+      // ya ocupa la clave, incluyendo operaciones legacy sin UID.
+      if (existing && existing.authUid !== operation.authUid) {
+        identityConflict = true;
+        tx.abort();
+        return;
+      }
+      store.put(operation);
+    };
+    await done;
   }
 
   async function removePending(firestoreId) {
