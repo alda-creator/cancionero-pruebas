@@ -1155,10 +1155,17 @@
 
   async function queueFirestoreSync(operation) {
     await ensureOfflineStoreReady();
-    const index = pendingFirestoreSyncItems.findIndex(item => item.firestoreId === operation.firestoreId);
-    if (index >= 0) pendingFirestoreSyncItems[index] = operation;
-    else pendingFirestoreSyncItems.push(operation);
-    await window.CancioneroOfflineStore.putPending(operation);
+    const user = firebaseAuth && firebaseAuth.currentUser;
+    if (!isGoogleUserSession() || !user || !user.uid) {
+      throw new Error('Inicia sesión con Google para registrar una operación de sincronización.');
+    }
+    // Cada operación queda vinculada a la cuenta que la creó. Nunca se
+    // ejecutará posteriormente bajo la identidad de otra persona.
+    const authorizedOperation = { ...operation, authUid: user.uid };
+    const index = pendingFirestoreSyncItems.findIndex(item => item.firestoreId === authorizedOperation.firestoreId);
+    if (index >= 0) pendingFirestoreSyncItems[index] = authorizedOperation;
+    else pendingFirestoreSyncItems.push(authorizedOperation);
+    await window.CancioneroOfflineStore.putPending(authorizedOperation);
     updateSyncStatus();
     return syncPendingFirestoreChanges();
   }
@@ -1166,9 +1173,16 @@
   function syncPendingFirestoreChanges() {
     if (!songsCollection || !navigator.onLine) return pendingFirestoreSync;
     pendingFirestoreSync = pendingFirestoreSync.then(async () => {
-      if (!await ensureFirebaseAuthentication()) return;
-      while (pendingFirestoreSyncItems.length && navigator.onLine) {
-        const operation = pendingFirestoreSyncItems[0];
+      if (!isGoogleUserSession()) return;
+      const activeUser = firebaseAuth && firebaseAuth.currentUser;
+      const activeUid = activeUser && activeUser.uid;
+      if (!activeUid) return;
+      while (pendingFirestoreSyncItems.length && navigator.onLine && isGoogleUserSession()) {
+        // Operaciones antiguas sin authUid, o creadas por otra cuenta,
+        // permanecen almacenadas pero nunca se envían bajo esta sesión.
+        const operationIndex = pendingFirestoreSyncItems.findIndex(item => item.authUid === activeUid);
+        if (operationIndex < 0) break;
+        const operation = pendingFirestoreSyncItems[operationIndex];
         try {
           const ref = songsCollection.doc(operation.firestoreId);
           if (operation.type === 'delete') await ref.delete();
@@ -4378,7 +4392,7 @@
       const firestoreId = songToDelete?.firestoreId || deleteId;
       try {
         await ensureOfflineStoreReady();
-        const pendingOperation = { type: 'delete', firestoreId };
+        const pendingOperation = { type: 'delete', firestoreId, authUid: firebaseAuth.currentUser.uid };
         await window.CancioneroOfflineStore.deleteSongAndQueue(firestoreId, pendingOperation);
         songs = songs.filter(song => song.id !== deleteId);
         songSetIds = songSetIds.filter(id => id !== deleteId);
@@ -4504,7 +4518,7 @@
       // Canción y operación pendiente se guardan en una sola transacción local.
       // Así, un cierre inesperado nunca deja el borrador sin su registro de sincronización.
       await ensureOfflineStoreReady();
-      const pendingOperation = { type: 'set', firestoreId, data: songData };
+      const pendingOperation = { type: 'set', firestoreId, data: songData, authUid: firebaseAuth.currentUser.uid };
       await window.CancioneroOfflineStore.saveSongAndQueue(localSongData, pendingOperation);
       await queueFirestoreSync(pendingOperation);
 
