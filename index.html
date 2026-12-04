@@ -1231,6 +1231,10 @@
     );
   }
 
+  function createPendingOperationId() {
+    return 'op_' + (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + '_' + Math.random().toString(36).slice(2));
+  }
+
   async function queueFirestoreSync(operation) {
     await ensureOfflineStoreReady();
     const user = firebaseAuth && firebaseAuth.currentUser;
@@ -1246,7 +1250,7 @@
     if (hasPendingOperationForOtherAccount(operation.firestoreId, operationUid)) {
       throw new Error('Esta canción tiene un cambio pendiente de otra cuenta. Inicia sesión con esa cuenta para sincronizarlo antes de continuar.');
     }
-    const authorizedOperation = { ...operation, authUid: operationUid };
+    const authorizedOperation = { ...operation, authUid: operationUid, operationId: operation.operationId || createPendingOperationId() };
     const index = pendingFirestoreSyncItems.findIndex(item => item.firestoreId === authorizedOperation.firestoreId);
     if (index >= 0) pendingFirestoreSyncItems[index] = authorizedOperation;
     else pendingFirestoreSyncItems.push(authorizedOperation);
@@ -1276,8 +1280,8 @@
           const ref = songsCollection.doc(operation.firestoreId);
           if (operation.type === 'delete') await ref.delete();
           else await ref.set(operation.data, { merge: true });
-          await window.CancioneroOfflineStore.removePending(operation.firestoreId);
-          pendingFirestoreSyncItems = pendingFirestoreSyncItems.filter(item => item.firestoreId !== operation.firestoreId);
+          await window.CancioneroOfflineStore.removePending(operation.firestoreId, operation.operationId);
+          pendingFirestoreSyncItems = pendingFirestoreSyncItems.filter(item => item.firestoreId !== operation.firestoreId || item.operationId !== operation.operationId);
         } catch (error) {
           console.error('La sincronización quedó pendiente:', error);
           break;
@@ -4489,7 +4493,7 @@
         if (hasPendingOperationForOtherAccount(firestoreId, deleteAuthUid)) {
           throw new Error('Esta canción tiene un cambio pendiente de otra cuenta. Sincronízalo antes de eliminarla.');
         }
-        const pendingOperation = { type: 'delete', firestoreId, authUid: deleteAuthUid };
+        const pendingOperation = { type: 'delete', firestoreId, authUid: deleteAuthUid, operationId: createPendingOperationId() };
         await window.CancioneroOfflineStore.deleteSongAndQueue(firestoreId, pendingOperation);
         songs = songs.filter(song => song.id !== deleteId);
         songSetIds = songSetIds.filter(id => id !== deleteId);
@@ -4621,7 +4625,7 @@
       if (hasPendingOperationForOtherAccount(firestoreId, saveAuthUid)) {
         throw new Error('Esta canción tiene un cambio pendiente de otra cuenta. Inicia sesión con esa cuenta para sincronizarlo antes de continuar.');
       }
-      const pendingOperation = { type: 'set', firestoreId, data: songData, authUid: saveAuthUid };
+      const pendingOperation = { type: 'set', firestoreId, data: songData, authUid: saveAuthUid, operationId: createPendingOperationId() };
       await window.CancioneroOfflineStore.saveSongAndQueue(localSongData, pendingOperation);
       // Reflejar en memoria la operación ya persistida, incluso si la sesión
       // cambia antes de que queueFirestoreSync pueda enviarla.
