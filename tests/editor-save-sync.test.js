@@ -9,7 +9,7 @@ assert.match(html, /id="save-song-status"[^>]*aria-live="polite"/,
   'El editor debe anunciar el estado del guardado.');
 assert.match(html, /let saveSongInFlight = false;/,
   'Debe existir un bloqueo contra pulsaciones repetidas.');
-assert.match(html, /async function saveSong\(\)\s*\{\s*if \(saveSongInFlight\) return;/,
+assert.match(html, /async function saveSong\(\)\s*\{\s*if \(!requireGoogleSession\('guardar canciones'\)\) return;\s*if \(saveSongInFlight\) return;/,
   'saveSong debe rechazar invocaciones simultáneas.');
 assert.match(html, /saveSongInFlight = true;[\s\S]*?saveButton\.disabled = true;[\s\S]*?await queueFirestoreSync\(/,
   'El botón debe bloquearse y esperar la sincronización.');
