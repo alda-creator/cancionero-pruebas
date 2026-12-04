@@ -25,11 +25,19 @@ No existe eliminación para usuarios normales, ni siquiera de canciones que ello
 - Solo el correo administrativo configurado explícitamente puede modificar o eliminar documentos oficiales y eliminar canciones comunitarias.
 - No se usa un campo editable desde el navegador para conceder permisos administrativos.
 
-## Configuración administrativa pendiente
+## Configuración administrativa
 
-El correo Google del administrador ya está configurado en `firestore.rules` y en `ADMIN_EMAILS` dentro de la aplicación de laboratorio. La comprobación estructural verifica que ambos valores coincidan. Antes de publicar reglas, el administrador debe iniciar sesión con esa cuenta y confirmar que Google la reporta como verificada.
+El correo administrativo está configurado en `firestore.rules` y en `ADMIN_EMAILS` dentro de la aplicación de laboratorio. La comprobación estructural verifica que ambos valores coincidan. La cuenta administrativa y una cuenta normal iniciaron sesión correctamente en Safari mediante Google; ambas mostraron correo verificado y proveedor `google.com`.
 
-La aplicación de laboratorio ya incorpora el botón de inicio/cierre de sesión Google, el intento de vincular la cuenta anónima con Google mediante redirección y bloqueos de interfaz para escrituras, edición oficial, eliminación e importación. La autenticación anónima se conserva para lectura pública. El proveedor Google y los dominios autorizados todavía deben habilitarse/verificarse en Firebase Console; la autenticación real en iPhone/PWA aún está pendiente de prueba.
+## Autenticación Google en laboratorio
+
+El flujo actual utiliza inicio de sesión mediante popup. Si la cuenta Google ya está vinculada a otro usuario de Firebase y el intento de vinculación devuelve una credencial existente, la aplicación recupera esa credencial y usa `signInWithCredential()` para completar la sesión sin abrir un segundo popup.
+
+La prueba real en Safari confirmó el acceso de:
+- Cuenta normal: `minimundostore23@gmail.com`.
+- Cuenta administradora: `aldairmireles11@gmail.com`.
+
+En ambas sesiones, la interfaz reportó `Anónima: false`, `Google verificado: true` y proveedor `google.com`. La cuenta administradora mostró el rol de administrador. La cuenta normal pudo editar canciones comunitarias, no pudo editar canciones oficiales y no tuvo permisos de eliminación. La cuenta administradora pudo abrir las opciones administrativas; durante esta prueba no se modificó ni eliminó ninguna canción oficial.
 
 ## Alcance de datos: confirmado
 
@@ -71,23 +79,34 @@ Antes de migrar datos:
 
 Este documento no ejecuta ninguna operación sobre Firebase ni modifica documentos.
 
-## Estado
+## Estado de auditoría y pruebas
 
 Los cambios permanecen en la rama de laboratorio y en el PR #150, todavía en borrador y sin fusionar.
 
-Las ejecuciones de GitHub Actions **#350, #351, #352 y #357** terminaron correctamente. La ejecución #357 validó la configuración administrativa ya sincronizada entre reglas, aplicación y emulador. La última corrección de la cola offline quedó en los commits `74002501dcd30d4667ef4edb5a9c9e16c87e1baf` y `aff2bc7d687492e9924bfe05f213240eb1170d7c`. Pasaron:
-- Las comprobaciones estructurales de reglas y del contrato de autenticación/permisos de interfaz.
-- Las pruebas de reglas con Firestore Emulator: lectura pública, creación y edición comunitaria entre cuentas Google verificadas, prohibición de borrado para usuarios normales, protección del catálogo oficial y permisos administrativos.
-- Las pruebas de la cola offline: operaciones vinculadas al UID que las originó, captura y revalidación de identidad antes de persistir, rechazo de operaciones sin UID, y bloqueo para impedir que una cuenta sobrescriba una operación pendiente de otra cuenta sobre el mismo canto.
-- La protección dentro de las transacciones IndexedDB de guardado y eliminación, y también en la escritura auxiliar `putPending()`: comprueba la identidad de cualquier operación que ya ocupe la clave y aborta si pertenece a otra cuenta o es una operación antigua sin UID.
-- Las suites existentes de editor, navegación, almacenamiento offline, importador, catálogos y Worker.
+### Pruebas automatizadas
 
-Estas pruebas validan el código en un emulador y en CI; **no sustituyen** la prueba real de inicio de sesión Google en iPhone/PWA ni la configuración en Firebase Console.
+GitHub Actions #365 terminó correctamente en el commit `52808c19caaa36f1933ee5eff0a04d47327f7324`. Incluyó:
+- Comprobaciones estructurales del contrato de reglas.
+- Pruebas de reglas con Firestore Emulator: lectura pública, creación y edición comunitaria entre cuentas Google verificadas, prohibición de borrado para usuarios normales, protección del catálogo oficial y permisos administrativos.
+- Pruebas de cola offline e IndexedDB: operaciones vinculadas al UID de origen, validación de identidad, transacciones de guardado/eliminación y protección frente a conflictos entre cuentas.
+- Suites existentes de editor, navegación, modelo de acordes, detección de tono, importador, catálogos y Worker.
 
-Antes de publicar reglas o desplegar la aplicación todavía falta:
-1. Habilitar/verificar el proveedor Google y los dominios autorizados en Firebase Console del proyecto de laboratorio.
-2. Confirmar en la prueba real que el administrador inicia sesión con la cuenta Google verificada cuyo correo ya está configurado de forma idéntica en `firestore.rules` y `ADMIN_EMAILS`.
-3. Completar la revisión y recibir autorización expresa antes de fusionar el PR.
-4. Desplegar únicamente al entorno de laboratorio y probar en iPhone el acceso público, inicio/cierre de sesión, colaboración, permisos administrativos y comportamiento offline.
+### Prueba real en iPhone/Safari
 
-No se han publicado reglas, modificado documentos, migrado datos ni tocado producción. El proyecto se mantiene en Firebase Spark, sin habilitar servicios que requieran Blaze.
+Se completaron además estas comprobaciones manuales en el laboratorio:
+- Inicio de sesión Google exitoso con la cuenta normal y con la cuenta administradora.
+- Verificación de los permisos visibles para ambas cuentas, sin modificar ni eliminar canciones oficiales.
+- Guardado de una canción comunitaria de prueba sin conexión; la aplicación mostró `Modo Offline · 1 cambio(s) pendiente(s) de sincronizar`.
+- Al recuperar conexión desapareció el aviso de pendientes. Tras recargar, el cambio seguía presente.
+- Se retiró el texto temporal de prueba y la aplicación confirmó `En línea · Guardado y sincronizado`. El usuario confirmó que la canción quedó limpia.
+
+Estas pruebas manuales verifican el comportamiento de la PWA en el dispositivo probado. Las pruebas del emulador y de CI no sustituyen la validación contra las reglas publicadas en Firebase.
+
+## Pendientes antes de publicar
+
+1. Completar la revisión técnica de las reglas y sus casos límite.
+2. Realizar respaldo y obtener autorización expresa antes de publicar reglas o fusionar el PR.
+3. Publicar primero únicamente en el proyecto Firebase de laboratorio y comprobar permisos reales contra Firestore.
+4. Mantener producción intacta hasta una aprobación posterior e independiente.
+
+**No se han publicado reglas en Firebase, modificado documentos oficiales, migrado datos ni tocado producción.** El proyecto debe permanecer en Firebase Spark, sin servicios que requieran Blaze.
