@@ -709,6 +709,11 @@
       <span id="pending-sync" style="color: #f59e0b;"></span>  
     </div>  
 
+    <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:-7px 0 12px;">
+      <span id="account-status" style="font-size:11px;color:var(--text-muted);">Modo visitante</span>
+      <button class="btn-action" id="google-signin-btn" type="button" onclick="toggleGoogleSignIn()">Iniciar sesión con Google</button>
+    </div>
+
     <!-- PANEL MODO DIRECTOR / SINCRONIZACIÓN -->
     <div class="controls-bar" id="director-panel" style="flex-direction: column; align-items: stretch; gap: 8px;">
       <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -829,8 +834,8 @@
     <div class="admin-menu">
       <button class="btn-action" style="width:100%; border:none; background:transparent;" onclick="toggleAdminActions()">⚙️ Opciones de Edición</button>
       <div id="admin-actions" class="admin-actions">
-        <button class="btn-action" onclick="editCurrentSong()">✏️ Editar Canción</button>  
-        <button class="btn-action" onclick="deleteCurrentSong()" style="color: var(--danger);">🗑️ Eliminar Canción</button>  
+        <button class="btn-action" id="edit-song-action" onclick="editCurrentSong()">✏️ Editar Canción</button>  
+        <button class="btn-action" id="delete-song-action" onclick="deleteCurrentSong()" style="color: var(--danger);">🗑️ Eliminar Canción</button>  
       </div>
     </div>
   </div>  
@@ -984,6 +989,8 @@
   let firebaseAuthenticated = false;
   let firebaseAuthError = null;
   let songsUnsubscribe = null;
+  const ADMIN_EMAILS = []; // Debe coincidir con el correo configurado en firestore.rules.
+  let googleSignInInFlight = false;
   let pendingFirestoreSync = Promise.resolve();
   const PENDING_SYNC_KEY = 'cancionero_lab_firestore_pending_sync_v1';
   let pendingFirestoreSyncItems = [];
@@ -1012,8 +1019,22 @@
       db.enablePersistence().catch(() => {});  
       songsCollection = db.collection('songs');
 
-      // Firestore ya no se consulta sin sesión. La cuenta anónima identifica
-      // cada instalación sin pedir al usuario correo ni contraseña.
+      firebaseAuth.onAuthStateChanged(user => {
+        firebaseAuthenticated = !!user;
+        if (!user) {
+          firebaseAuthReady = null;
+          firebaseAuthError = null;
+        }
+        updateAuthUI();
+        updateSyncStatus();
+        if (user) {
+          listenToSongs();
+          syncPendingFirestoreChanges();
+        }
+      });
+
+      // Visitantes conservan lectura pública mediante sesión anónima.
+      // Para escribir deberán vincular o iniciar sesión con una cuenta Google.
       firebaseAuthReady = ensureFirebaseAuthentication();
     }  
   } catch (e) {
@@ -1044,6 +1065,82 @@
       })
       .finally(() => { if (!firebaseAuthenticated) firebaseAuthReady = null; });
     return firebaseAuthReady;
+  }
+
+  function isGoogleUserSession() {
+    const user = firebaseAuth && firebaseAuth.currentUser;
+    return !!(user && user.emailVerified && Array.isArray(user.providerData) &&
+      user.providerData.some(provider => provider && provider.providerId === 'google.com'));
+  }
+
+  function isAdminSession() {
+    const user = firebaseAuth && firebaseAuth.currentUser;
+    return isGoogleUserSession() && ADMIN_EMAILS.includes(String(user.email || '').toLowerCase());
+  }
+
+  function updateAuthUI() {
+    const user = firebaseAuth && firebaseAuth.currentUser;
+    const googleUser = isGoogleUserSession();
+    const adminUser = isAdminSession();
+    const status = document.getElementById('account-status');
+    const button = document.getElementById('google-signin-btn');
+    const editAction = document.getElementById('edit-song-action');
+    const deleteAction = document.getElementById('delete-song-action');
+    const importPanel = document.getElementById('himnoteca-import-panel');
+    const catalogKind = document.getElementById('edit-catalog-kind');
+    if (status) status.textContent = googleUser
+      ? (adminUser ? 'Administrador · ' : 'Usuario · ') + (user.email || 'Google')
+      : 'Modo visitante · solo lectura';
+    if (button) {
+      button.textContent = googleUser ? 'Cerrar sesión' : 'Iniciar sesión con Google';
+      button.disabled = googleSignInInFlight;
+    }
+    if (editAction) editAction.style.display = googleUser ? '' : 'none';
+    if (deleteAction) deleteAction.style.display = adminUser ? '' : 'none';
+    if (importPanel) importPanel.style.display = adminUser ? '' : 'none';
+    if (catalogKind) catalogKind.disabled = !adminUser;
+  }
+
+  async function toggleGoogleSignIn() {
+    if (!firebaseAuth || googleSignInInFlight) return;
+    googleSignInInFlight = true;
+    updateAuthUI();
+    const provider = new firebase.auth.GoogleAuthProvider();
+    try {
+      if (isGoogleUserSession()) {
+        await firebaseAuth.signOut();
+        await ensureFirebaseAuthentication();
+        return;
+      }
+      if (!firebaseAuth.currentUser) await ensureFirebaseAuthentication();
+      const current = firebaseAuth.currentUser;
+      if (current && current.isAnonymous) {
+        try {
+          await current.linkWithRedirect(provider);
+        } catch (error) {
+          if (error && error.code === 'auth/credential-already-in-use') {
+            await firebaseAuth.signInWithRedirect(provider);
+            return;
+          }
+          throw error;
+        }
+      } else {
+        await firebaseAuth.signInWithRedirect(provider);
+      }
+    } catch (error) {
+      console.error('No fue posible iniciar sesión con Google:', error);
+      alert('No se pudo iniciar sesión con Google. No se modificó ninguna canción. ' +
+        (error && error.message ? error.message : ''));
+    } finally {
+      googleSignInInFlight = false;
+      updateAuthUI();
+    }
+  }
+
+  function requireGoogleSession(actionLabel) {
+    if (isGoogleUserSession()) return true;
+    alert('Para ' + actionLabel + ' debes iniciar sesión con una cuenta Google verificada.');
+    return false;
   }
 
   function readPendingFirestoreSync() {
@@ -1317,6 +1414,7 @@
     }
   }  
 
+  updateAuthUI();
   window.addEventListener('online', () => { updateSyncStatus(); listenToSongs(); syncPendingFirestoreChanges(); });
   window.addEventListener('offline', updateSyncStatus);  
 
@@ -2149,6 +2247,10 @@
   }
 
   async function runHimnotecaCatalogImport(slug) {
+    if (!isAdminSession()) {
+      alert('La importación del catálogo oficial está reservada al administrador.');
+      return;
+    }
     const status = document.getElementById('himnoteca-batch-result');
     const buttons = [
       document.getElementById('himnoteca-import-dulces'),
@@ -2384,6 +2486,7 @@
   }
 
   function openEditor() {
+    if (!requireGoogleSession('crear o editar canciones')) return;
     editorReturnContext = { type: 'list' };
     keySuggestionSignature = '';
     keySuggestionDismissedSignature = '';
@@ -2423,6 +2526,7 @@
   }  
 
   function editCurrentSong() {
+    if (!requireGoogleSession('editar canciones')) return;
     editorReturnContext = currentSong
       ? { type: 'viewer', songId: currentSong.id, origin: songViewOrigin }
       : { type: 'list' };
@@ -3813,6 +3917,10 @@
   });
 
   function toggleAdminActions() {
+    if (!isGoogleUserSession()) {
+      alert('Inicia sesión con Google para editar canciones comunitarias.');
+      return;
+    }
     const el = document.getElementById('admin-actions');
     el.style.display = el.style.display === 'flex' ? 'none' : 'flex';
   }
@@ -4247,6 +4355,10 @@
   }  
 
     async function deleteCurrentSong() {
+    if (!isAdminSession()) {
+      alert('Solo el administrador puede eliminar canciones.');
+      return;
+    }
     if (!currentSong) return;
     if (confirm(`¿Eliminar "${currentSong.title}"?`)) {
       const deleteId = currentSong.id;
@@ -4273,6 +4385,7 @@
   }  
 
     async function saveSong() {
+    if (!requireGoogleSession('guardar canciones')) return;
     if (saveSongInFlight) return;
     const title = document.getElementById('edit-title').value.trim();
     const author = document.getElementById('edit-author').value.trim();
