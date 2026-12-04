@@ -21,6 +21,8 @@ assert.match(store, /if \(!operation \|\| !operation\.firestoreId \|\| !operatio
   'No deben persistirse operaciones nuevas sin identidad de origen.');
 assert.match(store, /async function deleteSongAndQueue\(id, operation\)[\s\S]*?existing\.authUid !== operation\.authUid/,
   'La eliminación también debe respetar la identidad de cualquier operación pendiente existente.');
+assert.match(store, /async function putPending\(operation\)[\s\S]*?store\.get\(String\(operation\.firestoreId\)\)[\s\S]*?existing\.authUid !== operation\.authUid[\s\S]*?tx\.abort\(\)[\s\S]*?store\.put\(operation\)/,
+  'Las escrituras auxiliares de la cola también deben impedir que una cuenta reemplace operaciones de otra o legacy sin UID.');
 assert.match(html, /async function loadLocalSongs\(\)[\s\S]*?ensureOfflineStoreReady\(\)[\s\S]*?getAllSongs\(\)/);
 assert.match(html, /async function listenToSongs\(\)[\s\S]*?await loadLocalSongs\(\)[\s\S]*?if \(!songsCollection \|\| !navigator\.onLine\)/,
   'El catálogo local debe cargar antes de depender de Firebase.');
