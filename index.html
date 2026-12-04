@@ -4551,6 +4551,12 @@
       }
       const pendingOperation = { type: 'set', firestoreId, data: songData, authUid: saveAuthUid };
       await window.CancioneroOfflineStore.saveSongAndQueue(localSongData, pendingOperation);
+      // Reflejar en memoria la operación ya persistida, incluso si la sesión
+      // cambia antes de que queueFirestoreSync pueda enviarla.
+      const pendingIndex = pendingFirestoreSyncItems.findIndex(item => item.firestoreId === firestoreId);
+      if (pendingIndex >= 0) pendingFirestoreSyncItems[pendingIndex] = pendingOperation;
+      else pendingFirestoreSyncItems.push(pendingOperation);
+      updateSyncStatus();
       const latestIndex = songs.findIndex(song => song.id === newId);
       if (latestIndex >= 0) songs[latestIndex] = localSongData;
       else songs.push(localSongData);
