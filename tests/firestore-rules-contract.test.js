@@ -41,8 +41,9 @@ assert.ok(appAdminEmailsMatch[1].split(',').some(value =>
 ), 'El correo administrador debe coincidir entre la aplicación y las reglas.');
 
 assert.match(app, /new firebase\.auth\.GoogleAuthProvider\(\)/, 'Google provider required.');
-assert.match(app, /linkWithRedirect\(provider\)/, 'Anonymous account linking required.');
-assert.match(app, /signInWithRedirect\(provider\)/, 'Google redirect sign-in required.');
+assert.match(app, /linkWithPopup\(provider\)/, 'Anonymous account linking must use popup for Safari compatibility.');
+assert.match(app, /signInWithPopup\(provider\)/, 'Google sign-in must use popup for Safari compatibility.');
+assert.match(app, /auth\/credential-already-in-use/, 'Existing Google credentials must have a sign-in fallback.');
 assert.match(app, /function requireGoogleSession\(actionLabel\)/, 'Write guard required.');
 assert.match(app, /if \(!isAdminSession\(\)\)[\s\S]*?Solo el administrador puede eliminar canciones/, 'Admin-only delete guard required.');
 assert.match(app, /importación del catálogo oficial está reservada al administrador/, 'Admin-only catalog import guard required.');
