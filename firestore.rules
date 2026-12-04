@@ -2,49 +2,44 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() {
-      return request.auth != null;
+    function isGoogleUser() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true;
     }
 
-    function isCollaborator() {
-      return signedIn() && request.auth.token.role == 'collaborator';
-    }
-
+    // Sustituir este marcador por el correo Google verificado del administrador
+    // antes de habilitar las operaciones administrativas en Firebase.
     function isAdmin() {
-      return signedIn() && request.auth.token.role == 'admin';
+      return isGoogleUser()
+        && request.auth.token.email in ['ADMIN_EMAIL_PENDING_CONFIGURATION'];
     }
 
     function isCommunitySong(data) {
-      return data.isOfficial == false && !('officialCatalog' in data);
+      // Admite canciones comunitarias antiguas sin isOfficial,
+      // pero nunca documentos oficiales ni documentos con metadata de catálogo.
+      return data.isOfficial != true && !('officialCatalog' in data);
     }
 
     match /songs/{songId} {
-      // El catálogo es público: consultar no requiere crear una cuenta.
+      // Cualquier persona puede consultar el cancionero.
       allow read: if true;
 
-      // Solo colaboradores con rol emitido por un servidor confiable pueden
-      // publicar canciones comunitarias y quedan como propietarios por UID.
-      allow create: if isCollaborator()
-        && request.resource.data.ownerUid == request.auth.uid
+      // Cualquier usuario con Google verificado puede crear canciones comunitarias.
+      allow create: if isGoogleUser()
         && isCommunitySong(request.resource.data);
 
-      // El propietario puede editar únicamente su canción comunitaria.
-      // No puede transferirla, convertirla en oficial ni asignarle catálogo.
+      // Cualquier usuario con Google verificado puede corregir canciones
+      // comunitarias. La condición se aplica al documento anterior y al nuevo,
+      // para impedir convertir una canción comunitaria en oficial.
       allow update: if isAdmin() || (
-        isCollaborator()
-        && resource.data.ownerUid == request.auth.uid
+        isGoogleUser()
         && isCommunitySong(resource.data)
-        && request.resource.data.ownerUid == resource.data.ownerUid
         && isCommunitySong(request.resource.data)
       );
 
-      // Las canciones antiguas sin ownerUid quedan protegidas para usuarios
-      // comunes. El borrado administrativo requiere un claim de servidor.
-      allow delete: if isAdmin() || (
-        isCollaborator()
-        && resource.data.ownerUid == request.auth.uid
-        && isCommunitySong(resource.data)
-      );
+      // Eliminar canciones, comunitarias u oficiales, es exclusivo del admin.
+      allow delete: if isAdmin();
     }
 
     // Ninguna otra colección queda expuesta por estas reglas.
