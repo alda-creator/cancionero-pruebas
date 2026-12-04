@@ -66,7 +66,7 @@ assert.match(store, /async function removePending\(firestoreId, expectedOperatio
   'La limpieza debe retirar únicamente la versión que terminó de sincronizarse.');
 assert.match(store, /legacyPending\.forEach\(item => \{[\s\S]*?operationId: item\.operationId \|\| createOperationId\(\)/,
   'La migración legacy debe asignar identidad a las operaciones antiguas.');
-assert.match(store, /async function getAllPending\(\)[\s\S]*?if \(!operation\.operationId\)[\s\S]*?pendingStore\.put/,
+assert.match(store, /async function getAllPending\(\)[\s\S]*?operation\.operationId \? operation : \{ \.\.\.operation, operationId: createOperationId\(\) \}[\s\S]*?pendingStore\.put\(operation\)/,
   'La cola ya existente debe normalizar operaciones sin identificador.');
 assert.match(html, /removePending\(operation\.firestoreId, operation\.operationId\)/,
   'La sincronización debe retirar por identidad de operación.');
