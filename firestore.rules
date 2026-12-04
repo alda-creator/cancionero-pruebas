@@ -8,8 +8,8 @@ service cloud.firestore {
         && request.auth.token.email_verified == true;
     }
 
-    // Sustituir este marcador por el correo Google verificado del administrador
-    // antes de habilitar las operaciones administrativas en Firebase.
+    // El correo debe coincidir con la cuenta Google verificada configurada
+    // también en ADMIN_EMAILS dentro de la aplicación.
     function isAdmin() {
       return isGoogleUser()
         && request.auth.token.email == 'aldairmireles11@gmail.com';
