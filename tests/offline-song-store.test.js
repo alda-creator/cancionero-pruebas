@@ -33,6 +33,16 @@ assert.match(html, /firebaseAuth\.currentUser\.uid !== activeUid/,
   'La identidad debe revalidarse antes de cada escritura pendiente.');
 assert.match(html, /if \(operationIndex < 0\) break;/,
   'Operaciones antiguas o de otra cuenta deben permanecer pendientes, no ejecutarse bajo otra identidad.');
+assert.match(html, /function hasPendingOperationForOtherAccount\(firestoreId, activeUid\)/,
+  'La cola debe impedir que una cuenta sobrescriba operaciones pendientes de otra cuenta sobre el mismo canto.');
+assert.match(html, /const saveAuthUid = firebaseAuth\.currentUser\.uid;/,
+  'El UID del guardado debe capturarse antes de cualquier espera asíncrona.');
+assert.match(html, /firebaseAuth\.currentUser\.uid !== saveAuthUid/,
+  'El guardado debe abortar si la cuenta cambia mientras espera el almacenamiento local.');
+assert.match(html, /const operationUid = operation\.authUid;[\s\S]*?if \(!operationUid \|\| operationUid !== user\.uid\)/,
+  'Una operación sin UID no debe adoptar la identidad de la sesión actual.');
+assert.match(html, /const deleteAuthUid = firebaseAuth\.currentUser\.uid;[\s\S]*?firebaseAuth\.currentUser\.uid !== deleteAuthUid/,
+  'La eliminación administrativa debe revalidar el UID antes de guardarse localmente.');
 assert.doesNotMatch(html, /localStorage\.setItem\(['"]cancionero_lab_songs['"]/,
   'No debe volver a serializar el catálogo completo en localStorage.');
 assert.doesNotMatch(html, /localStorage\.setItem\(PENDING_SYNC_KEY/,
