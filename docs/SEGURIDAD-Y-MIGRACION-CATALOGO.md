@@ -85,10 +85,12 @@ Los cambios permanecen en la rama de laboratorio y en el PR #150, todavía en bo
 
 ### Pruebas automatizadas
 
-GitHub Actions #365 terminó correctamente en el commit `52808c19caaa36f1933ee5eff0a04d47327f7324`. Incluyó:
+GitHub Actions **#376** terminó correctamente en el commit `518ff3df2ef9468a39326030c01595775f901427`. Incluyó:
 - Comprobaciones estructurales del contrato de reglas.
 - Pruebas de reglas con Firestore Emulator: lectura pública, creación y edición comunitaria entre cuentas Google verificadas, prohibición de borrado para usuarios normales, protección del catálogo oficial y permisos administrativos.
 - Pruebas de cola offline e IndexedDB: operaciones vinculadas al UID de origen, validación de identidad, transacciones de guardado/eliminación y protección frente a conflictos entre cuentas.
+- **Prueba de regresión de la carrera offline:** se guardó una operación v1, se reemplazó por v2 para el mismo canto y se simuló la finalización de v1; la prueba confirmó que v2 permanece pendiente y que solo se elimina cuando se confirma su propio identificador.
+- Casos límite de reglas: un token con el correo del administrador pero sin identidad Google no obtiene privilegios; una cuenta Google no verificada tampoco; ni siquiera el administrador puede escribir en colecciones distintas de `songs`.
 - Suites existentes de editor, navegación, modelo de acordes, detección de tono, importador, catálogos y Worker.
 
 ### Prueba real en iPhone/Safari
@@ -104,9 +106,8 @@ Estas pruebas manuales verifican el comportamiento de la PWA en el dispositivo p
 
 ## Pendientes antes de publicar
 
-1. Completar la revisión técnica de las reglas y sus casos límite.
-2. Realizar respaldo y obtener autorización expresa antes de publicar reglas o fusionar el PR.
-3. Publicar primero únicamente en el proyecto Firebase de laboratorio y comprobar permisos reales contra Firestore.
-4. Mantener producción intacta hasta una aprobación posterior e independiente.
+1. Realizar respaldo y obtener autorización expresa antes de publicar reglas o fusionar el PR.
+2. Publicar primero únicamente en el proyecto Firebase de laboratorio y comprobar permisos reales contra Firestore.
+3. Mantener producción intacta hasta una aprobación posterior e independiente.
 
 **No se han publicado reglas en Firebase, modificado documentos oficiales, migrado datos ni tocado producción.** El proyecto debe permanecer en Firebase Spark, sin servicios que requieran Blaze.
