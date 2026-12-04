@@ -75,10 +75,10 @@ Este documento no ejecuta ninguna operación sobre Firebase ni modifica document
 
 Los cambios permanecen en la rama de laboratorio y en el PR #150, todavía en borrador y sin fusionar.
 
-La ejecución de GitHub Actions **#340** terminó correctamente sobre el commit `42d867e1f66f50f05fa2368f0fbf6fa340dd9133`. Pasaron:
+La ejecución de GitHub Actions **#341** terminó correctamente sobre la última revisión del PR, con el commit de pruebas `1a9300331d32fd60a8e9d122c1d390a002aed821`. Pasaron:
 - Las comprobaciones estructurales de reglas y del contrato de autenticación/permisos de interfaz.
 - Las pruebas de reglas con Firestore Emulator: lectura pública, creación y edición comunitaria entre cuentas Google verificadas, prohibición de borrado para usuarios normales, protección del catálogo oficial y permisos administrativos.
-- Las pruebas de la cola offline: operaciones vinculadas al UID que las originó, validación de identidad antes de escribir y conservación/bloqueo de operaciones antiguas sin UID o de otra cuenta.
+- Las pruebas de la cola offline: operaciones vinculadas al UID que las originó, captura y revalidación de identidad antes de persistir, rechazo de operaciones sin UID, y bloqueo para impedir que una cuenta sobrescriba una operación pendiente de otra cuenta sobre el mismo canto.
 - Las suites existentes de editor, navegación, almacenamiento offline, importador, catálogos y Worker.
 
 Estas pruebas validan el código en un emulador y en CI; **no sustituyen** la prueba real de inicio de sesión Google en iPhone/PWA ni la configuración en Firebase Console.
