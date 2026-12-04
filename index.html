@@ -1161,7 +1161,11 @@
     }
     // Cada operación queda vinculada a la cuenta que la creó. Nunca se
     // ejecutará posteriormente bajo la identidad de otra persona.
-    const authorizedOperation = { ...operation, authUid: user.uid };
+    const operationUid = operation.authUid || user.uid;
+    if (operationUid !== user.uid) {
+      throw new Error('La cuenta cambió antes de registrar la sincronización. La operación original se conserva pendiente.');
+    }
+    const authorizedOperation = { ...operation, authUid: operationUid };
     const index = pendingFirestoreSyncItems.findIndex(item => item.firestoreId === authorizedOperation.firestoreId);
     if (index >= 0) pendingFirestoreSyncItems[index] = authorizedOperation;
     else pendingFirestoreSyncItems.push(authorizedOperation);
@@ -1177,13 +1181,17 @@
       const activeUser = firebaseAuth && firebaseAuth.currentUser;
       const activeUid = activeUser && activeUser.uid;
       if (!activeUid) return;
-      while (pendingFirestoreSyncItems.length && navigator.onLine && isGoogleUserSession()) {
+      while (pendingFirestoreSyncItems.length && navigator.onLine &&
+          isGoogleUserSession() && firebaseAuth.currentUser.uid === activeUid) {
         // Operaciones antiguas sin authUid, o creadas por otra cuenta,
         // permanecen almacenadas pero nunca se envían bajo esta sesión.
         const operationIndex = pendingFirestoreSyncItems.findIndex(item => item.authUid === activeUid);
         if (operationIndex < 0) break;
         const operation = pendingFirestoreSyncItems[operationIndex];
         try {
+          // Revalidar la identidad inmediatamente antes de cada escritura.
+          if (!isGoogleUserSession() || !firebaseAuth.currentUser ||
+              firebaseAuth.currentUser.uid !== activeUid) break;
           const ref = songsCollection.doc(operation.firestoreId);
           if (operation.type === 'delete') await ref.delete();
           else await ref.set(operation.data, { merge: true });
