@@ -1030,6 +1030,13 @@
         }
       });
 
+      // La vinculación de Google puede conservar el mismo UID anónimo.
+      // onIdTokenChanged también refresca permisos e interfaz cuando cambia el proveedor.
+      firebaseAuth.onIdTokenChanged(() => {
+        updateAuthUI();
+        updateSyncStatus();
+      });
+
       // Recupera primero cualquier acceso/vinculación Google iniciado mediante redirect.
       // Solo después se crea o conserva la sesión anónima de visitante.
       firebaseAuthReady = firebaseAuth.getRedirectResult()
@@ -1051,6 +1058,13 @@
         .then(() => {
           firebaseAuthReady = null;
           return ensureFirebaseAuthentication();
+        })
+        .then(() => {
+          // Actualización explícita tras recuperar el redirect: no dependemos
+          // de que Firebase emita onAuthStateChanged cuando el UID se conserva.
+          firebaseAuthenticated = !!(firebaseAuth && firebaseAuth.currentUser);
+          updateAuthUI();
+          updateSyncStatus();
         });
     }  
   } catch (e) {
