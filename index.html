@@ -1078,6 +1078,14 @@
     return isGoogleUserSession() && ADMIN_EMAILS.includes(String(user.email || '').toLowerCase());
   }
 
+  function isOfficialSong(song) {
+    return !!(song && (song.isOfficial === true || song.officialCatalog));
+  }
+
+  function canEditCurrentSong() {
+    return isGoogleUserSession() && (!isOfficialSong(currentSong) || isAdminSession());
+  }
+
   function updateAuthUI() {
     const user = firebaseAuth && firebaseAuth.currentUser;
     const googleUser = isGoogleUserSession();
@@ -1095,7 +1103,7 @@
       button.textContent = googleUser ? 'Cerrar sesión' : 'Iniciar sesión con Google';
       button.disabled = googleSignInInFlight;
     }
-    if (editAction) editAction.style.display = googleUser ? '' : 'none';
+    if (editAction) editAction.style.display = canEditCurrentSong() ? '' : 'none';
     if (deleteAction) deleteAction.style.display = adminUser ? '' : 'none';
     if (importPanel) importPanel.style.display = adminUser ? '' : 'none';
     if (catalogKind) catalogKind.disabled = !adminUser;
@@ -2118,7 +2126,8 @@
     remoteSequenceOverride = isRemoteOpen && Array.isArray(sequenceOverride) ? sequenceOverride : null;
 
     stopAutoScroll();  
-    currentSong = songs.find(s => s.id === id);  
+    currentSong = songs.find(s => s.id === id);
+    updateAuthUI();  
     if (!currentSong) return;  
     const sequencePanel = document.getElementById('set-sequence-panel');
     if (sequencePanel) sequencePanel.style.display = 'none';
@@ -2527,6 +2536,10 @@
 
   function editCurrentSong() {
     if (!requireGoogleSession('editar canciones')) return;
+    if (isOfficialSong(currentSong) && !isAdminSession()) {
+      alert('El catálogo oficial solo puede ser editado por el administrador.');
+      return;
+    }
     editorReturnContext = currentSong
       ? { type: 'viewer', songId: currentSong.id, origin: songViewOrigin }
       : { type: 'list' };
@@ -4346,6 +4359,7 @@
     // Al volver a la lista ya no hay una canción abierta.
     // Esto evita que los gestos de navegación actúen sobre la lista de Mi Set.
     currentSong = null;
+    updateAuthUI();
     songViewOrigin = 'list';
     remoteSequenceOverride = null;
     document.getElementById('list-view').style.display = 'block';  
