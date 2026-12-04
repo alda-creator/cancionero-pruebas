@@ -62,6 +62,12 @@ async function main() {
         rawText: 'Letra heredada'
       });
       await setDoc(doc(db, 'songs/official_himnario-id7_1'), officialData);
+      // ID reservado antiguo sin metadata explícita: también debe quedar protegido.
+      await setDoc(doc(db, 'songs/official_legacy_without_flags'), {
+        id: 'official_legacy_without_flags',
+        title: 'Canto oficial heredado',
+        rawText: 'Letra oficial antigua'
+      });
     });
 
     const visitor = env.unauthenticatedContext().firestore();
@@ -109,6 +115,9 @@ async function main() {
       title: 'Intento de alterar catálogo'
     }));
     await assertFails(deleteDoc(doc(userB, 'songs/official_himnario-id7_1')));
+    await assertFails(updateDoc(doc(userB, 'songs/official_legacy_without_flags'), {
+      title: 'Intento de alterar oficial heredado'
+    }));
 
     // No pueden crear contenido con metadatos oficiales ni IDs reservados.
     await assertFails(setDoc(doc(userB, 'songs/fake-official'), {
