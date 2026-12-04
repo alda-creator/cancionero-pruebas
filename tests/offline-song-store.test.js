@@ -15,6 +15,12 @@ assert.match(store, /async function saveSongAndQueue\(song, operation\)[\s\S]*?t
   'Canción y cola pendiente deben persistirse en una transacción atómica.');
 assert.match(store, /async function deleteSongAndQueue\(id, operation\)[\s\S]*?transaction\(\[SONGS_STORE, PENDING_STORE\], 'readwrite'\)/,
   'Eliminación y operación pendiente deben persistirse en una transacción atómica.');
+assert.match(store, /pendingStore\.get\(String\(operation\.firestoreId\)\)[\s\S]*?existing\.authUid !== operation\.authUid[\s\S]*?tx\.abort\(\)/,
+  'IndexedDB debe rechazar atómicamente una operación si ya existe un cambio de otra cuenta para el mismo canto.');
+assert.match(store, /if \(!operation \|\| !operation\.firestoreId \|\| !operation\.authUid\)/,
+  'No deben persistirse operaciones nuevas sin identidad de origen.');
+assert.match(store, /async function deleteSongAndQueue\(id, operation\)[\s\S]*?existing\.authUid !== operation\.authUid/,
+  'La eliminación también debe respetar la identidad de cualquier operación pendiente existente.');
 assert.match(html, /async function loadLocalSongs\(\)[\s\S]*?ensureOfflineStoreReady\(\)[\s\S]*?getAllSongs\(\)/);
 assert.match(html, /async function listenToSongs\(\)[\s\S]*?await loadLocalSongs\(\)[\s\S]*?if \(!songsCollection \|\| !navigator\.onLine\)/,
   'El catálogo local debe cargar antes de depender de Firebase.');
