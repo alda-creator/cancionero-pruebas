@@ -55,6 +55,12 @@ async function main() {
     await env.withSecurityRulesDisabled(async context => {
       const db = context.firestore();
       await setDoc(doc(db, 'songs/community-one'), communityData);
+      // Documento comunitario heredado sin campos oficiales explícitos.
+      await setDoc(doc(db, 'songs/legacy-community'), {
+        id: 'legacy-community',
+        title: 'Canción comunitaria antigua',
+        rawText: 'Letra heredada'
+      });
       await setDoc(doc(db, 'songs/official_himnario-id7_1'), officialData);
     });
 
@@ -78,6 +84,13 @@ async function main() {
       title: 'Nueva canción',
       rawText: 'Letra',
       isOfficial: false
+    }));
+    await assertSucceeds(setDoc(doc(userA, 'songs/community-created-without-flag'), {
+      title: 'Nueva canción sin bandera',
+      rawText: 'Letra'
+    }));
+    await assertSucceeds(updateDoc(doc(userB, 'songs/legacy-community'), {
+      rawText: 'Letra antigua corregida'
     }));
 
     // Otro usuario autenticado puede corregir la canción de A.
