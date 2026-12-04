@@ -8,8 +8,8 @@ const rules = fs.readFileSync('firestore.rules', 'utf8');
 
 assert.match(rules, /allow read: if true;/,
   'La lectura pública del catálogo debe conservarse.');
-assert.match(rules, /request\.auth\.token\.firebase\.sign_in_provider == 'google\.com'/,
-  'La escritura requiere una sesión Google.');
+assert.match(rules, /request\.auth\.token\.firebase\.identities\.keys\(\)\.hasAny\(\['google\.com'\]\)/,
+  'La escritura requiere una identidad Google vinculada y verificada.');
 assert.match(rules, /request\.auth\.token\.email_verified == true/,
   'La cuenta Google debe tener correo verificado.');
 assert.match(rules, /function isAdmin\(\)/,
