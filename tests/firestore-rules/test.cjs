@@ -23,7 +23,12 @@ function googleContext(env, uid, email) {
   return env.authenticatedContext(uid, {
     email,
     email_verified: true,
-    firebase: { sign_in_provider: 'google.com' }
+    // La cuenta tiene Google vinculado, aunque la sesión/token se haya
+    // iniciado originalmente como anónimo.
+    firebase: {
+      sign_in_provider: 'anonymous',
+      identities: { 'google.com': [uid + '-google-id'] }
+    }
   }).firestore();
 }
 
@@ -78,6 +83,15 @@ async function main() {
     // La consulta pública sigue disponible sin iniciar sesión.
     await assertSucceeds(getDoc(doc(visitor, 'songs/community-one')));
     await assertSucceeds(getDoc(doc(visitor, 'songs/official_himnario-id7_1')));
+
+    // Una sesión anónima sin identidad Google vinculada tampoco puede escribir.
+    const anonymousUser = env.authenticatedContext('anonymous-user', {
+      firebase: { sign_in_provider: 'anonymous', identities: {} }
+    }).firestore();
+    await assertFails(setDoc(doc(anonymousUser, 'songs/anonymous-create'), {
+      title: 'No autorizado',
+      rawText: 'Texto'
+    }));
 
     // Visitantes no pueden crear.
     await assertFails(setDoc(doc(visitor, 'songs/visitor-create'), {
