@@ -239,16 +239,18 @@
     const done = transactionDone(tx);
     const operations = await new Promise((resolve, reject) => {
       request.onsuccess = () => {
-        const records = request.result;
-        records.forEach(operation => {
-          if (!operation.operationId) pendingStore.put({ ...operation, operationId: createOperationId() });
+        const records = request.result.map(operation =>
+          operation.operationId ? operation : { ...operation, operationId: createOperationId() }
+        );
+        records.forEach((operation, index) => {
+          if (!request.result[index].operationId) pendingStore.put(operation);
         });
         resolve(records);
       };
       request.onerror = () => reject(request.error || new Error('No se pudo leer la cola de sincronización.'));
     });
     await done;
-    return operations.map(operation => operation.operationId ? operation : { ...operation, operationId: createOperationId() });
+    return operations;
   }
 
   async function putPending(operation) {
