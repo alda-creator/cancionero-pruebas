@@ -1030,9 +1030,28 @@
         }
       });
 
-      // Visitantes conservan lectura pública mediante sesión anónima.
-      // Para escribir deberán vincular o iniciar sesión con una cuenta Google.
-      firebaseAuthReady = ensureFirebaseAuthentication();
+      // Recupera primero cualquier acceso/vinculación Google iniciado mediante redirect.
+      // Solo después se crea o conserva la sesión anónima de visitante.
+      firebaseAuthReady = firebaseAuth.getRedirectResult()
+        .then(result => {
+          if (result && result.user) {
+            return result.user.reload().catch(error => {
+              console.warn('No se pudo actualizar el perfil tras el retorno Google:', error);
+            });
+          }
+          return null;
+        })
+        .catch(error => {
+          firebaseAuthError = error;
+          console.error('No fue posible completar el retorno de autenticación Google:', error);
+          updateAuthUI();
+          alert('No se pudo completar el inicio de sesión con Google. La aplicación continuará en modo visitante. ' +
+            (error && error.message ? error.message : ''));
+        })
+        .then(() => {
+          firebaseAuthReady = null;
+          return ensureFirebaseAuthentication();
+        });
     }  
   } catch (e) {
     console.error('No fue posible inicializar Firebase:', e);
