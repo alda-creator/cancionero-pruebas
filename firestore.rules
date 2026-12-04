@@ -18,7 +18,8 @@ service cloud.firestore {
     function isCommunitySong(data) {
       // Admite canciones comunitarias antiguas sin isOfficial,
       // pero nunca documentos oficiales ni documentos con metadata de catálogo.
-      return data.isOfficial != true && !('officialCatalog' in data);
+      return data.get('isOfficial', false) != true
+        && !data.keys().hasAny(['officialCatalog']);
     }
 
     match /songs/{songId} {
@@ -28,6 +29,7 @@ service cloud.firestore {
       // Cualquier usuario con Google verificado puede crear canciones comunitarias.
       allow create: if isAdmin() || (
         isGoogleUser()
+        && !songId.matches('^official_.*')
         && isCommunitySong(request.resource.data)
       );
 
