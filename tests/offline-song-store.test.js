@@ -29,9 +29,9 @@ assert.match(html, /async function listenToSongs\(\)[\s\S]*?await loadLocalSongs
 assert.match(html, /await window\.CancioneroOfflineStore\.replaceSongs\(songs\)/);
 assert.match(html, /await window\.CancioneroOfflineStore\.saveSongAndQueue\(localSongData, pendingOperation\)/);
 assert.match(html, /await window\.CancioneroOfflineStore\.deleteSongAndQueue\(firestoreId, pendingOperation\)/);
-assert.match(html, /const pendingOperation = \{ type: 'set', firestoreId, data: songData, authUid: saveAuthUid \}/,
+assert.match(html, /const pendingOperation = \{ type: 'set', firestoreId, data: songData, authUid: saveAuthUid, operationId: createPendingOperationId\(\) \}/,
   'Cada guardado offline debe conservar la cuenta Google que lo originó.');
-assert.match(html, /const pendingOperation = \{ type: 'delete', firestoreId, authUid: deleteAuthUid \}/,
+assert.match(html, /const pendingOperation = \{ type: 'delete', firestoreId, authUid: deleteAuthUid, operationId: createPendingOperationId\(\) \}/,
   'Cada eliminación pendiente debe conservar la cuenta administradora que la originó.');
 assert.match(html, /const operationIndex = pendingFirestoreSyncItems\.findIndex\(item => item\.authUid === activeUid\)/,
   'La cola solo debe sincronizar operaciones creadas por la cuenta actualmente autenticada.');
