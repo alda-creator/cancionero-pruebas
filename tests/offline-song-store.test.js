@@ -60,4 +60,17 @@ assert.doesNotMatch(html, /localStorage\.setItem\(PENDING_SYNC_KEY/,
 assert.match(sw, /cancionero-lab-cache-v88/);
 assert.match(sw, /\.\/js\/offline-song-store\.js/);
 
+assert.match(store, /function createOperationId\(\)/,
+  'Cada operación pendiente debe tener una identidad de versión.');
+assert.match(store, /async function removePending\(firestoreId, expectedOperationId\)[\s\S]*?current\.operationId === expectedOperationId[\s\S]*?pendingStore\.delete/,
+  'La limpieza debe retirar únicamente la versión que terminó de sincronizarse.');
+assert.match(store, /legacyPending\.forEach\(item => \{[\s\S]*?operationId: item\.operationId \|\| createOperationId\(\)/,
+  'La migración legacy debe asignar identidad a las operaciones antiguas.');
+assert.match(store, /async function getAllPending\(\)[\s\S]*?if \(!operation\.operationId\)[\s\S]*?pendingStore\.put/,
+  'La cola ya existente debe normalizar operaciones sin identificador.');
+assert.match(html, /removePending\(operation\.firestoreId, operation\.operationId\)/,
+  'La sincronización debe retirar por identidad de operación.');
+assert.match(html, /item\.firestoreId !== operation\.firestoreId \|\| item\.operationId !== operation\.operationId/,
+  'La cola en memoria debe conservar la versión nueva del mismo canto.');
+
 console.log('IndexedDB offline persistence and migration safeguards: all tests passed.');
