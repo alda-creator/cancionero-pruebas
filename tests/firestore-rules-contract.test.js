@@ -28,3 +28,13 @@ assert.match(rules, /match \/\{document=\*\*\}[\s\S]*?allow read, write: if fals
   'Las demás colecciones deben permanecer cerradas.');
 
 console.log('Firestore rules contract checks passed (structural only).');
+
+
+const app = fs.readFileSync('index.html', 'utf8');
+assert.match(app, /new firebase\.auth\.GoogleAuthProvider\(\)/, 'Google provider required.');
+assert.match(app, /linkWithRedirect\(provider\)/, 'Anonymous account linking required.');
+assert.match(app, /signInWithRedirect\(provider\)/, 'Google redirect sign-in required.');
+assert.match(app, /function requireGoogleSession\(actionLabel\)/, 'Write guard required.');
+assert.match(app, /if \(!isAdminSession\(\)\)[\s\S]*?Solo el administrador puede eliminar canciones/, 'Admin-only delete guard required.');
+assert.match(app, /importación del catálogo oficial está reservada al administrador/, 'Admin-only catalog import guard required.');
+console.log('Google authentication and UI permission contract checks passed.');
