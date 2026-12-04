@@ -26,8 +26,10 @@ service cloud.firestore {
       allow read: if true;
 
       // Cualquier usuario con Google verificado puede crear canciones comunitarias.
-      allow create: if isGoogleUser()
-        && isCommunitySong(request.resource.data);
+      allow create: if isAdmin() || (
+        isGoogleUser()
+        && isCommunitySong(request.resource.data)
+      );
 
       // Cualquier usuario con Google verificado puede corregir canciones
       // comunitarias. La condición se aplica al documento anterior y al nuevo,
