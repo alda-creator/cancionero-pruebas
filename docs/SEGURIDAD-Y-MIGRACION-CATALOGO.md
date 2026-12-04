@@ -1,4 +1,35 @@
-# Migración de seguridad y catálogo oficial
+# Seguridad y migración del catálogo oficial
+
+## Política comunitaria acordada
+
+La aplicación tendrá lectura pública y edición comunitaria abierta a cualquier usuario con una sesión Google verificada.
+
+| Acción | Visitante | Usuario Google | Administrador |
+|---|---:|---:|---:|
+| Consultar canciones | Sí | Sí | Sí |
+| Crear canciones comunitarias | No | Sí | Sí |
+| Editar canciones comunitarias de cualquier autor | No | Sí | Sí |
+| Eliminar canciones comunitarias | No | No | Sí |
+| Editar canciones oficiales | No | No | Sí |
+| Eliminar canciones oficiales | No | No | Sí |
+
+No existe eliminación para usuarios normales, ni siquiera de canciones que ellos mismos hayan creado.
+
+## Límites de seguridad
+
+- Las reglas se aplican en Firestore; ocultar botones en la interfaz no es una medida de autorización.
+- Las cuentas Google deben tener el correo verificado.
+- Una cuenta normal puede crear y corregir cualquier canción comunitaria.
+- La condición de canción comunitaria se valida tanto en el documento existente como en el documento resultante de una edición.
+- Un usuario normal no puede añadir metadata de catálogo ni marcar una canción como oficial.
+- Solo el correo administrativo configurado explícitamente puede modificar o eliminar documentos oficiales y eliminar canciones comunitarias.
+- No se usa un campo editable desde el navegador para conceder permisos administrativos.
+
+## Configuración administrativa pendiente
+
+En `firestore.rules`, el marcador `ADMIN_EMAIL_PENDING_CONFIGURATION` debe sustituirse por el correo Google verificado del administrador antes de publicar reglas. Hasta entonces, las operaciones administrativas quedan cerradas por diseño.
+
+La aplicación todavía debe implementar y probar el inicio de sesión Google. El flujo actual utiliza autenticación anónima, por lo que estas reglas no se deben publicar todavía.
 
 ## Alcance de datos: confirmado
 
@@ -29,18 +60,7 @@ No migrar:
 
 La auditoría de pruebas llegó a mostrar 716 documentos y 688 marcados como oficiales. Esa cifra **no** es el criterio de selección. La lista autorizada es exactamente la unión de los 365 documentos del Himnario ID7 y los 321 de Dulces Alabanzas (2025), identificados por sus slugs y números. Si la extracción no produce exactamente 686 registros únicos y completos, se detiene; no se completa con otros documentos.
 
-## Reglas de seguridad propuestas en este branch
-
-- Lectura pública del catálogo.
-- Las cuentas comunes y anónimas no pueden escribir.
-- Un colaborador solo puede crear canciones comunitarias con `ownerUid` igual a su UID autenticado y editar/eliminar únicamente sus propias canciones comunitarias.
-- Las canciones oficiales no se pueden crear, reclasificar, editar ni borrar desde el cliente colaborador.
-- Las canciones antiguas sin `ownerUid` permanecen legibles, pero no editables por colaboradores.
-- El administrador se identifica mediante un custom claim emitido por un proceso confiable del servidor, nunca mediante un campo enviado por el navegador.
-
-## Estado y precauciones
-
-Estas reglas son una propuesta de código en laboratorio. **No publicarlas todavía en Firebase**: la aplicación aún inicia sesión anónimamente y el flujo de colaboradores, los claims y el importador privilegiado del servidor todavía deben implementarse y probarse.
+## Respaldo y migración
 
 Antes de migrar datos:
 1. Hacer una exportación de respaldo de la base de origen y destino.
@@ -50,3 +70,7 @@ Antes de migrar datos:
 5. Verificar el catálogo en el destino antes de abrir el acceso de escritura.
 
 Este documento no ejecuta ninguna operación sobre Firebase ni modifica documentos.
+
+## Estado
+
+Estas reglas son una propuesta de código en laboratorio. **No publicarlas todavía en Firebase**: falta implementar y probar el inicio de sesión Google, el rol administrativo, el comportamiento del cliente y los casos de seguridad con Firebase Emulator Suite. El proyecto se mantiene en Firebase Spark, sin habilitar servicios que requieran Blaze.
