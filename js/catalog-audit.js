@@ -143,11 +143,18 @@
         summary.duplicateNumbers === 0;
     });
 
+    // Un manifiesto limpio exige que no haya documentos oficiales fuera del
+    // alcance autorizado, además de completar ambos catálogos sin incidencias.
+    // Los documentos comunitarios se cuentan, pero no forman parte del alcance.
+    const scopeClean = extras.length === 0 && additionalRecords.length === 0;
+    const catalogsComplete = Object.values(summaries).every(item => item.complete);
+
     return {
       totalDocuments: Array.isArray(documents) ? documents.length : 0,
       officialCount, communityCount, summaries, extras, issues,
       duplicateRecords, withoutChordRecords, additionalRecords,
-      success: Object.values(summaries).every(item => item.complete)
+      scopeClean,
+      success: catalogsComplete && scopeClean && issues.length === 0
     };
   }
 
