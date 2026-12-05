@@ -62,7 +62,7 @@ El filtro del manifiesto deberá validar, como mínimo:
 No migrar:
 - Canciones comunitarias.
 - Borradores y canciones de prueba creadas durante el desarrollo.
-- Incorporaciones manuales asignadas desde el editor (marcadas con `officialCatalog.manualAssignment === true` y creadas con ID `song_`), aunque utilicen uno de los slugs de catálogo. Se conservan en Cancionero, pero quedan fuera del lote histórico de Himnoteca.
+- Incorporaciones manuales asignadas desde el editor (marcadas con `officialCatalog.manualAssignment === true` y creadas con ID `song_`), aunque utilicen uno de los slugs de catálogo. Se conservan en Cancionero, pero quedan fuera del lote histórico de Himnoteca. La exclusión aplica independientemente del número asignado, incluso si cae dentro del rango 1–365 o 1–321; una marca incompleta (solo metadata o solo prefijo `song_`) se clasifica como adicional no resuelto y bloquea el manifiesto.
 - Duplicados de prueba con IDs distintos al documento oficial del catálogo.
 
 Una auditoría anterior llegó a mostrar 716 documentos y 688 marcados como oficiales. Esa cifra **no** es el criterio de selección. El alcance autorizado es exactamente la unión de los 365 documentos del Himnario ID7 y los 321 de Dulces Alabanzas (2025), identificados por sus slugs y números. Las asignaciones manuales válidas se reportan por separado y no invalidan esos 686 registros; cualquier adicional no clasificado o slug desconocido sí detiene la auditoría. Si la extracción no produce exactamente 686 registros únicos y completos, se detiene; no se completa con otros documentos.
