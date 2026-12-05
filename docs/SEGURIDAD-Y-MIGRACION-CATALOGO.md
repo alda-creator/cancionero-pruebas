@@ -22,28 +22,27 @@ No existe eliminación para usuarios normales, ni siquiera de canciones que ello
 - Una cuenta normal puede crear y corregir cualquier canción comunitaria.
 - La condición de canción comunitaria se valida tanto en el documento existente como en el documento resultante de una edición.
 - Un usuario normal no puede añadir metadata de catálogo ni marcar una canción como oficial.
-- Solo el correo administrativo configurado explícitamente puede modificar o eliminar documentos oficiales y eliminar canciones comunitarias.
+- Solo la cuenta administrativa configurada explícitamente puede modificar o eliminar documentos oficiales y eliminar canciones comunitarias.
 - No se usa un campo editable desde el navegador para conceder permisos administrativos.
-
-## Configuración administrativa
-
-El correo administrativo está configurado en `firestore.rules` y en `ADMIN_EMAILS` dentro de la aplicación de laboratorio. La comprobación estructural verifica que ambos valores coincidan. La cuenta administrativa y una cuenta normal iniciaron sesión correctamente en Safari mediante Google; ambas mostraron correo verificado y proveedor `google.com`.
+- La aplicación y las reglas deben mantener sincronizada la configuración del administrador. No publicar esta documentación con correos de cuentas de prueba.
 
 ## Autenticación Google en laboratorio
 
 El flujo actual utiliza inicio de sesión mediante popup. Si la cuenta Google ya está vinculada a otro usuario de Firebase y el intento de vinculación devuelve una credencial existente, la aplicación recupera esa credencial y usa `signInWithCredential()` para completar la sesión sin abrir un segundo popup.
 
-La prueba real en Safari confirmó el acceso de:
-- Cuenta normal: `minimundostore23@gmail.com`.
-- Cuenta administradora: `aldairmireles11@gmail.com`.
+Las pruebas reales en Safari confirmaron:
+- Inicio de sesión con una cuenta Google normal verificada.
+- Inicio de sesión con la cuenta administradora verificada.
+- La interfaz reportó sesión no anónima, proveedor Google y correo verificado.
+- El administrador pudo editar y eliminar canciones oficiales.
+- La cuenta Google normal pudo crear y editar canciones comunitarias, pero no eliminarlas.
+- El visitante sin sesión pudo consultar el catálogo, pero no crear ni editar canciones.
 
-En ambas sesiones, la interfaz reportó `Anónima: false`, `Google verificado: true` y proveedor `google.com`. La cuenta administradora mostró el rol de administrador. En la validación real posterior a publicar las reglas, el administrador pudo iniciar sesión, editar y eliminar canciones oficiales. La cuenta Google normal pudo crear y editar canciones comunitarias, pero no eliminar canciones. El visitante sin sesión pudo consultar el catálogo, pero la aplicación bloqueó la creación y edición con mensajes que solicitan iniciar sesión con Google y tener una cuenta verificada.
+## Alcance de datos: autorizado, pendiente de manifiesto
 
-## Alcance de datos: confirmado
+La futura migración hacia el entorno definitivo **no copiará el catálogo completo de la base de pruebas**.
 
-La migración de contenido hacia el entorno definitivo **no copiará el catálogo completo de la base de pruebas**.
-
-Solo se trasladarán los documentos oficiales que correspondan exactamente a estas dos colecciones de Himnoteca:
+El alcance autorizado se limita a documentos oficiales que correspondan exactamente a estos dos catálogos:
 
 | Catálogo | Slug | Cantidad esperada |
 |---|---|---:|
@@ -51,12 +50,12 @@ Solo se trasladarán los documentos oficiales que correspondan exactamente a est
 | Dulces Alabanzas (2025) | `1745249736-dulces-alabanzas-2025` | 321 |
 | **Total** | | **686** |
 
-El filtro de migración deberá validar, como mínimo:
-- `isOfficial === true`
+El filtro del manifiesto deberá validar, como mínimo:
+- `isOfficial === true`.
 - `officialCatalog.slug` coincide exactamente con uno de los dos slugs autorizados.
 - `officialCatalog.number` está dentro del rango esperado y no se repite dentro de su catálogo.
 - La identidad del documento se conserva; no se regeneran IDs.
-- Se conservan letra, acordes, estructura, tono y metadatos originales tal como fueron importados y verificados en pruebas.
+- Se comparan letra, acordes, estructura, tono y metadatos, sin asumir que el conteo acredita la validación musical de cada canción.
 
 ## Exclusiones expresas
 
@@ -66,47 +65,57 @@ No migrar:
 - Canciones adicionales agregadas manualmente que no pertenezcan a los dos slugs autorizados.
 - Duplicados de prueba con IDs distintos al documento oficial del catálogo.
 
-La auditoría de pruebas llegó a mostrar 716 documentos y 688 marcados como oficiales. Esa cifra **no** es el criterio de selección. La lista autorizada es exactamente la unión de los 365 documentos del Himnario ID7 y los 321 de Dulces Alabanzas (2025), identificados por sus slugs y números. Si la extracción no produce exactamente 686 registros únicos y completos, se detiene; no se completa con otros documentos.
+Una auditoría anterior llegó a mostrar 716 documentos y 688 marcados como oficiales. Esa cifra **no** es el criterio de selección. El alcance autorizado es exactamente la unión de los 365 documentos del Himnario ID7 y los 321 de Dulces Alabanzas (2025), identificados por sus slugs y números. Si la extracción no produce exactamente 686 registros únicos y completos, se detiene; no se completa con otros documentos.
+
+El conteo de registros no equivale a validar musicalmente sus letras y acordes. La autorización de validación musical sigue limitada al piloto previamente acordado; no se amplía automáticamente a los 686 cantos.
 
 ## Respaldo y migración
 
-Antes de migrar datos:
+Antes de cualquier migración:
 1. Hacer una exportación de respaldo de la base de origen y destino.
 2. Generar un manifiesto de los 686 documentos elegibles y verificar los conteos por catálogo.
-3. Comparar IDs, números, slugs y contenido.
-4. Importar solo ese manifiesto, sin copiar borradores ni canciones comunitarias.
-5. Verificar el catálogo en el destino antes de abrir el acceso de escritura.
+3. Comparar IDs, números, slugs y hashes/contenido.
+4. Clasificar y resolver registros de prueba, duplicados y documentos fuera de rango; nunca incluirlos para completar el total.
+5. Presentar el manifiesto y el resultado del dry-run para revisión.
+6. Importar únicamente después de una autorización expresa adicional.
+7. Verificar el catálogo en el destino antes de abrir el acceso de escritura.
 
-Este documento no ejecuta ninguna operación sobre Firebase ni modifica documentos.
+Este documento no ejecuta ninguna operación sobre Firebase ni modifica documentos. No se ha autorizado aún la migración a producción.
 
 ## Estado de auditoría y pruebas
 
-Los cambios permanecen en la rama de laboratorio y en el PR #150, todavía en borrador y sin fusionar.
+Los cambios permanecen en la rama de laboratorio y en el PR #150, todavía abierto, en borrador y sin fusionar.
 
 ### Pruebas automatizadas
 
-GitHub Actions **#376** terminó correctamente en el commit `518ff3df2ef9468a39326030c01595775f901427`. Incluyó:
+La ejecución de CI asociada al commit de laboratorio `1fdda91b360c8c51ea822f72c48bc6cac19aa59e` terminó correctamente. Incluyó:
 - Comprobaciones estructurales del contrato de reglas.
 - Pruebas de reglas con Firestore Emulator: lectura pública, creación y edición comunitaria entre cuentas Google verificadas, prohibición de borrado para usuarios normales, protección del catálogo oficial y permisos administrativos.
 - Pruebas de cola offline e IndexedDB: operaciones vinculadas al UID de origen, validación de identidad, transacciones de guardado/eliminación y protección frente a conflictos entre cuentas.
-- **Prueba de regresión de la carrera offline:** se guardó una operación v1, se reemplazó por v2 para el mismo canto y se simuló la finalización de v1; la prueba confirmó que v2 permanece pendiente y que solo se elimina cuando se confirma su propio identificador.
-- Casos límite de reglas: un token con el correo del administrador pero sin identidad Google no obtiene privilegios; una cuenta Google no verificada tampoco; ni siquiera el administrador puede escribir en colecciones distintas de `songs`.
+- Prueba de regresión de carrera offline: al completarse una operación antigua, no se elimina una operación nueva que la reemplazó para el mismo canto.
+- Casos límite de reglas: un token con el correo administrativo pero sin identidad Google no obtiene privilegios; una cuenta Google no verificada tampoco; ni siquiera el administrador puede escribir en colecciones distintas de `songs`.
 - Suites existentes de editor, navegación, modelo de acordes, detección de tono, importador, catálogos y Worker.
 
-### Prueba real en iPhone/Safari
+### Prueba real en iPhone/Safari — 4 de diciembre de 2026
 
-Se completaron además estas comprobaciones manuales en el laboratorio:
-- Inicio de sesión Google exitoso con la cuenta normal y con la cuenta administradora.
-- Verificación de los permisos visibles para ambas cuentas, sin modificar ni eliminar canciones oficiales.
-- Guardado de una canción comunitaria de prueba sin conexión; la aplicación mostró `Modo Offline · 1 cambio(s) pendiente(s) de sincronizar`.
-- Al recuperar conexión desapareció el aviso de pendientes. Tras recargar, el cambio seguía presente.
-- Se retiró el texto temporal de prueba y la aplicación confirmó `En línea · Guardado y sincronizado`. El usuario confirmó que la canción quedó limpia.
+Se completó en la URL de laboratorio, usando una cuenta Google normal verificada para crear la canción temporal y la cuenta administradora para eliminarla:
 
-Estas pruebas manuales verifican el comportamiento de la PWA y de las reglas efectivamente publicadas en el proyecto Firebase de laboratorio. Se comprobaron los tres perfiles: visitante, usuario Google verificado y administrador. La lectura pública se conserva; las escrituras comunitarias requieren Google verificado; la eliminación y la edición de canciones oficiales quedan reservadas al administrador.
+1. Antes de la prueba, la cola no mostraba cambios pendientes.
+2. Con modo avión activado, se guardó una canción comunitaria temporal. La canción apareció en el catálogo local y la interfaz mostró `Modo Offline · 1 cambio(s) pendiente(s) de sincronizar`.
+3. Se recuperó la conexión sin cerrar Safari ni cambiar la cuenta. Desapareció el aviso de pendiente y la canción siguió visible.
+4. Se verificó desde un segundo iPhone que la canción había llegado al catálogo remoto; esto confirma que la operación se sincronizó con Firestore y no permaneció únicamente en el almacenamiento local del primer dispositivo.
+5. Ya con la cuenta administradora, se eliminó la canción temporal.
+6. Se confirmó que también desapareció del catálogo del segundo iPhone y que no quedaron cambios pendientes.
+
+Resultado: prueba funcional de guardado local offline, cola pendiente, sincronización entre dispositivos y eliminación administrativa completada. No se borraron datos ni cachés del navegador y no se reinstaló la PWA.
+
+### Alcance de estas pruebas
+
+Las pruebas manuales se realizaron exclusivamente en el laboratorio y verifican el comportamiento descrito para visitante, usuario Google verificado y administrador. No demuestran todavía la migración del catálogo ni la integridad musical de los 686 documentos.
 
 ## Estado de publicación de reglas
 
-- Se respaldó en la conversación el contenido previo de las reglas de Firestore del proyecto de laboratorio.
+- Se respaldó el contenido previo de las reglas de Firestore del proyecto de laboratorio.
 - El usuario confirmó que el proyecto seleccionado era `cancionero-pruebas`.
 - Las reglas de este PR se publicaron manualmente en Firebase Console, exclusivamente en `cancionero-pruebas`, el 4 de diciembre de 2026.
 - El editor de Firebase aceptó las reglas sin errores de sintaxis.
@@ -114,8 +123,8 @@ Estas pruebas manuales verifican el comportamiento de la PWA y de las reglas efe
 
 ## Pendientes antes de cerrar el PR
 
-1. Registrar esta validación en la descripción del PR y revisar el estado final de CI.
-2. Mantener el PR #150 abierto y sin fusionar hasta una autorización expresa posterior.
-3. Mantener producción intacta; cualquier publicación de reglas en producción requiere respaldo, revisión y autorización independientes.
+1. Mantener el PR #150 abierto y sin fusionar hasta una autorización expresa posterior.
+2. Completar la auditoría de clasificación y manifiesto del catálogo de 686 registros; no ejecutar migración todavía.
+3. Mantener producción intacta. Cualquier publicación de reglas o migración en producción requiere respaldo, revisión y autorización independientes.
 
 **No se han modificado documentos oficiales ni migrado datos. No se ha tocado Firebase de producción.** El proyecto debe permanecer en Firebase Spark, sin servicios que requieran Blaze.
