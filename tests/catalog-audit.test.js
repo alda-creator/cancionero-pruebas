@@ -159,3 +159,31 @@ assert.equal(invalidResult.success, false);
 assert.ok(invalidResult.issues.some(issue => issue.number === 3 && issue.message.includes('estructura musical')));
 
 console.log('Pruebas de auditoría de catálogos: OK');
+
+
+const { webcrypto } = require('node:crypto');
+(async () => {
+  const manifest = await audit.buildManifest(docs, good, webcrypto);
+  assert.equal(manifest.entries.length, 686);
+  assert.equal(manifest.scope.total, 686);
+  assert.equal(manifest.entries.filter(item => item.slug === 'himnario-id7').length, 365);
+  assert.equal(manifest.entries.filter(item => item.slug === '1745249736-dulces-alabanzas-2025').length, 321);
+  assert.equal(new Set(manifest.entries.map(item => item.id)).size, 686);
+  assert.match(manifest.entries[0].sha256, /^[a-f0-9]{64}$/);
+  const repeated = await audit.buildManifest(docs, good, webcrypto);
+  assert.equal(repeated.entries[0].sha256, manifest.entries[0].sha256);
+  const changed = docs.map(doc => doc.id === manifest.entries[0].id
+    ? { ...doc, data: { ...doc.data, rawText: doc.data.rawText + ' cambio' } } : doc);
+  const changedAudit = audit.auditDocuments(changed, model);
+  const changedManifest = await audit.buildManifest(changed, changedAudit, webcrypto);
+  assert.notEqual(changedManifest.entries[0].sha256, manifest.entries[0].sha256);
+  await assert.rejects(() => audit.buildManifest(docs, bad, webcrypto), /condiciones/);
+  const manualInsideRange = docs.concat([inRangeManual]);
+  const manualAudit = audit.auditDocuments(manualInsideRange, model);
+  const manualManifest = await audit.buildManifest(manualInsideRange, manualAudit, webcrypto);
+  assert.equal(manualManifest.entries.length, 686);
+  const partial = docs.concat([malformedManual]);
+  const partialAudit = audit.auditDocuments(partial, model);
+  await assert.rejects(() => audit.buildManifest(partial, partialAudit, webcrypto), /condiciones/);
+  console.log('Pruebas de manifiesto SHA-256: OK');
+})().catch(error => { console.error(error); process.exitCode = 1; });
