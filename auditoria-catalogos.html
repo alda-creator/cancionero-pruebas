@@ -56,7 +56,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 <script src="./js/chord-model.js"></script>
-<script src="./js/catalog-audit.js?v=manual-audit-3"></script>
+<script src="./js/catalog-audit.js?v=manifest-sha256-1"></script>
 <script>
 (() => {
   'use strict';
@@ -113,6 +113,7 @@
         ? 'Auditoría limpia. Puedes generar un manifiesto local de solo lectura.'
         : 'Bloqueado: la auditoría detectó incidencias o elementos fuera del alcance.';
       render(result);
+      $('manifest').disabled = !result.success;
       $('results').classList.remove('hidden');
       $('status').textContent = 'Lectura terminada. Se recibieron ' + result.totalDocuments +
         ' documentos desde Firestore. No se ejecutó ninguna escritura.';
