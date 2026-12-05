@@ -102,6 +102,39 @@ assert.equal(withManualAddition.manualRecords.length, 1);
 assert.equal(withManualAddition.additionalRecords.length, 0);
 assert.equal(withManualAddition.manualRecords[0].id, 'song_manual_test');
 
+// Una asignación manual dentro del rango 1..365 también queda fuera del
+// catálogo histórico; no puede sustituir ni duplicar un número importado.
+const inRangeManual = {
+  id: 'song_manual_inrange',
+  data: {
+    id: 'song_manual_inrange', title: 'Incorporación manual dentro de rango',
+    rawText: 'Letra manual', isOfficial: true,
+    officialCatalog: { slug: 'himnario-id7', title: 'Himnario ID7', kind: 'himnario', number: 12, manualAssignment: true }
+  }
+};
+const withInRangeManual = audit.auditDocuments(docs.concat([inRangeManual]), model);
+assert.equal(withInRangeManual.success, true);
+assert.equal(withInRangeManual.summaries['himnario-id7'].found, 365);
+assert.equal(withInRangeManual.summaries['himnario-id7'].valid, 365);
+assert.equal(withInRangeManual.manualRecords.length, 1);
+assert.equal(withInRangeManual.manualRecords[0].number, 12);
+assert.equal(withInRangeManual.additionalRecords.length, 0);
+
+// Una marca parcial (solo ID song_ o solo manualAssignment) se excluye y
+// bloquea el alcance hasta que se clasifique correctamente.
+const malformedManual = {
+  id: 'song_manual_unmarked',
+  data: {
+    id: 'song_manual_unmarked', title: 'Manual sin metadata de asignación',
+    rawText: 'Letra manual', isOfficial: true,
+    officialCatalog: { slug: 'himnario-id7', title: 'Himnario ID7', kind: 'himnario', number: 12 }
+  }
+};
+const withMalformedManual = audit.auditDocuments(docs.concat([malformedManual]), model);
+assert.equal(withMalformedManual.success, false);
+assert.equal(withMalformedManual.additionalRecords.length, 1);
+assert.equal(withMalformedManual.summaries['himnario-id7'].found, 365);
+
 const noChordDocs = docs.map(doc => {
   if (doc.data.officialCatalog && doc.data.officialCatalog.slug === 'himnario-id7' &&
       doc.data.officialCatalog.number === 4) {
