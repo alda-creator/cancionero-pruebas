@@ -38,7 +38,7 @@ Las pruebas reales en Safari confirmaron:
 - La cuenta Google normal pudo crear y editar canciones comunitarias, pero no eliminarlas.
 - El visitante sin sesión pudo consultar el catálogo, pero no crear ni editar canciones.
 
-## Alcance de datos: autorizado, pendiente de manifiesto
+## Alcance de datos: confirmado por auditoría y manifiesto
 
 La futura migración hacia el entorno definitivo **no copiará el catálogo completo de la base de pruebas**.
 
@@ -68,6 +68,18 @@ No migrar:
 Una auditoría anterior llegó a mostrar 716 documentos y 688 marcados como oficiales. Esa cifra **no** es el criterio de selección. El alcance autorizado es exactamente la unión de los 365 documentos del Himnario ID7 y los 321 de Dulces Alabanzas (2025), identificados por sus slugs y números. Las asignaciones manuales válidas se reportan por separado y no invalidan esos 686 registros; cualquier adicional no clasificado o slug desconocido sí detiene la auditoría. Si la extracción no produce exactamente 686 registros únicos y completos, se detiene; no se completa con otros documentos.
 
 El conteo de registros no equivale a validar musicalmente sus letras y acordes. La autorización de validación musical sigue limitada al piloto previamente acordado; no se amplía automáticamente a los 686 cantos.
+
+### Resultado de auditoría y manifiesto — 5 de diciembre de 2026
+
+La auditoría de solo lectura del laboratorio terminó limpia. Se generó el manifiesto local SHA-256 de los 686 documentos elegibles y se verificó seleccionando el archivo descargado; una nueva lectura directa del servidor Firestore de `cancionero-pruebas` produjo **COINCIDENCIA TOTAL** para las 686 entradas y sus hashes.
+
+- Dulces Alabanzas (2025): 321 entradas.
+- Himnario ID7: 365 entradas.
+- Total: 686 entradas, con hashes SHA-256 coincidentes.
+- La comparación no subió el manifiesto ni escribió o modificó documentos en Firebase.
+- Este resultado confirma que el estado actual del laboratorio coincide con el manifiesto descargado. No demuestra por sí solo que el proceso original de importación de Himnoteca no haya producido advertencias ni equivale a una validación musical individual de los 686 cantos.
+
+La auditoría de origen y la comparación del manifiesto quedan completadas. Falta auditar el destino de producción, preparar el respaldo de origen y destino y ejecutar un dry-run de transferencia antes de solicitar autorización para escribir.
 
 ## Respaldo y migración
 
@@ -124,7 +136,7 @@ Las pruebas manuales se realizaron exclusivamente en el laboratorio y verifican 
 ## Pendientes antes de cerrar el PR
 
 1. Mantener el PR #150 abierto y sin fusionar hasta una autorización expresa posterior.
-2. Completar la auditoría de clasificación y manifiesto del catálogo de 686 registros; no ejecutar migración todavía.
+2. La auditoría y comparación SHA-256 del laboratorio ya están completadas; auditar producción y ejecutar el dry-run de destino antes de solicitar autorización de migración.
 3. Mantener producción intacta. Cualquier publicación de reglas o migración en producción requiere respaldo, revisión y autorización independientes.
 
 **No se han modificado documentos oficiales ni migrado datos. No se ha tocado Firebase de producción.** El proyecto debe permanecer en Firebase Spark, sin servicios que requieran Blaze.
