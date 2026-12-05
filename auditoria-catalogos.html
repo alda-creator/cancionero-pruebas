@@ -48,7 +48,15 @@
     <h2>Otros registros oficiales fuera de los dos catálogos</h2>
     <div class="card"><pre id="extras">Ninguno.</pre></div>
     <button id="copy" type="button">Copiar informe</button>
-    <div class="card"><p id="manifestStatus">El manifiesto solo estará disponible después de una auditoría completa y limpia.</p><button id="manifest" type="button" disabled>Generar y descargar manifiesto SHA-256 (686 cantos)</button></div>
+    <div class="card">
+      <p id="manifestStatus">El manifiesto solo estará disponible después de una auditoría completa y limpia.</p>
+      <button id="manifest" type="button" disabled>Generar y descargar manifiesto SHA-256 (686 cantos)</button>
+      <h2>Verificar el manifiesto descargado</h2>
+      <p class="small">Selecciona el archivo JSON que guardaste. Se compararán sus 686 huellas con una nueva lectura directa de Firestore; no se sube el archivo ni se modifica Firebase.</p>
+      <input id="savedManifest" type="file" accept="application/json,.json" disabled>
+      <button id="compareManifest" type="button" disabled>Comparar con los datos actuales</button>
+      <pre id="compareStatus">Primero ejecuta una auditoría limpia y selecciona el manifiesto guardado.</pre>
+    </div>
   </section>
   <p class="small">La auditoría lee la colección <code>songs</code> desde el servidor con la autenticación anónima ya utilizada por Cancionero. No utiliza la caché local del dispositivo como fuente de resultados.</p>
 </main>
@@ -56,7 +64,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 <script src="./js/chord-model.js"></script>
-<script src="./js/catalog-audit.js?v=manifest-sha256-1"></script>
+<script src="./js/catalog-audit.js?v=manifest-compare-1"></script>
 <script>
 (() => {
   'use strict';
@@ -109,11 +117,15 @@
       lastDocuments = documents;
       lastAuditResult = result;
       $('manifest').disabled = true;
+      savedManifestInput.disabled = true;
+      compareButton.disabled = true;
       $('manifestStatus').textContent = result.success
         ? 'Auditoría limpia. Puedes generar un manifiesto local de solo lectura.'
         : 'Bloqueado: la auditoría detectó incidencias o elementos fuera del alcance.';
       render(result);
       $('manifest').disabled = !result.success;
+      savedManifestInput.disabled = !result.success;
+      compareButton.disabled = !(result.success && savedManifestInput.files && savedManifestInput.files.length === 1);
       $('results').classList.remove('hidden');
       $('status').textContent = 'Lectura terminada. Se recibieron ' + result.totalDocuments +
         ' documentos desde Firestore. No se ejecutó ninguna escritura.';
@@ -225,6 +237,48 @@
     ].join('\n');
   }
 
+
+  const savedManifestInput = $('savedManifest');
+  const compareButton = $('compareManifest');
+  savedManifestInput.addEventListener('change', () => {
+    compareButton.disabled = !(lastAuditResult && lastAuditResult.success === true &&
+      savedManifestInput.files && savedManifestInput.files.length === 1);
+    $('compareStatus').textContent = compareButton.disabled
+      ? 'Ejecuta primero una auditoría limpia y selecciona un único archivo JSON.'
+      : 'Archivo seleccionado. La comparación se realizará localmente contra una nueva lectura de Firestore.';
+  });
+
+  compareButton.addEventListener('click', async () => {
+    compareButton.disabled = true;
+    $('compareStatus').textContent = 'Calculando nuevamente las 686 huellas desde los documentos leídos del servidor…';
+    try {
+      if (!lastAuditResult || lastAuditResult.success !== true ||
+          !savedManifestInput.files || savedManifestInput.files.length !== 1) {
+        throw new Error('Se requiere una auditoría limpia y un manifiesto JSON.');
+      }
+      const saved = JSON.parse(await savedManifestInput.files[0].text());
+      const current = await window.CancioneroCatalogAudit.buildManifest(
+        lastDocuments, lastAuditResult, window.crypto
+      );
+      const comparison = window.CancioneroCatalogAudit.compareManifests(saved, current);
+      if (comparison.match) {
+        $('compareStatus').textContent = 'COINCIDENCIA TOTAL: las 686 entradas y sus hashes SHA-256 coinciden con la lectura actual de Firebase cancionero-pruebas.';
+        $('compareStatus').className = 'good';
+      } else {
+        $('compareStatus').textContent = 'NO COINCIDE. Se compararon ' + comparison.compared +
+          ' entradas.\n' + comparison.mismatches.slice(0, 40).join('\n') +
+          (comparison.mismatches.length > 40 ? '\n… y ' + (comparison.mismatches.length - 40) + ' diferencias más.' : '');
+        $('compareStatus').className = 'bad';
+      }
+    } catch (error) {
+      $('compareStatus').textContent = 'Comparación bloqueada: ' + (error && error.message || error) +
+        '. No se modificó Firebase.';
+      $('compareStatus').className = 'bad';
+    } finally {
+      compareButton.disabled = !(lastAuditResult && lastAuditResult.success === true &&
+        savedManifestInput.files && savedManifestInput.files.length === 1);
+    }
+  });
 
   $('manifest').addEventListener('click', async () => {
     const button = $('manifest');
