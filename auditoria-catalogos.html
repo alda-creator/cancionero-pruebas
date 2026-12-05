@@ -55,7 +55,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 <script src="./js/chord-model.js"></script>
-<script src="./js/catalog-audit.js"></script>
+<script src="./js/catalog-audit.js?v=manual-audit-2"></script>
 <script>
 (() => {
   'use strict';
@@ -169,8 +169,10 @@
         ' · renglones: ' + item.rows + ' · caracteres de respaldo: ' + item.rawTextLength
       ).join('\\n')
       : 'Ninguno.';
-    $('additional').textContent = result.manualRecords.length
-      ? result.additionalRecords.map(item =>
+    const manualRecords = Array.isArray(result.manualRecords) ? result.manualRecords : [];
+    const additionalRecords = Array.isArray(result.additionalRecords) ? result.additionalRecords : [];
+    $('additional').textContent = manualRecords.length
+      ? manualRecords.map(item =>
         item.catalog + ' · n.º ' + item.number + ' · ' + item.title +
         ' [' + item.id + ']\\n' +
         '  Proveedor: ' + (item.sourceProvider || '—') +
@@ -179,8 +181,8 @@
         ' · URL catálogo: ' + (item.officialSourceUrl || '—')
       ).join('\\n\\n')
       : 'Ninguno.';
-    $('unclassifiedAdditional').textContent = result.additionalRecords.length
-      ? result.additionalRecords.map(item => item.catalog + ' · n.º ' + item.number + ' · ' + item.title + ' [' + item.id + ']').join('\\n')
+    $('unclassifiedAdditional').textContent = additionalRecords.length
+      ? additionalRecords.map(item => item.catalog + ' · n.º ' + item.number + ' · ' + item.title + ' [' + item.id + ']').join('\\n')
       : 'Ninguno.';
     $('extras').textContent = result.extras.length
       ? result.extras.map(item => item.title + ' · ' + item.slug + ' [' + item.id + ']').join('\\n')
