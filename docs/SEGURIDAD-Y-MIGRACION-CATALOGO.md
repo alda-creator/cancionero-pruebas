@@ -62,10 +62,10 @@ El filtro del manifiesto deberá validar, como mínimo:
 No migrar:
 - Canciones comunitarias.
 - Borradores y canciones de prueba creadas durante el desarrollo.
-- Canciones adicionales agregadas manualmente que no pertenezcan a los dos slugs autorizados.
+- Incorporaciones manuales asignadas desde el editor (marcadas con `officialCatalog.manualAssignment === true` y creadas con ID `song_`), aunque utilicen uno de los slugs de catálogo. Se conservan en Cancionero, pero quedan fuera del lote histórico de Himnoteca.
 - Duplicados de prueba con IDs distintos al documento oficial del catálogo.
 
-Una auditoría anterior llegó a mostrar 716 documentos y 688 marcados como oficiales. Esa cifra **no** es el criterio de selección. El alcance autorizado es exactamente la unión de los 365 documentos del Himnario ID7 y los 321 de Dulces Alabanzas (2025), identificados por sus slugs y números. Si la extracción no produce exactamente 686 registros únicos y completos, se detiene; no se completa con otros documentos.
+Una auditoría anterior llegó a mostrar 716 documentos y 688 marcados como oficiales. Esa cifra **no** es el criterio de selección. El alcance autorizado es exactamente la unión de los 365 documentos del Himnario ID7 y los 321 de Dulces Alabanzas (2025), identificados por sus slugs y números. Las asignaciones manuales válidas se reportan por separado y no invalidan esos 686 registros; cualquier adicional no clasificado o slug desconocido sí detiene la auditoría. Si la extracción no produce exactamente 686 registros únicos y completos, se detiene; no se completa con otros documentos.
 
 El conteo de registros no equivale a validar musicalmente sus letras y acordes. La autorización de validación musical sigue limitada al piloto previamente acordado; no se amplía automáticamente a los 686 cantos.
 
@@ -75,7 +75,7 @@ Antes de cualquier migración:
 1. Hacer una exportación de respaldo de la base de origen y destino.
 2. Generar un manifiesto de los 686 documentos elegibles y verificar los conteos por catálogo.
 3. Comparar IDs, números, slugs y hashes/contenido.
-4. Clasificar y resolver registros de prueba, duplicados y documentos fuera de rango; nunca incluirlos para completar el total.
+4. Excluir del manifiesto las asignaciones manuales (`manualAssignment: true`, ID `song_`) y conservarlas en origen; revisar cualquier adicional no clasificado, duplicado o documento fuera de alcance. Nunca incluirlos para completar el total.
 5. Presentar el manifiesto y el resultado del dry-run para revisión.
 6. Importar únicamente después de una autorización expresa adicional.
 7. Verificar el catálogo en el destino antes de abrir el acceso de escritura.
