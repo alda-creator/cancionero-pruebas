@@ -48,6 +48,7 @@
     <h2>Otros registros oficiales fuera de los dos catálogos</h2>
     <div class="card"><pre id="extras">Ninguno.</pre></div>
     <button id="copy" type="button">Copiar informe</button>
+    <div class="card"><p id="manifestStatus">El manifiesto solo estará disponible después de una auditoría completa y limpia.</p><button id="manifest" type="button" disabled>Generar y descargar manifiesto SHA-256 (686 cantos)</button></div>
   </section>
   <p class="small">La auditoría lee la colección <code>songs</code> desde el servidor con la autenticación anónima ya utilizada por Cancionero. No utiliza la caché local del dispositivo como fuente de resultados.</p>
 </main>
@@ -71,6 +72,8 @@
   const $ = id => document.getElementById(id);
   const runButton = $('run');
   let reportText = '';
+  let lastDocuments = [];
+  let lastAuditResult = null;
 
   if (location.hostname !== 'alda-creator.github.io' || location.pathname !== LAB_PATH) {
     $('guard').textContent = 'Bloqueado: esta página solo puede ejecutarse desde GitHub Pages del laboratorio.';
@@ -103,6 +106,12 @@
       const snapshot = await firebase.firestore().collection('songs').get({ source: 'server' });
       const documents = snapshot.docs.map(doc => ({ id: doc.id, data: doc.data() || {} }));
       const result = window.CancioneroCatalogAudit.auditDocuments(documents, window.ChordModel);
+      lastDocuments = documents;
+      lastAuditResult = result;
+      $('manifest').disabled = true;
+      $('manifestStatus').textContent = result.success
+        ? 'Auditoría limpia. Puedes generar un manifiesto local de solo lectura.'
+        : 'Bloqueado: la auditoría detectó incidencias o elementos fuera del alcance.';
       render(result);
       $('results').classList.remove('hidden');
       $('status').textContent = 'Lectura terminada. Se recibieron ' + result.totalDocuments +
@@ -214,6 +223,32 @@
       'Solo lectura: no se realizaron escrituras.'
     ].join('\n');
   }
+
+
+  $('manifest').addEventListener('click', async () => {
+    const button = $('manifest');
+    button.disabled = true;
+    $('manifestStatus').textContent = 'Validando alcance exacto y calculando 686 huellas SHA-256…';
+    try {
+      const manifest = await window.CancioneroCatalogAudit.buildManifest(
+        lastDocuments, lastAuditResult, window.crypto
+      );
+      const blob = new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'manifiesto-cancionero-pruebas-686-sha256.json';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      $('manifestStatus').textContent = 'Manifiesto generado localmente: 686 documentos, 321 + 365. No se escribió en Firebase.';
+    } catch (error) {
+      $('manifestStatus').textContent = 'Manifiesto bloqueado: ' + (error && error.message || error) + '. No se modificó Firebase.';
+    } finally {
+      button.disabled = !(lastAuditResult && lastAuditResult.success === true);
+    }
+  });
 
   $('copy').addEventListener('click', async () => {
     try {
