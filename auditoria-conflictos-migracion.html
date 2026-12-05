@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0f19">
+<title>Auditoría de conflictos de migración · Cancionero</title>
+<style>
+:root{color-scheme:dark;background:#0b0f19;color:#f8fafc;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;padding:18px}main{max-width:920px;margin:auto}h1{font-size:23px;margin:0 0 8px}h2{font-size:17px;margin:22px 0 8px}p{color:#a5b4c8}
+.card{background:#151c2c;border:1px solid #293449;border-radius:11px;padding:13px;margin:11px 0}
+button{width:100%;padding:13px;border:0;border-radius:9px;background:#2563eb;color:white;font-weight:700;font-size:15px}button:disabled{opacity:.55}
+.metricgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{padding:11px;border:1px solid #293449;border-radius:9px}.metric strong{display:block;font-size:23px;font-variant-numeric:tabular-nums}.metric span{font-size:12px;color:#a5b4c8}
+.good{color:#34d399}.warn{color:#fbbf24}.bad{color:#f87171}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,monospace;color:#cbd5e1}
+.small{font-size:12px}.tag{display:inline-block;border:1px solid #475569;border-radius:7px;padding:3px 8px;color:#fbbf24;font-size:12px;font-weight:700}
+</style></head>
+<body><main>
+<span class="tag">SOLO LECTURA · SIN IMPORTACIÓN</span>
+<h1>Auditoría de conflictos para la migración oficial</h1>
+<p>Compara el manifiesto SHA-256 de los 686 cantos del laboratorio con los documentos que existen actualmente en Firestore de producción. Solo consulta IDs, títulos y metadatos de clasificación. No lee letras ni acordes y no realiza escrituras.</p>
+<div class="card">
+<p id="guard">Verificando dirección y proyecto…</p>
+<button id="run" disabled>Ejecutar auditoría de conflictos (solo lectura)</button>
+<p id="status">Todavía no se ha ejecutado.</p>
+</div>
+<section id="results" hidden>
+<h2>Resumen del análisis</h2><div id="metrics" class="metricgrid"></div>
+<div class="card"><strong id="decision"></strong><p id="explain"></p></div>
+<h2>Protección de los 51 cantos comunitarios existentes</h2><div class="card"><pre id="protected"></pre></div>
+<h2>Colisiones de identificador</h2><div class="card"><pre id="ids"></pre></div>
+<h2>Coincidencias exactas de título normalizado</h2><p>Son advertencias para revisión humana. No implican que los documentos sean duplicados y nunca autorizan sobrescritura.</p><div class="card"><pre id="matches"></pre></div>
+<h2>Registros sin coincidencia exacta de título</h2><div class="card"><pre id="unmatched"></pre></div>
+<h2>Validación del manifiesto</h2><div class="card"><pre id="manifest"></pre></div>
+</section>
+<p class="small">La página consulta Firestore con source: server. El manifiesto se carga desde este repositorio de pruebas. La auditoría no crea documentos, no actualiza registros, no borra nada y no cambia reglas. La eventual migración requerirá respaldo, dry-run específico y autorización expresa.</p>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script>
+(() => {
+'use strict';
+const PROJECT='cancionero-iglesia-7560f';
+const PATH='/cancionero-pruebas/auditoria-conflictos-migracion.html';
+const MANIFEST_URL='./data/manifiesto-cancionero-pruebas-686-sha256.json';
+const config={apiKey:'AIzaSyDurPYIt-Ds8dKb48wu56fgxy7_8FwKsus',authDomain:'cancionero-iglesia-7560f.firebaseapp.com',projectId:PROJECT,storageBucket:'cancionero-iglesia-7560f.firebasestorage.app',messagingSenderId:'85490280451',appId:'1:85490280451:web:ce95de7717027d1dff8636'};
+const PROTECTED_IDS=["1PGu1bN8nid6tFrS6zyH","1pLR2XGBd0aHuj3ZtboW","3oSzFPNOPaa33c2uBDZY","7SwfNWu9KBFRLsBv8AhG","7TJfnb9gPqRnSvxEcsF2","bg4LBQdSoUxq9X94IOgU","BhhoAts9FBwT5ij3SYSC","dG7BqSNn994qGdOILA8j","eioNeTG8Q1WT2zJPjr1q","etdmQy5RwdqLbuuzfqRX","fItgzAashWTtLrkoKDK2","G17HUpX1y2Ng3DRXdKuj","gkrNoETBWUzhT5LDLOQr","hCTBTBSnoNXDrvRVsH0p","HGw5OARrIfERRJL1chcD","I1C4MZ5NhV6HaN3llRUF","if8iOLCxsrwlXsCdYcQ0","jUgpViiV6yEnmXaZAtKQ","liAvREcJuRFIpaqiMjKQ","lMx0G43kOddqehysDDhD","MfZCmXqgwqyqIu70N6NO","n4xiijPIfrmzNDoL998Z","nPocB3VcI82DsVlW57ZG","OsV6UiYoRXodpKcpd3kX","pDOt1xhxsVpo1okypmQ4","PG3nBcPEEhXHpvIHx9tN","pGlVEhV1ypDmxe8rlWnj","Pp0Nytd6ffDpcmcCxygf","PZza2LNhVps8BgFywSYH","RCvdZL7tKlg4g9AWiKE5","song_04f213de-a2ec-4c14-b32e-176294a67010","song_30d26a0d-ca93-4ba2-8cbf-d6df2af812d8","song_40ac3d86-5fe2-44f5-9bac-f48061d41082","song_4ea8c679-b0eb-4396-92f7-05ad1ac8a5f5","song_5b5bdbcd-e103-4b00-aa5c-ca90612b29ce","song_7ebe56cf-9cb6-498a-8fb5-59fab7df8837","song_7f35e21f-9f07-436a-ba9e-999d69be2bcf","song_b9475e6c-efff-4ecb-8d85-4bb30cd0c993","song_c4c35629-4458-4404-bddc-af21c6755f53","song_ebe0d488-024b-40f2-b3b4-bab5abe147b8","song_f4385f7f-ef83-4e6e-8f52-e42f73caa455","sSjnqaVRZlm1tIdUUhSt","uMju6nFq3h3xRms2B4dx","uV72FEUiNKrwg532nmsw","uziVNi2OjxNDcGmDJw3h","VdHukXR1c2ZcKdZ2UTfE","W3kKhts8DVLeKgP58yoh","xttKdYYHtv6FzFhmHYVC","z0nuzXwKfAOA18oNuwfx","z0WiUm9rC33GA7WCNNqR","zF8HVCkHhYMGJHRRACL1"];
+const $=id=>document.getElementById(id);
+if(location.hostname!=='alda-creator.github.io'||location.pathname!==PATH){$('guard').textContent='Bloqueado: dirección no reconocida; no hubo conexión.';return;}
+try{if(firebase.apps.length&&firebase.app().options.projectId!==PROJECT)throw new Error('Ya existe una conexión a otro proyecto.');if(!firebase.apps.length)firebase.initializeApp(config);if(firebase.app().options.projectId!==PROJECT)throw new Error('El proyecto no coincide.');$('guard').textContent='Entorno confirmado: '+PROJECT+'. Lecturas exclusivamente.';$('run').disabled=false;}catch(e){$('guard').textContent='Bloqueado: '+e.message;return;}
+function normalize(value){let s=String(value||'').toLocaleLowerCase('es').normalize('NFKD').replace(/[\u0300-\u036f]/g,'');s=s.replace(/\s*[—–-]\s*acordes\s*$/i,'').replace(/^\s*\d+\s*\.\s*/,'');s=s.replace(/[¡!¿?]/g,' ');return s.replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');}
+function validManifest(m){if(!m||m.format!=='cancionero-catalog-manifest'||m.version!==1||m.sourceProject!=='cancionero-pruebas'||!Array.isArray(m.entries)||m.entries.length!==686)throw new Error('El manifiesto no corresponde al lote esperado de 686 entradas.');const ids=new Set(),nums=new Set();const counts={'1745249736-dulces-alabanzas-2025':0,'himnario-id7':0};for(const e of m.entries){if(!e||!e.id||!e.slug||!Number.isSafeInteger(e.number)||!/^([a-f0-9]{64})$/i.test(e.sha256||''))throw new Error('Hay una entrada incompleta o un hash inválido.');if(ids.has(e.id))throw new Error('ID repetido en el manifiesto: '+e.id);ids.add(e.id);const k=e.slug+'#'+e.number;if(nums.has(k))throw new Error('Número repetido en el manifiesto: '+k);nums.add(k);if(!Object.prototype.hasOwnProperty.call(counts,e.slug))throw new Error('Slug fuera del alcance: '+e.slug);counts[e.slug]++;const expected='official_'+e.slug.replace(/[^a-z0-9_-]/gi,'_')+'_'+e.number;if(e.id!==expected)throw new Error('ID no determinista en '+k);}if(counts['1745249736-dulces-alabanzas-2025']!==321||counts['himnario-id7']!==365)throw new Error('Los conteos por catálogo no coinciden con 321/365.');return {ids,counts};}
+$('run').addEventListener('click',async()=>{$('run').disabled=true;$('status').textContent='Cargando manifiesto y leyendo producción desde el servidor…';$('results').hidden=true;try{
+ const mr=await fetch(MANIFEST_URL,{cache:'no-store'});if(!mr.ok)throw new Error('No se pudo leer el manifiesto: HTTP '+mr.status);const manifest=await mr.json();const mv=validManifest(manifest);
+ const snap=await firebase.firestore().collection('songs').get({source:'server'});
+ const rows=snap.docs.map(doc=>{const d=doc.data()||{};return {id:doc.id,title:String(d.title||'(sin título)'),isOfficial:d.isOfficial===true,officialCatalog:d.officialCatalog&&typeof d.officialCatalog==='object'?d.officialCatalog:null,source:d.source&&typeof d.source==='object'?d.source:null};});
+ const byId=new Map(rows.map(x=>[x.id,x]));
+ const idCollisions=manifest.entries.filter(e=>byId.has(e.id)).map(e=>({entry:e,existing:byId.get(e.id)}));
+ const missingProtected=PROTECTED_IDS.filter(id=>!byId.has(id));
+ const protectedRows=PROTECTED_IDS.map(id=>byId.get(id)).filter(Boolean);
+ const changedProtection=protectedRows.filter(x=>x.isOfficial||x.officialCatalog||x.source);
+ const protectedCommunity=rows.filter(x=>!x.isOfficial);
+ const titleIndex=new Map();for(const e of manifest.entries){const k=normalize(e.title);if(!titleIndex.has(k))titleIndex.set(k,[]);titleIndex.get(k).push(e);}
+ const matches=[];const unmatched=[];for(const row of protectedRows){const m=titleIndex.get(normalize(row.title))||[];if(m.length)matches.push({row,entries:m});else unmatched.push(row);}
+ const uniqueMatchedOfficialIds=new Set(matches.flatMap(x=>x.entries.map(e=>e.id)));
+ const plannedAdds=manifest.entries.length-idCollisions.length;
+ const safe=missingProtected.length===0&&changedProtection.length===0&&idCollisions.length===0&&mv.ids.size===686;
+ $('metrics').innerHTML=[
+  ['Documentos leídos en producción',rows.length,''],
+  ['Cantos comunitarios protegidos',protectedRows.length,protectedRows.length===51?'good':'warn'],
+  ['Entradas oficiales del manifiesto',manifest.entries.length,''],
+  ['Colisiones de ID',idCollisions.length,idCollisions.length?'bad':'good'],
+  ['Coincidencias exactas de título',matches.length,'warn'],
+  ['Sin coincidencia exacta',unmatched.length,'']
+ ].map(x=>'<div class="metric"><strong class="'+x[2]+'">'+x[1]+'</strong><span>'+x[0]+'</span></div>').join('');
+ $('decision').className=safe?'good':'warn';$('decision').textContent=safe?'SIN COLISIONES DE ID · APTO PARA CONTINUAR CON LA REVISIÓN':'REVISIÓN NECESARIA · NO PREPARAR ESCRITURAS';
+ $('explain').textContent='Simulación lógica: '+plannedAdds+' entradas tendrían IDs nuevos y '+protectedRows.length+' cantos comunitarios se conservarían. Esto no ejecuta importación ni autoriza escritura. Las coincidencias de título son advertencias y requieren revisión; no se sobrescribe ningún documento.';
+ $('protected').textContent='IDs protegidos esperados: '+PROTECTED_IDS.length+'\nEncontrados: '+protectedRows.length+'\nFaltantes: '+(missingProtected.length?missingProtected.join('\n'):'Ninguno')+'\nCon metadatos oficiales inesperados (isOfficial/officialCatalog/source): '+changedProtection.length+'\n'+(changedProtection.length?changedProtection.map(x=>x.id+' · '+x.title).join('\n'):'Ninguno')+'\nDocumentos no oficiales actualmente en producción: '+protectedCommunity.length+' (se preservan; no se eliminan ni reemplazan).';
+ $('ids').textContent=idCollisions.length?idCollisions.map(x=>x.entry.id+' · '+x.entry.title+' · existente: '+x.existing.title).join('\n'):'Cero colisiones: ninguno de los 686 IDs del manifiesto existe actualmente en producción.';
+ $('matches').textContent=matches.length?matches.map(x=>x.row.id+' · '+x.row.title+'\n  '+x.entries.map(e=>e.slug+' n.º '+e.number+' · '+e.title+' · '+e.id).join('\n  ')).join('\n\n'):'Ninguna coincidencia exacta.';
+ $('unmatched').textContent=unmatched.length?unmatched.map(x=>x.id+' · '+x.title).join('\n'):'Todos los cantos protegidos tienen al menos una coincidencia exacta de título.';
+ $('manifest').textContent='Proyecto origen: '+manifest.sourceProject+'\nEntradas: '+manifest.entries.length+'\nDulces Alabanzas: '+mv.counts['1745249736-dulces-alabanzas-2025']+' / 321\nHimnario ID7: '+mv.counts['himnario-id7']+' / 365\nIDs únicos: '+mv.ids.size+'\nHashes SHA-256 de 64 caracteres: todos válidos\nIDs deterministas: todos válidos\nAlcance y estructura: válidos.';
+ $('results').hidden=false;$('status').textContent='Auditoría terminada. Firestore se consultó con source: server. No se ejecutó ninguna escritura.';
+ }catch(e){$('status').textContent='La auditoría no pudo completarse: '+(e&&e.message||e)+'. No se modificó ningún documento.';}finally{$('run').disabled=false;}});
+})();
+</script></body></html>
