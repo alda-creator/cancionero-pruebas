@@ -95,5 +95,7 @@ jobs:
       - name: Test Himnoteca Cloudflare Worker
         run: npm test
         working-directory: workers/himnoteca-proxy
+      - name: Test read-only migration backup exporter
+        run: node tests/backup-exporter.test.js
       - name: Check inline JavaScript syntax
         run: node tests/check-inline-scripts.js
