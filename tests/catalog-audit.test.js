@@ -88,9 +88,9 @@ assert.equal(outOfRangeResult.success, false);
 
 // Las asignaciones manuales del editor se conservan fuera del lote histórico.
 const manualAddition = {
-  id: 'song-manual-test',
+  id: 'song_manual_test',
   data: {
-    id: 'song-manual-test', title: 'Canto agregado manualmente',
+    id: 'song_manual_test', title: 'Canto agregado manualmente',
     rawText: 'Letra manual', isOfficial: true,
     officialCatalog: { slug: 'himnario-id7', title: 'Himnario ID7', kind: 'himnario', number: 366, manualAssignment: true }
   }
@@ -100,7 +100,7 @@ assert.equal(withManualAddition.success, true);
 assert.equal(withManualAddition.scopeClean, true);
 assert.equal(withManualAddition.manualRecords.length, 1);
 assert.equal(withManualAddition.additionalRecords.length, 0);
-assert.equal(withManualAddition.manualRecords[0].id, 'song-manual-test');
+assert.equal(withManualAddition.manualRecords[0].id, 'song_manual_test');
 
 const noChordDocs = docs.map(doc => {
   if (doc.data.officialCatalog && doc.data.officialCatalog.slug === 'himnario-id7' &&
