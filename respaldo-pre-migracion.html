@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Respaldo previo a migración · Cancionero</title>
+<style>
+:root{color-scheme:light dark;font-family:system-ui,-apple-system,sans-serif}body{max-width:850px;margin:0 auto;padding:22px;line-height:1.5}h1{font-size:1.55rem}.panel{border:1px solid #8886;border-radius:14px;padding:16px;margin:16px 0}button,a.download{font:inherit;padding:12px 16px;border-radius:10px;border:0;background:#1769aa;color:white;display:inline-block;margin:6px 8px 6px 0;text-decoration:none}button:disabled{opacity:.5}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#8881;padding:12px;border-radius:8px}.muted{opacity:.8}.ok{color:#16834a}.warn{color:#b36b00}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+<h1>Respaldo previo a migración oficial</h1>
+<p>Herramienta de exportación <strong>exclusivamente de lectura</strong>. Obtiene copias completas de los documentos para poder preservar letras, acordes y metadatos. No contiene operaciones de escritura, actualización ni eliminación.</p>
+<div class="panel">
+<strong id="guard">Comprobando dirección y entornos…</strong>
+<p class="muted">Producción: <code>cancionero-iglesia-7560f</code> · Laboratorio: <code>cancionero-pruebas</code></p>
+<p class="muted">El respaldo de producción debe contener exactamente los 51 documentos comunitarios conocidos. El respaldo del laboratorio debe contener exactamente los 686 documentos oficiales y coincidir con todos los hashes SHA-256 del manifiesto.</p>
+<button id="prepare" disabled>Preparar y verificar respaldos (solo lectura)</button>
+<div id="status" role="status">Esperando validación…</div>
+<pre id="report" hidden></pre>
+<div id="downloads" hidden>
+<h3>Descargas verificadas</h3>
+<p id="prodInfo"></p><a id="prodDownload" class="download" download="respaldo-produccion-51-comunitarias.json">Descargar respaldo producción (51)</a>
+<p id="labInfo"></p><a id="labDownload" class="download" download="respaldo-laboratorio-686-oficiales.json">Descargar respaldo laboratorio (686)</a>
+<p class="muted">Guarda ambos archivos en Archivos/iCloud o en una ubicación segura antes de continuar. No cierres esta página hasta completar las dos descargas.</p>
+</div>
+</div>
+<script>
+(()=>{'use strict';
+const EXPECTED_HOST='alda-creator.github.io';
+const EXPECTED_PATH='/cancionero-pruebas/respaldo-pre-migracion.html';
+const MANIFEST_URL='./data/manifiesto-cancionero-pruebas-686-sha256.json';
+const PROD={apiKey:'AIzaSyDurPYIt-Ds8dKb48wu56fgxy7_8FwKsus',authDomain:'cancionero-iglesia-7560f.firebaseapp.com',projectId:'cancionero-iglesia-7560f',storageBucket:'cancionero-iglesia-7560f.firebasestorage.app',messagingSenderId:'85490280451',appId:'1:85490280451:web:ce95de7717027d1dff8636'};
+const LAB={apiKey:'AIzaSyBQmONsN_TaOaPG7MKdm_sl62r1_1DXvlcY',authDomain:'cancionero-pruebas.firebaseapp.com',projectId:'cancionero-pruebas',storageBucket:'cancionero-pruebas.firebasestorage.app',messagingSenderId:'799161688543',appId:'1:799161688543:web:b5115cf32bd81c6915e46a'};
+const PROTECTED=["1PGu1bN8nid6tFrS6zyH","1pLR2XGBd0aHuj3ZtboW","3oSzFPNOPaa33c2uBDZY","7SwfNWu9KBFRLsBv8AhG","7TJfnb9gPqRnSvxEcsF2","bg4LBQdSoUxq9X94IOgU","BhhoAts9FBwT5ij3SYSC","dG7BqSNn994qGdOILA8j","eioNeTG8Q1WT2zJPjr1q","etdmQy5RwdqLbuuzfqRX","fItgzAashWTtLrkoKDK2","G17HUpX1y2Ng3DRXdKuj","gkrNoETBWUzhT5LDLOQr","hCTBTBSnoNXDrvRVsH0p","HGw5OARrIfERRJL1chcD","I1C4MZ5NhV6HaN3llRUF","if8iOLCxsrwlXsCdYcQ0","jUgpViiV6yEnmXaZAtKQ","liAvREcJuRFIpaqiMjKQ","lMx0G43kOddqehysDDhD","MfZCmXqgwqyqIu70N6NO","n4xiijPIfrmzNDoL998Z","nPocB3VcI82DsVlW57ZG","OsV6UiYoRXodpKcpd3kX","pDOt1xhxsVpo1okypmQ4","PG3nBcPEEhXHpvIHx9tN","pGlVEhV1ypDmxe8rlWnj","Pp0Nytd6ffDpcmcCxygf","PZza2LNhVps8BgFywSYH","RCvdZL7tKlg4g9AWiKE5","song_04f213de-a2ec-4c14-b32e-176294a67010","song_30d26a0d-ca93-4ba2-8cbf-d6df2af812d8","song_40ac3d86-5fe2-44f5-9bac-f48061d41082","song_4ea8c679-b0eb-4396-92f7-05ad1ac8a5f5","song_5b5bdbcd-e103-4b00-aa5c-ca90612b29ce","song_7ebe56cf-9cb6-498a-8fb5-59fab7df8837","song_7f35e21f-9f07-436a-ba9e-999d69be2bcf","song_b9475e6c-efff-4ecb-8d85-4bb30cd0c993","song_c4c35629-4458-4404-bddc-af21c6755f53","song_ebe0d488-024b-40f2-b3b4-bab5abe147b8","song_f4385f7f-ef83-4e6e-8f52-e42f73caa455","sSjnqaVRZlm1tIdUUhSt","uMju6nFq3h3xRms2B4dx","uV72FEUiNKrwg532nmsw","uziVNi2OjxNDcGmDJw3h","VdHukXR1c2ZcKdZ2UTfE","W3kKhts8DVLeKgP58yoh","xttKdYYHtv6FzFhmHYVC","z0nuzXwKfAOA18oNuwfx","z0WiUm9rC33GA7WCNNqR","zF8HVCkHhYMGJHRRACL1"];
+const $=id=>document.getElementById(id);
+if(location.hostname!==EXPECTED_HOST||location.pathname!==EXPECTED_PATH){$('guard').textContent='BLOQUEADO: dirección no reconocida. No se conectó a Firebase.';return;}
+if(!crypto.subtle||typeof TextEncoder==='undefined'){$('guard').textContent='BLOQUEADO: este navegador no ofrece Web Crypto para verificar SHA-256.';return;}
+$('guard').textContent='Dirección confirmada. Se prepararán dos lecturas del servidor; no habrá escrituras.';
+$('prepare').disabled=false;
+function canonicalize(v){
+ if(v===null||typeof v==='string'||typeof v==='boolean')return v;
+ if(typeof v==='number'){if(!Number.isFinite(v))throw Error('Número no serializable');return v;}
+ if(v===undefined)return null;
+ if(Array.isArray(v))return v.map(canonicalize);
+ if(v instanceof Date)return {__type:'Date',iso:v.toISOString()};
+ if(v&&typeof v==='object'){
+  if(Number.isInteger(v.seconds)&&Number.isInteger(v.nanoseconds)&&typeof v.toDate==='function')return {__type:'FirestoreTimestamp',seconds:v.seconds,nanoseconds:v.nanoseconds};
+  const proto=Object.getPrototypeOf(v);
+  if(proto!==Object.prototype&&proto!==null)throw Error('Tipo no compatible con hash estable: '+(v.constructor&&v.constructor.name||'objeto'));
+  const out={};Object.keys(v).sort().forEach(k=>{if(v[k]!==undefined)out[k]=canonicalize(v[k]);});return out;
+ }
+ throw Error('Valor no serializable');
+}
+function encodeBackup(v){
+ if(v===null||typeof v==='string'||typeof v==='boolean'||typeof v==='number')return v;
+ if(v instanceof Date)return {__type:'Date',iso:v.toISOString()};
+ if(v&&typeof v==='object'){
+  if(Number.isInteger(v.seconds)&&Number.isInteger(v.nanoseconds)&&typeof v.toDate==='function')return {__type:'FirestoreTimestamp',seconds:v.seconds,nanoseconds:v.nanoseconds};
+  const proto=Object.getPrototypeOf(v);
+  if(proto!==Object.prototype&&proto!==null&&!Array.isArray(v))throw Error('Tipo no respaldable: '+(v.constructor&&v.constructor.name||'objeto'));
+  if(Array.isArray(v))return v.map(encodeBackup);
+  const out={};Object.keys(v).forEach(k=>{if(v[k]!==undefined)out[k]=encodeBackup(v[k]);});return out;
+ }
+ throw Error('Valor no respaldable');
+}
+async function digestHex(bytes){const d=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(d),b=>b.toString(16).padStart(2,'0')).join('');}
+async function makeBackup(projectId,docs,kind){
+ const payload={format:'cancionero-firestore-backup',version:1,projectId,kind,createdAt:new Date().toISOString(),documentCount:docs.length,documents:docs.map(x=>({id:x.id,data:encodeBackup(x.data)}))};
+ const json=JSON.stringify(payload,null,2);
+ const bytes=new TextEncoder().encode(json);
+ return {blob:new Blob([bytes],{type:'application/json;charset=utf-8'}),size:bytes.length,sha256:await digestHex(bytes),payload};
+}
+function validateManifest(m){
+ if(!m||m.format!=='cancionero-catalog-manifest'||m.version!==1||m.sourceProject!=='cancionero-pruebas'||!Array.isArray(m.entries)||m.entries.length!==686)throw Error('Manifiesto inválido: se esperaban 686 entradas del laboratorio.');
+ const ids=new Set(),numbers=new Set(),counts={'1745249736-dulces-alabanzas-2025':0,'himnario-id7':0};
+ for(const e of m.entries){
+  if(!e||typeof e.id!=='string'||typeof e.title!=='string'||!Number.isInteger(e.number)||!/^([a-f0-9]{64})$/.test(e.sha256||''))throw Error('Entrada inválida en manifiesto.');
+  if(ids.has(e.id))throw Error('ID repetido en manifiesto: '+e.id);ids.add(e.id);
+  const k=e.slug+'#'+e.number;if(numbers.has(k))throw Error('Número repetido: '+k);numbers.add(k);
+  if(!Object.prototype.hasOwnProperty.call(counts,e.slug))throw Error('Slug fuera de alcance: '+e.slug);
+  counts[e.slug]++;
+  if(e.id!=='official_'+e.slug.replace(/[^a-z0-9_-]/gi,'_')+'_'+e.number)throw Error('ID determinista incorrecto: '+e.id);
+ }
+ if(counts['1745249736-dulces-alabanzas-2025']!==321||counts['himnario-id7']!==365)throw Error('Conteos por catálogo incorrectos.');
+ return m;
+}
+$('prepare').addEventListener('click',async()=>{
+ $('prepare').disabled=true;$('downloads').hidden=true;$('report').hidden=true;$('status').textContent='Leyendo manifiesto y consultando ambos proyectos con source: server…';
+ try{
+  const mr=await fetch(MANIFEST_URL,{cache:'no-store'});if(!mr.ok)throw Error('No se pudo cargar el manifiesto: HTTP '+mr.status);const manifest=validateManifest(await mr.json());
+  const prodApp=firebase.apps.find(a=>a.options.projectId===PROD.projectId)||firebase.initializeApp(PROD);
+  const labApp=firebase.apps.find(a=>a.options.projectId===LAB.projectId)||firebase.initializeApp(LAB,'lab-backup');
+  if(prodApp.options.projectId!==PROD.projectId||labApp.options.projectId!==LAB.projectId)throw Error('El proyecto Firebase conectado no coincide.');
+  const [ps,ls]=await Promise.all([prodApp.firestore().collection('songs').get({source:'server'}),labApp.firestore().collection('songs').get({source:'server'})]);
+  const pdocs=ps.docs.map(d=>({id:d.id,data:d.data()}));
+  const pmap=new Map(pdocs.map(d=>[d.id,d]));
+  const missing=PROTECTED.filter(id=>!pmap.has(id));
+  const extra=pdocs.filter(d=>!PROTECTED.includes(d.id)).map(d=>d.id);
+  const changed=PROTECTED.filter(id=>{const d=pmap.get(id);return d&&(d.data.isOfficial===true||d.data.officialCatalog||d.data.source);});
+  if(pdocs.length!==51||missing.length||extra.length||changed.length)throw Error('Producción no coincide con el conjunto protegido. Total='+pdocs.length+', faltantes='+missing.length+', extras='+extra.length+', metadatos inesperados='+changed.length+'. No se generó ningún respaldo.');
+  const lmap=new Map(ls.docs.map(d=>[d.id,d]));
+  const sourceDocs=[];
+  const mismatches=[];
+  for(const e of manifest.entries){
+   const snap=lmap.get(e.id);
+   if(!snap){mismatches.push(e.id+': ausente');continue;}
+   const data=snap.data();
+   const meta=data.officialCatalog||{};
+   if(data.isOfficial!==true||meta.slug!==e.slug||Number(meta.number)!==e.number){mismatches.push(e.id+': metadata no coincide');continue;}
+   const canonical=JSON.stringify(canonicalize(data));
+   const hash=await digestHex(new TextEncoder().encode(canonical));
+   if(hash!==e.sha256){mismatches.push(e.id+': SHA-256 no coincide');continue;}
+   sourceDocs.push({id:e.id,data});
+  }
+  if(mismatches.length||sourceDocs.length!==686)throw Error('Laboratorio no superó la validación del manifiesto. Coincidentes='+sourceDocs.length+', diferencias='+mismatches.length+'. Ejemplos: '+mismatches.slice(0,8).join(' | '));
+  const [pb,lb]=await Promise.all([makeBackup(PROD.projectId,pdocs,'comunitarias-produccion-protegidas'),makeBackup(LAB.projectId,sourceDocs,'catalogos-oficiales-manifiesto-686')]);
+  $('prodDownload').href=URL.createObjectURL(pb.blob);$('labDownload').href=URL.createObjectURL(lb.blob);
+  $('prodDownload').download='respaldo-produccion-51-comunitarias.json';
+  $('labDownload').download='respaldo-laboratorio-686-oficiales.json';
+  $('prodInfo').textContent='51 documentos · '+pb.size.toLocaleString('es-MX')+' bytes · SHA-256: '+pb.sha256;
+  $('labInfo').textContent='686 documentos · '+lb.size.toLocaleString('es-MX')+' bytes · SHA-256: '+lb.sha256;
+  $('report').textContent='VALIDACIÓN COMPLETA\nProducción: 51/51 IDs protegidos, cero extras, cero faltantes, cero metadatos oficiales inesperados.\nLaboratorio: 686/686 IDs y metadata correctos; 686/686 hashes SHA-256 coinciden con el manifiesto.\nDulces Alabanzas: 321/321. Himnario ID7: 365/365.\nNo se ejecutaron escrituras, actualizaciones ni eliminaciones.';
+  $('report').hidden=false;$('downloads').hidden=false;$('status').innerHTML='<strong class="ok">Respaldos generados y verificados en memoria. Descarga ambos archivos.</strong>';
+ }catch(e){$('status').innerHTML='<strong class="warn">Proceso detenido sin escrituras: '+String(e.message||e).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</strong>';$('report').hidden=true;}
+ finally{$('prepare').disabled=false;}
+});
+})();
+</script>
+</body></html>
