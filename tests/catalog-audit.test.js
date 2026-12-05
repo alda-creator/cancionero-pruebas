@@ -177,6 +177,21 @@ const { webcrypto } = require('node:crypto');
   const changedAudit = audit.auditDocuments(changed, model);
   const changedManifest = await audit.buildManifest(changed, changedAudit, webcrypto);
   assert.notEqual(changedManifest.entries[0].sha256, manifest.entries[0].sha256);
+  const sameComparison = audit.compareManifests(manifest, repeated);
+  assert.equal(sameComparison.match, true);
+  assert.equal(sameComparison.compared, 686);
+  const changedComparison = audit.compareManifests(manifest, changedManifest);
+  assert.equal(changedComparison.match, false);
+  assert.ok(changedComparison.mismatches.some(item => item.includes('Contenido o metadatos modificados')));
+  const missingComparison = audit.compareManifests(manifest, {
+    ...manifest, entries: manifest.entries.slice(1)
+  });
+  assert.equal(missingComparison.match, false);
+  const malformedComparison = audit.compareManifests(manifest, {
+    ...manifest, entries: manifest.entries.map((item, index) => index ? item : { ...item, sha256: 'bad' })
+  });
+  assert.equal(malformedComparison.match, false);
+
   await assert.rejects(() => audit.buildManifest(docs, bad, webcrypto), /condiciones/);
   const manualInsideRange = docs.concat([inRangeManual]);
   const manualAudit = audit.auditDocuments(manualInsideRange, model);
