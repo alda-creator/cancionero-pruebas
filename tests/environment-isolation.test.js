@@ -21,13 +21,16 @@ for (const sharedKey of ['church_songs', 'church_song_set', 'church_notation']) 
 }
 
 // El Service Worker solo limpia sus propias cachés y la caché anterior conocida del laboratorio.
-assert(serviceWorker.includes("const CACHE_NAME = 'cancionero-lab-cache-v88'"));
+assert(serviceWorker.includes("const CACHE_NAME = 'cancionero-lab-cache-v90'"));
 assert(serviceWorker.includes("const LEGACY_CACHE_NAMES = ['cancionero-cache-v65']"));
 assert(serviceWorker.includes("cacheName.startsWith('cancionero-lab-cache-')"));
 assert(serviceWorker.includes('LEGACY_CACHE_NAMES.includes(cacheName)'));
 
 
 assert(index.includes('function readCachedSongsForMiSet()'));
+// Firestore no debe duplicar el catálogo offline: Cancionero usa su propia IndexedDB.
+assert(!index.includes('db.enablePersistence('), 'No activar una segunda caché persistente completa en Safari.');
+assert(index.includes('Las escrituras offline usan pendingSync') || index.includes('Las escrituras offline usan pendingSync.'), 'La cola local debe seguir siendo la ruta de escrituras offline.');
 assert(index.includes('const cachedSetSongs = await readCachedSongsForMiSet()'));
 assert(!index.includes('cleanedSetIds'));
 assert(index.includes('window.CancioneroCatalogOrder.filterAndSort(songs, currentCatalogFilter)'));
@@ -43,7 +46,7 @@ assert(serviceWorker.includes('./js/catalog-order.js'));
 assert(index.includes('./js/himnoteca-importer.js'));
 assert(serviceWorker.includes('./js/himnoteca-importer.js'));
 assert(index.includes('const draft = ensureStructuredDraft();\n    if (!draft || !window.ChordModel'));
-assert(index.includes('v1.4.8 · Retorno contextual al guardar · (PRUEBAS)'));
+assert(index.includes('v1.4.9 · Almacenamiento local sin caché duplicada · (PRUEBAS)'));
 assert(index.includes("navigator.serviceWorker.addEventListener('controllerchange'"));
 assert(serviceWorker.includes('fetchWithTimeout(request, timeoutMs = 2500)'));
 assert(serviceWorker.includes('isValidAppShellResponse(networkResponse)'));

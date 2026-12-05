@@ -22,6 +22,7 @@
     const duplicateRecords = [];
     const withoutChordRecords = [];
     const additionalRecords = [];
+    const manualRecords = [];
     let officialCount = 0;
     let communityCount = 0;
 
@@ -54,13 +55,38 @@
 
       const summary = summaries[slug];
       const number = Number(meta.number);
+      // Las incorporaciones manuales nunca forman parte del lote histórico,
+      // incluso si reciben por error un número dentro del rango oficial.
+      // Si solo una de las dos marcas coincide (metadata/ID), se consideran
+      // adicionales no clasificados y la auditoría falla de forma cerrada.
+      if (meta.manualAssignment === true || id.startsWith('song_')) {
+        summary.additionalManual++;
+        const record = {
+          id, catalog: catalog.title,
+          number: Number.isSafeInteger(number) && number > 0 ? number : '—',
+          title: data.title || '',
+          sourceProvider: source.provider || '',
+          sourceNumber: source.number ?? '',
+          sourceUrl: source.url || '',
+          officialSourceUrl: meta.sourceUrl || '',
+          manualAssignment: meta.manualAssignment === true
+        };
+        if (record.manualAssignment && id.startsWith('song_')) manualRecords.push(record);
+        else additionalRecords.push(record);
+        return;
+      }
       if (!Number.isSafeInteger(number) || number < 1) {
         issues.push({ id, catalog: catalog.title, number: '—', message: 'Número oficial ausente o inválido.' });
         return;
       }
       if (number > catalog.expected) {
         summary.additionalManual++;
-        additionalRecords.push({ id, catalog: catalog.title, number, title: data.title || '', sourceProvider: source.provider || '', sourceNumber: source.number ?? '', sourceUrl: source.url || '', officialSourceUrl: meta.sourceUrl || '' });
+        additionalRecords.push({
+          id, catalog: catalog.title, number, title: data.title || '',
+          sourceProvider: source.provider || '', sourceNumber: source.number ?? '',
+          sourceUrl: source.url || '', officialSourceUrl: meta.sourceUrl || '',
+          manualAssignment: meta.manualAssignment === true
+        });
         return;
       }
 
@@ -143,13 +169,177 @@
         summary.duplicateNumbers === 0;
     });
 
+    // Un manifiesto limpio exige que no haya documentos oficiales fuera del
+    // alcance autorizado, además de completar ambos catálogos sin incidencias.
+    // Los documentos comunitarios se cuentan, pero no forman parte del alcance.
+    const scopeClean = extras.length === 0 && additionalRecords.length === 0;
+    const catalogsComplete = Object.values(summaries).every(item => item.complete);
+
     return {
       totalDocuments: Array.isArray(documents) ? documents.length : 0,
       officialCount, communityCount, summaries, extras, issues,
-      duplicateRecords, withoutChordRecords, additionalRecords,
-      success: Object.values(summaries).every(item => item.complete)
+      duplicateRecords, withoutChordRecords, additionalRecords, manualRecords,
+      scopeClean,
+      success: catalogsComplete && scopeClean && issues.length === 0
     };
   }
 
-  return { version: 1, catalogs: CATALOGS, auditDocuments };
+
+  function canonicalize(value) {
+    if (value === null || typeof value === 'string' || typeof value === 'boolean') return value;
+    if (typeof value === 'number') {
+      if (!Number.isFinite(value)) throw new Error('El documento contiene un número no serializable.');
+      return value;
+    }
+    if (value === undefined) return null;
+    if (Array.isArray(value)) return value.map(canonicalize);
+    if (value instanceof Date) return { __type: 'Date', iso: value.toISOString() };
+    if (value && typeof value === 'object') {
+      if (Number.isInteger(value.seconds) && Number.isInteger(value.nanoseconds) &&
+          typeof value.toDate === 'function') {
+        return { __type: 'FirestoreTimestamp', seconds: value.seconds, nanoseconds: value.nanoseconds };
+      }
+      const proto = Object.getPrototypeOf(value);
+      if (proto !== Object.prototype && proto !== null) {
+        throw new Error('Tipo de dato no compatible con hash estable: ' +
+          (value.constructor && value.constructor.name || 'objeto'));
+      }
+      const output = {};
+      Object.keys(value).sort().forEach(key => {
+        if (value[key] !== undefined) output[key] = canonicalize(value[key]);
+      });
+      return output;
+    }
+    throw new Error('El documento contiene un valor no serializable.');
+  }
+
+  async function buildManifest(documents, auditResult, cryptoApi) {
+    const expectedTotal = 686;
+    if (!auditResult || auditResult.success !== true || auditResult.scopeClean !== true ||
+        !Array.isArray(auditResult.manualRecords) || auditResult.manualRecords.some(item =>
+          item.manualAssignment !== true || !String(item.id || '').startsWith('song_')) ||
+        !Array.isArray(auditResult.additionalRecords) || auditResult.additionalRecords.length ||
+        !Array.isArray(auditResult.extras) || auditResult.extras.length ||
+        !Array.isArray(documents)) {
+      throw new Error('La auditoría no cumple todas las condiciones para generar el manifiesto.');
+    }
+    const counts = {
+      '1745249736-dulces-alabanzas-2025': 321,
+      'himnario-id7': 365
+    };
+    Object.keys(counts).forEach(slug => {
+      const summary = auditResult.summaries && auditResult.summaries[slug];
+      if (!summary || summary.complete !== true || summary.found !== counts[slug] ||
+          summary.valid !== counts[slug] || summary.missingNumbers !== 0 ||
+          summary.duplicateNumbers !== 0) {
+        throw new Error('El catálogo ' + slug + ' no cumple su conteo exacto.');
+      }
+    });
+    const selected = documents.filter(entry => {
+      const data = entry && entry.data || {};
+      const meta = data.officialCatalog || {};
+      return data.isOfficial === true &&
+        Object.prototype.hasOwnProperty.call(counts, String(meta.slug || '')) &&
+        meta.manualAssignment !== true && !String(entry.id || '').startsWith('song_');
+    });
+    if (selected.length !== expectedTotal) {
+      throw new Error('El alcance produjo ' + selected.length + ' documentos; se requieren exactamente 686.');
+    }
+    const seen = new Set();
+    const entries = selected.map(entry => {
+      const id = String(entry.id || '');
+      const data = entry.data || {};
+      const meta = data.officialCatalog || {};
+      const source = data.source || {};
+      const slug = String(meta.slug || '');
+      const number = Number(meta.number);
+      if (!id.startsWith('official_') || !Number.isSafeInteger(number) ||
+          number < 1 || number > counts[slug] || seen.has(id) ||
+          source.provider !== 'himnoteca' || source.collectionSlug !== slug ||
+          Number(source.number) !== number || !data.title ||
+          !meta.sourceUrl || meta.sourceUrl !== source.url) {
+        throw new Error('Documento fuera de contrato o duplicado; se bloquea el manifiesto: ' + id);
+      }
+      seen.add(id);
+      return { id, slug, number, title: String(data.title), data };
+    });
+    if (seen.size !== expectedTotal) throw new Error('Los identificadores no son únicos.');
+    const byNumber = new Map(entries.map(item => [item.slug + '#' + item.number, item]));
+    Object.keys(counts).forEach(slug => {
+      for (let number = 1; number <= counts[slug]; number++) {
+        if (!byNumber.has(slug + '#' + number)) {
+          throw new Error('Falta ' + slug + ' n.º ' + number + ' en el manifiesto.');
+        }
+      }
+    });
+    const crypto = cryptoApi || (typeof globalThis !== 'undefined' && globalThis.crypto);
+    if (!crypto || !crypto.subtle || typeof TextEncoder === 'undefined') {
+      throw new Error('Este navegador no ofrece SHA-256 mediante Web Crypto.');
+    }
+    const manifestEntries = [];
+    for (const item of entries.sort((a, b) =>
+      a.slug.localeCompare(b.slug) || a.number - b.number)) {
+      const canonical = JSON.stringify(canonicalize(item.data));
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical));
+      const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+      manifestEntries.push({ id: item.id, slug: item.slug, number: item.number, title: item.title, sha256: hash });
+    }
+    return {
+      format: 'cancionero-catalog-manifest',
+      version: 1,
+      sourceProject: 'cancionero-pruebas',
+      scope: { total: expectedTotal, catalogs: counts },
+      hash: { algorithm: 'SHA-256', canonicalization: 'JSON UTF-8; claves ordenadas recursivamente; Firestore Timestamp normalizado' },
+      entries: manifestEntries
+    };
+  }
+
+  function compareManifests(saved, current) {
+    const fail = message => ({ match: false, compared: 0, mismatches: [message] });
+    if (!saved || !current || saved.format !== 'cancionero-catalog-manifest' ||
+        current.format !== 'cancionero-catalog-manifest' ||
+        saved.version !== 1 || current.version !== 1 ||
+        saved.sourceProject !== 'cancionero-pruebas' || current.sourceProject !== 'cancionero-pruebas' ||
+        saved.hash?.algorithm !== 'SHA-256' || current.hash?.algorithm !== 'SHA-256' ||
+        saved.scope?.total !== 686 || current.scope?.total !== 686 ||
+        saved.scope?.catalogs?.['1745249736-dulces-alabanzas-2025'] !== 321 ||
+        current.scope?.catalogs?.['1745249736-dulces-alabanzas-2025'] !== 321 ||
+        saved.scope?.catalogs?.['himnario-id7'] !== 365 ||
+        current.scope?.catalogs?.['himnario-id7'] !== 365 ||
+        !Array.isArray(saved.entries) || !Array.isArray(current.entries) ||
+        saved.entries.length !== 686 || current.entries.length !== 686) {
+      return fail('Formato, proyecto o alcance del manifiesto incorrecto.');
+    }
+    const index = entries => {
+      const map = new Map();
+      for (const item of entries) {
+        if (!item || typeof item.id !== 'string' || typeof item.slug !== 'string' ||
+            !Number.isSafeInteger(item.number) || typeof item.title !== 'string' ||
+            !/^[a-f0-9]{64}$/.test(item.sha256 || '') || map.has(item.id)) return null;
+        map.set(item.id, item);
+      }
+      return map;
+    };
+    const savedMap = index(saved.entries);
+    const currentMap = index(current.entries);
+    if (!savedMap || !currentMap) return fail('Hay entradas inválidas o identificadores duplicados.');
+    const mismatches = [];
+    for (const [id, oldEntry] of savedMap) {
+      const newEntry = currentMap.get(id);
+      if (!newEntry) {
+        mismatches.push('Falta en la lectura actual: ' + id);
+        continue;
+      }
+      if (oldEntry.slug !== newEntry.slug || oldEntry.number !== newEntry.number ||
+          oldEntry.title !== newEntry.title || oldEntry.sha256 !== newEntry.sha256) {
+        mismatches.push('Contenido o metadatos modificados: ' + id);
+      }
+    }
+    for (const id of currentMap.keys()) {
+      if (!savedMap.has(id)) mismatches.push('Registro nuevo en la lectura actual: ' + id);
+    }
+    return { match: mismatches.length === 0, compared: savedMap.size, mismatches };
+  }
+
+  return { version: 1, catalogs: CATALOGS, auditDocuments, buildManifest, canonicalize, compareManifests };
 });

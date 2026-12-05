@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Detalle de registros de producción · Cancionero</title>
+<style>
+:root{color-scheme:dark;background:#0b0f19;color:#f8fafc;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{margin:0;padding:18px}main{max-width:900px;margin:auto}h1{font-size:22px}p{color:#a5b4c8}
+button{width:100%;padding:13px;border:0;border-radius:9px;background:#2563eb;color:white;font-weight:700}
+.card{background:#151c2c;border:1px solid #293449;border-radius:10px;padding:12px;margin:10px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,monospace;color:#cbd5e1}
+.good{color:#34d399}.bad{color:#fbbf24}
+</style></head>
+<body><main>
+<h1>Detalle de los registros actuales de producción</h1>
+<p>Consulta estrictamente de solo lectura de la colección songs en cancionero-iglesia-7560f. Muestra únicamente ID, título y metadatos de clasificación; no descarga letras, acordes ni datos de usuarios.</p>
+<div class="card"><p id="guard">Comprobando entorno…</p><button id="run" disabled>Leer los registros (solo lectura)</button><p id="status">Sin consulta todavía.</p></div>
+<section id="out" hidden><h2 id="count"></h2><div class="card"><pre id="records"></pre></div></section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script>
+(() => {
+'use strict';
+const PROJECT='cancionero-iglesia-7560f';
+const PATH='/cancionero-pruebas/auditoria-produccion-detalle.html';
+const config={apiKey:'AIzaSyDurPYIt-Ds8dKb48wu56fgxy7_8FwKsus',authDomain:'cancionero-iglesia-7560f.firebaseapp.com',projectId:PROJECT,storageBucket:'cancionero-iglesia-7560f.firebasestorage.app',messagingSenderId:'85490280451',appId:'1:85490280451:web:ce95de7717027d1dff8636'};
+const $=id=>document.getElementById(id);
+if(location.hostname!=='alda-creator.github.io'||location.pathname!==PATH){$('guard').textContent='Bloqueado: dirección no reconocida; no hubo conexión.';return;}
+try{
+ if(firebase.apps.length&&firebase.app().options.projectId!==PROJECT)throw new Error('Ya existe una conexión a otro proyecto.');
+ if(!firebase.apps.length)firebase.initializeApp(config);
+ if(firebase.app().options.projectId!==PROJECT)throw new Error('El proyecto no coincide.');
+ $('guard').textContent='Entorno confirmado: '+PROJECT+'. Solo lectura del servidor.';
+ $('run').disabled=false;
+}catch(e){$('guard').textContent='Bloqueado: '+e.message;return;}
+$('run').addEventListener('click',async()=>{
+ $('run').disabled=true;$('status').textContent='Consultando Firestore con source: server…';$('out').hidden=true;
+ try{
+  const snap=await firebase.firestore().collection('songs').get({source:'server'});
+  const rows=snap.docs.map(doc=>{
+   const d=doc.data()||{},m=d.officialCatalog&&typeof d.officialCatalog==='object'?d.officialCatalog:{},s=d.source&&typeof d.source==='object'?d.source:{};
+   return {id:doc.id,title:String(d.title||'(sin título)'),isOfficial:d.isOfficial===true,officialCatalog:Object.keys(m).length?{slug:m.slug??null,number:m.number??null,kind:m.kind??null,manualAssignment:m.manualAssignment??null}:null,source:Object.keys(s).length?{provider:s.provider??null,collectionSlug:s.collectionSlug??null,number:s.number??null}:null};
+  }).sort((a,b)=>a.id.localeCompare(b.id));
+  $('count').textContent=rows.length+' documentos leídos';
+  $('records').textContent=JSON.stringify(rows,null,2);
+  $('status').textContent='Lectura completada. No se ejecutó ninguna escritura ni se leyeron letras, acordes o datos de usuarios.';
+  $('out').hidden=false;
+ }catch(e){$('status').textContent='Error de lectura: '+(e&&e.message||e)+'. No se modificó nada.';}
+ finally{$('run').disabled=false;}
+});
+})();
+</script></body></html>

@@ -2,10 +2,49 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // El cancionero es compartido: los clientes autenticados pueden leer
-    // y editar canciones. La app inicia sesión con Firebase Anonymous Auth.
+    function isGoogleUser() {
+      return request.auth != null
+        && request.auth.token.firebase.identities.keys().hasAny(['google.com'])
+        && request.auth.token.email_verified == true;
+    }
+
+    // El correo debe coincidir con la cuenta Google verificada configurada
+    // también en ADMIN_EMAILS dentro de la aplicación.
+    function isAdmin() {
+      return isGoogleUser()
+        && request.auth.token.email == 'aldairmireles11@gmail.com';
+    }
+
+    function isCommunitySong(data) {
+      // Admite canciones comunitarias antiguas sin isOfficial,
+      // pero nunca documentos oficiales ni documentos con metadata de catálogo.
+      return data.get('isOfficial', false) != true
+        && !data.keys().hasAny(['officialCatalog']);
+    }
+
     match /songs/{songId} {
-      allow read, write: if request.auth != null;
+      // Cualquier persona puede consultar el cancionero.
+      allow read: if true;
+
+      // Cualquier usuario con Google verificado puede crear canciones comunitarias.
+      allow create: if isAdmin() || (
+        isGoogleUser()
+        && !songId.matches('^official_.*')
+        && isCommunitySong(request.resource.data)
+      );
+
+      // Cualquier usuario con Google verificado puede corregir canciones
+      // comunitarias, salvo IDs reservados del catálogo oficial.
+      // Se valida el documento anterior y el nuevo para impedir convertirlo.
+      allow update: if isAdmin() || (
+        isGoogleUser()
+        && !songId.matches('^official_.*')
+        && isCommunitySong(resource.data)
+        && isCommunitySong(request.resource.data)
+      );
+
+      // Eliminar canciones, comunitarias u oficiales, es exclusivo del admin.
+      allow delete: if isAdmin();
     }
 
     // Ninguna otra colección queda expuesta por estas reglas.

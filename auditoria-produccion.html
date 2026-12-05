@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f19">
+  <title>Auditoría de producción · Cancionero</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b0f19;--card:#151c2c;--line:#293449;--text:#f8fafc;--muted:#a5b4c8;--blue:#60a5fa;--green:#34d399;--red:#f87171;--amber:#fbbf24}
+    *{box-sizing:border-box}body{margin:0;padding:18px;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    main{max-width:760px;margin:auto}h1{font-size:23px;margin:0 0 5px}h2{font-size:17px;margin:22px 0 8px}
+    p{color:var(--muted)}.tag{display:inline-block;padding:3px 8px;border:1px solid var(--line);border-radius:7px;color:var(--amber);font-size:12px;font-weight:700}
+    .card{margin:14px 0;padding:15px;border:1px solid var(--line);border-radius:13px;background:var(--card)}
+    button{width:100%;padding:13px;border:0;border-radius:10px;background:#2563eb;color:white;font-size:15px;font-weight:700}
+    button:disabled{opacity:.55}#status{white-space:pre-wrap;color:var(--muted);font-size:13px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{padding:11px;border:1px solid var(--line);border-radius:9px}
+    .metric strong{display:block;font-size:22px;font-variant-numeric:tabular-nums}.metric span{font-size:12px;color:var(--muted)}
+    .good{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,monospace;color:var(--muted)}
+    .small{font-size:12px}
+  </style>
+</head>
+<body>
+<main>
+  <span class="tag">SOLO LECTURA · FIREBASE DE PRODUCCIÓN</span>
+  <h1>Auditoría del destino de migración</h1>
+  <p>Esta página consulta exclusivamente la colección <strong>songs</strong> del proyecto <strong>cancionero-iglesia-7560f</strong>. No inicia sesión, no escribe, no actualiza ni elimina documentos. Su objetivo es conocer el estado actual del destino antes de preparar la migración de los 686 cantos.</p>
+  <div class="card">
+    <p id="guard">Comprobando el entorno…</p>
+    <button id="run" disabled>Leer producción (solo lectura)</button>
+    <p id="status" role="status">Todavía no se ha consultado Firebase.</p>
+  </div>
+  <section id="results" hidden>
+    <h2>Resultado general</h2>
+    <div id="metrics" class="grid"></div>
+    <h2>Detalle por catálogo autorizado</h2>
+    <div id="catalogs"></div>
+    <h2>Incidencias de estructura y clasificación</h2>
+    <div class="card"><pre id="issues">—</pre></div>
+    <h2>Registros oficiales adicionales fuera del lote</h2>
+    <div class="card"><pre id="extras">—</pre></div>
+    <h2>Asignaciones manuales excluidas del lote</h2>
+    <div class="card"><pre id="manual">—</pre></div>
+    <h2>Registros adicionales no clasificados</h2>
+    <div class="card"><pre id="additional">—</pre></div>
+    <h2>Cantos sin acordes estructurados</h2>
+    <div class="card"><pre id="withoutChords">—</pre></div>
+  </section>
+  <p class="small">La lectura solicita los datos al servidor de Firestore (<code>source: server</code>), no utiliza la caché del navegador como fuente del informe. Si la lectura pública está bloqueada por las reglas actuales, la página informará el error y no intentará cambiar permisos.</p>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script src="./js/chord-model.js"></script>
+<script src="./js/catalog-audit.js?v=production-readonly-1"></script>
+<script>
+(() => {
+  'use strict';
+  const PROJECT_ID = 'cancionero-iglesia-7560f';
+  const EXPECTED_PATH = '/cancionero-pruebas/auditoria-produccion.html';
+  const firebaseConfig = {
+    apiKey: 'AIzaSyDurPYIt-Ds8dKb48wu56fgxy7_8FwKsus',
+    authDomain: 'cancionero-iglesia-7560f.firebaseapp.com',
+    projectId: PROJECT_ID,
+    storageBucket: 'cancionero-iglesia-7560f.firebasestorage.app',
+    messagingSenderId: '85490280451',
+    appId: '1:85490280451:web:ce95de7717027d1dff8636'
+  };
+  const $ = id => document.getElementById(id);
+  const runButton = $('run');
+
+  if (location.hostname !== 'alda-creator.github.io' || location.pathname !== EXPECTED_PATH) {
+    $('guard').textContent = 'Bloqueado: URL de ejecución no reconocida. No se realizó ninguna conexión.';
+    return;
+  }
+
+  try {
+    if (firebase.apps.length && firebase.app().options.projectId !== PROJECT_ID) {
+      throw new Error('Ya existe una conexión Firebase a otro proyecto.');
+    }
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    if (firebase.app().options.projectId !== PROJECT_ID) {
+      throw new Error('El proyecto Firebase no coincide con producción.');
+    }
+    $('guard').textContent = 'Entorno confirmado: ' + PROJECT_ID + '. Solo se ejecutarán lecturas del servidor.';
+    runButton.disabled = false;
+  } catch (error) {
+    $('guard').textContent = 'Bloqueado por seguridad: ' + error.message;
+    return;
+  }
+
+  runButton.addEventListener('click', async () => {
+    runButton.disabled = true;
+    $('status').textContent = 'Leyendo documentos directamente desde Firestore de producción…';
+    $('results').hidden = true;
+    try {
+      const snapshot = await firebase.firestore().collection('songs').get({ source: 'server' });
+      const documents = snapshot.docs.map(doc => ({ id: doc.id, data: doc.data() || {} }));
+      const result = window.CancioneroCatalogAudit.auditDocuments(documents, window.ChordModel);
+      render(result);
+      $('results').hidden = false;
+      $('status').textContent = 'Lectura terminada: ' + result.totalDocuments +
+        ' documentos recibidos del servidor. No se ejecutó ninguna escritura.';
+    } catch (error) {
+      $('status').textContent = 'No se pudo leer producción: ' +
+        (error && error.message || error) +
+        '\\nNo se modificaron reglas ni documentos.';
+    } finally {
+      runButton.disabled = false;
+    }
+  });
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[char]));
+  }
+  function metric(label, value, status) {
+    return '<div class="metric"><strong class="' + (status || '') + '">' +
+      escapeHtml(value) + '</strong><span>' + escapeHtml(label) + '</span></div>';
+  }
+  function render(result) {
+    $('metrics').innerHTML =
+      metric('Documentos leídos', result.totalDocuments) +
+      metric('Documentos oficiales', result.officialCount) +
+      metric('Canciones comunitarias / otros', result.communityCount) +
+      metric('Estado de los 686 cantos', result.success ? 'COMPLETO' : 'PENDIENTE', result.success ? 'good' : 'warn');
+    $('catalogs').innerHTML = Object.values(result.summaries).map(item =>
+      '<div class="card"><strong>' + escapeHtml(item.title) + '</strong>' +
+      '<p>' + item.found + ' / ' + item.expected + ' números encontrados · ' +
+      item.valid + ' registros válidos · ' + item.missingNumbers + ' faltantes · ' +
+      item.duplicateNumbers + ' números duplicados</p></div>'
+    ).join('');
+    $('issues').textContent = result.issues.length
+      ? result.issues.map(item => [item.catalog, 'n.º ' + item.number, item.id, item.message].join(' · ')).join('\\n')
+      : 'Sin incidencias.';
+    $('extras').textContent = result.extras.length
+      ? result.extras.map(item => [item.id, item.title, item.slug].join(' · ')).join('\\n')
+      : 'Ninguno.';
+    $('manual').textContent = result.manualRecords.length
+      ? result.manualRecords.map(item => [item.id, item.catalog, 'n.º ' + item.number, item.title].join(' · ')).join('\\n')
+      : 'Ninguna.';
+    $('additional').textContent = result.additionalRecords.length
+      ? result.additionalRecords.map(item => [item.id, item.catalog, 'n.º ' + item.number, item.title].join(' · ')).join('\\n')
+      : 'Ninguno.';
+    $('withoutChords').textContent = result.withoutChordRecords.length
+      ? result.withoutChordRecords.map(item => [item.catalog, 'n.º ' + item.number, item.title].join(' · ')).join('\\n')
+      : 'Ninguno.';
+  }
+})();
+</script>
+</body>
+</html>

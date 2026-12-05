@@ -9,7 +9,7 @@ assert.match(html, /id="save-song-status"[^>]*aria-live="polite"/,
   'El editor debe anunciar el estado del guardado.');
 assert.match(html, /let saveSongInFlight = false;/,
   'Debe existir un bloqueo contra pulsaciones repetidas.');
-assert.match(html, /async function saveSong\(\)\s*\{\s*if \(saveSongInFlight\) return;/,
+assert.match(html, /async function saveSong\(\)\s*\{\s*if \(!requireGoogleSession\('guardar canciones'\)\) return;\s*if \(saveSongInFlight\) return;/,
   'saveSong debe rechazar invocaciones simultáneas.');
 assert.match(html, /saveSongInFlight = true;[\s\S]*?saveButton\.disabled = true;[\s\S]*?await queueFirestoreSync\(/,
   'El botón debe bloquearse y esperar la sincronización.');
@@ -28,7 +28,7 @@ assert.match(html, /function returnAfterSongSave\(\)[\s\S]*?openSong\(context\.s
   'Al guardar debe regresar al visor previo o al listado según el contexto.');
 assert.match(html, /if \(stillPending\)[\s\S]*?returnAfterSongSave\(\);[\s\S]*?return;/,
   'Un guardado local pendiente debe cerrar el editor sin alerta y conservar la cola.');
-assert.match(html, /v1\.4\.8 · Retorno contextual al guardar · \(PRUEBAS\)/,
+assert.match(html, /v1\.4\.9 · Almacenamiento local sin caché duplicada · \(PRUEBAS\)/,
   'La versión de laboratorio debe identificar el cambio de navegación.');
 
 console.log('Editor save/sync safeguards: all tests passed.');

@@ -15,6 +15,7 @@ on:
       - "tests/**"
       - "index.html"
       - "sw.js"
+      - "firestore.rules"
       - "workers/himnoteca-proxy/**"
       - ".github/workflows/chord-model-tests.yml"
   push:
@@ -30,6 +31,7 @@ on:
       - "tests/**"
       - "index.html"
       - "sw.js"
+      - "firestore.rules"
       - "workers/himnoteca-proxy/**"
       - ".github/workflows/chord-model-tests.yml"
 
@@ -42,7 +44,18 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
+      - name: Test Firestore rules contract (structural only)
+        run: node tests/firestore-rules-contract.test.js
+      - name: Set up Java for Firestore Emulator
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Firestore Emulator test dependencies
+        run: npm install --prefix tests/firestore-rules --no-audit --no-fund
+      - name: Run Firestore Security Rules Emulator tests
+        run: tests/firestore-rules/node_modules/.bin/firebase emulators:exec --only firestore --project demo-cancionero-rules "node tests/firestore-rules/test.cjs"
       - name: Test chord model
         run: node tests/chord-model.test.js
       - name: Test automatic key detection
@@ -82,5 +95,7 @@ jobs:
       - name: Test Himnoteca Cloudflare Worker
         run: npm test
         working-directory: workers/himnoteca-proxy
+      - name: Test read-only migration backup exporter
+        run: node tests/backup-exporter.test.js
       - name: Check inline JavaScript syntax
         run: node tests/check-inline-scripts.js

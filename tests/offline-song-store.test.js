@@ -15,17 +15,107 @@ assert.match(store, /async function saveSongAndQueue\(song, operation\)[\s\S]*?t
   'Canción y cola pendiente deben persistirse en una transacción atómica.');
 assert.match(store, /async function deleteSongAndQueue\(id, operation\)[\s\S]*?transaction\(\[SONGS_STORE, PENDING_STORE\], 'readwrite'\)/,
   'Eliminación y operación pendiente deben persistirse en una transacción atómica.');
+assert.match(store, /pendingStore\.get\(String\(operation\.firestoreId\)\)[\s\S]*?existing\.authUid !== operation\.authUid[\s\S]*?tx\.abort\(\)/,
+  'IndexedDB debe rechazar atómicamente una operación si ya existe un cambio de otra cuenta para el mismo canto.');
+assert.match(store, /if \(!operation \|\| !operation\.firestoreId \|\| !operation\.authUid\)/,
+  'No deben persistirse operaciones nuevas sin identidad de origen.');
+assert.match(store, /async function deleteSongAndQueue\(id, operation\)[\s\S]*?existing\.authUid !== operation\.authUid/,
+  'La eliminación también debe respetar la identidad de cualquier operación pendiente existente.');
+assert.match(store, /async function putPending\(operation\)[\s\S]*?store\.get\(String\(operation\.firestoreId\)\)[\s\S]*?existing\.authUid !== operation\.authUid[\s\S]*?tx\.abort\(\)[\s\S]*?store\.put\(operation\)/,
+  'Las escrituras auxiliares de la cola también deben impedir que una cuenta reemplace operaciones de otra o legacy sin UID.');
 assert.match(html, /async function loadLocalSongs\(\)[\s\S]*?ensureOfflineStoreReady\(\)[\s\S]*?getAllSongs\(\)/);
 assert.match(html, /async function listenToSongs\(\)[\s\S]*?await loadLocalSongs\(\)[\s\S]*?if \(!songsCollection \|\| !navigator\.onLine\)/,
   'El catálogo local debe cargar antes de depender de Firebase.');
 assert.match(html, /await window\.CancioneroOfflineStore\.replaceSongs\(songs\)/);
 assert.match(html, /await window\.CancioneroOfflineStore\.saveSongAndQueue\(localSongData, pendingOperation\)/);
 assert.match(html, /await window\.CancioneroOfflineStore\.deleteSongAndQueue\(firestoreId, pendingOperation\)/);
+assert.match(html, /const pendingOperation = \{ type: 'set', firestoreId, data: songData, authUid: saveAuthUid, operationId: createPendingOperationId\(\) \}/,
+  'Cada guardado offline debe conservar la cuenta Google que lo originó.');
+assert.match(html, /const pendingOperation = \{ type: 'delete', firestoreId, authUid: deleteAuthUid, operationId: createPendingOperationId\(\) \}/,
+  'Cada eliminación pendiente debe conservar la cuenta administradora que la originó.');
+assert.match(html, /const operationIndex = pendingFirestoreSyncItems\.findIndex\(item => item\.authUid === activeUid\)/,
+  'La cola solo debe sincronizar operaciones creadas por la cuenta actualmente autenticada.');
+assert.match(html, /if \(!operationUid \|\| operationUid !== user\.uid\)/,
+  'Una operación nunca debe reasignarse a otra cuenta si cambia la sesión.');
+assert.match(html, /firebaseAuth\.currentUser\.uid !== activeUid/,
+  'La identidad debe revalidarse antes de cada escritura pendiente.');
+assert.match(html, /if \(operationIndex < 0\) break;/,
+  'Operaciones antiguas o de otra cuenta deben permanecer pendientes, no ejecutarse bajo otra identidad.');
+assert.match(html, /function hasPendingOperationForOtherAccount\(firestoreId, activeUid\)/,
+  'La cola debe impedir que una cuenta sobrescriba operaciones pendientes de otra cuenta sobre el mismo canto.');
+assert.match(html, /const saveAuthUid = firebaseAuth\.currentUser\.uid;/,
+  'El UID del guardado debe capturarse antes de cualquier espera asíncrona.');
+assert.match(html, /firebaseAuth\.currentUser\.uid !== saveAuthUid/,
+  'El guardado debe abortar si la cuenta cambia mientras espera el almacenamiento local.');
+assert.match(html, /const operationUid = operation\.authUid;[\s\S]*?if \(!operationUid \|\| operationUid !== user\.uid\)/,
+  'Una operación sin UID no debe adoptar la identidad de la sesión actual.');
+assert.match(html, /const deleteAuthUid = firebaseAuth\.currentUser\.uid;[\s\S]*?firebaseAuth\.currentUser\.uid !== deleteAuthUid/,
+  'La eliminación administrativa debe revalidar el UID antes de guardarse localmente.');
+assert.match(html, /saveSongAndQueue\(localSongData, pendingOperation\)[\s\S]*?pendingFirestoreSyncItems\.push\(pendingOperation\)[\s\S]*?queueFirestoreSync\(pendingOperation\)/,
+  'Una operación persistida debe seguir en la cola en memoria aunque cambie la sesión antes de sincronizar.');
 assert.doesNotMatch(html, /localStorage\.setItem\(['"]cancionero_lab_songs['"]/,
   'No debe volver a serializar el catálogo completo en localStorage.');
 assert.doesNotMatch(html, /localStorage\.setItem\(PENDING_SYNC_KEY/,
   'La cola de sincronización no debe ocupar una clave grande de localStorage.');
-assert.match(sw, /cancionero-lab-cache-v88/);
+assert.match(sw, /cancionero-lab-cache-v90/);
 assert.match(sw, /\.\/js\/offline-song-store\.js/);
 
-console.log('IndexedDB offline persistence and migration safeguards: all tests passed.');
+assert.match(store, /function createOperationId\(\)/,
+  'Cada operación pendiente debe tener una identidad de versión.');
+assert.match(store, /async function removePending\(firestoreId, expectedOperationId\)[\s\S]*?current\.operationId === expectedOperationId[\s\S]*?pendingStore\.delete/,
+  'La limpieza debe retirar únicamente la versión que terminó de sincronizarse.');
+assert.match(store, /legacyPending\.forEach\(item => \{[\s\S]*?operationId: item\.operationId \|\| createOperationId\(\)/,
+  'La migración legacy debe asignar identidad a las operaciones antiguas.');
+assert.match(store, /async function getAllPending\(\)[\s\S]*?operation\.operationId \? operation : \{ \.\.\.operation, operationId: createOperationId\(\) \}[\s\S]*?pendingStore\.put\(operation\)/,
+  'La cola ya existente debe normalizar operaciones sin identificador.');
+assert.match(html, /removePending\(operation\.firestoreId, operation\.operationId\)/,
+  'La sincronización debe retirar por identidad de operación.');
+assert.match(html, /item\.firestoreId !== operation\.firestoreId \|\| item\.operationId !== operation\.operationId/,
+  'La cola en memoria debe conservar la versión nueva del mismo canto.');
+
+// Prueba de comportamiento real con IndexedDB simulado: una sincronización
+// antigua nunca debe retirar una edición nueva que reemplazó la misma clave.
+async function verifyPendingOperationRace() {
+  require('./firestore-rules/node_modules/fake-indexeddb/auto');
+  global.window = global;
+  global.localStorage = {
+    getItem() { return null; },
+    setItem() {},
+    removeItem() {}
+  };
+  require('../js/offline-song-store.js');
+  const offline = global.CancioneroOfflineStore;
+  await offline.initialize();
+
+  const id = 'race-song';
+  const first = {
+    type: 'set', firestoreId: id, authUid: 'same-user',
+    operationId: 'operation-v1',
+    data: { title: 'Versión 1' }
+  };
+  const latest = {
+    type: 'set', firestoreId: id, authUid: 'same-user',
+    operationId: 'operation-v2',
+    data: { title: 'Versión 2' }
+  };
+
+  await offline.saveSongAndQueue({ id, firestoreId: id, title: 'Versión 1' }, first);
+  await offline.saveSongAndQueue({ id, firestoreId: id, title: 'Versión 2' }, latest);
+  await offline.removePending(id, first.operationId);
+
+  let pending = await offline.getAllPending();
+  assert.equal(pending.length, 1, 'La edición nueva debe permanecer pendiente.');
+  assert.equal(pending[0].operationId, latest.operationId);
+  assert.equal(pending[0].data.title, 'Versión 2');
+
+  await offline.removePending(id, latest.operationId);
+  pending = await offline.getAllPending();
+  assert.equal(pending.length, 0, 'La versión exacta que terminó de sincronizarse sí debe retirarse.');
+}
+
+verifyPendingOperationRace()
+  .then(() => console.log('IndexedDB offline persistence, migration, and operation-race tests passed.'))
+  .catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });

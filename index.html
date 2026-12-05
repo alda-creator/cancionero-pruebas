@@ -699,7 +699,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.4.8 · Retorno contextual al guardar · (PRUEBAS)</div>
+        <div class="app-version">v1.4.9 · Almacenamiento local sin caché duplicada · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -708,6 +708,12 @@
       <span id="connection-status">Cargando...</span>  
       <span id="pending-sync" style="color: #f59e0b;"></span>  
     </div>  
+
+    <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:-7px 0 12px;">
+      <span id="account-status" style="font-size:11px;color:var(--text-muted);">Modo visitante</span>
+      <button class="btn-action" id="google-signin-btn" type="button" onclick="toggleGoogleSignIn()">Iniciar sesión con Google</button>
+    </div>
+    <div id="auth-diagnostic" style="font-size:10px;color:var(--text-muted);text-align:right;margin:-8px 0 12px;">Diagnóstico de acceso: esperando Firebase…</div>
 
     <!-- PANEL MODO DIRECTOR / SINCRONIZACIÓN -->
     <div class="controls-bar" id="director-panel" style="flex-direction: column; align-items: stretch; gap: 8px;">
@@ -829,8 +835,8 @@
     <div class="admin-menu">
       <button class="btn-action" style="width:100%; border:none; background:transparent;" onclick="toggleAdminActions()">⚙️ Opciones de Edición</button>
       <div id="admin-actions" class="admin-actions">
-        <button class="btn-action" onclick="editCurrentSong()">✏️ Editar Canción</button>  
-        <button class="btn-action" onclick="deleteCurrentSong()" style="color: var(--danger);">🗑️ Eliminar Canción</button>  
+        <button class="btn-action" id="edit-song-action" onclick="editCurrentSong()">✏️ Editar Canción</button>  
+        <button class="btn-action" id="delete-song-action" onclick="deleteCurrentSong()" style="color: var(--danger);">🗑️ Eliminar Canción</button>  
       </div>
     </div>
   </div>  
@@ -984,6 +990,10 @@
   let firebaseAuthenticated = false;
   let firebaseAuthError = null;
   let songsUnsubscribe = null;
+  const ADMIN_EMAILS = ['aldairmireles11@gmail.com']; // Debe coincidir con el correo configurado en firestore.rules.
+  let googleSignInInFlight = false;
+  let authRedirectDiagnostic = 'pendiente';
+  let authDiagnosticError = '';
   let pendingFirestoreSync = Promise.resolve();
   const PENDING_SYNC_KEY = 'cancionero_lab_firestore_pending_sync_v1';
   let pendingFirestoreSyncItems = [];
@@ -1008,13 +1018,62 @@
     if (typeof firebase !== 'undefined') {  
       firebase.initializeApp(firebaseConfig);  
       firebaseAuth = firebase.auth();
-      db = firebase.firestore();  
-      db.enablePersistence().catch(() => {});  
+      db = firebase.firestore();
+      // El catálogo offline y la cola pendiente ya se conservan en IndexedDB propio.
+      // Evitamos duplicar cientos de documentos en la caché persistente interna de Firestore,
+      // que compite por la cuota local de Safari. Las escrituras offline usan pendingSync.
       songsCollection = db.collection('songs');
 
-      // Firestore ya no se consulta sin sesión. La cuenta anónima identifica
-      // cada instalación sin pedir al usuario correo ni contraseña.
-      firebaseAuthReady = ensureFirebaseAuthentication();
+      firebaseAuth.onAuthStateChanged(user => {
+        firebaseAuthenticated = !!user;
+        if (!user) firebaseAuthError = null;
+        updateAuthUI();
+        updateSyncStatus();
+        if (user) {
+          listenToSongs();
+          syncPendingFirestoreChanges();
+        }
+      });
+
+      // La vinculación de Google puede conservar el mismo UID anónimo.
+      // onIdTokenChanged también refresca permisos e interfaz cuando cambia el proveedor.
+      firebaseAuth.onIdTokenChanged(() => {
+        updateAuthUI();
+        updateSyncStatus();
+      });
+
+      // Recupera primero cualquier acceso/vinculación Google iniciado mediante redirect.
+      // Solo después se crea o conserva la sesión anónima de visitante.
+      firebaseAuthReady = firebaseAuth.getRedirectResult()
+        .then(result => {
+          authRedirectDiagnostic = result && result.user ? 'resultado con usuario' : 'sin redirect pendiente';
+          if (result && result.user) {
+            return result.user.reload().catch(error => {
+              console.warn('No se pudo actualizar el perfil tras el retorno Google:', error);
+            });
+          }
+          return null;
+        })
+        .catch(error => {
+          authRedirectDiagnostic = 'error al recuperar redirect';
+          authDiagnosticError = error && error.code ? error.code : 'error sin código';
+          firebaseAuthError = error;
+          console.error('No fue posible completar el retorno de autenticación Google:', error);
+          updateAuthUI();
+          alert('No se pudo completar el inicio de sesión con Google. La aplicación continuará en modo visitante. ' +
+            (error && error.message ? error.message : ''));
+        })
+        .then(() => {
+          firebaseAuthReady = null;
+          return ensureFirebaseAuthentication();
+        })
+        .then(() => {
+          // Actualización explícita tras recuperar el redirect: no dependemos
+          // de que Firebase emita onAuthStateChanged cuando el UID se conserva.
+          firebaseAuthenticated = !!(firebaseAuth && firebaseAuth.currentUser);
+          updateAuthUI();
+          updateSyncStatus();
+        });
     }  
   } catch (e) {
     console.error('No fue posible inicializar Firebase:', e);
@@ -1046,16 +1105,158 @@
     return firebaseAuthReady;
   }
 
+  function isGoogleUserSession() {
+    const user = firebaseAuth && firebaseAuth.currentUser;
+    return !!(user && user.emailVerified && Array.isArray(user.providerData) &&
+      user.providerData.some(provider => provider && provider.providerId === 'google.com'));
+  }
+
+  function isAdminSession() {
+    const user = firebaseAuth && firebaseAuth.currentUser;
+    return isGoogleUserSession() && ADMIN_EMAILS.includes(String(user.email || '').toLowerCase());
+  }
+
+  function isOfficialSong(song) {
+    return !!(song && (song.isOfficial === true || song.officialCatalog));
+  }
+
+  function canEditCurrentSong() {
+    return isGoogleUserSession() && (!isOfficialSong(currentSong) || isAdminSession());
+  }
+
+  function updateAuthUI() {
+    const user = firebaseAuth && firebaseAuth.currentUser;
+    const googleUser = isGoogleUserSession();
+    const adminUser = isAdminSession();
+    const status = document.getElementById('account-status');
+    const button = document.getElementById('google-signin-btn');
+    const editAction = document.getElementById('edit-song-action');
+    const deleteAction = document.getElementById('delete-song-action');
+    const importPanel = document.getElementById('himnoteca-import-panel');
+    const catalogKind = document.getElementById('edit-catalog-kind');
+    if (status) status.textContent = googleUser
+      ? (adminUser ? 'Administrador · ' : 'Usuario · ') + (user.email || 'Google')
+      : 'Modo visitante · solo lectura';
+    if (button) {
+      button.textContent = googleUser ? 'Cerrar sesión' : 'Iniciar sesión con Google';
+      button.disabled = googleSignInInFlight;
+    }
+    if (editAction) editAction.style.display = canEditCurrentSong() ? '' : 'none';
+    if (deleteAction) deleteAction.style.display = adminUser ? '' : 'none';
+    if (importPanel) importPanel.style.display = adminUser ? '' : 'none';
+    if (catalogKind) catalogKind.disabled = !adminUser;
+    const diagnostic = document.getElementById('auth-diagnostic');
+    if (diagnostic) {
+      const providers = user && Array.isArray(user.providerData)
+        ? user.providerData.map(provider => provider && provider.providerId).filter(Boolean).join(', ') || 'ninguno'
+        : 'ninguno';
+      diagnostic.textContent = 'Firebase: ' + (user ? 'sesión activa' : 'sin sesión') +
+        ' · Anónima: ' + (user ? String(!!user.isAnonymous) : '—') +
+        ' · Google verificado: ' + (user ? String(!!user.emailVerified) : '—') +
+        ' · Proveedores: ' + providers +
+        ' · Acceso: ' + authRedirectDiagnostic +
+        (authDiagnosticError ? ' · Error: ' + authDiagnosticError : '');
+    }
+  }
+
+  async function toggleGoogleSignIn() {
+    if (!firebaseAuth || googleSignInInFlight) return;
+    googleSignInInFlight = true;
+    updateAuthUI();
+    const provider = new firebase.auth.GoogleAuthProvider();
+    try {
+      if (isGoogleUserSession()) {
+        await firebaseAuth.signOut();
+        firebaseAuthReady = null;
+        await ensureFirebaseAuthentication();
+        return;
+      }
+
+      // GitHub Pages y firebaseapp.com son dominios distintos. En Safari,
+      // Firebase documenta que el redirect puede fallar por el bloqueo de
+      // almacenamiento de terceros; popup evita ese flujo entre dominios.
+      const current = firebaseAuth.currentUser;
+      if (current && current.isAnonymous) {
+        try {
+          const result = await current.linkWithPopup(provider);
+          authRedirectDiagnostic = 'popup vinculado correctamente';
+          if (result && result.user) await result.user.reload();
+        } catch (error) {
+          if (error && error.code === 'auth/credential-already-in-use') {
+            // linkWithPopup ya completó la selección de Google y devuelve la
+            // credencial OAuth en el error. Reutilizarla evita abrir un segundo
+            // popup fuera del gesto del usuario (Safari puede bloquearlo).
+            const credential = error.credential ||
+              firebase.auth.GoogleAuthProvider.credentialFromError(error);
+            if (!credential) throw error;
+            const result = await firebaseAuth.signInWithCredential(credential);
+            authRedirectDiagnostic = 'sesión iniciada con credencial Google existente';
+            if (result && result.user) await result.user.reload();
+          } else {
+            throw error;
+          }
+        }
+      } else {
+        const result = await firebaseAuth.signInWithPopup(provider);
+        authRedirectDiagnostic = 'popup iniciado correctamente';
+        if (result && result.user) await result.user.reload();
+      }
+      authDiagnosticError = '';
+      updateAuthUI();
+      updateSyncStatus();
+    } catch (error) {
+      authDiagnosticError = error && error.code ? error.code : 'error sin código';
+      authRedirectDiagnostic = 'popup no completado';
+      console.error('No fue posible iniciar sesión con Google:', error);
+      updateAuthUI();
+      alert('No se pudo iniciar sesión con Google. No se modificó ninguna canción. ' +
+        (error && error.message ? error.message : ''));
+    } finally {
+      googleSignInInFlight = false;
+      updateAuthUI();
+    }
+  }
+
+  function requireGoogleSession(actionLabel) {
+    if (isGoogleUserSession()) return true;
+    alert('Para ' + actionLabel + ' debes iniciar sesión con una cuenta Google verificada.');
+    return false;
+  }
+
   function readPendingFirestoreSync() {
     return pendingFirestoreSyncItems.slice();
   }
 
+  function hasPendingOperationForOtherAccount(firestoreId, activeUid) {
+    return pendingFirestoreSyncItems.some(item =>
+      item.firestoreId === firestoreId && item.authUid !== activeUid
+    );
+  }
+
+  function createPendingOperationId() {
+    return 'op_' + (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + '_' + Math.random().toString(36).slice(2));
+  }
+
   async function queueFirestoreSync(operation) {
     await ensureOfflineStoreReady();
-    const index = pendingFirestoreSyncItems.findIndex(item => item.firestoreId === operation.firestoreId);
-    if (index >= 0) pendingFirestoreSyncItems[index] = operation;
-    else pendingFirestoreSyncItems.push(operation);
-    await window.CancioneroOfflineStore.putPending(operation);
+    const user = firebaseAuth && firebaseAuth.currentUser;
+    if (!isGoogleUserSession() || !user || !user.uid) {
+      throw new Error('Inicia sesión con Google para registrar una operación de sincronización.');
+    }
+    // Cada operación queda vinculada a la cuenta que la creó. Nunca se
+    // ejecutará posteriormente bajo la identidad de otra persona.
+    const operationUid = operation.authUid;
+    if (!operationUid || operationUid !== user.uid) {
+      throw new Error('La cuenta cambió antes de registrar la sincronización. La operación original se conserva pendiente.');
+    }
+    if (hasPendingOperationForOtherAccount(operation.firestoreId, operationUid)) {
+      throw new Error('Esta canción tiene un cambio pendiente de otra cuenta. Inicia sesión con esa cuenta para sincronizarlo antes de continuar.');
+    }
+    const authorizedOperation = { ...operation, authUid: operationUid, operationId: operation.operationId || createPendingOperationId() };
+    const index = pendingFirestoreSyncItems.findIndex(item => item.firestoreId === authorizedOperation.firestoreId);
+    if (index >= 0) pendingFirestoreSyncItems[index] = authorizedOperation;
+    else pendingFirestoreSyncItems.push(authorizedOperation);
+    await window.CancioneroOfflineStore.putPending(authorizedOperation);
     updateSyncStatus();
     return syncPendingFirestoreChanges();
   }
@@ -1063,15 +1264,26 @@
   function syncPendingFirestoreChanges() {
     if (!songsCollection || !navigator.onLine) return pendingFirestoreSync;
     pendingFirestoreSync = pendingFirestoreSync.then(async () => {
-      if (!await ensureFirebaseAuthentication()) return;
-      while (pendingFirestoreSyncItems.length && navigator.onLine) {
-        const operation = pendingFirestoreSyncItems[0];
+      if (!isGoogleUserSession()) return;
+      const activeUser = firebaseAuth && firebaseAuth.currentUser;
+      const activeUid = activeUser && activeUser.uid;
+      if (!activeUid) return;
+      while (pendingFirestoreSyncItems.length && navigator.onLine &&
+          isGoogleUserSession() && firebaseAuth.currentUser.uid === activeUid) {
+        // Operaciones antiguas sin authUid, o creadas por otra cuenta,
+        // permanecen almacenadas pero nunca se envían bajo esta sesión.
+        const operationIndex = pendingFirestoreSyncItems.findIndex(item => item.authUid === activeUid);
+        if (operationIndex < 0) break;
+        const operation = pendingFirestoreSyncItems[operationIndex];
         try {
+          // Revalidar la identidad inmediatamente antes de cada escritura.
+          if (!isGoogleUserSession() || !firebaseAuth.currentUser ||
+              firebaseAuth.currentUser.uid !== activeUid) break;
           const ref = songsCollection.doc(operation.firestoreId);
           if (operation.type === 'delete') await ref.delete();
           else await ref.set(operation.data, { merge: true });
-          await window.CancioneroOfflineStore.removePending(operation.firestoreId);
-          pendingFirestoreSyncItems = pendingFirestoreSyncItems.filter(item => item.firestoreId !== operation.firestoreId);
+          await window.CancioneroOfflineStore.removePending(operation.firestoreId, operation.operationId);
+          pendingFirestoreSyncItems = pendingFirestoreSyncItems.filter(item => item.firestoreId !== operation.firestoreId || item.operationId !== operation.operationId);
         } catch (error) {
           console.error('La sincronización quedó pendiente:', error);
           break;
@@ -1317,6 +1529,7 @@
     }
   }  
 
+  updateAuthUI();
   window.addEventListener('online', () => { updateSyncStatus(); listenToSongs(); syncPendingFirestoreChanges(); });
   window.addEventListener('offline', updateSyncStatus);  
 
@@ -2020,7 +2233,8 @@
     remoteSequenceOverride = isRemoteOpen && Array.isArray(sequenceOverride) ? sequenceOverride : null;
 
     stopAutoScroll();  
-    currentSong = songs.find(s => s.id === id);  
+    currentSong = songs.find(s => s.id === id);
+    updateAuthUI();  
     if (!currentSong) return;  
     const sequencePanel = document.getElementById('set-sequence-panel');
     if (sequencePanel) sequencePanel.style.display = 'none';
@@ -2149,6 +2363,10 @@
   }
 
   async function runHimnotecaCatalogImport(slug) {
+    if (!isAdminSession()) {
+      alert('La importación del catálogo oficial está reservada al administrador.');
+      return;
+    }
     const status = document.getElementById('himnoteca-batch-result');
     const buttons = [
       document.getElementById('himnoteca-import-dulces'),
@@ -2384,6 +2602,7 @@
   }
 
   function openEditor() {
+    if (!requireGoogleSession('crear o editar canciones')) return;
     editorReturnContext = { type: 'list' };
     keySuggestionSignature = '';
     keySuggestionDismissedSignature = '';
@@ -2423,6 +2642,11 @@
   }  
 
   function editCurrentSong() {
+    if (!requireGoogleSession('editar canciones')) return;
+    if (isOfficialSong(currentSong) && !isAdminSession()) {
+      alert('El catálogo oficial solo puede ser editado por el administrador.');
+      return;
+    }
     editorReturnContext = currentSong
       ? { type: 'viewer', songId: currentSong.id, origin: songViewOrigin }
       : { type: 'list' };
@@ -3813,6 +4037,10 @@
   });
 
   function toggleAdminActions() {
+    if (!isGoogleUserSession()) {
+      alert('Inicia sesión con Google para editar canciones comunitarias.');
+      return;
+    }
     const el = document.getElementById('admin-actions');
     el.style.display = el.style.display === 'flex' ? 'none' : 'flex';
   }
@@ -4238,6 +4466,7 @@
     // Al volver a la lista ya no hay una canción abierta.
     // Esto evita que los gestos de navegación actúen sobre la lista de Mi Set.
     currentSong = null;
+    updateAuthUI();
     songViewOrigin = 'list';
     remoteSequenceOverride = null;
     document.getElementById('list-view').style.display = 'block';  
@@ -4247,14 +4476,26 @@
   }  
 
     async function deleteCurrentSong() {
+    if (!isAdminSession()) {
+      alert('Solo el administrador puede eliminar canciones.');
+      return;
+    }
     if (!currentSong) return;
     if (confirm(`¿Eliminar "${currentSong.title}"?`)) {
       const deleteId = currentSong.id;
+      const deleteAuthUid = firebaseAuth.currentUser.uid;
       const songToDelete = songs.find(song => song.id === deleteId);
       const firestoreId = songToDelete?.firestoreId || deleteId;
       try {
         await ensureOfflineStoreReady();
-        const pendingOperation = { type: 'delete', firestoreId };
+        if (!isAdminSession() || !firebaseAuth.currentUser ||
+            firebaseAuth.currentUser.uid !== deleteAuthUid) {
+          throw new Error('La cuenta administradora cambió antes de confirmar la eliminación. No se eliminó la canción.');
+        }
+        if (hasPendingOperationForOtherAccount(firestoreId, deleteAuthUid)) {
+          throw new Error('Esta canción tiene un cambio pendiente de otra cuenta. Sincronízalo antes de eliminarla.');
+        }
+        const pendingOperation = { type: 'delete', firestoreId, authUid: deleteAuthUid, operationId: createPendingOperationId() };
         await window.CancioneroOfflineStore.deleteSongAndQueue(firestoreId, pendingOperation);
         songs = songs.filter(song => song.id !== deleteId);
         songSetIds = songSetIds.filter(id => id !== deleteId);
@@ -4273,7 +4514,9 @@
   }  
 
     async function saveSong() {
+    if (!requireGoogleSession('guardar canciones')) return;
     if (saveSongInFlight) return;
+    const saveAuthUid = firebaseAuth.currentUser.uid;
     const title = document.getElementById('edit-title').value.trim();
     const author = document.getElementById('edit-author').value.trim();
     const rawText = document.getElementById('edit-raw').value;
@@ -4370,17 +4613,31 @@
     if (saveStatus) saveStatus.textContent = 'Guardando y esperando confirmación de Firebase…';
 
     try {
-      if (index >= 0) songs[index] = localSongData;
-      else songs.push(localSongData);
       // Conserva el ID desde antes de la primera escritura local: incluso si IndexedDB falla,
       // un reintento actualiza el mismo borrador y no genera una canción duplicada.
       editingSongId = newId;
 
-      // Canción y operación pendiente se guardan en una sola transacción local.
-      // Así, un cierre inesperado nunca deja el borrador sin su registro de sincronización.
+      // Esperar al almacén local puede coincidir con un cambio de cuenta.
+      // Capturamos el UID al iniciar y lo revalidamos antes de persistir.
       await ensureOfflineStoreReady();
-      const pendingOperation = { type: 'set', firestoreId, data: songData };
+      if (!isGoogleUserSession() || !firebaseAuth.currentUser ||
+          firebaseAuth.currentUser.uid !== saveAuthUid) {
+        throw new Error('La cuenta cambió durante el guardado. Vuelve a iniciar sesión con la cuenta original y reintenta.');
+      }
+      if (hasPendingOperationForOtherAccount(firestoreId, saveAuthUid)) {
+        throw new Error('Esta canción tiene un cambio pendiente de otra cuenta. Inicia sesión con esa cuenta para sincronizarlo antes de continuar.');
+      }
+      const pendingOperation = { type: 'set', firestoreId, data: songData, authUid: saveAuthUid, operationId: createPendingOperationId() };
       await window.CancioneroOfflineStore.saveSongAndQueue(localSongData, pendingOperation);
+      // Reflejar en memoria la operación ya persistida, incluso si la sesión
+      // cambia antes de que queueFirestoreSync pueda enviarla.
+      const pendingIndex = pendingFirestoreSyncItems.findIndex(item => item.firestoreId === firestoreId);
+      if (pendingIndex >= 0) pendingFirestoreSyncItems[pendingIndex] = pendingOperation;
+      else pendingFirestoreSyncItems.push(pendingOperation);
+      updateSyncStatus();
+      const latestIndex = songs.findIndex(song => song.id === newId);
+      if (latestIndex >= 0) songs[latestIndex] = localSongData;
+      else songs.push(localSongData);
       await queueFirestoreSync(pendingOperation);
 
       const stillPending = readPendingFirestoreSync().some(item => item.firestoreId === firestoreId);
