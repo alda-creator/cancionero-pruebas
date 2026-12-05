@@ -43,6 +43,8 @@
     <div class="card"><pre id="withoutChords">Ninguno.</pre></div>
     <h2>Registros oficiales adicionales</h2>
     <div class="card"><pre id="additional">Ninguno.</pre></div>
+    <h2>Registros adicionales no clasificados</h2>
+    <div class="card"><pre id="unclassifiedAdditional">Ninguno.</pre></div>
     <h2>Otros registros oficiales fuera de los dos catálogos</h2>
     <div class="card"><pre id="extras">Ninguno.</pre></div>
     <button id="copy" type="button">Copiar informe</button>
@@ -167,7 +169,7 @@
         ' · renglones: ' + item.rows + ' · caracteres de respaldo: ' + item.rawTextLength
       ).join('\\n')
       : 'Ninguno.';
-    $('additional').textContent = result.additionalRecords.length
+    $('additional').textContent = result.manualRecords.length
       ? result.additionalRecords.map(item =>
         item.catalog + ' · n.º ' + item.number + ' · ' + item.title +
         ' [' + item.id + ']\\n' +
@@ -176,6 +178,9 @@
         '  URL origen: ' + (item.sourceUrl || '—') +
         ' · URL catálogo: ' + (item.officialSourceUrl || '—')
       ).join('\\n\\n')
+      : 'Ninguno.';
+    $('unclassifiedAdditional').textContent = result.additionalRecords.length
+      ? result.additionalRecords.map(item => item.catalog + ' · n.º ' + item.number + ' · ' + item.title + ' [' + item.id + ']').join('\\n')
       : 'Ninguno.';
     $('extras').textContent = result.extras.length
       ? result.extras.map(item => item.title + ' · ' + item.slug + ' [' + item.id + ']').join('\\n')
@@ -198,8 +203,10 @@
       $('duplicates').textContent,
       'CANTOS SIN ACORDES:',
       $('withoutChords').textContent,
-      'REGISTROS ADICIONALES:',
+      'ASIGNACIONES MANUALES (CONSERVADAS, FUERA DE LOS 686):',
       $('additional').textContent,
+      'REGISTROS ADICIONALES NO CLASIFICADOS:',
+      $('unclassifiedAdditional').textContent,
       'OTROS REGISTROS OFICIALES:',
       $('extras').textContent,
       'Solo lectura: no se realizaron escrituras.'
