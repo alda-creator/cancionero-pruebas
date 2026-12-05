@@ -22,6 +22,7 @@
     const duplicateRecords = [];
     const withoutChordRecords = [];
     const additionalRecords = [];
+    const manualRecords = [];
     let officialCount = 0;
     let communityCount = 0;
 
@@ -60,7 +61,11 @@
       }
       if (number > catalog.expected) {
         summary.additionalManual++;
-        additionalRecords.push({ id, catalog: catalog.title, number, title: data.title || '', sourceProvider: source.provider || '', sourceNumber: source.number ?? '', sourceUrl: source.url || '', officialSourceUrl: meta.sourceUrl || '' });
+        const record = { id, catalog: catalog.title, number, title: data.title || '', sourceProvider: source.provider || '', sourceNumber: source.number ?? '', sourceUrl: source.url || '', officialSourceUrl: meta.sourceUrl || '', manualAssignment: meta.manualAssignment === true };
+        // Las asignaciones manuales del editor se conservan, pero no forman
+        // parte del lote histórico importado desde Himnoteca.
+        if (record.manualAssignment && id.startsWith('song_')) manualRecords.push(record);
+        else additionalRecords.push(record);
         return;
       }
 
@@ -152,7 +157,7 @@
     return {
       totalDocuments: Array.isArray(documents) ? documents.length : 0,
       officialCount, communityCount, summaries, extras, issues,
-      duplicateRecords, withoutChordRecords, additionalRecords,
+      duplicateRecords, withoutChordRecords, additionalRecords, manualRecords,
       scopeClean,
       success: catalogsComplete && scopeClean && issues.length === 0
     };
