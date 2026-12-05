@@ -65,6 +65,27 @@ assert.equal(duplicated.summaries['himnario-id7'].duplicateNumbers, 1);
 assert.equal(duplicated.duplicateRecords.length, 2);
 assert.ok(duplicated.duplicateRecords.every(item => item.number === 12 && item.title === 'Canto 12'));
 
+// Los documentos oficiales fuera de los dos catálogos autorizados o fuera
+// del rango numérico no pueden quedar ocultos detrás de un resultado exitoso.
+const outOfScope = docs.concat([{
+  id: 'official_manual_extra',
+  data: {
+    id: 'official_manual_extra', title: 'Registro oficial fuera de alcance',
+    rawText: 'No debe migrarse', isOfficial: true,
+    officialCatalog: { slug: 'catalogo-no-autorizado', number: 1 }
+  }
+}]);
+const outOfScopeResult = audit.auditDocuments(outOfScope, model);
+assert.equal(outOfScopeResult.scopeClean, false);
+assert.equal(outOfScopeResult.extras.length, 1);
+assert.equal(outOfScopeResult.success, false);
+
+const outOfRange = docs.concat([makeDoc('himnario-id7', hi.kind, hi.title, 366)]);
+const outOfRangeResult = audit.auditDocuments(outOfRange, model);
+assert.equal(outOfRangeResult.scopeClean, false);
+assert.equal(outOfRangeResult.additionalRecords.length, 1);
+assert.equal(outOfRangeResult.success, false);
+
 const noChordDocs = docs.map(doc => {
   if (doc.data.officialCatalog && doc.data.officialCatalog.slug === 'himnario-id7' &&
       doc.data.officialCatalog.number === 4) {
