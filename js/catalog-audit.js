@@ -294,5 +294,52 @@
     };
   }
 
-  return { version: 1, catalogs: CATALOGS, auditDocuments, buildManifest, canonicalize };
+  function compareManifests(saved, current) {
+    const fail = message => ({ match: false, compared: 0, mismatches: [message] });
+    if (!saved || !current || saved.format !== 'cancionero-catalog-manifest' ||
+        current.format !== 'cancionero-catalog-manifest' ||
+        saved.version !== 1 || current.version !== 1 ||
+        saved.sourceProject !== 'cancionero-pruebas' || current.sourceProject !== 'cancionero-pruebas' ||
+        saved.hash?.algorithm !== 'SHA-256' || current.hash?.algorithm !== 'SHA-256' ||
+        saved.scope?.total !== 686 || current.scope?.total !== 686 ||
+        saved.scope?.catalogs?.['1745249736-dulces-alabanzas-2025'] !== 321 ||
+        current.scope?.catalogs?.['1745249736-dulces-alabanzas-2025'] !== 321 ||
+        saved.scope?.catalogs?.['himnario-id7'] !== 365 ||
+        current.scope?.catalogs?.['himnario-id7'] !== 365 ||
+        !Array.isArray(saved.entries) || !Array.isArray(current.entries) ||
+        saved.entries.length !== 686 || current.entries.length !== 686) {
+      return fail('Formato, proyecto o alcance del manifiesto incorrecto.');
+    }
+    const index = entries => {
+      const map = new Map();
+      for (const item of entries) {
+        if (!item || typeof item.id !== 'string' || typeof item.slug !== 'string' ||
+            !Number.isSafeInteger(item.number) || typeof item.title !== 'string' ||
+            !/^[a-f0-9]{64}$/.test(item.sha256 || '') || map.has(item.id)) return null;
+        map.set(item.id, item);
+      }
+      return map;
+    };
+    const savedMap = index(saved.entries);
+    const currentMap = index(current.entries);
+    if (!savedMap || !currentMap) return fail('Hay entradas inválidas o identificadores duplicados.');
+    const mismatches = [];
+    for (const [id, oldEntry] of savedMap) {
+      const newEntry = currentMap.get(id);
+      if (!newEntry) {
+        mismatches.push('Falta en la lectura actual: ' + id);
+        continue;
+      }
+      if (oldEntry.slug !== newEntry.slug || oldEntry.number !== newEntry.number ||
+          oldEntry.title !== newEntry.title || oldEntry.sha256 !== newEntry.sha256) {
+        mismatches.push('Contenido o metadatos modificados: ' + id);
+      }
+    }
+    for (const id of currentMap.keys()) {
+      if (!savedMap.has(id)) mismatches.push('Registro nuevo en la lectura actual: ' + id);
+    }
+    return { match: mismatches.length === 0, compared: savedMap.size, mismatches };
+  }
+
+  return { version: 1, catalogs: CATALOGS, auditDocuments, buildManifest, canonicalize, compareManifests };
 });
