@@ -55,17 +55,38 @@
 
       const summary = summaries[slug];
       const number = Number(meta.number);
+      // Las incorporaciones manuales nunca forman parte del lote histórico,
+      // incluso si reciben por error un número dentro del rango oficial.
+      // Si solo una de las dos marcas coincide (metadata/ID), se consideran
+      // adicionales no clasificados y la auditoría falla de forma cerrada.
+      if (meta.manualAssignment === true || id.startsWith('song_')) {
+        summary.additionalManual++;
+        const record = {
+          id, catalog: catalog.title,
+          number: Number.isSafeInteger(number) && number > 0 ? number : '—',
+          title: data.title || '',
+          sourceProvider: source.provider || '',
+          sourceNumber: source.number ?? '',
+          sourceUrl: source.url || '',
+          officialSourceUrl: meta.sourceUrl || '',
+          manualAssignment: meta.manualAssignment === true
+        };
+        if (record.manualAssignment && id.startsWith('song_')) manualRecords.push(record);
+        else additionalRecords.push(record);
+        return;
+      }
       if (!Number.isSafeInteger(number) || number < 1) {
         issues.push({ id, catalog: catalog.title, number: '—', message: 'Número oficial ausente o inválido.' });
         return;
       }
       if (number > catalog.expected) {
         summary.additionalManual++;
-        const record = { id, catalog: catalog.title, number, title: data.title || '', sourceProvider: source.provider || '', sourceNumber: source.number ?? '', sourceUrl: source.url || '', officialSourceUrl: meta.sourceUrl || '', manualAssignment: meta.manualAssignment === true };
-        // Las asignaciones manuales del editor se conservan, pero no forman
-        // parte del lote histórico importado desde Himnoteca.
-        if (record.manualAssignment && id.startsWith('song_')) manualRecords.push(record);
-        else additionalRecords.push(record);
+        additionalRecords.push({
+          id, catalog: catalog.title, number, title: data.title || '',
+          sourceProvider: source.provider || '', sourceNumber: source.number ?? '',
+          sourceUrl: source.url || '', officialSourceUrl: meta.sourceUrl || '',
+          manualAssignment: meta.manualAssignment === true
+        });
         return;
       }
 
