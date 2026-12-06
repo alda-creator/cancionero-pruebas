@@ -1,0 +1,36 @@
+name: Himnoteca source audit v2
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/himnoteca-source-audit
+    paths:
+      - scripts/audit-himnoteca-source.mjs
+      - .github/workflows/himnoteca-source-audit-v2.yml
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-public-pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate auditor syntax
+        run: node --check scripts/audit-himnoteca-source.mjs
+      - name: Inspect authorized public pages
+        run: node scripts/audit-himnoteca-source.mjs
+      - name: Save technical report
+        uses: actions/upload-artifact@v4
+        with:
+          name: himnoteca-source-audit-v2
+          path: himnoteca-structure-audit.json
+          if-no-files-found: error
+          retention-days: 7
