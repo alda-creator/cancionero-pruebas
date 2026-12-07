@@ -2829,9 +2829,9 @@
       const pendingAfterSync = await window.CancioneroOfflineStore.getAllPending();
       const remainingRestored = window.CancioneroBackupManager
         .countRestoredOperationsStillPending(pendingToRestore, pendingAfterSync);
-      setBackupStatus((remainingRestored
-        ? 'Restauración local terminada; sincronización pendiente: ' + remainingRestored + ' cambios. Se conservaron en este dispositivo y se reintentará cuando sea posible.'
-        : 'Restauración terminada y sincronizada.') +
+      const restoreSyncStatus = window.CancioneroBackupManager
+        .getRestoreSyncStatus(remainingRestored);
+      setBackupStatus(restoreSyncStatus.message +
         '\nCanciones agregadas: ' + result.addedSongs +
         ' · ya existentes: ' + result.skippedSongs +
         ' · oficiales omitidas: ' + skippedOfficial +
