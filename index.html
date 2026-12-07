@@ -2683,7 +2683,19 @@
       setBackupStatus('Cierra el editor y termina cualquier guardado antes de restaurar.');
       return;
     }
-    const { backup, eligiblePending, skippedPending } = backupRestoreDraft;
+    const { backup } = backupRestoreDraft;
+    const activeUser = firebaseAuth && firebaseAuth.currentUser;
+    if (!activeUser || !activeUser.uid) {
+      setBackupStatus('La sesión cambió. Inicia sesión nuevamente y vuelve a seleccionar el respaldo.');
+      backupRestoreDraft = null;
+      if (button) button.disabled = true;
+      return;
+    }
+    // Los permisos se vuelven a comprobar al confirmar, no solo al previsualizar.
+    const eligiblePending = backup.pending.filter(operation =>
+      window.CancioneroBackupManager.pendingBelongsToSession(operation, activeUser.uid, isAdminSession())
+    );
+    const skippedPending = backup.pending.length - eligiblePending.length;
     const communitySongs = backup.songs.filter(song =>
       !window.CancioneroBackupManager.isOfficialSong(song)
     );
