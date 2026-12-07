@@ -207,6 +207,7 @@
     createBackup,
     parseBackup,
     pendingBelongsToSession,
+    countRestoredOperationsStillPending,
     isOfficialSong
   };
 });
