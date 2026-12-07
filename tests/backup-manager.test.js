@@ -125,3 +125,32 @@ assert.match(app, /const pendingAfterSync = await window\.CancioneroOfflineStore
   'La restauración debe distinguir los cambios que quedaron pendientes de sincronizar en Firebase.');
 assert.match(app, /Restauración terminada y sincronizada/,
   'Solo debe anunciarse la sincronización completa cuando ya no queden operaciones restauradas en la cola.');
+
+
+// A single local queue slot exists per firestoreId. A different operationId
+// must not make a still-pending local operation look synchronized.
+const restoredOperation = {
+  firestoreId: 'community-restore-1',
+  authUid: 'google-uid-1',
+  operationId: 'backup-operation'
+};
+const existingLocalOperation = {
+  firestoreId: 'community-restore-1',
+  authUid: 'google-uid-1',
+  operationId: 'local-operation'
+};
+assert.equal(Backup.countRestoredOperationsStillPending(
+  [restoredOperation], [existingLocalOperation]
+), 1, 'Una operación local con otro operationId sigue contando como pendiente para ese documento.');
+assert.equal(Backup.countRestoredOperationsStillPending(
+  [restoredOperation], []
+), 0, 'Una operación ausente de la cola ya no está pendiente.');
+assert.equal(Backup.countRestoredOperationsStillPending(
+  [restoredOperation], [{ firestoreId: 'another-song', operationId: 'other-op' }]
+), 0, 'Una operación pendiente de otra canción no afecta el estado de esta restauración.');
+assert.equal(Backup.countRestoredOperationsStillPending(
+  [restoredOperation, { firestoreId: 'community-restore-2' }],
+  [existingLocalOperation, { firestoreId: 'community-restore-2', operationId: 'different-op' }]
+), 2, 'Todas las canciones restauradas que sigan en la cola deben contarse.');
+assert.match(app, /countRestoredOperationsStillPending\(pendingToRestore, pendingAfterSync\)/,
+  'El estado final debe usar el conteo conservador por ID de documento.');
