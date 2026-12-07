@@ -2676,6 +2676,14 @@
     }
   }
 
+  function canRestoreBackupSetting(key, currentValue) {
+    if (currentValue === null || currentValue === '') return true;
+    if (key === 'cancionero_lab_song_set' && currentValue === '[]') return true;
+    if ((key === 'cancionero_lab_song_set_transpose_v1' ||
+         key === 'cancionero_lab_song_set_sequences_v1') && currentValue === '{}') return true;
+    return false;
+  }
+
   async function restoreCancioneroBackup() {
     if (backupOperationInFlight || !backupRestoreDraft) return;
     if (!requireGoogleSession('restaurar un respaldo')) return;
@@ -2715,7 +2723,8 @@
       let skippedSettings = 0;
       window.CancioneroBackupManager.settingsKeys.forEach(key => {
         const incoming = backup.settings[key];
-        if (typeof incoming !== 'string' || localStorage.getItem(key) !== null) return;
+        if (typeof incoming !== 'string' ||
+            !canRestoreBackupSetting(key, localStorage.getItem(key))) return;
         try {
           localStorage.setItem(key, incoming);
           restoredSettings++;
