@@ -27,6 +27,8 @@ assert.match(store, /async function putPending\(operation\)[\s\S]*?store\.get\(S
 assert.match(html, /async function loadLocalSongs\(\)[\s\S]*?ensureOfflineStoreReady\(\)[\s\S]*?getAllSongs\(\)/);
 assert.match(html, /async function listenToSongs\(\)[\s\S]*?await loadLocalSongs\(\)[\s\S]*?if \(!songsCollection \|\| !navigator\.onLine\)/,
   'El catálogo local debe cargar antes de depender de Firebase.');
+assert.match(html, /if \(!navigator\.onLine \|\| \(snapshot\.metadata && snapshot\.metadata\.fromCache\)\)[\s\S]*?await loadLocalSongs\(\)[\s\S]*?updateSyncStatus\(\)[\s\S]*?return;[\s\S]*?readCachedSongsForMiSet\(\)/,
+  'Una instantánea offline o de caché no debe reemplazar el catálogo completo de IndexedDB; debe volver a mostrar todos los datos locales.');
 assert.match(html, /await window\.CancioneroOfflineStore\.replaceSongs\(songs\)/);
 assert.match(html, /await window\.CancioneroOfflineStore\.saveSongAndQueue\(localSongData, pendingOperation\)/);
 assert.match(html, /await window\.CancioneroOfflineStore\.deleteSongAndQueue\(firestoreId, pendingOperation\)/);
@@ -58,7 +60,7 @@ assert.doesNotMatch(html, /localStorage\.setItem\(['"]cancionero_lab_songs['"]/,
   'No debe volver a serializar el catálogo completo en localStorage.');
 assert.doesNotMatch(html, /localStorage\.setItem\(PENDING_SYNC_KEY/,
   'La cola de sincronización no debe ocupar una clave grande de localStorage.');
-assert.match(sw, /cancionero-lab-cache-v94/);
+assert.match(sw, /cancionero-lab-cache-v95/);
 assert.ok(sw.includes("const ASSETS_TO_CACHE = ["),
   'El Service Worker debe declarar la lista única de recursos locales.');
 assert.ok(sw.includes("'./js/catalog-assignment.js'"),
