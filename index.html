@@ -2683,6 +2683,7 @@
       setBackupStatus('Cierra el editor y termina cualquier guardado antes de restaurar.');
       return;
     }
+    const button = document.getElementById('backup-restore-button');
     const { backup } = backupRestoreDraft;
     const activeUser = firebaseAuth && firebaseAuth.currentUser;
     if (!activeUser || !activeUser.uid) {
@@ -2703,7 +2704,6 @@
     if (!confirm('Se agregarán únicamente canciones comunitarias que no existan y cambios pendientes de tu misma cuenta. No se reemplazará ningún registro local. ¿Continuar?')) return;
 
     backupOperationInFlight = true;
-    const button = document.getElementById('backup-restore-button');
     if (button) button.disabled = true;
     setBackupStatus('Restaurando de forma segura en el almacenamiento local…');
     try {
@@ -2712,13 +2712,18 @@
         communitySongs, eligiblePending
       );
       let restoredSettings = 0;
-      backupRestoreDraft.backup.settings &&
-        window.CancioneroBackupManager.settingsKeys.forEach(key => {
-          const incoming = backup.settings[key];
-          if (typeof incoming !== 'string' || localStorage.getItem(key) !== null) return;
+      let skippedSettings = 0;
+      window.CancioneroBackupManager.settingsKeys.forEach(key => {
+        const incoming = backup.settings[key];
+        if (typeof incoming !== 'string' || localStorage.getItem(key) !== null) return;
+        try {
           localStorage.setItem(key, incoming);
           restoredSettings++;
-        });
+        } catch (error) {
+          skippedSettings++;
+          console.warn('No se pudo restaurar una preferencia local:', key, error);
+        }
+      });
 
       pendingFirestoreSyncItems = await window.CancioneroOfflineStore.getAllPending();
       songs = await window.CancioneroOfflineStore.getAllSongs();
@@ -2735,6 +2740,7 @@
         ' · ya existentes: ' + result.skippedPending +
         ' · sin permisos o de otra cuenta: ' + skippedPending +
         '\nPreferencias restauradas: ' + restoredSettings +
+        ' · sin espacio local: ' + skippedSettings +
         '. Los cambios pendientes solo se sincronizarán con la misma cuenta que los creó.');
     } catch (error) {
       setBackupStatus('La restauración no pudo completarse. Los datos existentes no se reemplazaron. ' +
