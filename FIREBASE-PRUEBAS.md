@@ -1,13 +1,55 @@
 # Firebase · entorno de pruebas
 
-## Firestore y autenticación
+## Proyecto y límites
 
-La aplicación de pruebas utiliza Firebase Authentication con inicio de sesión anónimo antes de abrir el listener de `songs`.
+- Proyecto de Firebase: **cancionero-pruebas**.
+- Repositorio: `alda-creator/cancionero-pruebas`.
+- Rama publicada de laboratorio: `seguridad-firestore-catalogo-oficial`.
+- Reglas versionadas: `firestore.rules`.
+- Este documento describe exclusivamente el entorno de laboratorio. **No aplicar estas instrucciones al proyecto productivo** ni copiar reglas entre proyectos sin una revisión y autorización separadas.
 
-1. En Firebase Console, proyecto **cancionero-pruebas** → Authentication → Sign-in method, habilitar **Anonymous**.
-2. En Firestore Database → Rules, publicar el contenido de `firestore.rules`.
-3. No cambiar reglas ni configuración del proyecto de producción.
+## Autenticación
 
-Las reglas permiten leer, crear, modificar y borrar documentos de `songs` a cualquier usuario autenticado, incluidos usuarios anónimos. Esto conserva el comportamiento actual de cancionero compartido, pero **no es un sistema de permisos por persona**: cualquier visitante que active la app puede obtener una sesión anónima y editar el repertorio. No guardar información privada en esta base de pruebas. Para restringir quién puede editar habrá que incorporar una identidad de usuario y reglas de autorización por rol antes de usarla como base privada.
+La aplicación puede iniciar con Firebase Authentication anónimo para habilitar la lectura y el funcionamiento inicial. La sesión anónima por sí sola **no concede permisos de escritura**.
 
-La app conserva una copia local de las canciones. Si se guarda o elimina una canción sin conexión o antes de completar el inicio de sesión, la operación queda en una cola local y se reintenta automáticamente al recuperar Internet y autenticación. Al abrir por primera vez sin conexión solo estarán disponibles las canciones que ya se hayan descargado o guardado en ese dispositivo. Firestore también tiene persistencia local habilitada para la sesión autenticada.
+Para crear o editar canciones comunitarias se requiere una cuenta Google vinculada a la sesión y con correo verificado. La aplicación usa el flujo de autenticación Google mediante ventanas emergentes; el comportamiento de inicio/cierre de sesión debe validarse en la PWA y Safari de iPhone.
+
+En Firebase Console, proyecto **cancionero-pruebas** → Authentication → Sign-in method, deben estar habilitados los proveedores que utiliza la aplicación:
+- **Anonymous**, para el arranque y lectura pública.
+- **Google**, para la identidad de quienes pueden editar contenido comunitario.
+
+## Permisos vigentes definidos en `firestore.rules`
+
+| Operación | Visitante sin sesión | Sesión anónima | Google verificado | Administrador |
+|---|---:|---:|---:|---:|
+| Leer `songs` | Sí | Sí | Sí | Sí |
+| Crear canción comunitaria | No | No | Sí | Sí |
+| Editar canción comunitaria | No | No | Sí | Sí |
+| Crear o modificar canciones oficiales | No | No | No | Sí |
+| Eliminar canciones | No | No | No | Sí |
+| Leer o escribir otras colecciones | No | No | No | No |
+
+La comprobación de administrador en las reglas exige una identidad Google con correo verificado y el correo administrativo configurado en `firestore.rules`. La lista administrativa declarada en la aplicación debe mantenerse coherente con esa configuración.
+
+Las reglas protegen el catálogo oficial mediante los identificadores reservados `official_*`, el campo `isOfficial` y la metadata `officialCatalog`. También comprueban el estado anterior y posterior al editar, para impedir que una canción comunitaria se convierta en oficial mediante una actualización.
+
+**Importante:** las reglas del repositorio son la versión propuesta/versionada; no constituyen por sí solas evidencia de qué reglas están publicadas actualmente en Firebase Console. Antes de cualquier publicación o cambio, comparar explícitamente las reglas activas del proyecto correcto con el archivo del repositorio. No publicar reglas de laboratorio en producción.
+
+## Colección y datos
+
+La aplicación utiliza la colección `songs` para el catálogo compartido. Las reglas deniegan el acceso a cualquier otra colección o documento que no esté expresamente autorizado. La lectura de canciones es pública; por tanto, no almacenar contraseñas, datos personales ni información privada en los documentos del cancionero.
+
+## Funcionamiento sin conexión
+
+La aplicación conserva una copia local de las canciones. Si se guarda o elimina una canción sin conexión o antes de completar la autenticación, la operación debe permanecer en la cola local y reintentarse al recuperar conexión y autenticación. Al abrir por primera vez sin conexión solo estarán disponibles las canciones que ya se hayan descargado o guardado en ese dispositivo.
+
+La persistencia local de Firestore y el almacenamiento offline propio de la aplicación son mecanismos distintos. Cualquier cambio de reglas, autenticación o sincronización debe conservar el almacenamiento local, la cola pendiente y la protección contra duplicados. No borrar datos del sitio, IndexedDB ni almacenamiento local como procedimiento de prueba.
+
+## Pruebas automatizadas
+
+El flujo de integración ejecuta:
+- Contrato estructural de las reglas (`tests/firestore-rules-contract.test.js`).
+- Pruebas de permisos contra Firestore Emulator (`tests/firestore-rules/test.cjs`).
+- Pruebas del flujo de autenticación Google (`tests/google-auth-flow.test.js`).
+
+Las pruebas del emulador comprueban lectura pública, bloqueo de escritura anónima, escritura comunitaria por Google verificado, protección de documentos oficiales, eliminación exclusiva del administrador y denegación de otras colecciones. Estas pruebas verifican el código de reglas en el emulador; no inspeccionan ni modifican las reglas activas de Firebase Console.
