@@ -1,6 +1,8 @@
 'use strict';
 const assert = require('node:assert/strict');
 const Backup = require('../js/backup-manager.js');
+const fs = require('node:fs');
+const app = fs.readFileSync('index.html', 'utf8');
 
 const projectId = 'demo-cancionero';
 const song = { id: 'community-1', firestoreId: 'community-1', title: 'Canto comunitario', rawText: 'Letra' };
@@ -62,5 +64,14 @@ assert.equal(Backup.pendingBelongsToSession({
 assert.equal(Backup.pendingBelongsToSession({
   ...pending, type: 'delete'
 }, 'google-uid-1', true), true);
+
+assert.match(app, /songsCollection\.get\(\{ source: 'server' \}\)/,
+  'La restauración debe comparar contra una lectura confirmada del servidor.');
+assert.match(app, /remoteIds\.has\(firestoreId\)[\s\S]*?localIds\.has\(firestoreId\)[\s\S]*?pendingIds\.has\(firestoreId\)/,
+  'No debe recrear una canción que ya exista en Firebase, en el dispositivo o en la cola.');
+assert.match(app, /mergeBackupData\(\s*communitySongs, pendingToRestore\s*\)/,
+  'La restauración debe fusionar sin reemplazar el almacenamiento local.');
+assert.match(app, /Conéctate a Internet para comprobar qué canciones faltan en Firebase/,
+  'La restauración debe detenerse sin conexión antes de hacer cambios no verificables.');
 
 console.log('Backup format, project isolation, validation, and restore permission tests passed.');
