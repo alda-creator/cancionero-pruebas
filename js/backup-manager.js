@@ -177,6 +177,17 @@
         Object.prototype.hasOwnProperty.call(song, 'officialCatalog')));
   }
 
+  // Cuenta por ID de documento, no por operationId: IndexedDB conserva una sola
+  // operación por canción. Si la operación local tiene otro ID, sigue pendiente.
+  function countRestoredOperationsStillPending(restoredOperations, pendingOperations) {
+    const pendingIds = new Set((Array.isArray(pendingOperations) ? pendingOperations : [])
+      .map(operation => String(operation && operation.firestoreId || ''))
+      .filter(Boolean));
+    return (Array.isArray(restoredOperations) ? restoredOperations : [])
+      .filter(operation => pendingIds.has(String(operation && operation.firestoreId || '')))
+      .length;
+  }
+
   function pendingBelongsToSession(operation, activeUid, isAdmin) {
     if (!operation || operation.authUid !== activeUid) return false;
     if (operation.type === 'delete') return !!isAdmin;
