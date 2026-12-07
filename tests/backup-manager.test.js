@@ -127,7 +127,7 @@ assert.deepEqual(Backup.getRestoreSyncStatus(0), {
 }, 'Solo una cola vacía debe producir el mensaje de sincronización completa.');
 assert.deepEqual(Backup.getRestoreSyncStatus(-1), Backup.getRestoreSyncStatus(0),
   'Los conteos inválidos o negativos no deben producir un estado pendiente falso.');
-assert.match(app, /getRestoreSyncStatus\\(remainingRestored\\)/,
+assert.match(app, /getRestoreSyncStatus\(remainingRestored\)/,
   'La interfaz debe mostrar el estado calculado por la función probada.');
 
 console.log('Backup format, project isolation, validation, and restore permission tests passed.');
