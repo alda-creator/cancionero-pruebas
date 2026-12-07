@@ -9,6 +9,8 @@ on:
       - "js/song-diagnostics.js"
       - "js/song-adapter.js"
       - "js/song-document.js"
+      - "js/offline-song-store.js"
+      - "js/backup-manager.js"
       - "js/himnoteca-importer.js"
       - "js/catalog-audit.js"
       - "auditoria-catalogos.html"
