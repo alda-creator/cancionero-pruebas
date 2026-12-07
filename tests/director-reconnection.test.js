@@ -29,7 +29,7 @@ assert.match(musicianConnect, /if \(directorConn && directorConn\.open\) return/
 assert.match(musicianConnect, /conn\.on\('close'/);
 assert.match(musicianConnect, /scheduleMusicianReconnect\(token\)/);
 
-assert.match(index, /const duplicate = musicianConns\.find\(existing => existing\.peer === conn\.peer && existing\.open\)/);
+assert.match(index, /const duplicate = musicianConns\.find\(existing => existing\.peer === conn\.peer\)/);
 assert.match(index, /MUSICIAN_INITIAL_RETRY_LIMIT = 5/);
 assert.match(index, /Math\.min\(1000 \* Math\.pow\(2, Math\.min\(attempt, 5\)\), PEER_RECONNECT_MAX_DELAY\)/);
 assert.match(index, /v1\.5\.8 · Reconexión Director–Músico · \(PRUEBAS\)/);
