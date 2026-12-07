@@ -33,6 +33,10 @@ const duplicate = JSON.parse(created.json);
 duplicate.songs.push({ ...song });
 assert.throws(() => Backup.parseBackup(JSON.stringify(duplicate), projectId), /duplicadas/);
 
+const invalidSettings = JSON.parse(created.json);
+invalidSettings.settings.cancionero_lab_song_set = '{invalid';
+assert.throws(() => Backup.parseBackup(JSON.stringify(invalidSettings), projectId), /JSON válido/);
+
 const missingIdentity = JSON.parse(created.json);
 missingIdentity.pending[0].authUid = '';
 assert.throws(() => Backup.parseBackup(JSON.stringify(missingIdentity), projectId), /identidad original/);
