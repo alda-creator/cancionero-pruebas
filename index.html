@@ -699,7 +699,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.5.6 · Precarga offline completa · (PRUEBAS)</div>
+        <div class="app-version">v1.5.7 · Catálogo completo offline · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -1454,6 +1454,15 @@
     if (songsUnsubscribe) return;
     songsUnsubscribe = songsCollection.orderBy('title').onSnapshot(async snapshot => {
       try {
+        // Una instantánea procedente de la caché local de Firestore no es un catálogo
+        // completo: nunca debe sustituir la copia íntegra que mantenemos en IndexedDB.
+        // En modo avión conservamos y mostramos el catálogo local completo.
+        if (!navigator.onLine || (snapshot.metadata && snapshot.metadata.fromCache)) {
+          await loadLocalSongs();
+          updateSyncStatus();
+          return;
+        }
+
         // Conservamos localmente canciones de Mi Set ausentes temporalmente del snapshot.
         const cachedSetSongs = await readCachedSongsForMiSet();
         songs = [];
