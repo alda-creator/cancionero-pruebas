@@ -29,7 +29,7 @@ assert.match(created.filename, /^cancionero-respaldo-\d{4}-\d{2}-\d{2}\.json$/);
 
 assert.throws(() => Backup.parseBackup(created.json, 'otro-proyecto'), /otro proyecto/);
 assert.throws(() => Backup.parseBackup('{mal json', projectId), /JSON válido/);
-assert.throws(() => Backup.parseBackup(' '.repeat(Backup.maxBytes + 1), projectId), /20 MB/);
+assert.throws(() => Backup.parseBackup('x'.repeat(Backup.maxBytes + 1), projectId), /20 MB/);
 
 const duplicate = JSON.parse(created.json);
 duplicate.songs.push({ ...song });
