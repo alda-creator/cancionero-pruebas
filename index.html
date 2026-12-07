@@ -5155,7 +5155,9 @@
           peer.reconnect();
         } catch (_) {
           scheduleMusicianReconnect(token);
+          return;
         }
+        if (peer.disconnected) scheduleMusicianReconnect(token);
         return;
       }
       if (peer.open) connectMusicianDataConnection(token);
