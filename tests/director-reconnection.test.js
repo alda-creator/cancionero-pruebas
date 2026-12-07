@@ -70,3 +70,4 @@ assert.match(index, /v1\.5\.9 · Recuperación bidireccional Director–Músico 
 assert.match(sw, /cancionero-lab-cache-v97/);
 
 console.log('Director–Musician reconnection safeguards passed.');
+// Validación CI de reconexión v1.5.9
