@@ -27,6 +27,8 @@ assert.match(store, /async function putPending\(operation\)[\s\S]*?store\.get\(S
 assert.match(html, /async function loadLocalSongs\(\)[\s\S]*?ensureOfflineStoreReady\(\)[\s\S]*?getAllSongs\(\)/);
 assert.match(html, /async function listenToSongs\(\)[\s\S]*?await loadLocalSongs\(\)[\s\S]*?if \(!songsCollection \|\| !navigator\.onLine\)/,
   'El catálogo local debe cargar antes de depender de Firebase.');
+assert.match(html, /if \(!navigator\.onLine \|\| \(snapshot\.metadata && snapshot\.metadata\.fromCache\)\)[\s\S]*?await loadLocalSongs\(\)[\s\S]*?updateSyncStatus\(\)[\s\S]*?return;[\s\S]*?readCachedSongsForMiSet\(\)/,
+  'Una instantánea offline o de caché no debe reemplazar el catálogo completo de IndexedDB; debe volver a mostrar todos los datos locales.');
 assert.match(html, /await window\.CancioneroOfflineStore\.replaceSongs\(songs\)/);
 assert.match(html, /await window\.CancioneroOfflineStore\.saveSongAndQueue\(localSongData, pendingOperation\)/);
 assert.match(html, /await window\.CancioneroOfflineStore\.deleteSongAndQueue\(firestoreId, pendingOperation\)/);
