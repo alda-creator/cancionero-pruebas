@@ -19,18 +19,19 @@ const closeHelperEnd = index.indexOf('function initDirectorPeer()', closeHelperS
 assert.ok(closeHelperStart >= 0 && closeHelperEnd > closeHelperStart);
 const closeHelperSource = index.slice(closeHelperStart, closeHelperEnd);
 const mockConnection = { closed: false, close() { this.closed = true; } };
+let countUpdated = false;
 const mockContext = {
   currentRole: 'director',
   peerSessionToken: 7,
   peer: null,
   musicianConns: [mockConnection],
-  updateDirectorConnectionCount() { this.countUpdated = true; }
+  updateDirectorConnectionCount() { countUpdated = true; }
 };
 mockContext.peer = { id: 'director-peer' };
 vm.runInNewContext(closeHelperSource + '\ncloseDirectorConnectionsForReconnect(7, peer);', mockContext);
 assert.equal(mockConnection.closed, true, 'Al perder señalización, el Director debe cerrar canales de datos obsoletos.');
 assert.equal(mockContext.musicianConns.length, 0, 'Los canales obsoletos deben retirarse para permitir nuevas conexiones.');
-assert.equal(mockContext.countUpdated, true, 'El contador de músicos debe actualizarse al invalidar los canales.');
+assert.equal(countUpdated, true, 'El contador de músicos debe actualizarse al invalidar los canales.');
 
 const staleConnection = { closed: false, close() { this.closed = true; } };
 const staleContext = {
@@ -41,7 +42,7 @@ const staleContext = {
   updateDirectorConnectionCount() { this.countUpdated = true; }
 };
 staleContext.peer = { id: 'director-peer' };
-vm.runInNewContext(closeHelperSource + '\\ncloseDirectorConnectionsForReconnect(7, peer);', staleContext);
+vm.runInNewContext(closeHelperSource + '\ncloseDirectorConnectionsForReconnect(7, peer);', staleContext);
 assert.equal(staleConnection.closed, false, 'No debe cerrar canales si la sesión ya no pertenece al Director.');
 assert.equal(staleContext.musicianConns.length, 1, 'La lista debe permanecer intacta si el rol cambió.');
 
