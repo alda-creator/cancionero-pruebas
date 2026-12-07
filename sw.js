@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cancionero-lab-cache-v93';
+const CACHE_NAME = 'cancionero-lab-cache-v94';
 const LEGACY_CACHE_NAMES = ['cancionero-cache-v65'];
 const ASSETS_TO_CACHE = [
   './',
@@ -65,19 +65,7 @@ async function injectDirectorFix(response) {
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await cache.addAll([
-      './manifest.json',
-      './js/peerjs.min.js',
-      './js/chord-model.js',
-      './js/key-detector.js',
-      './js/song-adapter.js',
-      './js/song-document.js',
-      './js/catalog-order.js',
-      './js/himnoteca-importer.js',
-      './js/offline-song-store.js',
-      './js/backup-manager.js',
-      './director-fix.js'
-    ]);
+    await cache.addAll(ASSETS_TO_CACHE.filter(asset => asset !== './' && asset !== './index.html'));
 
     const indexResponse = await fetchWithTimeout(new Request(new URL('./index.html', self.registration.scope).href, { cache: 'no-store' }), 5000);
     if (!isValidAppShellResponse(indexResponse)) throw new Error('No se pudo validar la página principal durante la actualización.');
