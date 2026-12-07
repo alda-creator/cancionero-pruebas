@@ -5069,7 +5069,7 @@
       directorReconnectTimer = null;
       directorReconnectAttempt = 0;
       document.getElementById('room-code-display').innerText = myRoomCode;
-      setSyncStatus('👑 Sala activa. Esperando a los músicos...');
+      setSyncStatus('👑 Sala activa. Músicos conectados: ' + musicianConns.filter(conn => conn.open).length);
     });
 
     directorPeer.on('disconnected', () => {
@@ -5082,7 +5082,7 @@
         conn.close();
         return;
       }
-      const duplicate = musicianConns.find(existing => existing.peer === conn.peer && existing.open);
+      const duplicate = musicianConns.find(existing => existing.peer === conn.peer);
       if (duplicate) {
         conn.close();
         return;
