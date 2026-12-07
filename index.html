@@ -2716,8 +2716,43 @@
     setBackupStatus('Restaurando de forma segura en el almacenamiento local…');
     try {
       await ensureOfflineStoreReady();
+      // Para recuperar canciones borradas desde un respaldo sin pisar versiones
+      // actuales, primero comparamos con una lectura confirmada del servidor.
+      if (!navigator.onLine || !songsCollection) {
+        throw new Error('Conéctate a Internet para comprobar qué canciones faltan en Firebase. No se modificó ningún dato.');
+      }
+      const [remoteSnapshot, currentLocalSongs, currentPending] = await Promise.all([
+        songsCollection.get({ source: 'server' }),
+        window.CancioneroOfflineStore.getAllSongs(),
+        window.CancioneroOfflineStore.getAllPending()
+      ]);
+      const remoteIds = new Set();
+      remoteSnapshot.forEach(doc => remoteIds.add(doc.id));
+      const localIds = new Set(currentLocalSongs.map(song => String(song.firestoreId || song.id)));
+      const pendingIds = new Set([
+        ...currentPending.map(operation => String(operation.firestoreId)),
+        ...backup.pending.map(operation => String(operation.firestoreId))
+      ]);
+      const recreatedOperations = [];
+      communitySongs.forEach(song => {
+        const firestoreId = String(song.firestoreId || song.id);
+        if (!firestoreId || remoteIds.has(firestoreId) ||
+            localIds.has(firestoreId) || pendingIds.has(firestoreId)) return;
+        const data = { ...song };
+        delete data.firestoreId;
+        delete data.storageKey;
+        data.id = data.id || firestoreId;
+        recreatedOperations.push({
+          type: 'set',
+          firestoreId,
+          data,
+          authUid: activeUser.uid,
+          operationId: createPendingOperationId()
+        });
+      });
+      const pendingToRestore = eligiblePending.concat(recreatedOperations);
       const result = await window.CancioneroOfflineStore.mergeBackupData(
-        communitySongs, eligiblePending
+        communitySongs, pendingToRestore
       );
       let restoredSettings = 0;
       let skippedSettings = 0;
