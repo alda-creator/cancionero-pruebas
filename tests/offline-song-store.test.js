@@ -118,6 +118,43 @@ async function verifyPendingOperationRace() {
     'La restauración nunca debe reemplazar una operación pendiente local.');
   await offline.removePending('backup-song', 'backup-operation-1');
 
+  // Restauración de varios cantos eliminados: agrega todos los ausentes,
+  // conserva intacto el registro que ya existe y no duplica operaciones.
+  await offline.putSong({
+    id: 'restore-existing', firestoreId: 'restore-existing',
+    title: 'Versión local vigente'
+  });
+  const multiRestore = await offline.mergeBackupData([
+    { id: 'restore-existing', firestoreId: 'restore-existing', title: 'Versión antigua del respaldo' },
+    { id: 'restore-missing-1', firestoreId: 'restore-missing-1', title: 'Canto recuperado 1' },
+    { id: 'restore-missing-2', firestoreId: 'restore-missing-2', title: 'Canto recuperado 2' }
+  ], [
+    {
+      type: 'set', firestoreId: 'restore-missing-1', authUid: 'same-user',
+      operationId: 'restore-op-1',
+      data: { id: 'restore-missing-1', title: 'Canto recuperado 1' }
+    },
+    {
+      type: 'set', firestoreId: 'restore-missing-2', authUid: 'same-user',
+      operationId: 'restore-op-2',
+      data: { id: 'restore-missing-2', title: 'Canto recuperado 2' }
+    }
+  ]);
+  assert.deepEqual(multiRestore, {
+    addedSongs: 2, skippedSongs: 1, addedPending: 2, skippedPending: 0
+  });
+  const afterMultiRestore = await offline.getAllSongs();
+  assert.equal(afterMultiRestore.find(item => item.id === 'restore-existing').title, 'Versión local vigente',
+    'La restauración múltiple no debe reemplazar canciones que ya existen.');
+  assert.equal(afterMultiRestore.filter(item => item.id.startsWith('restore-missing-')).length, 2,
+    'Los dos cantos ausentes deben recuperarse una sola vez.');
+  const pendingAfterMultiRestore = await offline.getAllPending();
+  assert.equal(pendingAfterMultiRestore.filter(item => item.firestoreId.startsWith('restore-missing-')).length, 2,
+    'Cada canto recuperado debe conservar una única operación pendiente.');
+  await offline.removePending('restore-missing-1', 'restore-op-1');
+  await offline.removePending('restore-missing-2', 'restore-op-2');
+
+
   const id = 'race-song';
   const first = {
     type: 'set', firestoreId: id, authUid: 'same-user',
