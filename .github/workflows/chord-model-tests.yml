@@ -21,7 +21,7 @@ on:
       - "workers/himnoteca-proxy/**"
       - ".github/workflows/chord-model-tests.yml"
   push:
-    branches: [main, seguridad-firestore-catalogo-oficial, fix/google-auth-session-flow]
+    branches: [main, seguridad-firestore-catalogo-oficial, fix/google-auth-session-flow, feat/backup-restore-offline]
     paths:
       - "js/chord-model.js"
       - "js/song-diagnostics.js"
