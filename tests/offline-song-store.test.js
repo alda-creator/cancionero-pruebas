@@ -59,6 +59,8 @@ assert.doesNotMatch(html, /localStorage\.setItem\(PENDING_SYNC_KEY/,
   'La cola de sincronización no debe ocupar una clave grande de localStorage.');
 assert.match(sw, /cancionero-lab-cache-v91/);
 assert.match(sw, /\.\/js\/offline-song-store\.js/);
+assert.match(sw, /\.\/js\/backup-manager\.js/);
+assert.match(html, /<script src="\.\/js\/backup-manager\.js"><\/script>/);
 
 assert.match(store, /function createOperationId\(\)/,
   'Cada operación pendiente debe tener una identidad de versión.');
