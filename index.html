@@ -1621,7 +1621,16 @@
         : null;
       const info = document.createElement('div');
       info.className = 'song-card-info';
+      info.style.cursor = 'pointer';
+      info.setAttribute('role', 'button');
+      info.tabIndex = 0;
       info.addEventListener('click', () => openSong(song.id));
+      info.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openSong(song.id);
+        }
+      });
 
       const title = document.createElement('div');
       title.className = 'song-card-title';
