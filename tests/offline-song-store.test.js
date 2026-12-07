@@ -116,6 +116,7 @@ async function verifyPendingOperationRace() {
   const mergedPending = await offline.getAllPending();
   assert.equal(mergedPending.find(item => item.firestoreId === 'backup-song').operationId, 'backup-operation-1',
     'La restauración nunca debe reemplazar una operación pendiente local.');
+  await offline.removePending('backup-song', 'backup-operation-1');
 
   const id = 'race-song';
   const first = {
