@@ -21,7 +21,7 @@ for (const sharedKey of ['church_songs', 'church_song_set', 'church_notation']) 
 }
 
 // El Service Worker solo limpia sus propias cachés y la caché anterior conocida del laboratorio.
-assert(serviceWorker.includes("const CACHE_NAME = 'cancionero-lab-cache-v95'"));
+assert(serviceWorker.includes("const CACHE_NAME = 'cancionero-lab-cache-v96'"));
 assert(serviceWorker.includes("const LEGACY_CACHE_NAMES = ['cancionero-cache-v65']"));
 assert(serviceWorker.includes("cacheName.startsWith('cancionero-lab-cache-')"));
 assert(serviceWorker.includes('LEGACY_CACHE_NAMES.includes(cacheName)'));
@@ -46,7 +46,7 @@ assert(serviceWorker.includes('./js/catalog-order.js'));
 assert(index.includes('./js/himnoteca-importer.js'));
 assert(serviceWorker.includes('./js/himnoteca-importer.js'));
 assert(index.includes('const draft = ensureStructuredDraft();\n    if (!draft || !window.ChordModel'));
-assert(index.includes('v1.5.7 · Catálogo completo offline · (PRUEBAS)'));
+assert(index.includes('v1.5.8 · Reconexión Director–Músico · (PRUEBAS)'));
 assert(index.includes("navigator.serviceWorker.addEventListener('controllerchange'"));
 assert(serviceWorker.includes('fetchWithTimeout(request, timeoutMs = 2500)'));
 assert(serviceWorker.includes('isValidAppShellResponse(networkResponse)'));

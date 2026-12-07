@@ -699,7 +699,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.5.7 · Catálogo completo offline · (PRUEBAS)</div>
+        <div class="app-version">v1.5.8 · Reconexión Director–Músico · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -4956,11 +4956,50 @@
   }  
 
   // --- LÓGICA MODO DIRECTOR (PEERJS) ---
+  let peerSessionToken = 0;
+  let directorReconnectTimer = null;
+  let musicianReconnectTimer = null;
+  let directorReconnectAttempt = 0;
+  let musicianReconnectAttempt = 0;
+  let musicianHasConnected = false;
+  let musicianTargetPeerId = '';
+  const PEER_RECONNECT_MAX_DELAY = 30000;
+  const MUSICIAN_INITIAL_RETRY_LIMIT = 5;
+
+  function clearPeerReconnectTimers() {
+    clearTimeout(directorReconnectTimer);
+    clearTimeout(musicianReconnectTimer);
+    directorReconnectTimer = null;
+    musicianReconnectTimer = null;
+  }
+
+  function setSyncStatus(message, color) {
+    const msg = document.getElementById('sync-status-msg');
+    if (!msg) return;
+    msg.innerText = message;
+    if (color) msg.style.color = color;
+  }
+
+  function nextPeerRetryDelay(attempt) {
+    return Math.min(1000 * Math.pow(2, Math.min(attempt, 5)), PEER_RECONNECT_MAX_DELAY);
+  }
+
+  function updateDirectorConnectionCount() {
+    musicianConns = musicianConns.filter(conn => conn && !conn.closeCalled);
+    setSyncStatus('🎸 Músicos conectados: ' + musicianConns.filter(conn => conn.open).length);
+  }
 
   function changeSyncRole(role) {
     if (currentRole === 'musician' && role !== 'musician') stopFollowerAutoScroll();
     if (currentRole === 'director' && role !== 'director') stopAutoScroll(true);
     currentRole = role;
+    peerSessionToken++;
+    clearPeerReconnectTimers();
+    directorReconnectAttempt = 0;
+    musicianReconnectAttempt = 0;
+    musicianHasConnected = false;
+    musicianTargetPeerId = '';
+
     const dirCtrl = document.getElementById('director-controls');
     const musCtrl = document.getElementById('musician-controls');
     const msg = document.getElementById('sync-status-msg');
@@ -4968,22 +5007,21 @@
     dirCtrl.style.display = (role === 'director') ? 'flex' : 'none';
     musCtrl.style.display = (role === 'musician') ? 'flex' : 'none';
     msg.style.display = (role === 'none') ? 'none' : 'block';
+    msg.style.color = 'var(--text-muted)';
 
     if (peer) { peer.destroy(); peer = null; }
     musicianConns = [];
     directorConn = null;
 
     if (role === 'director') {
-      msg.innerText = "Creando sala...";
+      msg.innerText = 'Creando sala...';
       initDirectorPeer();
     } else if (role === 'musician') {
-      msg.innerText = "Ingresa el código que te proporcione el Director";
+      msg.innerText = 'Ingresa el código que te proporcione el Director';
     } else {
-      msg.innerText = "";
+      msg.innerText = '';
     }
 
-    // Si el rol cambia con una canción ya abierta, reconstruimos los bloques
-    // para que los encabezados reflejen inmediatamente el nuevo rol.
     if (currentSong) {
       buildBlocksHTML(document.getElementById('song-content'));
       const liveScreen = document.getElementById('live-screen');
@@ -4997,41 +5035,210 @@
     return Math.random().toString(36).substring(2, 6).toUpperCase();
   }
 
+  function scheduleDirectorReconnect(token) {
+    if (currentRole !== 'director' || token !== peerSessionToken || !peer || peer.destroyed || directorReconnectTimer) return;
+    const delay = nextPeerRetryDelay(directorReconnectAttempt++);
+    setSyncStatus('📡 Señalización interrumpida. Recuperando sala…');
+    directorReconnectTimer = setTimeout(() => {
+      directorReconnectTimer = null;
+      if (currentRole !== 'director' || token !== peerSessionToken || !peer || peer.destroyed) return;
+      if (peer.disconnected) {
+        try {
+          peer.reconnect();
+        } catch (error) {
+          scheduleDirectorReconnect(token);
+          return;
+        }
+        if (peer.disconnected) scheduleDirectorReconnect(token);
+      }
+    }, delay);
+  }
+
   function initDirectorPeer() {
+    if (currentRole !== 'director') return;
     myRoomCode = generateShortCode();
-    const peerId = 'id7d-' + myRoomCode; 
+    const peerId = 'id7d-' + myRoomCode;
+    const token = ++peerSessionToken;
+    const directorPeer = new Peer(peerId);
+    peer = directorPeer;
+    directorReconnectAttempt = 0;
 
-    peer = new Peer(peerId);
-
-    peer.on('open', (id) => {
+    directorPeer.on('open', () => {
+      if (token !== peerSessionToken || peer !== directorPeer) return;
+      clearTimeout(directorReconnectTimer);
+      directorReconnectTimer = null;
+      directorReconnectAttempt = 0;
       document.getElementById('room-code-display').innerText = myRoomCode;
-      document.getElementById('sync-status-msg').innerText = "👑 Sala activa. Esperando a los músicos...";
+      setSyncStatus('👑 Sala activa. Músicos conectados: ' + musicianConns.filter(conn => conn.open).length);
     });
 
-    peer.on('connection', (conn) => {
-      musicianConns.push(conn);
-      document.getElementById('sync-status-msg').innerText = `🎸 Músicos conectados: ${musicianConns.length}`;
+    directorPeer.on('disconnected', () => {
+      if (token !== peerSessionToken || peer !== directorPeer) return;
+      scheduleDirectorReconnect(token);
+    });
 
-      if (currentSong) {
-        conn.on('open', () => {
+    directorPeer.on('connection', (conn) => {
+      if (token !== peerSessionToken || peer !== directorPeer) {
+        conn.close();
+        return;
+      }
+      const duplicate = musicianConns.find(existing => existing.peer === conn.peer);
+      if (duplicate) {
+        conn.close();
+        return;
+      }
+      musicianConns = musicianConns.filter(existing => existing.peer !== conn.peer || existing.open);
+      musicianConns.push(conn);
+
+      conn.on('open', () => {
+        if (token !== peerSessionToken || peer !== directorPeer) return;
+        if (currentSong) {
           conn.send({
             type: 'OPEN_SONG',
             songId: currentSong.id,
             transpose: currentTransposeSteps,
             sequence: getCurrentSequenceSnapshot()
           });
-        });
-      }
+        }
+        updateDirectorConnectionCount();
+      });
 
       conn.on('close', () => {
-        musicianConns = musicianConns.filter(c => c !== conn);
-        document.getElementById('sync-status-msg').innerText = `🎸 Músicos conectados: ${musicianConns.length}`;
+        if (token !== peerSessionToken || peer !== directorPeer) return;
+        musicianConns = musicianConns.filter(existing => existing !== conn);
+        updateDirectorConnectionCount();
+      });
+
+      conn.on('error', () => {
+        if (token !== peerSessionToken || peer !== directorPeer) return;
+        musicianConns = musicianConns.filter(existing => existing !== conn);
+        updateDirectorConnectionCount();
       });
     });
 
-    peer.on('error', (err) => {
-      if (err.type === 'unavailable-id') {
-        initDirectorPeer();
+    directorPeer.on('error', (err) => {
+      if (token !== peerSessionToken || peer !== directorPeer) return;
+      if (err && err.type === 'unavailable-id') {
+        setSyncStatus('⚠️ Código ocupado. Creando una nueva sala…');
+        clearTimeout(directorReconnectTimer);
+        directorReconnectTimer = setTimeout(() => {
+          if (token !== peerSessionToken || currentRole !== 'director') return;
+          try { directorPeer.destroy(); } catch (_) {}
+          if (peer === directorPeer) peer = null;
+          initDirectorPeer();
+        }, 500);
+      } else if (err && err.type === 'socket-closed') {
+        setSyncStatus('⚠️ Se cerró la señalización. La sala necesita reiniciarse.', 'var(--danger)');
+      }
+    });
+  }
+
+  function scheduleMusicianReconnect(token) {
+    if (currentRole !== 'musician' || token !== peerSessionToken || musicianReconnectTimer) return;
+    if (!musicianHasConnected && musicianReconnectAttempt >= MUSICIAN_INITIAL_RETRY_LIMIT) {
+      setSyncStatus('❌ No se localizó esa sala. Verifica el código y vuelve a tocar Conectar.', 'var(--danger)');
+      return;
+    }
+    const delay = nextPeerRetryDelay(musicianReconnectAttempt++);
+    setSyncStatus(musicianHasConnected
+      ? '📡 Conexión interrumpida. Reintentando con el Director…'
+      : '🔄 Buscando la sala…');
+    musicianReconnectTimer = setTimeout(() => {
+      musicianReconnectTimer = null;
+      if (currentRole !== 'musician' || token !== peerSessionToken) return;
+      if (!peer || peer.destroyed) {
+        createMusicianPeer();
+        return;
+      }
+      if (peer.disconnected) {
+        try {
+          peer.reconnect();
+        } catch (_) {
+          scheduleMusicianReconnect(token);
+          return;
+        }
+        if (peer.disconnected) scheduleMusicianReconnect(token);
+        return;
+      }
+      if (peer.open) connectMusicianDataConnection(token);
+      else scheduleMusicianReconnect(token);
+    }, delay);
+  }
+
+  function connectMusicianDataConnection(token) {
+    if (currentRole !== 'musician' || token !== peerSessionToken || !peer || !peer.open || peer.disconnected || !musicianTargetPeerId) return;
+    if (directorConn && directorConn.open) return;
+    if (directorConn) {
+      try { directorConn.close(); } catch (_) {}
+      directorConn = null;
+    }
+
+    let conn;
+    try {
+      conn = peer.connect(musicianTargetPeerId);
+    } catch (_) {
+      scheduleMusicianReconnect(token);
+      return;
+    }
+    directorConn = conn;
+
+    conn.on('open', () => {
+      if (token !== peerSessionToken || directorConn !== conn) return;
+      clearTimeout(musicianReconnectTimer);
+      musicianReconnectTimer = null;
+      musicianHasConnected = true;
+      musicianReconnectAttempt = 0;
+      setSyncStatus('✅ Sincronizado con el Director (' + musicianTargetPeerId.replace('id7d-', '') + ')', 'var(--accent-green)');
+    });
+
+    conn.on('data', (data) => {
+      if (token === peerSessionToken && directorConn === conn) handleDirectorCommand(data);
+    });
+
+    conn.on('close', () => {
+      if (token !== peerSessionToken || directorConn !== conn) return;
+      directorConn = null;
+      scheduleMusicianReconnect(token);
+    });
+
+    conn.on('error', () => {
+      if (token !== peerSessionToken || directorConn !== conn) return;
+      directorConn = null;
+      scheduleMusicianReconnect(token);
+    });
+  }
+
+  function createMusicianPeer() {
+    if (currentRole !== 'musician' || !musicianTargetPeerId) return;
+    const token = ++peerSessionToken;
+    const musicianPeer = new Peer();
+    peer = musicianPeer;
+
+    musicianPeer.on('open', () => {
+      if (token !== peerSessionToken || peer !== musicianPeer) return;
+      musicianReconnectAttempt = 0;
+      connectMusicianDataConnection(token);
+    });
+
+    musicianPeer.on('disconnected', () => {
+      if (token !== peerSessionToken || peer !== musicianPeer) return;
+      scheduleMusicianReconnect(token);
+    });
+
+    musicianPeer.on('error', (err) => {
+      if (token !== peerSessionToken || peer !== musicianPeer) return;
+      if (err && err.type === 'socket-closed') {
+        setSyncStatus('⚠️ Reiniciando el canal de señalización…');
+        if (musicianReconnectTimer) return;
+        musicianReconnectTimer = setTimeout(() => {
+          musicianReconnectTimer = null;
+          if (token !== peerSessionToken || currentRole !== 'musician') return;
+          try { musicianPeer.destroy(); } catch (_) {}
+          if (peer === musicianPeer) peer = null;
+          createMusicianPeer();
+        }, 1000);
+      } else {
+        scheduleMusicianReconnect(token);
       }
     });
   }
@@ -5043,33 +5250,16 @@
       return;
     }
 
-    const targetPeerId = 'id7d-' + codeInput;
-    document.getElementById('sync-status-msg').innerText = "Conectando a " + codeInput + "...";
-
-    peer = new Peer(); 
-
-    peer.on('open', () => {
-      directorConn = peer.connect(targetPeerId);
-
-      directorConn.on('open', () => {
-        document.getElementById('sync-status-msg').innerText = "✅ Sincronizado con el Director (" + codeInput + ")";
-        document.getElementById('sync-status-msg').style.color = "var(--accent-green)";
-      });
-
-      directorConn.on('data', (data) => {
-        handleDirectorCommand(data);
-      });
-
-      directorConn.on('close', () => {
-        document.getElementById('sync-status-msg').innerText = "❌ El Director cerró la sala.";
-        document.getElementById('sync-status-msg').style.color = "var(--danger)";
-      });
-    });
-
-    peer.on('error', (err) => {
-      document.getElementById('sync-status-msg').innerText = "❌ Error de conexión. Revisa el código.";
-      document.getElementById('sync-status-msg').style.color = "var(--danger)";
-    });
+    peerSessionToken++;
+    clearPeerReconnectTimers();
+    if (peer) { peer.destroy(); peer = null; }
+    musicianConns = [];
+    directorConn = null;
+    musicianReconnectAttempt = 0;
+    musicianHasConnected = false;
+    musicianTargetPeerId = 'id7d-' + codeInput;
+    setSyncStatus('Conectando a ' + codeInput + '…');
+    createMusicianPeer();
   }
   function handleDirectorCommand(data) {
     if (currentRole !== 'musician' || !data || !data.type) return;
