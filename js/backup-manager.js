@@ -188,6 +188,17 @@
       .length;
   }
 
+  function getRestoreSyncStatus(remainingCount) {
+    const count = Number.isFinite(remainingCount) ? Math.max(0, Math.floor(remainingCount)) : 0;
+    return count > 0
+      ? {
+          pendingCount: count,
+          message: 'Restauración local terminada; sincronización pendiente: ' + count +
+            ' cambios. Se conservaron en este dispositivo y se reintentará cuando sea posible.'
+        }
+      : { pendingCount: 0, message: 'Restauración terminada y sincronizada.' };
+  }
+
   function pendingBelongsToSession(operation, activeUid, isAdmin) {
     if (!operation || operation.authUid !== activeUid) return false;
     if (operation.type === 'delete') return !!isAdmin;
@@ -208,6 +219,7 @@
     parseBackup,
     pendingBelongsToSession,
     countRestoredOperationsStillPending,
+    getRestoreSyncStatus,
     isOfficialSong
   };
 });

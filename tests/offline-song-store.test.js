@@ -1,4 +1,5 @@
 'use strict';
+const Backup = require('../js/backup-manager.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const html = fs.readFileSync('index.html', 'utf8');
@@ -57,7 +58,7 @@ assert.doesNotMatch(html, /localStorage\.setItem\(['"]cancionero_lab_songs['"]/,
   'No debe volver a serializar el catálogo completo en localStorage.');
 assert.doesNotMatch(html, /localStorage\.setItem\(PENDING_SYNC_KEY/,
   'La cola de sincronización no debe ocupar una clave grande de localStorage.');
-assert.match(sw, /cancionero-lab-cache-v92/);
+assert.match(sw, /cancionero-lab-cache-v93/);
 assert.match(sw, /\.\/js\/offline-song-store\.js/);
 assert.match(sw, /\.\/js\/backup-manager\.js/);
 assert.match(html, /<script src="\.\/js\/backup-manager\.js"><\/script>/);
@@ -151,8 +152,29 @@ async function verifyPendingOperationRace() {
   const pendingAfterMultiRestore = await offline.getAllPending();
   assert.equal(pendingAfterMultiRestore.filter(item => item.firestoreId.startsWith('restore-missing-')).length, 2,
     'Cada canto recuperado debe conservar una única operación pendiente.');
+
+  // Simula que Firebase rechaza temporalmente las escrituras: no se retira
+  // ninguna operación y la UI debe conservar el estado pendiente.
+  const restoredOperations = [
+    { firestoreId: 'restore-missing-1' },
+    { firestoreId: 'restore-missing-2' }
+  ];
+  const stillPendingCount = Backup.countRestoredOperationsStillPending(
+    restoredOperations, pendingAfterMultiRestore
+  );
+  assert.equal(stillPendingCount, 2,
+    'Si la sincronización falla, los dos documentos restaurados siguen pendientes.');
+  assert.match(Backup.getRestoreSyncStatus(stillPendingCount).message,
+    /^Restauración local terminada; sincronización pendiente: 2 cambios/,
+    'Un fallo de sincronización debe reportarse como pendiente, no como sincronizado.');
+
   await offline.removePending('restore-missing-1', 'restore-op-1');
   await offline.removePending('restore-missing-2', 'restore-op-2');
+  const afterSuccessfulSync = await offline.getAllPending();
+  assert.equal(Backup.countRestoredOperationsStillPending(restoredOperations, afterSuccessfulSync), 0,
+    'Después de confirmar las escrituras, ya no quedan operaciones restauradas pendientes.');
+  assert.equal(Backup.getRestoreSyncStatus(0).message, 'Restauración terminada y sincronizada.',
+    'El mensaje de sincronización completa aparece únicamente cuando la cola quedó vacía.');
 
 
   const id = 'race-song';
