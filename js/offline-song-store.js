@@ -178,7 +178,12 @@
     };
 
     songs.forEach(song => {
-      const record = songRecord(song);
+      const normalizedSong = {
+        ...song,
+        id: song.id || song.firestoreId,
+        firestoreId: song.firestoreId || song.id
+      };
+      const record = songRecord(normalizedSong);
       const request = songStore.get(record.storageKey);
       request.onsuccess = () => {
         if (request.result) {
