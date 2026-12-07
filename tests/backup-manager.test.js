@@ -71,6 +71,14 @@ assert.match(app, /remoteIds\.has\(firestoreId\)[\s\S]*?localIds\.has\(firestore
   'No debe recrear una canción que ya exista en Firebase, en el dispositivo o en la cola.');
 assert.match(app, /mergeBackupData\(\s*communitySongs, pendingToRestore\s*\)/,
   'La restauración debe fusionar sin reemplazar el almacenamiento local.');
+assert.match(app, /title\.appendChild\(document\.createTextNode\(String\(song\.title \|\| ''\)\)\)/,
+  'El título restaurado debe renderizarse como texto, no como HTML.');
+assert.match(app, /author\.textContent = String\(song\.author/,
+  'El autor restaurado debe renderizarse como texto, no como HTML.');
+assert.match(app, /info\.addEventListener\('click', \(\) => openSong\(song\.id\)\)/,
+  'La apertura de canciones debe usar listeners y no atributos inline con IDs externos.');
+assert.match(app, /info\.addEventListener\('keydown'/,
+  'Las entradas de canciones deben ser accesibles mediante teclado.');
 assert.match(app, /Conéctate a Internet para comprobar qué canciones faltan en Firebase/,
   'La restauración debe detenerse sin conexión antes de hacer cambios no verificables.');
 
