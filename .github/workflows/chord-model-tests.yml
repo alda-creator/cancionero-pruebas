@@ -2,7 +2,7 @@ name: Chord model tests
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, seguridad-firestore-catalogo-oficial]
     paths:
       - "js/chord-model.js"
       - "js/key-detector.js"
