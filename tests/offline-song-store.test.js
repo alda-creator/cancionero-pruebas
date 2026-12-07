@@ -58,7 +58,7 @@ assert.doesNotMatch(html, /localStorage\.setItem\(['"]cancionero_lab_songs['"]/,
   'No debe volver a serializar el catálogo completo en localStorage.');
 assert.doesNotMatch(html, /localStorage\.setItem\(PENDING_SYNC_KEY/,
   'La cola de sincronización no debe ocupar una clave grande de localStorage.');
-assert.match(sw, /cancionero-lab-cache-v92/);
+assert.match(sw, /cancionero-lab-cache-v93/);
 assert.match(sw, /\.\/js\/offline-song-store\.js/);
 assert.match(sw, /\.\/js\/backup-manager\.js/);
 assert.match(html, /<script src="\.\/js\/backup-manager\.js"><\/script>/);
