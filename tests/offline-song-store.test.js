@@ -87,6 +87,34 @@ async function verifyPendingOperationRace() {
   const offline = global.CancioneroOfflineStore;
   await offline.initialize();
 
+  const backupPending = {
+    type: 'set', firestoreId: 'backup-song', authUid: 'backup-user',
+    operationId: 'backup-operation-1',
+    data: { id: 'backup-song', title: 'Título respaldado' }
+  };
+  const firstMerge = await offline.mergeBackupData([
+    { id: 'backup-song', firestoreId: 'backup-song', title: 'Título respaldado' }
+  ], [backupPending]);
+  assert.deepEqual(firstMerge, {
+    addedSongs: 1, skippedSongs: 0, addedPending: 1, skippedPending: 0
+  });
+  const secondMerge = await offline.mergeBackupData([
+    { id: 'backup-song', firestoreId: 'backup-song', title: 'Título antiguo del archivo' },
+    { id: 'backup-song-2', firestoreId: 'backup-song-2', title: 'Otra canción' }
+  ], [{
+    ...backupPending, operationId: 'backup-operation-older',
+    data: { id: 'backup-song', title: 'Operación antigua' }
+  }]);
+  assert.deepEqual(secondMerge, {
+    addedSongs: 1, skippedSongs: 1, addedPending: 0, skippedPending: 1
+  });
+  const mergedSongs = await offline.getAllSongs();
+  assert.equal(mergedSongs.find(item => item.id === 'backup-song').title, 'Título respaldado',
+    'La restauración nunca debe sobrescribir una canción local existente.');
+  const mergedPending = await offline.getAllPending();
+  assert.equal(mergedPending.find(item => item.firestoreId === 'backup-song').operationId, 'backup-operation-1',
+    'La restauración nunca debe reemplazar una operación pendiente local.');
+
   const id = 'race-song';
   const first = {
     type: 'set', firestoreId: id, authUid: 'same-user',
