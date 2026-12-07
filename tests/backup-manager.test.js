@@ -16,6 +16,8 @@ const pending = {
 const settings = {
   cancionero_lab_song_set: '["community-1"]',
   cancionero_lab_notation: 'latino',
+  cancionero_lab_song_set_transpose_v1: '{"community-1":2}',
+  cancionero_lab_song_set_sequences_v1: '{"community-1":[{"instanceId":"seq-1","blockId":"block-1"}]}',
   ignored: 'no debe exportarse'
 };
 
@@ -24,6 +26,9 @@ const parsed = Backup.parseBackup(created.json, projectId);
 assert.equal(parsed.songs.length, 1);
 assert.equal(parsed.pending[0].authUid, 'google-uid-1');
 assert.equal(parsed.settings.cancionero_lab_notation, 'latino');
+assert.equal(parsed.settings.cancionero_lab_song_set, '["community-1"]');
+assert.equal(parsed.settings.cancionero_lab_song_set_transpose_v1, '{"community-1":2}');
+assert.equal(parsed.settings.cancionero_lab_song_set_sequences_v1, '{"community-1":[{"instanceId":"seq-1","blockId":"block-1"}]}');
 assert.equal(Object.prototype.hasOwnProperty.call(parsed.settings, 'ignored'), false);
 assert.match(created.filename, /^cancionero-respaldo-\d{4}-\d{2}-\d{2}\.json$/);
 
@@ -46,6 +51,32 @@ assert.throws(() => Backup.parseBackup(JSON.stringify(missingIdentity), projectI
 const prototypePayload = JSON.parse(created.json);
 prototypePayload.songs[0].extra = JSON.parse('{"__proto__":{"polluted":true}}');
 assert.throws(() => Backup.parseBackup(JSON.stringify(prototypePayload), projectId), /propiedad no permitida/);
+
+
+const invalidNotation = JSON.parse(created.json);
+invalidNotation.settings.cancionero_lab_notation = 'solfeo';
+assert.throws(() => Backup.parseBackup(JSON.stringify(invalidNotation), projectId), /notación.*no es válida/i);
+
+const duplicateSetIds = JSON.parse(created.json);
+duplicateSetIds.settings.cancionero_lab_song_set = '["community-1","community-1"]';
+assert.throws(() => Backup.parseBackup(JSON.stringify(duplicateSetIds), projectId), /identificadores no válidos/);
+
+const invalidTranspose = JSON.parse(created.json);
+invalidTranspose.settings.cancionero_lab_song_set_transpose_v1 = '{"community-1":49}';
+assert.throws(() => Backup.parseBackup(JSON.stringify(invalidTranspose), projectId), /tonos.*no válidos/i);
+
+const invalidSequence = JSON.parse(created.json);
+invalidSequence.settings.cancionero_lab_song_set_sequences_v1 = '{"community-1":[{"instanceId":"","blockId":"block-1"}]}';
+assert.throws(() => Backup.parseBackup(JSON.stringify(invalidSequence), projectId), /secuencias.*no válidos/i);
+
+const duplicatePending = JSON.parse(created.json);
+duplicatePending.pending.push({ ...pending, operationId: 'op-2' });
+assert.throws(() => Backup.parseBackup(JSON.stringify(duplicatePending), projectId), /más de un cambio pendiente/);
+
+const deleteFromOtherUser = { ...pending, type: 'delete', authUid: 'another-user' };
+assert.equal(Backup.pendingBelongsToSession(deleteFromOtherUser, 'google-uid-1', true), false);
+assert.equal(Backup.pendingBelongsToSession(deleteFromOtherUser, 'another-user', false), false);
+assert.equal(Backup.pendingBelongsToSession(deleteFromOtherUser, 'another-user', true), true);
 
 assert.equal(Backup.isOfficialSong({ id: 'official_himnario-id7_1', title: 'Oficial' }), true);
 assert.equal(Backup.isOfficialSong({ id: 'community-1', isOfficial: true }), true);
