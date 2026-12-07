@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const index = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
@@ -10,7 +11,26 @@ const directorRetryEnd = index.indexOf('function initDirectorPeer()', directorRe
 assert.ok(directorRetryStart >= 0 && directorRetryEnd > directorRetryStart);
 const directorRetry = index.slice(directorRetryStart, directorRetryEnd);
 assert.match(directorRetry, /peer\.reconnect\(\)/);
-assert.match(index, /directorPeer\.on\('disconnected'/);
+assert.match(index, /directorPeer\\.on\\('disconnected'/);
+assert.match(directorRetry, /closeDirectorConnectionsForReconnect\\(token, directorPeer\\)/);
+
+const closeHelperStart = index.indexOf('function closeDirectorConnectionsForReconnect(token, directorPeer)');
+const closeHelperEnd = index.indexOf('function initDirectorPeer()', closeHelperStart);
+assert.ok(closeHelperStart >= 0 && closeHelperEnd > closeHelperStart);
+const closeHelperSource = index.slice(closeHelperStart, closeHelperEnd);
+const mockConnection = { closed: false, close() { this.closed = true; } };
+const mockContext = {
+  currentRole: 'director',
+  peerSessionToken: 7,
+  peer: null,
+  musicianConns: [mockConnection],
+  updateDirectorConnectionCount() { this.countUpdated = true; }
+};
+mockContext.peer = { id: 'director-peer' };
+vm.runInNewContext(closeHelperSource + '\\ncloseDirectorConnectionsForReconnect(7, peer);', mockContext);
+assert.equal(mockConnection.closed, true, 'Al perder señalización, el Director debe cerrar canales de datos obsoletos.');
+assert.equal(mockContext.musicianConns.length, 0, 'Los canales obsoletos deben retirarse para permitir nuevas conexiones.');
+assert.equal(mockContext.countUpdated, true, 'El contador de músicos debe actualizarse al invalidar los canales.');
 
 const musicianRetryStart = index.indexOf('function scheduleMusicianReconnect(token)');
 const musicianRetryEnd = index.indexOf('function connectMusicianDataConnection(token)', musicianRetryStart);
@@ -32,7 +52,7 @@ assert.match(musicianConnect, /scheduleMusicianReconnect\(token\)/);
 assert.match(index, /const duplicate = musicianConns\.find\(existing => existing\.peer === conn\.peer\)/);
 assert.match(index, /MUSICIAN_INITIAL_RETRY_LIMIT = 5/);
 assert.match(index, /Math\.min\(1000 \* Math\.pow\(2, Math\.min\(attempt, 5\)\), PEER_RECONNECT_MAX_DELAY\)/);
-assert.match(index, /v1\.5\.8 · Reconexión Director–Músico · \(PRUEBAS\)/);
-assert.match(sw, /cancionero-lab-cache-v96/);
+assert.match(index, /v1\.5\.9 · Recuperación bidireccional Director–Músico · \(PRUEBAS\)/);
+assert.match(sw, /cancionero-lab-cache-v97/);
 
 console.log('Director–Musician reconnection safeguards passed.');
