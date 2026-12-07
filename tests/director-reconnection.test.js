@@ -11,8 +11,8 @@ const directorRetryEnd = index.indexOf('function initDirectorPeer()', directorRe
 assert.ok(directorRetryStart >= 0 && directorRetryEnd > directorRetryStart);
 const directorRetry = index.slice(directorRetryStart, directorRetryEnd);
 assert.match(directorRetry, /peer\.reconnect\(\)/);
-assert.match(index, /directorPeer\\.on\\('disconnected'/);
-assert.match(directorRetry, /closeDirectorConnectionsForReconnect\\(token, directorPeer\\)/);
+assert.match(index, /directorPeer\.on\('disconnected'/);
+assert.match(index, /closeDirectorConnectionsForReconnect\(token, directorPeer\)/);
 
 const closeHelperStart = index.indexOf('function closeDirectorConnectionsForReconnect(token, directorPeer)');
 const closeHelperEnd = index.indexOf('function initDirectorPeer()', closeHelperStart);
@@ -27,7 +27,7 @@ const mockContext = {
   updateDirectorConnectionCount() { this.countUpdated = true; }
 };
 mockContext.peer = { id: 'director-peer' };
-vm.runInNewContext(closeHelperSource + '\\ncloseDirectorConnectionsForReconnect(7, peer);', mockContext);
+vm.runInNewContext(closeHelperSource + '\ncloseDirectorConnectionsForReconnect(7, peer);', mockContext);
 assert.equal(mockConnection.closed, true, 'Al perder señalización, el Director debe cerrar canales de datos obsoletos.');
 assert.equal(mockContext.musicianConns.length, 0, 'Los canales obsoletos deben retirarse para permitir nuevas conexiones.');
 assert.equal(mockContext.countUpdated, true, 'El contador de músicos debe actualizarse al invalidar los canales.');
