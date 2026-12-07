@@ -59,13 +59,13 @@ assert.doesNotMatch(html, /localStorage\.setItem\(['"]cancionero_lab_songs['"]/,
 assert.doesNotMatch(html, /localStorage\.setItem\(PENDING_SYNC_KEY/,
   'La cola de sincronización no debe ocupar una clave grande de localStorage.');
 assert.match(sw, /cancionero-lab-cache-v94/);
-assert.match(sw, /const ASSETS_TO_CACHE = \\[/,
+assert.ok(sw.includes("const ASSETS_TO_CACHE = ["),
   'El Service Worker debe declarar la lista única de recursos locales.');
-assert.match(sw, /'\\.\\/js\\/catalog-assignment\\.js'/,
+assert.ok(sw.includes("'./js/catalog-assignment.js'"),
   'El módulo de asignación del catálogo debe formar parte de la precarga declarada.');
-assert.match(sw, /cache\\.addAll\\(ASSETS_TO_CACHE/,
-  'La instalación debe usar la lista declarada y no una segunda lista incompleta.');
-assert.match(html, /catalog-assignment\\.js/,
+assert.ok(sw.includes("cache.addAll(ASSETS_TO_CACHE.filter"),
+  'La instalación debe precargar la lista declarada y no mantener una segunda lista incompleta.');
+assert.ok(html.includes("catalog-assignment.js"),
   'La prueba debe cubrir el módulo que carga la aplicación.');
 assert.match(sw, /\.\/js\/offline-song-store\.js/);
 assert.match(sw, /\.\/js\/backup-manager\.js/);
