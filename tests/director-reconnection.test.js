@@ -32,6 +32,20 @@ assert.equal(mockConnection.closed, true, 'Al perder señalización, el Director
 assert.equal(mockContext.musicianConns.length, 0, 'Los canales obsoletos deben retirarse para permitir nuevas conexiones.');
 assert.equal(mockContext.countUpdated, true, 'El contador de músicos debe actualizarse al invalidar los canales.');
 
+const staleConnection = { closed: false, close() { this.closed = true; } };
+const staleContext = {
+  currentRole: 'musician',
+  peerSessionToken: 7,
+  peer: null,
+  musicianConns: [staleConnection],
+  updateDirectorConnectionCount() { this.countUpdated = true; }
+};
+staleContext.peer = { id: 'director-peer' };
+vm.runInNewContext(closeHelperSource + '\\ncloseDirectorConnectionsForReconnect(7, peer);', staleContext);
+assert.equal(staleConnection.closed, false, 'No debe cerrar canales si la sesión ya no pertenece al Director.');
+assert.equal(staleContext.musicianConns.length, 1, 'La lista debe permanecer intacta si el rol cambió.');
+
+
 const musicianRetryStart = index.indexOf('function scheduleMusicianReconnect(token)');
 const musicianRetryEnd = index.indexOf('function connectMusicianDataConnection(token)', musicianRetryStart);
 assert.ok(musicianRetryStart >= 0 && musicianRetryEnd > musicianRetryStart);
