@@ -1042,38 +1042,14 @@
         updateSyncStatus();
       });
 
-      // Recupera primero cualquier acceso/vinculación Google iniciado mediante redirect.
-      // Solo después se crea o conserva la sesión anónima de visitante.
-      firebaseAuthReady = firebaseAuth.getRedirectResult()
-        .then(result => {
-          authRedirectDiagnostic = result && result.user ? 'resultado con usuario' : 'sin redirect pendiente';
-          if (result && result.user) {
-            return result.user.reload().catch(error => {
-              console.warn('No se pudo actualizar el perfil tras el retorno Google:', error);
-            });
-          }
-          return null;
-        })
-        .catch(error => {
-          authRedirectDiagnostic = 'error al recuperar redirect';
-          authDiagnosticError = error && error.code ? error.code : 'error sin código';
-          firebaseAuthError = error;
-          console.error('No fue posible completar el retorno de autenticación Google:', error);
-          updateAuthUI();
-          alert('No se pudo completar el inicio de sesión con Google. La aplicación continuará en modo visitante. ' +
-            (error && error.message ? error.message : ''));
-        })
-        .then(() => {
-          firebaseAuthReady = null;
-          return ensureFirebaseAuthentication();
-        })
-        .then(() => {
-          // Actualización explícita tras recuperar el redirect: no dependemos
-          // de que Firebase emita onAuthStateChanged cuando el UID se conserva.
-          firebaseAuthenticated = !!(firebaseAuth && firebaseAuth.currentUser);
-          updateAuthUI();
-          updateSyncStatus();
-        });
+      // Esta versión utiliza exclusivamente ventanas emergentes para Google.
+      // No se inicia ni se recupera ningún flujo signInWithRedirect.
+      ensureFirebaseAuthentication().then(() => {
+        firebaseAuthenticated = !!(firebaseAuth && firebaseAuth.currentUser);
+        authRedirectDiagnostic = 'sesión inicial lista';
+        updateAuthUI();
+        updateSyncStatus();
+      });
     }  
   } catch (e) {
     console.error('No fue posible inicializar Firebase:', e);
@@ -1166,15 +1142,25 @@
     const provider = new firebase.auth.GoogleAuthProvider();
     try {
       if (isGoogleUserSession()) {
+        // No crear inmediatamente otra sesión anónima: el siguiente acceso
+        // Google debe usar signInWithPopup, no linkWithPopup sobre el invitado.
+        // La cola offline permanece en IndexedDB y no se modifica al cerrar sesión.
         await firebaseAuth.signOut();
         firebaseAuthReady = null;
-        await ensureFirebaseAuthentication();
+        authRedirectDiagnostic = 'sesión Google cerrada; esperando nuevo acceso';
+        authDiagnosticError = '';
+        updateAuthUI();
+        updateSyncStatus();
         return;
       }
 
-      // GitHub Pages y firebaseapp.com son dominios distintos. En Safari,
-      // Firebase documenta que el redirect puede fallar por el bloqueo de
-      // almacenamiento de terceros; popup evita ese flujo entre dominios.
+      // Pedir al proveedor que muestre el selector de cuenta, evitando
+      // reutilizar silenciosamente la cuenta Google anterior en Safari.
+      provider.setCustomParameters({ prompt: 'select_account' });
+
+      // Si existe una sesión anónima de invitado, se conserva el intento de
+      // vincularla para mantener su UID. Tras un cierre explícito de Google,
+      // no hay sesión anónima y se usa signInWithPopup directamente.
       const current = firebaseAuth.currentUser;
       if (current && current.isAnonymous) {
         try {
