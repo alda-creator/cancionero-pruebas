@@ -79,6 +79,10 @@ assert.match(app, /info\.addEventListener\('click', \(\) => openSong\(song\.id\)
   'La apertura de canciones debe usar listeners y no atributos inline con IDs externos.');
 assert.match(app, /info\.addEventListener\('keydown'/,
   'Las entradas de canciones deben ser accesibles mediante teclado.');
+assert.match(app, /key === 'cancionero_lab_song_set'[\s\S]*?songSetIds = JSON\.parse\(incoming\)/,
+  'Mi Set debe actualizarse también en memoria después de restaurar sus preferencias.');
+assert.match(app, /useLatinoNotation = incoming === 'latino'/,
+  'La notación restaurada debe aplicarse a la sesión actual.');
 assert.match(app, /Conéctate a Internet para comprobar qué canciones faltan en Firebase/,
   'La restauración debe detenerse sin conexión antes de hacer cambios no verificables.');
 
