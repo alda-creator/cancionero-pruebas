@@ -2750,6 +2750,7 @@
     if (!confirm('Se agregarán únicamente canciones comunitarias que no existan y cambios pendientes de tu misma cuenta. No se reemplazará ningún registro local. ¿Continuar?')) return;
 
     backupOperationInFlight = true;
+    let localRestoreCommitted = false;
     if (button) button.disabled = true;
     setBackupStatus('Restaurando de forma segura en el almacenamiento local…');
     try {
@@ -2792,6 +2793,12 @@
       const result = await window.CancioneroOfflineStore.mergeBackupData(
         communitySongs, pendingToRestore
       );
+      // La fusión local ya quedó confirmada atómicamente; una falla posterior
+      // de red no debe presentarse como pérdida de la restauración.
+      localRestoreCommitted = true;
+      backupRestoreDraft = null;
+      const fileInput = document.getElementById('backup-file-input');
+      if (fileInput) fileInput.value = '';
       let restoredSettings = 0;
       let skippedSettings = 0;
       window.CancioneroBackupManager.settingsKeys.forEach(key => {
@@ -2818,11 +2825,18 @@
       songs = await window.CancioneroOfflineStore.getAllSongs();
       renderCurrentTab();
       updateSyncStatus();
-      backupRestoreDraft = null;
-      const fileInput = document.getElementById('backup-file-input');
-      if (fileInput) fileInput.value = '';
       await syncPendingFirestoreChanges();
-      setBackupStatus('Restauración terminada.\nCanciones agregadas: ' + result.addedSongs +
+      const pendingAfterSync = await window.CancioneroOfflineStore.getAllPending();
+      const remainingRestored = pendingToRestore.filter(operation =>
+        pendingAfterSync.some(item =>
+          item.firestoreId === operation.firestoreId &&
+          item.operationId === operation.operationId
+        )
+      ).length;
+      setBackupStatus((remainingRestored
+        ? 'Restauración local terminada; sincronización pendiente: ' + remainingRestored + ' cambios. Se conservaron en este dispositivo y se reintentará cuando sea posible.'
+        : 'Restauración terminada y sincronizada.') +
+        '\nCanciones agregadas: ' + result.addedSongs +
         ' · ya existentes: ' + result.skippedSongs +
         ' · oficiales omitidas: ' + skippedOfficial +
         '\nCambios pendientes recuperados: ' + result.addedPending +
@@ -2833,7 +2847,9 @@
         ' · sin espacio local: ' + skippedSettings +
         '. Los cambios pendientes solo se sincronizarán con la misma cuenta que los creó.');
     } catch (error) {
-      setBackupStatus('La restauración no pudo completarse. Los datos existentes no se reemplazaron. ' +
+      setBackupStatus((localRestoreCommitted
+        ? 'La restauración local quedó guardada. La actualización o sincronización requiere reintento; los cambios pendientes permanecen en este dispositivo. '
+        : 'La restauración no pudo completarse. No se confirmó ningún cambio local. ') +
         (error && error.message ? error.message : 'Error inesperado.'));
     } finally {
       backupOperationInFlight = false;
