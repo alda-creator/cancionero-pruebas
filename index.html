@@ -699,7 +699,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.5.8 · Reconexión Director–Músico · (PRUEBAS)</div>
+        <div class="app-version">v1.5.9 · Recuperación bidireccional Director–Músico · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -5054,6 +5054,19 @@
     }, delay);
   }
 
+  // Al perder señalización, cerramos los canales de datos que podrían quedar
+  // marcados como abiertos aunque ya no transporten datos. Esto provoca que
+  // cada Músico active su propio reintento y vuelva a entrar a la misma sala.
+  function closeDirectorConnectionsForReconnect(token, directorPeer) {
+    if (currentRole !== 'director' || token !== peerSessionToken || peer !== directorPeer) return;
+    const staleConnections = musicianConns.slice();
+    musicianConns = [];
+    staleConnections.forEach((conn) => {
+      try { conn.close(); } catch (_) {}
+    });
+    updateDirectorConnectionCount();
+  }
+
   function initDirectorPeer() {
     if (currentRole !== 'director') return;
     myRoomCode = generateShortCode();
@@ -5074,6 +5087,7 @@
 
     directorPeer.on('disconnected', () => {
       if (token !== peerSessionToken || peer !== directorPeer) return;
+      closeDirectorConnectionsForReconnect(token, directorPeer);
       scheduleDirectorReconnect(token);
     });
 

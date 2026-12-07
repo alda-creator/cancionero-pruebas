@@ -22,7 +22,7 @@ on:
       - "workers/himnoteca-proxy/**"
       - ".github/workflows/chord-model-tests.yml"
   push:
-    branches: [main, seguridad-firestore-catalogo-oficial, fix/google-auth-session-flow, feat/backup-restore-offline]
+    branches: [main, seguridad-firestore-catalogo-oficial, fix/google-auth-session-flow, feat/backup-restore-offline, fix/director-reconnect-datachannels-v159]
     paths:
       - "js/chord-model.js"
       - "js/song-diagnostics.js"
