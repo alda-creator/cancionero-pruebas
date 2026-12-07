@@ -117,6 +117,19 @@ assert.match(app, /useLatinoNotation = incoming === 'latino'/,
 assert.match(app, /Conéctate a Internet para comprobar qué canciones faltan en Firebase/,
   'La restauración debe detenerse sin conexión antes de hacer cambios no verificables.');
 
+assert.deepEqual(Backup.getRestoreSyncStatus(2), {
+  pendingCount: 2,
+  message: 'Restauración local terminada; sincronización pendiente: 2 cambios. Se conservaron en este dispositivo y se reintentará cuando sea posible.'
+}, 'Una restauración con operaciones en cola debe informar que la sincronización sigue pendiente.');
+assert.deepEqual(Backup.getRestoreSyncStatus(0), {
+  pendingCount: 0,
+  message: 'Restauración terminada y sincronizada.'
+}, 'Solo una cola vacía debe producir el mensaje de sincronización completa.');
+assert.deepEqual(Backup.getRestoreSyncStatus(-1), Backup.getRestoreSyncStatus(0),
+  'Los conteos inválidos o negativos no deben producir un estado pendiente falso.');
+assert.match(app, /getRestoreSyncStatus\\(remainingRestored\\)/,
+  'La interfaz debe mostrar el estado calculado por la función probada.');
+
 console.log('Backup format, project isolation, validation, and restore permission tests passed.');
 
 assert.match(app, /let localRestoreCommitted = false[\s\S]*?localRestoreCommitted = true[\s\S]*?La restauración local quedó guardada/,
