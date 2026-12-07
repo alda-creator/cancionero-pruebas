@@ -9,6 +9,8 @@ on:
       - "js/song-diagnostics.js"
       - "js/song-adapter.js"
       - "js/song-document.js"
+      - "js/offline-song-store.js"
+      - "js/backup-manager.js"
       - "js/himnoteca-importer.js"
       - "js/catalog-audit.js"
       - "auditoria-catalogos.html"
@@ -20,12 +22,14 @@ on:
       - "workers/himnoteca-proxy/**"
       - ".github/workflows/chord-model-tests.yml"
   push:
-    branches: [main, seguridad-firestore-catalogo-oficial, fix/google-auth-session-flow]
+    branches: [main, seguridad-firestore-catalogo-oficial, fix/google-auth-session-flow, feat/backup-restore-offline]
     paths:
       - "js/chord-model.js"
       - "js/song-diagnostics.js"
       - "js/song-adapter.js"
       - "js/song-document.js"
+      - "js/offline-song-store.js"
+      - "js/backup-manager.js"
       - "js/himnoteca-importer.js"
       - "js/catalog-audit.js"
       - "auditoria-catalogos.html"
@@ -76,6 +80,8 @@ jobs:
         run: node tests/editor-save-sync.test.js
       - name: Test environment storage and cache isolation
         run: node tests/environment-isolation.test.js
+      - name: Test backup format and restore permissions
+        run: node tests/backup-manager.test.js
       - name: Test IndexedDB offline storage and migration safeguards
         run: node tests/offline-song-store.test.js
       - name: Check IndexedDB module syntax

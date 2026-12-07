@@ -159,6 +159,64 @@
     await transactionDone(tx);
   }
 
+  // Incorpora un respaldo sin reemplazar canciones ni operaciones existentes.
+  // Todas las comprobaciones y altas se ejecutan en una única transacción IDB.
+  async function mergeBackupData(songs, pending) {
+    if (!Array.isArray(songs) || !Array.isArray(pending)) {
+      throw new Error('El contenido del respaldo no es válido.');
+    }
+    const database = await openDatabase();
+    const tx = database.transaction([SONGS_STORE, PENDING_STORE], 'readwrite');
+    const done = transactionDone(tx);
+    const songStore = tx.objectStore(SONGS_STORE);
+    const pendingStore = tx.objectStore(PENDING_STORE);
+    const result = {
+      addedSongs: 0,
+      skippedSongs: 0,
+      addedPending: 0,
+      skippedPending: 0
+    };
+
+    songs.forEach(song => {
+      const normalizedSong = {
+        ...song,
+        id: song.id || song.firestoreId,
+        firestoreId: song.firestoreId || song.id
+      };
+      const record = songRecord(normalizedSong);
+      const request = songStore.get(record.storageKey);
+      request.onsuccess = () => {
+        if (request.result) {
+          result.skippedSongs++;
+          return;
+        }
+        songStore.add(record);
+        result.addedSongs++;
+      };
+    });
+
+    pending.forEach(operation => {
+      const key = String(operation.firestoreId || '');
+      if (!key || !operation.operationId || !operation.authUid) {
+        result.skippedPending++;
+        return;
+      }
+      const request = pendingStore.get(key);
+      request.onsuccess = () => {
+        if (request.result) {
+          // Nunca sustituimos una operación local, aunque el archivo sea más reciente.
+          result.skippedPending++;
+          return;
+        }
+        pendingStore.add(operation);
+        result.addedPending++;
+      };
+    });
+
+    await done;
+    return result;
+  }
+
   async function putSong(song) {
     const database = await openDatabase();
     const tx = database.transaction(SONGS_STORE, 'readwrite');
@@ -295,7 +353,7 @@
   }
 
   global.CancioneroOfflineStore = {
-    initialize, getAllSongs, replaceSongs, putSong, saveSongAndQueue, deleteSong, deleteSongAndQueue,
+    initialize, getAllSongs, replaceSongs, mergeBackupData, putSong, saveSongAndQueue, deleteSong, deleteSongAndQueue,
     getAllPending, putPending, removePending
   };
 })(window);
