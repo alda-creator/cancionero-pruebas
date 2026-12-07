@@ -699,7 +699,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.4.9 · Almacenamiento local sin caché duplicada · (PRUEBAS)</div>
+        <div class="app-version">v1.5.3 · Respaldo y restauración segura · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -714,6 +714,19 @@
       <button class="btn-action" id="google-signin-btn" type="button" onclick="toggleGoogleSignIn()">Iniciar sesión con Google</button>
     </div>
     <div id="auth-diagnostic" style="font-size:10px;color:var(--text-muted);text-align:right;margin:-8px 0 12px;">Diagnóstico de acceso: esperando Firebase…</div>
+
+    <details id="backup-panel" style="margin:10px 0 14px;padding:10px 12px;border:1px solid var(--card-border);border-radius:10px;background:var(--card);">
+      <summary style="font-size:13px;font-weight:700;cursor:pointer;">💾 Respaldo y restauración</summary>
+      <p style="font-size:12px;color:var(--text-muted);line-height:1.45;margin:9px 0;">Exporta canciones guardadas, cambios pendientes y preferencias de Mi Set. La restauración solo agrega registros que no existen; nunca reemplaza canciones ni operaciones locales. Las canciones oficiales se recuperan desde el catálogo del servidor.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button class="btn-action primary" id="backup-export-button" type="button" onclick="exportCancioneroBackup()">Crear respaldo</button>
+        <a id="backup-download-link" class="btn-action" hidden style="text-decoration:none;" download>Descargar archivo JSON</a>
+      </div>
+      <label for="backup-file-input" style="display:block;font-size:12px;font-weight:600;margin:12px 0 5px;">Seleccionar archivo para restaurar</label>
+      <input id="backup-file-input" type="file" accept="application/json,.json" onchange="previewCancioneroBackup(this.files && this.files[0])" style="display:block;width:100%;font-size:13px;">
+      <div id="backup-status" role="status" aria-live="polite" style="font-size:12px;color:var(--text-muted);white-space:pre-wrap;margin-top:8px;">Aún no se ha seleccionado un respaldo.</div>
+      <button class="btn-action primary" id="backup-restore-button" type="button" onclick="restoreCancioneroBackup()" disabled style="margin-top:8px;">Restaurar elementos faltantes</button>
+    </details>
 
     <!-- PANEL MODO DIRECTOR / SINCRONIZACIÓN -->
     <div class="controls-bar" id="director-panel" style="flex-direction: column; align-items: stretch; gap: 8px;">
@@ -972,6 +985,7 @@
 <script>globalThis.HIMNOTECA_PROXY_URL = 'https://cancionero-himnoteca-proxy-lab.aldair-mireles.workers.dev/himnoteca';</script>
 <script src="./js/himnoteca-importer.js"></script>
 <script src="./js/offline-song-store.js"></script>
+<script src="./js/backup-manager.js"></script>
 
 <script>  
   const firebaseConfig = {  
@@ -998,6 +1012,9 @@
   const PENDING_SYNC_KEY = 'cancionero_lab_firestore_pending_sync_v1';
   let pendingFirestoreSyncItems = [];
   let offlineStoreReady = null;
+  let backupRestoreDraft = null;
+  let backupExportObjectUrl = null;
+  let backupOperationInFlight = false;
 
   async function ensureOfflineStoreReady() {
     if (!offlineStoreReady) {
@@ -2561,6 +2578,157 @@
       status.textContent = 'Ocurrió un error inesperado al analizar la página. No se modificó ninguna canción.';
     } finally {
       button.disabled = false;
+    }
+  }
+
+  function readBackupSettings() {
+    const settings = {};
+    window.CancioneroBackupManager.settingsKeys.forEach(key => {
+      const value = localStorage.getItem(key);
+      if (value !== null) settings[key] = value;
+    });
+    return settings;
+  }
+
+  function setBackupStatus(message) {
+    const status = document.getElementById('backup-status');
+    if (status) status.textContent = message;
+  }
+
+  async function exportCancioneroBackup() {
+    if (backupOperationInFlight) return;
+    const button = document.getElementById('backup-export-button');
+    const link = document.getElementById('backup-download-link');
+    if (saveSongInFlight) {
+      setBackupStatus('Termina de guardar la canción antes de crear el respaldo.');
+      return;
+    }
+    backupOperationInFlight = true;
+    if (button) button.disabled = true;
+    setBackupStatus('Preparando una copia local de canciones, cola pendiente y preferencias…');
+    try {
+      await ensureOfflineStoreReady();
+      const [backupSongs, pending] = await Promise.all([
+        window.CancioneroOfflineStore.getAllSongs(),
+        window.CancioneroOfflineStore.getAllPending()
+      ]);
+      const result = window.CancioneroBackupManager.createBackup({
+        projectId: firebaseConfig.projectId,
+        songs: backupSongs,
+        pending,
+        settings: readBackupSettings()
+      });
+      if (backupExportObjectUrl) URL.revokeObjectURL(backupExportObjectUrl);
+      const blob = new Blob([result.json], { type: 'application/json;charset=utf-8' });
+      backupExportObjectUrl = URL.createObjectURL(blob);
+      link.href = backupExportObjectUrl;
+      link.download = result.filename;
+      link.hidden = false;
+      setBackupStatus('Respaldo preparado: ' + backupSongs.length + ' canciones y ' +
+        pending.length + ' cambios pendientes. Toca «Descargar archivo JSON» y guarda el archivo en Archivos/iCloud o en otra ubicación segura.');
+    } catch (error) {
+      setBackupStatus('No se pudo preparar el respaldo. No se modificó ningún dato. ' +
+        (error && error.message ? error.message : 'Error inesperado.'));
+    } finally {
+      backupOperationInFlight = false;
+      if (button) button.disabled = false;
+    }
+  }
+
+  async function previewCancioneroBackup(file) {
+    const restoreButton = document.getElementById('backup-restore-button');
+    backupRestoreDraft = null;
+    if (restoreButton) restoreButton.disabled = true;
+    if (!file) {
+      setBackupStatus('Selecciona un archivo JSON de respaldo.');
+      return;
+    }
+    if (!requireGoogleSession('restaurar un respaldo')) return;
+    if (saveSongInFlight || document.getElementById('song-editor').style.display === 'block') {
+      setBackupStatus('Cierra el editor y termina cualquier guardado antes de restaurar.');
+      return;
+    }
+    if (file.size > window.CancioneroBackupManager.maxBytes) {
+      setBackupStatus('El archivo supera el límite de 20 MB. No se modificó ningún dato.');
+      return;
+    }
+    setBackupStatus('Validando el archivo y comprobando que pertenezca a este proyecto…');
+    try {
+      const backup = window.CancioneroBackupManager.parseBackup(
+        await file.text(), firebaseConfig.projectId
+      );
+      const user = firebaseAuth && firebaseAuth.currentUser;
+      if (!user || !user.uid) throw new Error('No se pudo confirmar la cuenta activa.');
+      const eligiblePending = backup.pending.filter(operation =>
+        window.CancioneroBackupManager.pendingBelongsToSession(operation, user.uid, isAdminSession())
+      );
+      const skippedPending = backup.pending.length - eligiblePending.length;
+      backupRestoreDraft = { backup, eligiblePending, skippedPending };
+      if (restoreButton) restoreButton.disabled = false;
+      setBackupStatus('Archivo válido · ' + backup.songs.length + ' canciones · ' +
+        backup.pending.length + ' cambios pendientes · ' + skippedPending +
+        ' cambios pendientes de otra cuenta o sin permisos no se reactivarán.\n' +
+        'La restauración agregará solo canciones comunitarias ausentes y no reemplazará registros existentes. Las canciones oficiales se omitirán y se cargarán desde el servidor.');
+    } catch (error) {
+      setBackupStatus('No se pudo validar el respaldo. No se modificó ningún dato. ' +
+        (error && error.message ? error.message : 'Error inesperado.'));
+    }
+  }
+
+  async function restoreCancioneroBackup() {
+    if (backupOperationInFlight || !backupRestoreDraft) return;
+    if (!requireGoogleSession('restaurar un respaldo')) return;
+    if (saveSongInFlight || document.getElementById('song-editor').style.display === 'block') {
+      setBackupStatus('Cierra el editor y termina cualquier guardado antes de restaurar.');
+      return;
+    }
+    const { backup, eligiblePending, skippedPending } = backupRestoreDraft;
+    const communitySongs = backup.songs.filter(song =>
+      !window.CancioneroBackupManager.isOfficialSong(song)
+    );
+    const skippedOfficial = backup.songs.length - communitySongs.length;
+    if (!confirm('Se agregarán únicamente canciones comunitarias que no existan y cambios pendientes de tu misma cuenta. No se reemplazará ningún registro local. ¿Continuar?')) return;
+
+    backupOperationInFlight = true;
+    const button = document.getElementById('backup-restore-button');
+    if (button) button.disabled = true;
+    setBackupStatus('Restaurando de forma segura en el almacenamiento local…');
+    try {
+      await ensureOfflineStoreReady();
+      const result = await window.CancioneroOfflineStore.mergeBackupData(
+        communitySongs, eligiblePending
+      );
+      let restoredSettings = 0;
+      backupRestoreDraft.backup.settings &&
+        window.CancioneroBackupManager.settingsKeys.forEach(key => {
+          const incoming = backup.settings[key];
+          if (typeof incoming !== 'string' || localStorage.getItem(key) !== null) return;
+          localStorage.setItem(key, incoming);
+          restoredSettings++;
+        });
+
+      pendingFirestoreSyncItems = await window.CancioneroOfflineStore.getAllPending();
+      songs = await window.CancioneroOfflineStore.getAllSongs();
+      renderCurrentTab();
+      updateSyncStatus();
+      backupRestoreDraft = null;
+      const fileInput = document.getElementById('backup-file-input');
+      if (fileInput) fileInput.value = '';
+      await syncPendingFirestoreChanges();
+      setBackupStatus('Restauración terminada.\nCanciones agregadas: ' + result.addedSongs +
+        ' · ya existentes: ' + result.skippedSongs +
+        ' · oficiales omitidas: ' + skippedOfficial +
+        '\nCambios pendientes recuperados: ' + result.addedPending +
+        ' · ya existentes: ' + result.skippedPending +
+        ' · sin permisos o de otra cuenta: ' + skippedPending +
+        '\nPreferencias restauradas: ' + restoredSettings +
+        '. Los cambios pendientes solo se sincronizarán con la misma cuenta que los creó.');
+    } catch (error) {
+      setBackupStatus('La restauración no pudo completarse. Los datos existentes no se reemplazaron. ' +
+        (error && error.message ? error.message : 'Error inesperado.'));
+    } finally {
+      backupOperationInFlight = false;
+      if (button) button.disabled = !backupRestoreDraft;
     }
   }
 
