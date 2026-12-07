@@ -134,10 +134,8 @@ console.log('Backup format, project isolation, validation, and restore permissio
 
 assert.match(app, /let localRestoreCommitted = false[\s\S]*?localRestoreCommitted = true[\s\S]*?La restauración local quedó guardada/,
   'Un error posterior a la fusión local no debe reportarse como si se hubieran perdido los datos restaurados.');
-assert.match(app, /const pendingAfterSync = await window\.CancioneroOfflineStore\.getAllPending\(\)[\s\S]*?const remainingRestored = window\.CancioneroBackupManager[\s\S]*?\.countRestoredOperationsStillPending\(pendingToRestore, pendingAfterSync\)[\s\S]*?Restauración local terminada; sincronización pendiente/,
-  'La restauración debe distinguir los cambios que quedaron pendientes de sincronizar en Firebase.');
-assert.match(app, /Restauración terminada y sincronizada/,
-  'Solo debe anunciarse la sincronización completa cuando ya no queden operaciones restauradas en la cola.');
+assert.match(app, /const pendingAfterSync = await window\.CancioneroOfflineStore\.getAllPending\(\)[\s\S]*?const remainingRestored = window\.CancioneroBackupManager[\s\S]*?\.countRestoredOperationsStillPending\(pendingToRestore, pendingAfterSync\)[\s\S]*?getRestoreSyncStatus\(remainingRestored\)[\s\S]*?setBackupStatus\(restoreSyncStatus\.message/,
+  'La interfaz debe mostrar el estado de sincronización calculado después de revisar la cola pendiente.');
 
 
 // A single local queue slot exists per firestoreId. A different operationId
