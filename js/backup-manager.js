@@ -141,6 +141,13 @@
     return validateBackup(parsed, expectedProjectId);
   }
 
+  function isOfficialSong(song) {
+    const id = song && (song.firestoreId || song.id) || '';
+    return /^official_/i.test(String(id)) ||
+      !!(song && (song.isOfficial === true ||
+        Object.prototype.hasOwnProperty.call(song, 'officialCatalog')));
+  }
+
   function pendingBelongsToSession(operation, activeUid, isAdmin) {
     if (!operation || operation.authUid !== activeUid) return false;
     if (operation.type === 'delete') return !!isAdmin;
@@ -159,6 +166,7 @@
     settingsKeys: SETTINGS_KEYS.slice(),
     createBackup,
     parseBackup,
-    pendingBelongsToSession
+    pendingBelongsToSession,
+    isOfficialSong
   };
 });
