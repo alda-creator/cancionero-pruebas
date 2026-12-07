@@ -19,7 +19,7 @@ on:
       - "workers/himnoteca-proxy/**"
       - ".github/workflows/chord-model-tests.yml"
   push:
-    branches: [main]
+    branches: [main, seguridad-firestore-catalogo-oficial, fix/google-auth-session-flow]
     paths:
       - "js/chord-model.js"
       - "js/song-diagnostics.js"
@@ -47,6 +47,8 @@ jobs:
           node-version: 24
       - name: Test Firestore rules contract (structural only)
         run: node tests/firestore-rules-contract.test.js
+      - name: Test Google popup authentication flow
+        run: node tests/google-auth-flow.test.js
       - name: Set up Java for Firestore Emulator
         uses: actions/setup-java@v4
         with:
