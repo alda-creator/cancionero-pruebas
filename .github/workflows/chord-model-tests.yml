@@ -74,6 +74,8 @@ jobs:
         run: node tests/editor-save-sync.test.js
       - name: Test environment storage and cache isolation
         run: node tests/environment-isolation.test.js
+      - name: Test backup format and restore permissions
+        run: node tests/backup-manager.test.js
       - name: Test IndexedDB offline storage and migration safeguards
         run: node tests/offline-song-store.test.js
       - name: Check IndexedDB module syntax
