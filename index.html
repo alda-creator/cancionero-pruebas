@@ -720,7 +720,7 @@
       <p style="font-size:12px;color:var(--text-muted);line-height:1.45;margin:9px 0;">Exporta canciones guardadas, cambios pendientes y preferencias de Mi Set. La restauración solo agrega registros que no existen; nunca reemplaza canciones ni operaciones locales. Las canciones oficiales se recuperan desde el catálogo del servidor.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         <button class="btn-action primary" id="backup-export-button" type="button" onclick="exportCancioneroBackup()">Crear respaldo</button>
-        <a id="backup-download-link" class="btn-action" hidden style="text-decoration:none;" download>Descargar archivo JSON</a>
+        <a id="backup-download-link" class="btn-action" hidden style="text-decoration:none;display:none;" download>Descargar archivo JSON</a>
       </div>
       <label for="backup-file-input" style="display:block;font-size:12px;font-weight:600;margin:12px 0 5px;">Seleccionar archivo para restaurar</label>
       <input id="backup-file-input" type="file" accept="application/json,.json" onchange="previewCancioneroBackup(this.files && this.files[0])" style="display:block;width:100%;font-size:13px;">
@@ -2624,6 +2624,7 @@
       link.href = backupExportObjectUrl;
       link.download = result.filename;
       link.hidden = false;
+      link.style.display = 'inline-flex';
       setBackupStatus('Respaldo preparado: ' + backupSongs.length + ' canciones y ' +
         pending.length + ' cambios pendientes. Toca «Descargar archivo JSON» y guarda el archivo en Archivos/iCloud o en otra ubicación segura.');
     } catch (error) {
