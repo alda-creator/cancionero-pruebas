@@ -72,3 +72,4 @@ assert.match(sw, /cancionero-lab-cache-v97/);
 
 console.log('Director–Musician reconnection safeguards passed.');
 // Validación CI de reconexión v1.5.9
+// Revalidación CI tras corregir simulación
