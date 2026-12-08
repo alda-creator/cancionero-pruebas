@@ -10,9 +10,12 @@ const {
 const {
   doc,
   getDoc,
+  getDocs,
+  collection,
   setDoc,
   updateDoc,
-  deleteDoc
+  deleteDoc,
+  serverTimestamp
 } = require('firebase/firestore');
 
 const PROJECT_ID = 'demo-cancionero-rules';
@@ -23,6 +26,8 @@ function googleContext(env, uid, email) {
   return env.authenticatedContext(uid, {
     email,
     email_verified: true,
+    name: 'Nombre ' + uid,
+    picture: 'https://profiles.example.test/' + uid + '.jpg',
     // La cuenta tiene Google vinculado, aunque la sesión/token se haya
     // iniciado originalmente como anónimo.
     firebase: {
@@ -109,10 +114,58 @@ async function main() {
     const anonymousUser = env.authenticatedContext('anonymous-user', {
       firebase: { sign_in_provider: 'anonymous', identities: {} }
     }).firestore();
+    const guestUser = env.authenticatedContext('guest-user', {
+      firebase: { sign_in_provider: 'anonymous', identities: {} }
+    }).firestore();
     await assertFails(setDoc(doc(anonymousUser, 'songs/anonymous-create'), {
       title: 'No autorizado',
       rawText: 'Texto'
     }));
+
+    // Presencia en vivo: el Director registra una sala ligada a su propio UID.
+    await assertSucceeds(setDoc(doc(userA, 'liveRooms/AB12'), {
+      ownerUid: 'user-a', roomCode: 'AB12', peerId: 'id7d-AB12',
+      updatedAt: serverTimestamp()
+    }));
+    await assertSucceeds(setDoc(doc(userB, 'livePresence/user-b'), {
+      uid: 'user-b', displayName: 'Nombre user-b',
+      photoURL: 'https://profiles.example.test/user-b.jpg',
+      identityType: 'google', roomCode: 'AB12',
+      peerId: 'musician-peer-123', updatedAt: serverTimestamp()
+    }));
+    await assertSucceeds(getDoc(doc(userA, 'livePresence/user-b')));
+    await assertFails(getDoc(doc(userB, 'livePresence/user-b')));
+    await assertFails(getDoc(doc(userB, 'liveRooms/AB12')));
+    await assertFails(getDocs(collection(userA, 'livePresence')));
+    await assertFails(setDoc(doc(userB, 'livePresence/user-b'), {
+      uid: 'user-b', displayName: 'Nombre falso',
+      photoURL: 'https://profiles.example.test/falso.jpg',
+      identityType: 'google', roomCode: 'AB12',
+      peerId: 'musician-peer-123', updatedAt: serverTimestamp()
+    }));
+    await assertFails(setDoc(doc(userA, 'livePresence/user-b'), {
+      uid: 'user-b', displayName: 'Nombre user-b',
+      photoURL: 'https://profiles.example.test/user-b.jpg',
+      identityType: 'google', roomCode: 'AB12',
+      peerId: 'musician-peer-123', updatedAt: serverTimestamp()
+    }));
+    await assertFails(setDoc(doc(guestUser, 'livePresence/guest-user'), {
+      uid: 'guest-user', displayName: 'Invitado', photoURL: null,
+      identityType: 'google', roomCode: 'AB12',
+      peerId: 'guest-peer-123', updatedAt: serverTimestamp()
+    }));
+    await assertSucceeds(setDoc(doc(guestUser, 'livePresence/guest-user'), {
+      uid: 'guest-user', displayName: 'Tecladista', photoURL: null,
+      identityType: 'guest', roomCode: 'AB12',
+      peerId: 'guest-peer-123', updatedAt: serverTimestamp()
+    }));
+    await assertSucceeds(getDoc(doc(userA, 'livePresence/guest-user')));
+    await assertFails(setDoc(doc(userB, 'liveRooms/CD34'), {
+      ownerUid: 'user-a', roomCode: 'CD34',
+      peerId: 'id7d-CD34', updatedAt: serverTimestamp()
+    }));
+    await assertSucceeds(deleteDoc(doc(userA, 'liveRooms/AB12')));
+    await assertFails(getDoc(doc(userA, 'livePresence/user-b')));
 
     // El permiso de escritura no se extiende a colecciones ajenas a canciones.
     await assertFails(setDoc(doc(userA, 'private-data/record-one'), {
