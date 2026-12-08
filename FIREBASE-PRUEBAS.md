@@ -53,3 +53,18 @@ El flujo de integración ejecuta:
 - Pruebas del flujo de autenticación Google (`tests/google-auth-flow.test.js`).
 
 Las pruebas del emulador comprueban lectura pública, bloqueo de escritura anónima, escritura comunitaria por Google verificado, protección de documentos oficiales, eliminación exclusiva del administrador y denegación de otras colecciones. Estas pruebas verifican el código de reglas en el emulador; no inspeccionan ni modifican las reglas activas de Firebase Console.
+
+## Identificación privada de músicos (v1.6.0 · propuesta de laboratorio)
+
+La presencia en vivo utiliza dos colecciones nuevas y separadas del catálogo:
+
+- `liveRooms/{roomCode}`: UID del Director, código de sala, Peer ID y marca de actualización. No guarda nombre, foto ni correo del Director.
+- `livePresence/{uid}`: UID, nombre visible, URL de fotografía, tipo de identidad (Google o invitado), código de sala, Peer ID y marca de actualización. No guarda correo electrónico ni credenciales.
+
+Cada músico solo puede crear, actualizar o borrar el documento cuyo ID coincide con su propio UID. Para perfiles Google, las reglas exigen que el nombre y la fotografía coincidan con los claims firmados `name` y `picture` del token de Firebase. Una sesión anónima solo puede publicar un alias de invitado sin fotografía.
+
+La lectura de un perfil individual se concede únicamente al usuario propietario del documento de sala correspondiente. Se bloquean los listados de ambas colecciones y cualquier acceso a colecciones no declaradas. El Director verifica que UID, Peer ID y código de sala correspondan a la conexión PeerJS recibida.
+
+La identificación es complementaria: si Firestore no está disponible, la conexión PeerJS y la sincronización musical deben continuar y el Director mostrará al músico como no identificado. La presencia se elimina al salir del rol correspondiente cuando hay conexión. No modifica `songs`, IndexedDB, la cola offline ni las reglas de edición/eliminación del catálogo.
+
+**Publicación:** el merge del repositorio no publica por sí solo reglas en Firebase Console. Antes de activar esta función en la PWA de laboratorio, desplegar y verificar estas reglas únicamente en el proyecto `cancionero-pruebas`. Nunca copiarlas a producción.
