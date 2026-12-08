@@ -46,7 +46,7 @@ assert(serviceWorker.includes('./js/catalog-order.js'));
 assert(index.includes('./js/himnoteca-importer.js'));
 assert(serviceWorker.includes('./js/himnoteca-importer.js'));
 assert(index.includes('const draft = ensureStructuredDraft();\n    if (!draft || !window.ChordModel'));
-assert(index.includes('v1.5.9 · Recuperación bidireccional Director–Músico · (PRUEBAS)'));
+assert(index.includes('v1.6.0 · Identificación privada de músicos · (PRUEBAS)'));
 assert(index.includes("navigator.serviceWorker.addEventListener('controllerchange'"));
 assert(serviceWorker.includes('fetchWithTimeout(request, timeoutMs = 2500)'));
 assert(serviceWorker.includes('isValidAppShellResponse(networkResponse)'));
