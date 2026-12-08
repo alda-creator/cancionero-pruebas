@@ -54,7 +54,7 @@ assert.match(app, /importación del catálogo oficial está reservada al adminis
 console.log('Google authentication and UI permission contract checks passed.');
 
 assert.match(rules, /match \/liveRooms\/\{roomCode\}/);
-assert.match(rules, /match \/livePresence\/\{uid\}/);
+assert.match(rules, /match \/livePresence\/\{presenceId\}/);
 assert.match(rules, /request\.auth\.uid == request\.resource\.data\.uid/);
 assert.match(rules, /request\.resource\.data\.peerId == presenceId/);
 assert.match(rules, /request\.auth\.token\.get\('name'/);
