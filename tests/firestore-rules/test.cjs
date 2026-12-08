@@ -158,6 +158,14 @@ async function main() {
       identityType: 'google', roomCode: 'AB12',
       peerId: 'musician-peer-123', updatedAt: serverTimestamp()
     }));
+    // Otro usuario no puede apropiarse de un Peer ID existente aunque publique
+    // sus propios claims de Google en ese mismo documento.
+    await assertFails(setDoc(doc(userA, 'livePresence/musician-peer-123'), {
+      uid: 'user-a', displayName: 'Nombre user-a',
+      photoURL: 'https://profiles.example.test/user-a.jpg',
+      identityType: 'google', roomCode: 'AB12',
+      peerId: 'musician-peer-123', updatedAt: serverTimestamp()
+    }));
     await assertFails(setDoc(doc(guestUser, 'livePresence/guest-peer-123'), {
       uid: 'guest-user', displayName: 'Invitado', photoURL: null,
       identityType: 'google', roomCode: 'AB12',
