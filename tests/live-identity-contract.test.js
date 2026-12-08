@@ -31,4 +31,12 @@ assert.match(rules, /request\.resource\.data\.photoURL == request\.auth\.token\.
 assert.match(rules, /request\.auth\.uid == request\.resource\.data\.uid/);
 assert.match(rules, /request\.resource\.data\.peerId == presenceId/);
 assert.match(rules, /directorOwnsRoom\(resource\.data\.roomCode\)/);
+
+assert.match(html, /firebaseAuth\.getRedirectResult\(\)[\s\S]*?firebaseAuth\.setPersistence\(firebase\.auth\.Auth\.Persistence\.LOCAL\)[\s\S]*?ensureFirebaseAuthentication\(\)/,
+  'La restauración de Firebase y la persistencia LOCAL deben completarse antes de crear una sesión anónima.');
+assert.match(html, /user\.getIdTokenResult\(\)/,
+  'La identidad Google debe obtenerse de los claims verificados del token.');
+assert.match(html, /claims\.name/);
+assert.match(html, /claims\.picture/);
+
 console.log('Private musician identity contract checks passed.');

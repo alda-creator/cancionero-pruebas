@@ -9,8 +9,10 @@ function assert(condition, message) {
 
 assert(!/signInWithRedirect\s*\(/.test(html),
   'Google login must not start a redirect flow in the Safari PWA.');
-assert(!/getRedirectResult\s*\(/.test(html),
-  'Startup must not attempt to recover a redirect flow that this app does not use.');
+assert(/firebaseAuth\.getRedirectResult\(\)/.test(html),
+  'Startup must await Firebase auth initialization so a persisted local session is restored.');
+assert(!/signInWithRedirect\s*\(/.test(html),
+  'Google login must not start a redirect flow in the Safari PWA.');
 
 const providerSetup = html.indexOf("provider.setCustomParameters({ prompt: 'select_account' })");
 assert(providerSetup >= 0, 'Google login must explicitly request account selection.');
@@ -24,8 +26,8 @@ assert(/await firebaseAuth\.signOut\(\)/.test(signOutBranch),
 assert(!/ensureFirebaseAuthentication\s*\(/.test(signOutBranch),
   'Google sign-out must not immediately create an anonymous session before the next Google popup.');
 
-assert(/ensureFirebaseAuthentication\(\)\.then\(/.test(html),
-  'Initial app startup must still establish an anonymous visitor session.');
+assert(/firebaseAuth\.getRedirectResult\(\)[\s\S]*?firebaseAuth\.setPersistence\(firebase\.auth\.Auth\.Persistence\.LOCAL\)[\s\S]*?ensureFirebaseAuthentication\(\)/.test(html),
+  'Startup must restore the persisted local session before establishing an anonymous visitor session.');
 assert(/current\.linkWithPopup\(provider\)/.test(html),
   'An existing anonymous visitor must retain the account-linking path.');
 assert(/firebaseAuth\.signInWithPopup\(provider\)/.test(html),

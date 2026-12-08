@@ -1062,14 +1062,30 @@
         updateSyncStatus();
       });
 
-      // Esta versión utiliza exclusivamente ventanas emergentes para Google.
-      // No se inicia ni se recupera ningún flujo signInWithRedirect.
-      ensureFirebaseAuthentication().then(() => {
-        firebaseAuthenticated = !!(firebaseAuth && firebaseAuth.currentUser);
-        authRedirectDiagnostic = 'sesión inicial lista';
-        updateAuthUI();
-        updateSyncStatus();
-      });
+      // Esperar a que Firebase restaure la sesión persistida antes de crear
+      // una sesión anónima. En iOS PWA, iniciar signInAnonymously demasiado
+      // pronto puede competir con la recuperación de la cuenta Google.
+      firebaseAuthReady = firebaseAuth.getRedirectResult()
+        .then(result => result && result.user ? result.user.reload().catch(() => {}) : null)
+        .then(() => firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL))
+        .then(() => {
+          firebaseAuthReady = null;
+          return ensureFirebaseAuthentication();
+        })
+        .then(() => {
+          firebaseAuthenticated = !!(firebaseAuth && firebaseAuth.currentUser);
+          authRedirectDiagnostic = 'sesión local restaurada';
+          updateAuthUI();
+          updateSyncStatus();
+        })
+        .catch(error => {
+          firebaseAuthReady = null;
+          firebaseAuthError = error;
+          authDiagnosticError = error && error.code ? error.code : 'error al restaurar sesión';
+          console.error('No fue posible restaurar la sesión de Firebase:', error);
+          updateAuthUI();
+          updateSyncStatus();
+        });
     }  
   } catch (e) {
     console.error('No fue posible inicializar Firebase:', e);
@@ -5094,13 +5110,24 @@
       if (!user || currentRole !== 'musician' || token !== peerSessionToken || directorConn !== conn || !conn.open) return;
       const googleIdentity = isGoogleUserSession();
       const aliasInput = document.getElementById('musician-display-name');
+      // Usar los mismos claims que validan las reglas de Firestore. Así el
+      // perfil no depende de que displayName/photoURL estén hidratados en
+      // las propiedades superiores de Firebase User en Safari/iOS.
+      const tokenResult = googleIdentity ? await user.getIdTokenResult() : null;
+      const claims = tokenResult && tokenResult.claims ? tokenResult.claims : {};
+      const googleDisplayName = typeof claims.name === 'string' && claims.name.length
+        ? claims.name
+        : 'Músico';
+      const googlePhotoURL = typeof claims.picture === 'string' && claims.picture.length
+        ? claims.picture
+        : null;
       const displayName = googleIdentity
-        ? String(user.displayName || 'Músico').trim().slice(0, 60)
+        ? googleDisplayName
         : String(aliasInput && aliasInput.value || 'Invitado').trim().slice(0, 40) || 'Invitado';
       const profile = {
         uid: user.uid,
         displayName,
-        photoURL: googleIdentity && user.photoURL ? user.photoURL : null,
+        photoURL: googleIdentity ? googlePhotoURL : null,
         identityType: googleIdentity ? 'google' : 'guest',
         roomCode: musicianTargetPeerId.replace(/^id7d-/, ''),
         peerId: peer.id,
