@@ -127,47 +127,55 @@ async function main() {
       ownerUid: 'user-a', roomCode: 'AB12', peerId: 'id7d-AB12',
       updatedAt: serverTimestamp()
     }));
-    await assertSucceeds(setDoc(doc(userB, 'livePresence/user-b'), {
+    await assertSucceeds(setDoc(doc(userB, 'livePresence/musician-peer-123'), {
       uid: 'user-b', displayName: 'Nombre user-b',
       photoURL: 'https://profiles.example.test/user-b.jpg',
       identityType: 'google', roomCode: 'AB12',
       peerId: 'musician-peer-123', updatedAt: serverTimestamp()
     }));
-    await assertSucceeds(getDoc(doc(userA, 'livePresence/user-b')));
-    await assertSucceeds(getDoc(doc(userB, 'livePresence/user-b')));
-    await assertFails(getDoc(doc(guestUser, 'livePresence/user-b')));
+    // La misma cuenta puede conectar dos dispositivos/sesiones simultáneamente.
+    await assertSucceeds(setDoc(doc(userB, 'livePresence/musician-peer-456'), {
+      uid: 'user-b', displayName: 'Nombre user-b',
+      photoURL: 'https://profiles.example.test/user-b.jpg',
+      identityType: 'google', roomCode: 'AB12',
+      peerId: 'musician-peer-456', updatedAt: serverTimestamp()
+    }));
+    await assertSucceeds(getDoc(doc(userA, 'livePresence/musician-peer-123')));
+    await assertSucceeds(getDoc(doc(userA, 'livePresence/musician-peer-456')));
+    await assertSucceeds(getDoc(doc(userB, 'livePresence/musician-peer-123')));
+    await assertFails(getDoc(doc(guestUser, 'livePresence/musician-peer-123')));
     await assertFails(getDoc(doc(userB, 'liveRooms/AB12')));
     await assertFails(getDocs(collection(userA, 'livePresence')));
-    await assertFails(setDoc(doc(userB, 'livePresence/user-b'), {
+    await assertFails(setDoc(doc(userB, 'livePresence/musician-peer-123'), {
       uid: 'user-b', displayName: 'Nombre falso',
       photoURL: 'https://profiles.example.test/falso.jpg',
       identityType: 'google', roomCode: 'AB12',
       peerId: 'musician-peer-123', updatedAt: serverTimestamp()
     }));
-    await assertFails(setDoc(doc(userA, 'livePresence/user-b'), {
+    await assertFails(setDoc(doc(userA, 'livePresence/musician-peer-123'), {
       uid: 'user-b', displayName: 'Nombre user-b',
       photoURL: 'https://profiles.example.test/user-b.jpg',
       identityType: 'google', roomCode: 'AB12',
       peerId: 'musician-peer-123', updatedAt: serverTimestamp()
     }));
-    await assertFails(setDoc(doc(guestUser, 'livePresence/guest-user'), {
+    await assertFails(setDoc(doc(guestUser, 'livePresence/guest-peer-123'), {
       uid: 'guest-user', displayName: 'Invitado', photoURL: null,
       identityType: 'google', roomCode: 'AB12',
       peerId: 'guest-peer-123', updatedAt: serverTimestamp()
     }));
-    await assertSucceeds(setDoc(doc(guestUser, 'livePresence/guest-user'), {
+    await assertSucceeds(setDoc(doc(guestUser, 'livePresence/guest-peer-123'), {
       uid: 'guest-user', displayName: 'Tecladista', photoURL: null,
       identityType: 'guest', roomCode: 'AB12',
       peerId: 'guest-peer-123', updatedAt: serverTimestamp()
     }));
-    await assertSucceeds(getDoc(doc(userA, 'livePresence/guest-user')));
+    await assertSucceeds(getDoc(doc(userA, 'livePresence/guest-peer-123')));
     await assertFails(setDoc(doc(userB, 'liveRooms/CD34'), {
       ownerUid: 'user-a', roomCode: 'CD34',
       peerId: 'id7d-CD34', updatedAt: serverTimestamp()
     }));
     await assertSucceeds(deleteDoc(doc(userA, 'liveRooms/AB12')));
-    await assertSucceeds(getDoc(doc(userB, 'livePresence/user-b')));
-    await assertFails(getDoc(doc(userA, 'livePresence/user-b')));
+    await assertSucceeds(getDoc(doc(userB, 'livePresence/musician-peer-123')));
+    await assertFails(getDoc(doc(userA, 'livePresence/musician-peer-123')));
 
     // El permiso de escritura no se extiende a colecciones ajenas a canciones.
     await assertFails(setDoc(doc(userA, 'private-data/record-one'), {
