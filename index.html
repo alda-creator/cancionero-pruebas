@@ -5399,6 +5399,9 @@
 
   function createMusicianPeer() {
     if (currentRole !== 'musician' || !musicianTargetPeerId) return;
+    // PeerJS puede asignar un ID nuevo al recrear el peer. Retira primero
+    // la presencia de la sesión anterior para no dejar perfiles obsoletos.
+    cleanupMusicianPresence();
     const token = ++peerSessionToken;
     const musicianPeer = new Peer();
     peer = musicianPeer;
