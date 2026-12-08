@@ -68,7 +68,7 @@ assert.match(index, /const duplicate = musicianConns\.find\(existing => existing
 assert.match(index, /MUSICIAN_INITIAL_RETRY_LIMIT = 5/);
 assert.match(index, /Math\.min\(1000 \* Math\.pow\(2, Math\.min\(attempt, 5\)\), PEER_RECONNECT_MAX_DELAY\)/);
 assert.match(index, /v1\.6\.1 · Identificación privada de músicos · \(PRUEBAS\)/);
-assert.match(sw, /cancionero-lab-cache-v99/);
+assert.match(sw, /cancionero-lab-cache-v100/);
 
 console.log('Director–Musician reconnection safeguards passed.');
 // Validación CI de reconexión v1.5.9
