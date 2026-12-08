@@ -5113,7 +5113,7 @@
       // Usar los mismos claims que validan las reglas de Firestore. Así el
       // perfil no depende de que displayName/photoURL estén hidratados en
       // las propiedades superiores de Firebase User en Safari/iOS.
-      const tokenResult = googleIdentity ? await user.getIdTokenResult() : null;
+      const tokenResult = googleIdentity ? await user.getIdTokenResult(true) : null;
       const claims = tokenResult && tokenResult.claims ? tokenResult.claims : {};
       const googleDisplayName = typeof claims.name === 'string' && claims.name.length
         ? claims.name
