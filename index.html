@@ -699,7 +699,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.5.9 · Recuperación bidireccional Director–Músico · (PRUEBAS)</div>
+        <div class="app-version">v1.6.0 · Identificación privada de músicos · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -747,10 +747,13 @@
       </div>
 
       <!-- Controles para el Músico / Seguidor -->
-      <div id="musician-controls" style="display: none; gap: 6px;">
-        <input type="text" id="join-room-input" class="search-bar" placeholder="Código de la Sala" style="margin-bottom: 0; padding: 6px 10px; font-size: 13px;">
+      <div id="musician-controls" style="display: none; gap: 6px; flex-wrap: wrap;">
+        <input type="text" id="join-room-input" class="search-bar" placeholder="Código de la Sala" style="flex:1 1 140px; min-width:0; margin-bottom:0; padding:6px 10px; font-size:13px;">
+        <input type="text" id="musician-display-name" class="search-bar" maxlength="40" autocomplete="nickname" placeholder="Tu nombre (modo invitado)" aria-label="Nombre para mostrar como invitado" style="flex:1 1 140px; min-width:0; margin-bottom:0; padding:6px 10px; font-size:13px;">
         <button class="btn-action primary" onclick="connectToDirector()" style="white-space: nowrap;">Conectar</button>
+        <span id="musician-identity-hint" style="flex-basis:100%;font-size:10px;color:var(--text-muted);">Con Google se mostrará tu nombre y fotografía de perfil; nunca tu correo.</span>
       </div>
+      <div id="musician-roster" aria-live="polite" aria-label="Músicos conectados" style="display:none;margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--bg);"></div>
 
       <div id="sync-status-msg" style="font-size: 11px; text-align: center; color: var(--text-muted); display: none;"></div>
     </div>
@@ -1431,6 +1434,8 @@
   // Debe existir desde el arranque: applyReadingPosition() lo consulta
   // incluso antes de que se ejecute cualquier GO_TO_BLOCK.
   let remoteBlockNavigationLock = false;
+  let activeMusicianPresenceUid = null;
+  let activeDirectorRoomUid = null;
 
     async function listenToSongs() {
     // Primero recuperamos IndexedDB, incluso sin conexión. La PWA no depende de Firebase para abrir el catálogo.
@@ -4984,12 +4989,157 @@
     return Math.min(1000 * Math.pow(2, Math.min(attempt, 5)), PEER_RECONNECT_MAX_DELAY);
   }
 
+  function renderMusicianRoster() {
+    const container = document.getElementById('musician-roster');
+    if (!container) return;
+    const connections = musicianConns.filter(conn => conn && !conn.closeCalled);
+    container.replaceChildren();
+    if (currentRole !== 'director' || connections.length === 0) {
+      container.style.display = 'none';
+      return;
+    }
+    container.style.display = 'block';
+    const heading = document.createElement('div');
+    heading.textContent = 'Músicos en esta sala';
+    heading.style.cssText = 'font-size:11px;font-weight:700;margin-bottom:7px;color:var(--text-muted);';
+    container.appendChild(heading);
+    connections.forEach(conn => {
+      const identity = conn.cancioneroIdentity || { displayName: 'Músico sin identificar', photoURL: null, identityType: 'unknown' };
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;gap:9px;padding:5px 0;';
+      const hasPhoto = identity.photoURL && /^https:\/\//i.test(identity.photoURL);
+      const avatar = document.createElement(hasPhoto ? 'img' : 'div');
+      if (hasPhoto) {
+        avatar.src = identity.photoURL;
+        avatar.alt = '';
+        avatar.referrerPolicy = 'no-referrer';
+        avatar.style.cssText = 'width:32px;height:32px;border-radius:50%;object-fit:cover;flex:none;';
+      } else {
+        avatar.textContent = identity.identityType === 'guest' ? '👤' : '🎸';
+        avatar.setAttribute('aria-hidden', 'true');
+        avatar.style.cssText = 'width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--card);flex:none;';
+      }
+      const details = document.createElement('div');
+      details.style.cssText = 'min-width:0;flex:1;';
+      const name = document.createElement('div');
+      name.textContent = identity.displayName || 'Músico sin identificar';
+      name.style.cssText = 'font-size:12px;font-weight:650;overflow-wrap:anywhere;';
+      const state = document.createElement('div');
+      state.textContent = !conn.open ? 'Reconectando…'
+        : identity.identityType === 'google' ? 'Google · Conectado'
+        : identity.identityType === 'guest' ? 'Invitado · Conectado'
+        : 'Identidad pendiente · Conectado';
+      state.style.cssText = 'font-size:10px;color:var(--text-muted);';
+      details.append(name, state);
+      row.append(avatar, details);
+      container.appendChild(row);
+    });
+  }
+
   function updateDirectorConnectionCount() {
     musicianConns = musicianConns.filter(conn => conn && !conn.closeCalled);
     setSyncStatus('🎸 Músicos conectados: ' + musicianConns.filter(conn => conn.open).length);
+    renderMusicianRoster();
+  }
+
+  async function publishDirectorRoomPresence(token, directorPeer) {
+    if (currentRole !== 'director' || token !== peerSessionToken || peer !== directorPeer || !db) return;
+    try {
+      if (!await ensureFirebaseAuthentication()) return;
+      const user = firebaseAuth && firebaseAuth.currentUser;
+      if (!user) return;
+      activeDirectorRoomUid = user.uid;
+      await db.collection('liveRooms').doc(myRoomCode).set({
+        ownerUid: user.uid,
+        roomCode: myRoomCode,
+        peerId: directorPeer.id,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    } catch (error) {
+      console.warn('No se pudo registrar la sala para verificar identidades:', error);
+    }
+  }
+
+  function cleanupDirectorRoomPresence(roomCode) {
+    if (!roomCode || !db || !activeDirectorRoomUid) return;
+    activeDirectorRoomUid = null;
+    db.collection('liveRooms').doc(roomCode).delete().catch(error =>
+      console.warn('No se pudo cerrar el registro de la sala:', error)
+    );
+  }
+
+  function cleanupMusicianPresence() {
+    if (!activeMusicianPresenceUid || !db) return;
+    const uid = activeMusicianPresenceUid;
+    activeMusicianPresenceUid = null;
+    db.collection('livePresence').doc(uid).delete().catch(error =>
+      console.warn('No se pudo retirar la presencia del músico:', error)
+    );
+  }
+
+  async function publishMusicianIdentity(conn, token) {
+    if (!conn || !db || !firebaseAuth) return;
+    try {
+      if (!await ensureFirebaseAuthentication()) return;
+      const user = firebaseAuth.currentUser;
+      if (!user || currentRole !== 'musician' || token !== peerSessionToken || directorConn !== conn || !conn.open) return;
+      const googleIdentity = isGoogleUserSession();
+      const aliasInput = document.getElementById('musician-display-name');
+      const displayName = googleIdentity
+        ? String(user.displayName || 'Músico').trim().slice(0, 60)
+        : String(aliasInput && aliasInput.value || 'Invitado').trim().slice(0, 40) || 'Invitado';
+      const profile = {
+        uid: user.uid,
+        displayName,
+        photoURL: googleIdentity && user.photoURL ? user.photoURL : null,
+        identityType: googleIdentity ? 'google' : 'guest',
+        roomCode: musicianTargetPeerId.replace(/^id7d-/, ''),
+        peerId: peer.id,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      await db.collection('livePresence').doc(user.uid).set(profile);
+      if (currentRole !== 'musician' || token !== peerSessionToken || directorConn !== conn || !conn.open) return;
+      activeMusicianPresenceUid = user.uid;
+      conn.send({ type: 'IDENTIFY_MUSICIAN', uid: user.uid, roomCode: profile.roomCode });
+    } catch (error) {
+      // La identificación es complementaria: una falla de Firestore nunca
+      // interrumpe la conexión PeerJS ni la sincronización musical.
+      console.warn('La identidad del músico no pudo verificarse:', error);
+      setSyncStatus('Conectado con el Director · identidad no verificada');
+    }
+  }
+
+  async function verifyMusicianIdentity(conn, data, token, attempt = 0) {
+    if (currentRole !== 'director' || token !== peerSessionToken || !conn || !conn.open || !data || !data.uid || data.roomCode !== myRoomCode || !db) return;
+    try {
+      const snapshot = await db.collection('livePresence').doc(String(data.uid)).get();
+      if (currentRole !== 'director' || token !== peerSessionToken || !conn.open || !musicianConns.includes(conn)) return;
+      if (!snapshot.exists) throw new Error('Perfil de presencia no disponible.');
+      const profile = snapshot.data();
+      if (profile.uid !== data.uid || profile.peerId !== conn.peer || profile.roomCode !== myRoomCode ||
+          !['google', 'guest'].includes(profile.identityType) || typeof profile.displayName !== 'string') {
+        throw new Error('La identidad no corresponde a esta conexión.');
+      }
+      conn.cancioneroIdentity = {
+        displayName: profile.displayName.slice(0, 60),
+        photoURL: profile.identityType === 'google' && typeof profile.photoURL === 'string' && /^https:\/\//i.test(profile.photoURL) ? profile.photoURL : null,
+        identityType: profile.identityType
+      };
+      renderMusicianRoster();
+    } catch (error) {
+      if (attempt < 4 && currentRole === 'director' && token === peerSessionToken && conn.open) {
+        setTimeout(() => verifyMusicianIdentity(conn, data, token, attempt + 1), 350);
+      } else {
+        console.warn('No se pudo verificar el perfil del músico:', error);
+      }
+    }
   }
 
   function changeSyncRole(role) {
+    const previousRole = currentRole;
+    const previousRoomCode = myRoomCode;
+    if (previousRole === 'musician' && role !== 'musician') cleanupMusicianPresence();
+    if (previousRole === 'director' && role !== 'director') cleanupDirectorRoomPresence(previousRoomCode);
     if (currentRole === 'musician' && role !== 'musician') stopFollowerAutoScroll();
     if (currentRole === 'director' && role !== 'director') stopAutoScroll(true);
     currentRole = role;
@@ -5084,6 +5234,7 @@
       directorReconnectAttempt = 0;
       document.getElementById('room-code-display').innerText = myRoomCode;
       setSyncStatus('👑 Sala activa. Músicos conectados: ' + musicianConns.filter(conn => conn.open).length);
+      publishDirectorRoomPresence(token, directorPeer);
     });
 
     directorPeer.on('disconnected', () => {
@@ -5103,7 +5254,13 @@
         return;
       }
       musicianConns = musicianConns.filter(existing => existing.peer !== conn.peer || existing.open);
+      conn.cancioneroIdentity = { displayName: 'Músico sin identificar', photoURL: null, identityType: 'unknown' };
       musicianConns.push(conn);
+      updateDirectorConnectionCount();
+
+      conn.on('data', (data) => {
+        if (data && data.type === 'IDENTIFY_MUSICIAN') verifyMusicianIdentity(conn, data, token);
+      });
 
       conn.on('open', () => {
         if (token !== peerSessionToken || peer !== directorPeer) return;
@@ -5204,6 +5361,7 @@
       musicianHasConnected = true;
       musicianReconnectAttempt = 0;
       setSyncStatus('✅ Sincronizado con el Director (' + musicianTargetPeerId.replace('id7d-', '') + ')', 'var(--accent-green)');
+      publishMusicianIdentity(conn, token);
     });
 
     conn.on('data', (data) => {
