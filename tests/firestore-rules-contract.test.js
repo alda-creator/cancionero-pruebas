@@ -52,3 +52,11 @@ assert.match(app, /function requireGoogleSession\(actionLabel\)/, 'Write guard r
 assert.match(app, /if \(!isAdminSession\(\)\)[\s\S]*?Solo el administrador puede eliminar canciones/, 'Admin-only delete guard required.');
 assert.match(app, /importación del catálogo oficial está reservada al administrador/, 'Admin-only catalog import guard required.');
 console.log('Google authentication and UI permission contract checks passed.');
+
+assert.match(rules, /match \/liveRooms\/\{roomCode\}/);
+assert.match(rules, /match \/livePresence\/\{uid\}/);
+assert.match(rules, /request\.auth\.uid == uid/);
+assert.match(rules, /request\.auth\.token\.get\('name'/);
+assert.match(rules, /request\.auth\.token\.get\('picture'/);
+assert.match(rules, /directorOwnsRoom\(resource\.data\.roomCode\)/);
+assert.match(rules, /allow list: if false;/);
