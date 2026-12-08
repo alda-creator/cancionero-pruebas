@@ -16,6 +16,12 @@ assert.match(html, /IDENTIFY_MUSICIAN/);
 assert.match(html, /profile\.peerId !== conn\.peer/);
 assert.match(html, /profile\.roomCode !== myRoomCode/);
 assert.match(html, /cleanupMusicianPresence\(\)/);
+const musicianPeerFactoryStart = html.indexOf('function createMusicianPeer()');
+const musicianPeerFactoryEnd = html.indexOf('function connectToDirector()', musicianPeerFactoryStart);
+assert.ok(musicianPeerFactoryStart >= 0 && musicianPeerFactoryEnd > musicianPeerFactoryStart);
+const musicianPeerFactory = html.slice(musicianPeerFactoryStart, musicianPeerFactoryEnd);
+assert.match(musicianPeerFactory, /cleanupMusicianPresence\(\)/,
+  'Al recrear el PeerJS del músico debe retirarse la presencia asociada al ID anterior.');
 assert.match(html, /cleanupDirectorRoomPresence\(/);
 assert.match(html, /conn\.send\(\{ type: 'IDENTIFY_MUSICIAN', uid: user\.uid, presenceId: peer\.id, roomCode: profile\.roomCode \}\)/);
 assert.doesNotMatch(html, /type: 'IDENTIFY_MUSICIAN'[^\n]*email/);
