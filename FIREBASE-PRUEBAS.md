@@ -61,7 +61,7 @@ La presencia en vivo utiliza dos colecciones nuevas y separadas del catálogo:
 - `liveRooms/{roomCode}`: UID del Director, código de sala, Peer ID y marca de actualización. No guarda nombre, foto ni correo del Director.
 - `livePresence/{presenceId}`: UID, nombre visible, URL de fotografía, tipo de identidad (Google o invitado), código de sala, Peer ID y marca de actualización. El documento se identifica por el Peer ID de cada sesión, por lo que una cuenta puede conectarse desde más de un dispositivo. No guarda correo electrónico ni credenciales.
 
-Cada músico solo puede crear, actualizar o borrar el documento cuyo ID coincide con su propio UID. Para perfiles Google, las reglas exigen que el nombre y la fotografía coincidan con los claims firmados `name` y `picture` del token de Firebase. Una sesión anónima solo puede publicar un alias de invitado sin fotografía.
+Cada músico solo puede crear, actualizar o borrar documentos de presencia cuyo campo `uid` coincide con su propio UID; el ID del documento es el Peer ID de esa sesión para permitir varios dispositivos simultáneos. Para perfiles Google, las reglas exigen que el nombre y la fotografía coincidan con los claims firmados `name` y `picture` del token de Firebase. Una sesión anónima solo puede publicar un alias de invitado sin fotografía.
 
 La lectura de un perfil individual se concede únicamente al usuario propietario del documento de sala correspondiente. Se bloquean los listados de ambas colecciones y cualquier acceso a colecciones no declaradas. El Director verifica que UID, Peer ID y código de sala correspondan a la conexión PeerJS recibida.
 
