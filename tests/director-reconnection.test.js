@@ -67,8 +67,8 @@ assert.match(musicianConnect, /scheduleMusicianReconnect\(token\)/);
 assert.match(index, /const duplicate = musicianConns\.find\(existing => existing\.peer === conn\.peer\)/);
 assert.match(index, /MUSICIAN_INITIAL_RETRY_LIMIT = 5/);
 assert.match(index, /Math\.min\(1000 \* Math\.pow\(2, Math\.min\(attempt, 5\)\), PEER_RECONNECT_MAX_DELAY\)/);
-assert.match(index, /v1\.5\.9 · Recuperación bidireccional Director–Músico · \(PRUEBAS\)/);
-assert.match(sw, /cancionero-lab-cache-v97/);
+assert.match(index, /v1\.6\.0 · Identificación privada de músicos · \(PRUEBAS\)/);
+assert.match(sw, /cancionero-lab-cache-v98/);
 
 console.log('Director–Musician reconnection safeguards passed.');
 // Validación CI de reconexión v1.5.9

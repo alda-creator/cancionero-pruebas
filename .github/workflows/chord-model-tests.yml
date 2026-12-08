@@ -55,6 +55,8 @@ jobs:
         run: node tests/firestore-rules-contract.test.js
       - name: Test Google popup authentication flow
         run: node tests/google-auth-flow.test.js
+      - name: Test private musician identity contract
+        run: node tests/live-identity-contract.test.js
       - name: Set up Java for Firestore Emulator
         uses: actions/setup-java@v4
         with:
