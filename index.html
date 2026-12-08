@@ -1130,6 +1130,12 @@
     const deleteAction = document.getElementById('delete-song-action');
     const importPanel = document.getElementById('himnoteca-import-panel');
     const catalogKind = document.getElementById('edit-catalog-kind');
+    const musicianAliasInput = document.getElementById('musician-display-name');
+    const musicianIdentityHint = document.getElementById('musician-identity-hint');
+    if (musicianAliasInput) musicianAliasInput.style.display = googleUser ? 'none' : '';
+    if (musicianIdentityHint) musicianIdentityHint.textContent = googleUser
+      ? 'Tu nombre y fotografía de Google se mostrarán al Director; tu correo permanece privado.'
+      : 'Puedes conectarte como invitado y elegir un alias, sin mostrar correo ni fotografía.';
     if (status) status.textContent = googleUser
       ? (adminUser ? 'Administrador · ' : 'Usuario · ') + (user.email || 'Google')
       : 'Modo visitante · solo lectura';
@@ -5055,6 +5061,9 @@
         peerId: directorPeer.id,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       });
+      if (currentRole !== 'director' || token !== peerSessionToken || peer !== directorPeer) {
+        await db.collection('liveRooms').doc(myRoomCode).delete().catch(() => {});
+      }
     } catch (error) {
       console.warn('No se pudo registrar la sala para verificar identidades:', error);
     }
@@ -5097,9 +5106,16 @@
         peerId: peer.id,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       };
-      await db.collection('livePresence').doc(user.uid).set(profile);
-      if (currentRole !== 'musician' || token !== peerSessionToken || directorConn !== conn || !conn.open) return;
+      const presenceRef = db.collection('livePresence').doc(user.uid);
       activeMusicianPresenceUid = user.uid;
+      await presenceRef.set(profile);
+      if (currentRole !== 'musician' || token !== peerSessionToken || directorConn !== conn || !conn.open) {
+        const latest = await presenceRef.get().catch(() => null);
+        if (latest && latest.exists && latest.data().peerId === profile.peerId) {
+          await presenceRef.delete().catch(() => {});
+        }
+        return;
+      }
       conn.send({ type: 'IDENTIFY_MUSICIAN', uid: user.uid, roomCode: profile.roomCode });
     } catch (error) {
       // La identificación es complementaria: una falla de Firestore nunca
