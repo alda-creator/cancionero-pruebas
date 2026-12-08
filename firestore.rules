@@ -45,7 +45,7 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
     }
 
-    function validLivePresence(uid) {
+    function validLivePresence(uid, presenceId) {
       return request.resource.data.keys().hasOnly([
           'uid', 'displayName', 'photoURL', 'identityType', 'roomCode', 'peerId', 'updatedAt'
         ])
@@ -60,6 +60,7 @@ service cloud.firestore {
           || (request.resource.data.photoURL is string && request.resource.data.photoURL.matches('^https://.*')))
         && request.resource.data.roomCode.matches('^[A-Z0-9]{4}$')
         && request.resource.data.peerId is string
+        && request.resource.data.peerId == presenceId
         && request.resource.data.peerId.size() >= 8
         && request.resource.data.peerId.size() <= 128
         && request.resource.data.updatedAt == request.time
@@ -96,14 +97,14 @@ service cloud.firestore {
     // Cada músico escribe exclusivamente su propio perfil temporal.
     // Solo el Director propietario de la sala puede leerlo para verificar
     // que UID, Peer ID y código de sala coincidan con la conexión real.
-    match /livePresence/{uid} {
-      allow get: if request.auth != null && (request.auth.uid == uid
-        || (resource.data.uid == uid && directorOwnsRoom(resource.data.roomCode)));
+    match /livePresence/{presenceId} {
+      allow get: if request.auth != null && (resource.data.uid == request.auth.uid
+        || directorOwnsRoom(resource.data.roomCode));
       allow list: if false;
       allow create, update: if request.auth != null
-        && request.auth.uid == uid
-        && validLivePresence(uid);
-      allow delete: if request.auth != null && request.auth.uid == uid;
+        && request.auth.uid == request.resource.data.uid
+        && validLivePresence(request.auth.uid, presenceId);
+      allow delete: if request.auth != null && request.auth.uid == resource.data.uid;
     }
 
     // Cualquier otra colección permanece cerrada.
