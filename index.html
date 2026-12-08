@@ -1440,7 +1440,7 @@
   // Debe existir desde el arranque: applyReadingPosition() lo consulta
   // incluso antes de que se ejecute cualquier GO_TO_BLOCK.
   let remoteBlockNavigationLock = false;
-  let activeMusicianPresenceUid = null;
+  let activeMusicianPresenceDocId = null;
   let activeDirectorRoomUid = null;
 
     async function listenToSongs() {
@@ -5078,10 +5078,10 @@
   }
 
   function cleanupMusicianPresence() {
-    if (!activeMusicianPresenceUid || !db) return;
-    const uid = activeMusicianPresenceUid;
-    activeMusicianPresenceUid = null;
-    db.collection('livePresence').doc(uid).delete().catch(error =>
+    if (!activeMusicianPresenceDocId || !db) return;
+    const presenceId = activeMusicianPresenceDocId;
+    activeMusicianPresenceDocId = null;
+    db.collection('livePresence').doc(presenceId).delete().catch(error =>
       console.warn('No se pudo retirar la presencia del músico:', error)
     );
   }
@@ -5106,8 +5106,8 @@
         peerId: peer.id,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       };
-      const presenceRef = db.collection('livePresence').doc(user.uid);
-      activeMusicianPresenceUid = user.uid;
+      const presenceRef = db.collection('livePresence').doc(peer.id);
+      activeMusicianPresenceDocId = peer.id;
       await presenceRef.set(profile);
       if (currentRole !== 'musician' || token !== peerSessionToken || directorConn !== conn || !conn.open) {
         const latest = await presenceRef.get().catch(() => null);
@@ -5116,7 +5116,7 @@
         }
         return;
       }
-      conn.send({ type: 'IDENTIFY_MUSICIAN', uid: user.uid, roomCode: profile.roomCode });
+      conn.send({ type: 'IDENTIFY_MUSICIAN', uid: user.uid, presenceId: peer.id, roomCode: profile.roomCode });
     } catch (error) {
       // La identificación es complementaria: una falla de Firestore nunca
       // interrumpe la conexión PeerJS ni la sincronización musical.
@@ -5126,9 +5126,9 @@
   }
 
   async function verifyMusicianIdentity(conn, data, token, attempt = 0) {
-    if (currentRole !== 'director' || token !== peerSessionToken || !conn || !conn.open || !data || !data.uid || data.roomCode !== myRoomCode || !db) return;
+    if (currentRole !== 'director' || token !== peerSessionToken || !conn || !conn.open || !data || !data.uid || !data.presenceId || data.roomCode !== myRoomCode || !db) return;
     try {
-      const snapshot = await db.collection('livePresence').doc(String(data.uid)).get();
+      const snapshot = await db.collection('livePresence').doc(String(data.presenceId)).get();
       if (currentRole !== 'director' || token !== peerSessionToken || !conn.open || !musicianConns.includes(conn)) return;
       if (!snapshot.exists) throw new Error('Perfil de presencia no disponible.');
       const profile = snapshot.data();
