@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const html = fs.readFileSync('index.html', 'utf8');
 const rules = fs.readFileSync('firestore.rules', 'utf8');
 
-assert.match(html, /v1\.6\.0 · Identificación privada de músicos · \(PRUEBAS\)/);
+assert.match(html, /v1\.6\.1 · Identificación privada de músicos · \(PRUEBAS\)/);
 assert.match(html, /id="musician-display-name"/);
 assert.match(html, /id="musician-roster"/);
 assert.match(html, /function renderMusicianRoster\(\)/);
@@ -34,7 +34,7 @@ assert.match(rules, /directorOwnsRoom\(resource\.data\.roomCode\)/);
 
 assert.match(html, /firebaseAuth\.getRedirectResult\(\)[\s\S]*?firebaseAuth\.setPersistence\(firebase\.auth\.Auth\.Persistence\.LOCAL\)[\s\S]*?ensureFirebaseAuthentication\(\)/,
   'La restauración de Firebase y la persistencia LOCAL deben completarse antes de crear una sesión anónima.');
-assert.match(html, /user\.getIdTokenResult\(\)/,
+assert.match(html, /user\.getIdTokenResult\(true\)/,
   'La identidad Google debe obtenerse de los claims verificados del token.');
 assert.match(html, /claims\.name/);
 assert.match(html, /claims\.picture/);
