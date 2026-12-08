@@ -59,7 +59,7 @@ Las pruebas del emulador comprueban lectura pública, bloqueo de escritura anón
 La presencia en vivo utiliza dos colecciones nuevas y separadas del catálogo:
 
 - `liveRooms/{roomCode}`: UID del Director, código de sala, Peer ID y marca de actualización. No guarda nombre, foto ni correo del Director.
-- `livePresence/{uid}`: UID, nombre visible, URL de fotografía, tipo de identidad (Google o invitado), código de sala, Peer ID y marca de actualización. No guarda correo electrónico ni credenciales.
+- `livePresence/{presenceId}`: UID, nombre visible, URL de fotografía, tipo de identidad (Google o invitado), código de sala, Peer ID y marca de actualización. El documento se identifica por el Peer ID de cada sesión, por lo que una cuenta puede conectarse desde más de un dispositivo. No guarda correo electrónico ni credenciales.
 
 Cada músico solo puede crear, actualizar o borrar el documento cuyo ID coincide con su propio UID. Para perfiles Google, las reglas exigen que el nombre y la fotografía coincidan con los claims firmados `name` y `picture` del token de Firebase. Una sesión anónima solo puede publicar un alias de invitado sin fotografía.
 
