@@ -114,9 +114,8 @@ service cloud.firestore {
     // Solo el Director propietario de la sala puede leerlo para verificar
     // que UID, Peer ID y código de sala coincidan con la conexión real.
     match /livePresence/{uid} {
-      allow get: if request.auth != null
-        && resource.data.uid == uid
-        && directorOwnsRoom(resource.data.roomCode);
+      allow get: if request.auth != null && (request.auth.uid == uid ||
+        (resource.data.uid == uid && directorOwnsRoom(resource.data.roomCode)));
       allow list: if false;
       allow create, update: if request.auth != null
         && request.auth.uid == uid
