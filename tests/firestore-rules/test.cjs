@@ -134,7 +134,8 @@ async function main() {
       peerId: 'musician-peer-123', updatedAt: serverTimestamp()
     }));
     await assertSucceeds(getDoc(doc(userA, 'livePresence/user-b')));
-    await assertFails(getDoc(doc(userB, 'livePresence/user-b')));
+    await assertSucceeds(getDoc(doc(userB, 'livePresence/user-b')));
+    await assertFails(getDoc(doc(guestUser, 'livePresence/user-b')));
     await assertFails(getDoc(doc(userB, 'liveRooms/AB12')));
     await assertFails(getDocs(collection(userA, 'livePresence')));
     await assertFails(setDoc(doc(userB, 'livePresence/user-b'), {
@@ -165,6 +166,7 @@ async function main() {
       peerId: 'id7d-CD34', updatedAt: serverTimestamp()
     }));
     await assertSucceeds(deleteDoc(doc(userA, 'liveRooms/AB12')));
+    await assertSucceeds(getDoc(doc(userB, 'livePresence/user-b')));
     await assertFails(getDoc(doc(userA, 'livePresence/user-b')));
 
     // El permiso de escritura no se extiende a colecciones ajenas a canciones.
