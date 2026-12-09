@@ -67,7 +67,7 @@ assert.match(musicianConnect, /scheduleMusicianReconnect\(token\)/);
 assert.match(index, /const duplicate = musicianConns\.find\(existing => existing\.peer === conn\.peer\)/);
 assert.match(index, /MUSICIAN_INITIAL_RETRY_LIMIT = 5/);
 assert.match(index, /Math\.min\(1000 \* Math\.pow\(2, Math\.min\(attempt, 5\)\), PEER_RECONNECT_MAX_DELAY\)/);
-assert.match(index, /v1\\.6\\.3 · Perfil Google desde proveedor · \\(PRUEBAS\\)/);
+assert.ok(index.includes('v1.6.3 · Perfil Google desde proveedor · (PRUEBAS)'));
 assert.match(sw, /cancionero-lab-cache-v101/);
 
 console.log('Director–Musician reconnection safeguards passed.');
