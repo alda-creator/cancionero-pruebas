@@ -99,7 +99,7 @@ const projectionContext = {
   getEffectiveBlockSequence() { return [{ blockId: 'chorus', instanceId: 'chorus-first' }, { blockId: 'chorus', instanceId: 'chorus-repeat' }]; },
   broadcastToProjection(message) { projectionMessages.push(message); }
 };
-vm.runInNewContext(projectionStateSource + '\\nbroadcastProjectionState();', projectionContext);
+vm.runInNewContext(projectionStateSource + '\nbroadcastProjectionState();', projectionContext);
 assert.equal(projectionMessages.length, 1, 'El Director debe emitir una instantánea para proyección.');
 assert.equal(projectionMessages[0].blocks.length, 2, 'Las apariciones repetidas de un bloque deben conservar instancias separadas.');
 assert.equal(projectionMessages[0].blocks[0].lines[0], 'Solo letra', 'La proyección recibe la letra, no los acordes.');
