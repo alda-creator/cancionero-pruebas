@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente por el usuario en laboratorio:** v1.6.7 (PR #177), incluida la transición al último bloque durante Auto-Scroll. **Versión integrada actual del laboratorio:** v1.6.8; CI y GitHub Pages verificados. **Pendiente de validación manual:** acceso como tercer rol independiente en v1.6.8. **Producción:** sin cambios en esta etapa; repositorio y Firebase productivos permanecen intactos.
+**Última versión validada manualmente por el usuario en laboratorio:** v1.6.8 (PR #179), incluida la proyección como tercer rol independiente, conectada a la misma sala y fuera del contador de músicos. **Versión integrada actual del laboratorio:** v1.6.9; ajuste de zoom de campos iPhone implementado, pendiente de CI, despliegue y validación manual. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -79,15 +79,15 @@ Observación del usuario: símbolos como `Mib/Sol` y `Fam` no se empalman, pero 
 
 ### 3.3 P2 — Zoom automático al enfocar campos de texto en iPhone
 
-**Estado:** observado por el usuario en la PWA instalada; pendiente de auditoría y corrección en una iteración posterior. No bloquea el uso ni la validación de v1.3.2.
+**Estado:** auditoría realizada; corrección implementada en v1.6.9 del laboratorio, pendiente de CI, despliegue y validación manual en iPhone.
 
-**Comportamiento observado:** al tocar el campo para introducir la clave del Director o el campo de búsqueda, justo cuando aparece el teclado del iPhone, Safari amplía ligeramente el campo de texto. El usuario realiza las pruebas desde la PWA instalada en iPhone.
+**Comportamiento observado:** Safari amplía la vista al enfocar campos de texto con fuente inferior a 16 px. El usuario reportó el zoom al escribir el código de sala como Músico; el mismo riesgo se detectó en el nombre de invitado y la búsqueda del catálogo.
 
-**Hipótesis técnica por verificar:** comportamiento habitual de Safari/WebKit en iOS cuando un campo enfocado tiene un tamaño de fuente inferior a 16 px. La PWA instalada sigue utilizando el motor del navegador del sistema, por lo que puede presentar el mismo comportamiento.
+**Causa confirmada en el código:** `#join-room-input` y `#musician-display-name` tenían `font-size:13px` en estilos inline; `.search-bar` tenía `font-size:15px`. Safari/WebKit en iOS puede ampliar automáticamente al enfocar esos campos.
 
-**Siguiente paso:** auditar los estilos efectivos (incluidos estilos responsivos y estados de foco) de los campos de búsqueda y clave del Director. Si alguno usa menos de 16 px, probar un ajuste a 16 px o más sin alterar la composición visual. Verificar también que no haya reglas de zoom/viewport que introduzcan efectos secundarios. Probar en PWA instalada y Safari, en orientación vertical y con teclado visible.
+**Corrección implementada en v1.6.9:** `.search-bar`, `#join-room-input` y `#musician-display-name` usan `font-size:16px`. Se conserva el viewport estándar y no se desactiva el zoom general de Safari, para proteger accesibilidad. La corrección no modifica lógica de sincronización ni almacenamiento.
 
-**Criterio de aceptación:** al enfocar ambos campos, el teclado aparece sin ampliación automática molesta; el tamaño del campo, la búsqueda, el ingreso de clave y el resto de la interfaz siguen funcionando correctamente. Mantenerlo como mejora de experiencia móvil de baja prioridad, separada del trabajo del editor unificado.
+**Criterio de aceptación:** al enfocar el código de sala, nombre de invitado y búsqueda en PWA/Safari de iPhone, el teclado aparece sin ampliación automática; búsqueda, conexión y composición responsive siguen funcionando. El zoom manual de accesibilidad permanece disponible. La validación manual en iPhone está pendiente.
 
 ### 3.4 — Importación de acordes unidos por guion
 
@@ -244,7 +244,7 @@ La promoción a producción no implica migrar masivamente canciones ni cambiar r
 
 - [x] GO_TO_BLOCK lleva a la instancia exacta cuando hay bloques repetidos.
 - [x] Cambiar canción en En Vivo reinicia la lectura al inicio, incluso después de desplazarse hasta el final (v1.3.2, PR #71).
-- [ ] Auditar y corregir, si procede, el zoom automático al enfocar búsqueda y clave del Director en iPhone.
+- [ ] Validar en iPhone la corrección del zoom automático al enfocar código de sala, nombre de invitado y búsqueda (v1.6.9).
 - [x] Director/Músico comparte canción, tono, orden y secuencia personalizados; pruebas recientes de dos dispositivos satisfactorias.
 - [x] Cada dispositivo conserva su notación CDE/Do-Re-Mi.
 - [x] Desplazamiento manual y Auto-Scroll siguen correctamente al Director.
@@ -659,3 +659,16 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Implementación y pruebas automatizadas:** PR #179, merge commit 7c5193218d994a22a4a1c587228c90ff3b3d7325. Se verificó el contrato del selector/redirect, el canal separado de Proyección y los contratos de versión/caché. Suite completa CI aprobada: 37/37 pasos (run #48407134640). GitHub Pages desplegado correctamente (run #48407132573). Versión v1.6.8; caché de laboratorio v106.
 
 **Validación manual pendiente:** desde un dispositivo de prueba, seleccionar «Ser Proyección (Pantalla)», comprobar que abre el receptor y conectarlo con el mismo código de sala del Director. Confirmar que el Director conserva su sala al abrir el enlace rápido en otra ventana y que Proyección no aparece en el contador de Músicos. Probar después navegación y Auto-Scroll. Android/PC se validarán con dispositivos reales antes de declarar compatibilidad probada.
+
+
+### 21.3 — Evitar zoom automático al enfocar campos en iPhone
+
+**Estado:** corrección implementada en laboratorio mediante la rama `fix/ios-input-auto-zoom-v169`; pendiente de CI, despliegue y validación manual.
+
+- Auditoría encontró `font-size:13px` en el código de sala y nombre del músico, y `15px` en los campos `.search-bar`.
+- Se ajustaron esos campos a 16 px, umbral que evita el zoom automático habitual de Safari iOS al enfocar controles de texto.
+- No se modificó la meta viewport ni se desactivó el zoom general; se preserva la accesibilidad.
+- No se modificaron el protocolo Director/Músico/Proyección, PeerJS, Firebase, IndexedDB, catálogo ni producción.
+- La prueba automatizada verifica el tamaño mínimo de los tres campos y que no se deshabilite el zoom general.
+
+**Validación manual pendiente:** probar en iPhone 14 y 11, tanto en PWA instalada como Safari si es posible: tocar Código de la Sala, Tu nombre y Buscar; confirmar que el teclado aparece sin ampliar la pantalla, y comprobar que la conexión de músico y la búsqueda siguen funcionando.
