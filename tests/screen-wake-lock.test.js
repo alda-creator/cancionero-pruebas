@@ -50,6 +50,16 @@ assert(html.includes("document.addEventListener('pointerdown'"));
 const wakeRequest = section('async function requestScreenWakeLock()', 'function disableScreenWakeLock()');
 assert(wakeRequest.includes("error.name === 'NotAllowedError'"));
 assert(!wakeRequest.includes('screenWakeLockEnabled = false'), 'Un rechazo temporal no debe desactivar la función.');
-assert(html.includes('v1.6.8 · Proyección como tercer rol · (PRUEBAS)'));
+assert(html.includes('v1.6.9 · Ajuste zoom iPhone · (PRUEBAS)'));
 
-console.log('Automatic screen wake lock checks passed.');
+// Safari en iOS evita el zoom automático al enfocar inputs con fuente >= 16px.
+const searchCss = html.match(/\\.search-bar\\s*\\{[^}]*\\}/s);
+assert(searchCss, 'Debe existir el estilo base de los campos de búsqueda.');
+assert(/font-size:\\s*16px/.test(searchCss[0]), 'Los campos search-bar deben usar al menos 16px.');
+const joinRoom = html.match(/<input[^>]*id="join-room-input"[^>]*>/);
+const guestName = html.match(/<input[^>]*id="musician-display-name"[^>]*>/);
+assert(joinRoom && /font-size:16px/.test(joinRoom[0]), 'El código de sala del músico debe usar 16px.');
+assert(guestName && /font-size:16px/.test(guestName[0]), 'El nombre del músico debe usar 16px.');
+assert(!/maximum-scale\\s*=|user-scalable\\s*=\\s*no/i.test(html), 'No desactivar el zoom general de accesibilidad.');
+
+console.log('Automatic screen wake lock and iOS input zoom checks passed.');
