@@ -4683,6 +4683,7 @@
         block.classList.add('remote-block-highlight');
         setTimeout(() => block.classList.remove('remote-block-highlight'), 700);
 
+        broadcastProjectionSelect(block.dataset.blockInstanceId || instanceId);
         if (resumeAutoScroll) {
           startLocalScrollMotor(container, resumeSpeed, false);
           const btn = document.getElementById('scroll-toggle-btn');
@@ -4878,6 +4879,8 @@
   function showList() {  
     disableScreenWakeLock();
     broadcastToMusicians({ type: 'CLOSE_SONG' });
+    broadcastToProjection({ type: 'PROJECTION_CLEAR' });
+    lastProjectionActiveInstanceId = null;
     stopAutoScroll();
     // Al volver a la lista ya no hay una canción abierta.
     // Esto evita que los gestos de navegación actúen sobre la lista de Mi Set.
@@ -5309,6 +5312,8 @@
 
     if (peer) { peer.destroy(); peer = null; }
     musicianConns = [];
+    projectionConns = [];
+    lastProjectionActiveInstanceId = null;
     directorConn = null;
 
     renderMusicianRoster();
@@ -5404,9 +5409,10 @@
         return;
       }
       musicianConns = musicianConns.filter(existing => existing.peer !== conn.peer || existing.open);
-      conn.cancioneroRole = 'musician';
+      conn.cancioneroRole = conn.metadata && conn.metadata.role === 'projection' ? 'projection' : 'musician';
       conn.cancioneroIdentity = { displayName: 'Músico sin identificar', photoURL: null, identityType: 'unknown' };
-      musicianConns.push(conn);
+      if (conn.cancioneroRole === 'projection') projectionConns.push(conn);
+      else musicianConns.push(conn);
       updateDirectorConnectionCount();
 
       conn.on('data', (data) => {
@@ -5426,7 +5432,7 @@
 
       conn.on('open', () => {
         if (token !== peerSessionToken || peer !== directorPeer) return;
-        if (currentSong) {
+        if (currentSong && conn.cancioneroRole !== 'projection') {
           conn.send({
             type: 'OPEN_SONG',
             songId: currentSong.id,
@@ -5706,7 +5712,7 @@
       return {
         blockId: String(block.id || ''),
         instanceId: String(entry.instanceId || ''),
-        lines: sourceLines.slice(0, 100).map(line => String(line == null ? '' : line).slice(0, 1000))
+        lines: sourceLines.slice(0, 80).map(line => String(line == null ? '' : line).slice(0, 500))
       };
     }).filter(block => block && block.instanceId);
     if (!blocks.length) {
