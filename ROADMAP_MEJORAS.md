@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente por el usuario en laboratorio:** v1.6.8 (PR #179), incluida la proyección como tercer rol independiente, conectada a la misma sala y fuera del contador de músicos. **Versión integrada actual del laboratorio:** v1.6.8. **Propuesta en PR #181:** v1.6.9, con ajuste de zoom de campos iPhone; pendiente de CI, integración, despliegue y validación manual. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
+**Última versión validada manualmente por el usuario en laboratorio:** v1.6.8 (PR #179), incluida la proyección como tercer rol independiente, conectada a la misma sala y fuera del contador de músicos. **Versión integrada y desplegada actual del laboratorio:** v1.6.9 (PR #181); CI post-merge aprobado 37/37 (run #48410387047) y GitHub Pages exitoso (run #48410383202). **Pendiente:** validación manual de los campos de texto en iPhone. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -79,13 +79,13 @@ Observación del usuario: símbolos como `Mib/Sol` y `Fam` no se empalman, pero 
 
 ### 3.3 P2 — Zoom automático al enfocar campos de texto en iPhone
 
-**Estado:** auditoría realizada; corrección preparada en PR #181 (propuesta v1.6.9), pendiente de CI, integración, despliegue y validación manual en iPhone.
+**Estado:** implementada, integrada y desplegada en laboratorio mediante PR #181 (v1.6.9); CI 37/37 y GitHub Pages exitosos. Pendiente de validación manual en iPhone.
 
 **Comportamiento observado:** Safari amplía la vista al enfocar campos de texto con fuente inferior a 16 px. El usuario reportó el zoom al escribir el código de sala como Músico. La auditoría completa encontró además 15 px en el editor de letras (`.editor-layer`); nombre de invitado y campos `.search-bar` ya estaban corregidos a 16 px en esta rama.
 
 **Causa confirmada en el código:** inicialmente `#join-room-input` y `#musician-display-name` tenían `font-size:13px` en estilos inline y `.search-bar` tenía `15px`. La auditoría ampliada encontró `.editor-layer` en `15px`, compartido por el textarea de letras y su vista superpuesta.
 
-**Corrección propuesta en v1.6.9:** los campos `.search-bar`, código de sala y nombre de invitado usan 16px; se añadió una regla preventiva de 16px para controles textuales (`input`, `textarea` y `select`, excluyendo controles no textuales y archivos). `.editor-layer` sube de 15px a 16px en el textarea y la capa de vista previa a la vez, para conservar su alineación. Proyección conserva 24px. Se mantiene el viewport y el zoom general de Safari.
+**Corrección implementada en v1.6.9:** los campos `.search-bar`, código de sala y nombre de invitado usan 16px; se añadió una regla preventiva de 16px para controles textuales (`input`, `textarea` y `select`, excluyendo controles no textuales y archivos). `.editor-layer` sube de 15px a 16px en el textarea y la capa de vista previa a la vez, para conservar su alineación. Proyección conserva 24px. Se mantiene el viewport y el zoom general de Safari.
 
 **Criterio de aceptación:** al enfocar código de sala, nombre de invitado, búsquedas, editor de letras, campos de acordes y demás controles textuales en PWA/Safari de iPhone, el teclado aparece sin ampliación automática; búsqueda, conexión y composición responsive siguen funcionando. El zoom manual de accesibilidad permanece disponible. La validación manual en iPhone está pendiente.
 
@@ -663,7 +663,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 21.3 — Evitar zoom automático al enfocar campos en iPhone
 
-**Estado:** corrección preparada en la rama `fix/ios-input-auto-zoom-v169` y propuesta mediante PR #181; pendiente de CI, integración, despliegue y validación manual.
+**Estado:** implementada e integrada en laboratorio mediante PR #181 (merge commit `2ecd75b156e959204da8d32d21e73a2d5bfcccc4`); CI post-merge 37/37 y Pages exitosos. Pendiente de validación manual.
 
 - Auditoría de todos los HTML y controles estáticos/dinámicos: se detectó `.editor-layer` en 15px; los campos de pegar/editar letra, renombrar secciones y acordes estructurados ya usaban 16px. El campo de conexión de Proyección usa 24px. El selector de archivo no abre teclado y se excluye de la regla.
 - Se añadió una regla preventiva de 16px para entradas textuales, `textarea` y `select`, excluyendo archivos, controles ocultos y controles no textuales.
