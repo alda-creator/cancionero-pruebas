@@ -62,6 +62,12 @@ const joinRoom = html.match(/<input[^>]*id="join-room-input"[^>]*>/);
 const guestName = html.match(/<input[^>]*id="musician-display-name"[^>]*>/);
 assert(joinRoom && /font-size:16px/.test(joinRoom[0]), 'El código de sala del músico debe usar 16px.');
 assert(guestName && /font-size:16px/.test(guestName[0]), 'El nombre del músico debe usar 16px.');
+const formControlRule = html.match(/input:not\(\[type="file"\]\)[\s\S]*?select\s*\{[^}]*\}/);
+assert(formControlRule && /font-size:\s*16px/.test(formControlRule[0]), 'Todos los campos de texto, áreas de texto y selectores deben tener 16px como mínimo.');
+const editorLayer = html.match(/\.editor-layer\s*\{[^}]*\}/);
+assert(editorLayer && /font-size:\s*16px/.test(editorLayer[0]), 'El editor de letras y su vista superpuesta deben conservar 16px para evitar zoom y desalineación.');
+const projection = fs.readFileSync('projection.html', 'utf8');
+assert(/#room-code\s*\{[^}]*font-size:\s*24px/.test(projection), 'El código de conexión de Proyección debe conservar su tamaño seguro de 24px.');
 assert(!/maximum-scale\s*=|user-scalable\s*=\s*no/i.test(html), 'No desactivar el zoom general de accesibilidad.');
 
 console.log('Automatic screen wake lock and iOS input zoom checks passed.');
