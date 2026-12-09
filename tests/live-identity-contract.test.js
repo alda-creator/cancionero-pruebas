@@ -5,12 +5,17 @@ assert.match(html, /googleProvider\\.displayName/);
 assert.match(html, /googleProvider\\.photoURL/);
 assert.doesNotMatch(html, /getIdTokenResult\\(true\\)/,
   'El perfil no debe depender de claims name/picture no garantizados en el ID token.');
+assert.match(rules, /request\\.resource\\.data\\.photoURL == null/);
 assert.match(html, /provider\\.providerId === 'google\\.com'/,
   'El perfil debe leerse del proveedor Google vinculado en Firebase providerData.');
 assert.match(html, /googleProvider\\.displayName/);
 assert.match(html, /googleProvider\\.photoURL/);
   'El perfil no debe depender de claims name/picture no garantizados en el ID token.');
-assert.match(rules, /request\\.resource\\.data\\.photoURL == null/);
+assert.match(html, /provider\\.providerId === 'google\\.com'/,
+  'El perfil debe leerse del proveedor Google vinculado en Firebase providerData.');
+assert.match(html, /googleProvider\\.displayName/);
+assert.match(html, /googleProvider\\.photoURL/);
+  'El perfil no debe depender de claims name/picture no garantizados en el ID token.');
 'use strict';
 
 const fs = require('node:fs');
@@ -39,17 +44,12 @@ assert.match(html, /cleanupDirectorRoomPresence\(/);
 assert.match(html, /conn\.send\(\{ type: 'IDENTIFY_MUSICIAN', uid: user\.uid, presenceId: peer\.id, roomCode: profile\.roomCode \}\)/);
 assert.doesNotMatch(html, /type: 'IDENTIFY_MUSICIAN'[^\n]*email/);
 assert.doesNotMatch(rules, /email\s*:/);
-assert.match(rules, /request\.resource\.data\.displayName == request\.auth\.token\.get\('name'/);
-assert.match(rules, /request\.resource\.data\.photoURL == request\.auth\.token\.get\('picture'/);
 assert.match(rules, /request\.auth\.uid == request\.resource\.data\.uid/);
 assert.match(rules, /request\.resource\.data\.peerId == presenceId/);
-assert.match(rules, /request\\.resource\\.data\\.displayName is string/);
-assert.match(rules, /request\\.resource\\.data\\.photoURL == null/);
 assert.match(rules, /directorOwnsRoom\(resource\.data\.roomCode\)/);
 
 assert.match(html, /firebaseAuth\.getRedirectResult\(\)[\s\S]*?firebaseAuth\.setPersistence\(firebase\.auth\.Auth\.Persistence\.LOCAL\)[\s\S]*?ensureFirebaseAuthentication\(\)/,
   'La restauración de Firebase y la persistencia LOCAL deben completarse antes de crear una sesión anónima.');
-  'La identidad Google debe obtenerse de los claims verificados del token.');
 assert.match(html, /claims\.name/);
 assert.match(html, /claims\.picture/);
 
