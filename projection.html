@@ -69,8 +69,8 @@
         projectionStatus.textContent = 'Proyección · ' + message;
       }
 
-      function clearSlide() {
-        currentBlocks = [];
+      function clearSlide(resetBlocks = true) {
+        if (resetBlocks) currentBlocks = [];
         lyrics.replaceChildren();
       }
 
@@ -83,7 +83,7 @@
       function renderActiveSlide(activeInstanceId) {
         const active = currentBlocks.find(block => block.instanceId === activeInstanceId);
         if (!active || !Array.isArray(active.lines) || active.lines.length > 80) {
-          clearSlide();
+          clearSlide(false);
           return;
         }
         lyrics.replaceChildren();
@@ -137,7 +137,7 @@
         peer = localPeer;
         localPeer.on('open', () => {
           if (token !== sessionToken || peer !== localPeer) return;
-          const conn = localPeer.connect('id7d-' + roomCode, { reliable: true });
+          const conn = localPeer.connect('id7d-' + roomCode, { reliable: true, metadata: { role: 'projection', protocolVersion: 1 } });
           connection = conn;
           conn.on('open', () => {
             if (token !== sessionToken || connection !== conn) return;
