@@ -4432,21 +4432,48 @@
     else container.scrollTop = next;
   }
 
+  function getProjectionReadingBlockInstanceId(container, anchor) {
+    if (!anchor) return null;
+
+    const elements = getReadingElements(container);
+    const maxScroll = container === window
+      ? Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+      : Math.max(0, container.scrollHeight - container.clientHeight);
+    const currentScroll = getContainerScrollTop(container);
+
+    // Al final del documento, el punto guía puede seguir sobre el bloque
+    // anterior aunque ya no exista más recorrido. Para la proyección,
+    // la última diapositiva debe quedar activa al alcanzar el final real.
+    if (maxScroll > 0 && currentScroll >= maxScroll - 1 && elements.length) {
+      const lastBlock = elements[elements.length - 1].closest('.song-block');
+      const lastInstanceId = lastBlock?.dataset.blockInstanceId;
+      if (lastInstanceId) return lastInstanceId;
+    }
+
+    return anchor.blockInstanceId || null;
+  }
+
   function broadcastReadingPosition(container, force = false) {
     if (currentRole !== 'director' || isRemoteScroll) return;
+
+    const anchor = getReadingAnchor(container);
+    if (anchor) {
+      // La selección de diapositiva no depende del límite de frecuencia
+      // usado para corregir el desplazamiento de los músicos.
+      const projectionInstanceId = getProjectionReadingBlockInstanceId(container, anchor);
+      if (projectionInstanceId) broadcastProjectionSelect(projectionInstanceId);
+    }
 
     const now = Date.now();
     if (!force && now - lastReadingSyncAt < SCROLL_CORRECTION_INTERVAL) return;
     lastReadingSyncAt = now;
 
-    const anchor = getReadingAnchor(container);
     if (anchor) {
       broadcastToMusicians({
         type: 'READING_POSITION',
         ...anchor,
         source: isScrolling ? 'auto' : 'manual'
       });
-      if (anchor.blockInstanceId) broadcastProjectionSelect(anchor.blockInstanceId);
     }
   }
 
