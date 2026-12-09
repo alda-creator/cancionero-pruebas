@@ -27,7 +27,7 @@ assert.match(source, /navigator\.wakeLock\.request\('screen'\)/);
 assert.match(source, /document\.addEventListener\('visibilitychange'/);
 assert.match(source, /function disableScreenWakeLock\(\)/);
 const showListStart = source.indexOf('function showList()');
-const showListEnd = source.indexOf('function editCurrentSong()', showListStart);
+const showListEnd = source.indexOf('function deleteCurrentSong()', showListStart);
 assert.ok(showListStart >= 0 && showListEnd > showListStart);
 assert.match(source.slice(showListStart, showListEnd), /disableScreenWakeLock\(\)/);
 const editStart = source.indexOf('function editCurrentSong()');
