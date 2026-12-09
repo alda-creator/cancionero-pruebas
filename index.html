@@ -97,6 +97,14 @@
       outline: none;  
     }  
 
+    /* Evita el zoom automático de Safari iOS en controles que reciben texto.
+       Se excluyen controles no textuales y selectores de archivos. */
+    input:not([type="file"]):not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+    textarea,
+    select {
+      font-size: 16px;
+    }
+
     .tabs-bar {  
       display: flex;  
       gap: 8px;  
@@ -436,7 +444,7 @@
       padding: 12px;
       padding-bottom: 80px;
       font-family: "Courier New", Courier, monospace;
-      font-size: 15px;
+      font-size: 16px;
       line-height: 1.5;
       box-sizing: border-box;
       white-space: pre-wrap;
