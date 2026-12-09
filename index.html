@@ -699,7 +699,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.6.7 · Proyección sigue el último bloque · (PRUEBAS)</div>
+        <div class="app-version">v1.6.8 · Proyección como tercer rol · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -736,6 +736,7 @@
           <option value="none">OFF (Individual)</option>
           <option value="director">👑 Ser Director</option>
           <option value="musician">🎸 Ser Músico (Seguidor)</option>
+          <option value="projection">🖥 Ser Proyección (Pantalla)</option>
         </select>
       </div>
 
@@ -5353,6 +5354,13 @@
       msg.innerText = 'Ingresa el código que te proporcione el Director';
     } else {
       msg.innerText = '';
+    }
+
+    if (role === 'projection') {
+      // La proyección usa su página ligera y su canal PeerJS independiente.
+      // La limpieza del rol anterior ya se realizó arriba; no se registra como Músico.
+      window.location.href = 'projection.html';
+      return;
     }
 
     if (currentSong) {
