@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente por el usuario en laboratorio:** v1.6.6 (PR #175), con la primera versión de proyección probada satisfactoriamente por el usuario. **Versión integrada actual del laboratorio:** v1.6.7; CI y GitHub Pages verificados. **Pendiente de validación manual:** transición automática al último bloque en v1.6.7. **Producción:** sin cambios en esta etapa; repositorio y Firebase productivos permanecen intactos.
+**Última versión validada manualmente por el usuario en laboratorio:** v1.6.7 (PR #177), incluida la transición al último bloque durante Auto-Scroll. **Versión integrada actual del laboratorio:** v1.6.7; CI y GitHub Pages verificados. **Siguiente versión en desarrollo:** v1.6.8, Proyección como tercer rol independiente. **Producción:** sin cambios en esta etapa; repositorio y Firebase productivos permanecen intactos.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -579,7 +579,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ## 21. Modo de proyección sincronizada — diseño acordado (9 de diciembre de 2026)
 
-**Estado:** primera implementación integrada y desplegada en laboratorio; el usuario confirmó que la proyección funciona. Está en desarrollo la corrección de la transición al último bloque durante Auto-Scroll. Después se incorporará Proyección como tercer rol independiente en el selector.
+**Estado:** proyección por bloques y transición al último bloque implementadas, desplegadas y validadas manualmente por el usuario en laboratorio (v1.6.7). En desarrollo: acceso como tercer rol independiente en el selector (v1.6.8).
 
 **Objetivo:** permitir que una pantalla externa siga al Director en tiempo real y muestre exclusivamente la letra de la canción, con una experiencia de diapositivas por bloques similar a Holyrics.
 
@@ -619,7 +619,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 21.1 — Transición al último bloque durante Auto-Scroll
 
-**Estado:** implementada, integrada y desplegada en laboratorio mediante PR #177. CI completo y GitHub Pages exitosos; pendiente de validación manual del usuario en iPhone.
+**Estado:** implementada, integrada, desplegada y validada manualmente por el usuario en laboratorio (v1.6.7, PR #177). El usuario informó que la proyección ahora sigue mucho mejor el avance del Director.
 
 **Incidencia observada por el usuario:** la proyección sigue los cambios manuales de bloque, pero durante Auto-Scroll puede no avanzar al bloque final (por ejemplo, el coro final) cuando el Director llega al límite inferior del contenido.
 
@@ -629,6 +629,31 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 **Pruebas de regresión:** selección de la última aparición al alcanzar el final; envío de esa selección aunque el throttle de músicos esté activo; conservación de las pruebas de reconexión, aislamiento del canal y sanitización de letra. Suite completa aprobada: run #48394604219 (37/37 pasos). Caché del laboratorio v105; etiqueta de aplicación v1.6.7. Pages desplegado correctamente: run #48394880745.
 
-**Criterios de aceptación manual pendientes:** con una canción que tenga varios bloques y coro final, comprobar que Auto-Scroll del Director hace avanzar cada diapositiva y muestra el último bloque; comprobar también navegación manual al final y que Director/Músico continúa sincronizando como antes. Si el documento no tiene desplazamiento físico, no forzar la selección del último bloque al abrir la canción. No se debe anunciar como validada hasta que el usuario complete estas pruebas.
+**Validación manual:** el usuario completó las pruebas de proyección y confirmó que el comportamiento ahora es mucho mejor. Se cierra esta incidencia en v1.6.7. Las pruebas de regresión de Director/Músico, offline, Mi Set y reconexión permanecen como salvaguardas para las siguientes mejoras.
 
-**Siguiente mejora acordada:** incorporar Proyección como tercer rol independiente en el selector de sincronización, conservando una sola sala/código compartido y sin sumarla al roster de músicos.
+**Siguiente mejora acordada:** incorporar Proyección como tercer rol independiente en el selector de sincronización, conservando una sola sala/código compartido y sin sumarla al roster de músicos. Trabajo en v1.6.8.
+
+
+
+### 21.2 — Proyección como tercer rol independiente en el acceso
+
+**Estado:** en desarrollo en la rama feat/projection-third-sync-role-v168. La corrección funcional v1.6.7 ya fue validada manualmente. Esta iteración añade el acceso visible sin duplicar la sala ni alterar el protocolo existente.
+
+**Diseño acordado:**
+- El selector de Sincronización ofrece tres roles: Director, Músico y Proyección.
+- Al elegir Proyección, se abre projection.html, una vista ligera que solo solicita el código de la sala y se conecta como role: 'projection'.
+- El Director crea una sola sala/código; Músicos y Proyección se conectan a esa misma sala mediante canales separados.
+- El enlace rápido «Abrir proyección» del Director se conserva para abrir el receptor en otra pestaña/ventana, especialmente en PC con pantalla HDMI extendida.
+- La proyección no descarga el catálogo, no requiere autenticación y no aparece en el contador/lista de músicos.
+- Si se cambia de rol en el mismo dispositivo, se cierra limpiamente la sesión del rol anterior antes de abrir el receptor. Para operar simultáneamente como Director y Proyección se usan dispositivos o ventanas independientes, según el escenario.
+
+**Criterios de aceptación:**
+1. El selector presenta los tres roles y la opción Proyección abre el receptor independiente.
+2. El receptor permite ingresar el código creado por el Director y conectarse a esa misma sala.
+3. El Director puede mantener su pestaña/sala y abrir la proyección en otra ventana con el enlace rápido.
+4. Proyección se identifica por metadata propia y permanece fuera del roster/contador de Músicos.
+5. Se conserva reconexión, sanitización de letra y navegación por bloques, incluido el último bloque.
+6. La página de proyección sigue disponible offline como recurso de la PWA; el acceso requiere conectividad PeerJS para establecer la sala, pero no catálogo ni Firebase.
+7. No hay regresiones en Director–Músico, Mi Set, IndexedDB/offline, Wake Lock ni identidad privada.
+
+**Pruebas previstas:** contrato del selector/redirect; aislamiento del rol Proyección respecto al roster; protocolo IDENTIFY_PROJECTION; prueba de conexión al mismo peer ID id7d-XXXX; suite completa CI y despliegue Pages. Validación manual en iPhone después del despliegue. Android/PC se validarán con dispositivos reales antes de declarar compatibilidad probada.
