@@ -587,7 +587,8 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - El Director conserva el control: al seleccionar una canción, cambiar de bloque o avanzar/retroceder, la pantalla de proyección recibe la orden y presenta el mismo bloque.
 - La letra se muestra por bloques, no como una página completa con desplazamiento continuo.
 - La salida de proyección es limpia: solo letra; sin acordes, controles, menús, datos de músicos, edición ni catálogo visible.
-- Debe poder usarse desde un iPhone mediante AirPlay (reflejando la vista limpia de proyección) y desde una PC conectada por HDMI (navegador en pantalla extendida).
+- Debe poder usarse desde un iPhone en modo Proyección mediante AirPlay y desde una PC conectada por HDMI (navegador en pantalla extendida). En AirPlay, el iPhone refleja la pantalla activa: si ese mismo dispositivo controla al Director, sus controles también se reflejarían. Para mantener la salida limpia, el iPhone que transmite por AirPlay debe ser un receptor independiente del dispositivo Director (o el Director debe estar en otro equipo).
+- La modalidad PC/HDMI debe permitir abrir el receptor en una ventana/pantalla extendida, dejando el control del Director en otro dispositivo.
 - El receptor de proyección no debe contarse como músico ni aparecer en la lista de músicos conectados.
 
 **Arquitectura a investigar/implementar:**
@@ -599,7 +600,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - Diseñar una ruta/vista de receptor de pantalla completa, legible a distancia y sin controles interactivos.
 - Evaluar estados de conexión, reconexión, cambio de canción, bloques repetidos, pantalla en blanco y cierre de proyección.
 
-**Auditoría inicial del código:** el protocolo actual contempla roles Director y Músico; el manejador de órdenes remotas está condicionado al rol Músico y la difusión usa conexiones de músicos. Por tanto, no se debe reutilizar el rol Músico ni sumar proyección a su contador. La nueva ruta deberá aislarse para evitar regresiones.
+**Auditoría inicial del código:** el protocolo actual contempla roles Director y Músico; el manejador de órdenes remotas está condicionado al rol Músico y la difusión usa conexiones de músicos. Por tanto, no se debe reutilizar el rol Músico ni sumar proyección a su contador. La nueva ruta deberá aislarse para evitar regresiones. El modelo de lectura ya identifica el bloque bajo el punto de lectura (`blockId`) y las vistas renderizadas distinguen cada aparición mediante `blockInstanceId`; el emisor de proyección deberá conservar ambos para que los bloques repetidos se sigan correctamente. El receptor no debe depender de `songId`/catálogo: debe recibir una instantánea textual sanitizada (solo letra) y el estado de bloque.
 
 **Criterios de aceptación:**
 1. El receptor se une a la sala mediante el mecanismo de conexión previsto y queda identificado como Proyección.
