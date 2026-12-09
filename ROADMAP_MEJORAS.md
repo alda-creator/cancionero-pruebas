@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente por el usuario en laboratorio:** v1.6.7 (PR #177), incluida la transición al último bloque durante Auto-Scroll. **Versión integrada actual del laboratorio:** v1.6.7; CI y GitHub Pages verificados. **Siguiente versión en desarrollo:** v1.6.8, Proyección como tercer rol independiente. **Producción:** sin cambios en esta etapa; repositorio y Firebase productivos permanecen intactos.
+**Última versión validada manualmente por el usuario en laboratorio:** v1.6.7 (PR #177), incluida la transición al último bloque durante Auto-Scroll. **Versión integrada actual del laboratorio:** v1.6.8; CI y GitHub Pages verificados. **Pendiente de validación manual:** acceso como tercer rol independiente en v1.6.8. **Producción:** sin cambios en esta etapa; repositorio y Firebase productivos permanecen intactos.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -637,7 +637,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 21.2 — Proyección como tercer rol independiente en el acceso
 
-**Estado:** en desarrollo en la rama feat/projection-third-sync-role-v168. La corrección funcional v1.6.7 ya fue validada manualmente. Esta iteración añade el acceso visible sin duplicar la sala ni alterar el protocolo existente.
+**Estado:** implementada, integrada y desplegada en laboratorio mediante PR #179. CI completo aprobado (run #48407134640, 37/37 pasos) y GitHub Pages exitoso (run #48407132573). Versión v1.6.8; pendiente de validación manual del usuario.
 
 **Diseño acordado:**
 - El selector de Sincronización ofrece tres roles: Director, Músico y Proyección.
@@ -656,4 +656,6 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 6. La página de proyección sigue disponible offline como recurso de la PWA; el acceso requiere conectividad PeerJS para establecer la sala, pero no catálogo ni Firebase.
 7. No hay regresiones en Director–Músico, Mi Set, IndexedDB/offline, Wake Lock ni identidad privada.
 
-**Pruebas previstas:** contrato del selector/redirect; aislamiento del rol Proyección respecto al roster; protocolo IDENTIFY_PROJECTION; prueba de conexión al mismo peer ID id7d-XXXX; suite completa CI y despliegue Pages. Validación manual en iPhone después del despliegue. Android/PC se validarán con dispositivos reales antes de declarar compatibilidad probada.
+**Implementación y pruebas automatizadas:** PR #179, merge commit 7c5193218d994a22a4a1c587228c90ff3b3d7325. Se verificó el contrato del selector/redirect, el canal separado de Proyección y los contratos de versión/caché. Suite completa CI aprobada: 37/37 pasos (run #48407134640). GitHub Pages desplegado correctamente (run #48407132573). Versión v1.6.8; caché de laboratorio v106.
+
+**Validación manual pendiente:** desde un dispositivo de prueba, seleccionar «Ser Proyección (Pantalla)», comprobar que abre el receptor y conectarlo con el mismo código de sala del Director. Confirmar que el Director conserva su sala al abrir el enlace rápido en otra ventana y que Proyección no aparece en el contador de Músicos. Probar después navegación y Auto-Scroll. Android/PC se validarán con dispositivos reales antes de declarar compatibilidad probada.
