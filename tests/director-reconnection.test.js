@@ -124,7 +124,7 @@ const projectionAnchorContext = {
 };
 const projectionContainer = { scrollHeight: 1000, clientHeight: 400 };
 const finalProjectionInstance = vm.runInNewContext(
-  projectionAnchorSource + '\ngetProjectionReadingBlockInstanceId(container, { blockInstanceId: 'middle-instance' });',
+  projectionAnchorSource + "\ngetProjectionReadingBlockInstanceId(container, { blockInstanceId: 'middle-instance' });",
   { ...projectionAnchorContext, container: projectionContainer }
 );
 assert.equal(finalProjectionInstance, 'chorus-final-instance',
