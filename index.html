@@ -699,7 +699,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.6.3 · Perfil Google desde proveedor · (PRUEBAS)</div>
+        <div class="app-version">v1.6.4 · Pantalla activa opcional · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -824,6 +824,7 @@
     <div class="controls-bar">  
       <div style="display: flex; gap: 6px; align-items: center;">
         <button class="btn-action primary" id="scroll-toggle-btn" onclick="toggleAutoScroll()">▶ Auto-Scroll</button>  
+        <button class="btn-action" id="screen-wake-lock-btn" type="button" onclick="toggleScreenWakeLock()" aria-label="Mantener pantalla encendida" aria-pressed="false">☀️ Pantalla</button>
         <button class="btn-action" onclick="toggleNotation()" id="notation-btn">C»Do</button>  
       </div>
       <div style="display: flex; align-items: center; gap: 6px;">  
@@ -966,6 +967,7 @@
       </div>
 
       <button class="btn-action primary" id="live-scroll-btn" onclick="toggleLiveScroll()">▶ Auto-Scroll</button>
+      <button class="btn-action" id="live-screen-wake-lock-btn" type="button" onclick="toggleScreenWakeLock()" aria-label="Mantener pantalla encendida" aria-pressed="false" title="Mantener pantalla encendida durante la lectura">☀️ Pantalla</button>
       <button class="btn-action" onclick="changeLiveSpeed(-1)">-</button>
       <span id="live-speed-display" style="font-size: 13px; font-weight: bold;">1x</span>
       <button class="btn-action" onclick="changeLiveSpeed(1)">+</button>
@@ -1441,6 +1443,13 @@
   let isScrolling = false;  
   let scrollSpeed = 1;  
   let sortableInstance = null;
+
+  // Bloqueo opcional de pantalla durante la lectura. No mantiene la app
+  // ejecutándose cuando el usuario la cierra o la envía al fondo.
+  let screenWakeLockEnabled = false;
+  let screenWakeLockSentinel = null;
+  let screenWakeLockStatus = "off";
+  let screenWakeLockRequestToken = 0;
 
   // Variables para el Modo Director (PeerJS)
   let peer = null;
@@ -2958,6 +2967,7 @@
       alert('El catálogo oficial solo puede ser editado por el administrador.');
       return;
     }
+    disableScreenWakeLock();
     editorReturnContext = currentSong
       ? { type: 'viewer', songId: currentSong.id, origin: songViewOrigin }
       : { type: 'list' };
@@ -4738,6 +4748,119 @@
     remoteBlockNavigationFrame = requestAnimationFrame(animate);
   }
 
+  function isSongReadingVisible() {
+    const live = document.getElementById('live-screen');
+    const viewer = document.getElementById('song-viewer');
+    return !!((live && live.style.display && live.style.display !== 'none') ||
+      (viewer && viewer.style.display && viewer.style.display !== 'none'));
+  }
+
+  function updateScreenWakeLockUI() {
+    const supported = !!(navigator.wakeLock && typeof navigator.wakeLock.request === 'function');
+    const active = !!(screenWakeLockSentinel && !screenWakeLockSentinel.released);
+    const labels = {
+      off: '☀️ Pantalla', requesting: '☀️ Activando…', active: '☀️ Activa',
+      waiting: '☀️ Pantalla', released: '☀️ Reintentar', failed: '☀️ Reintentar',
+      unsupported: '☀️ No disponible'
+    };
+    const titles = {
+      off: 'Evita que la pantalla se apague durante la lectura.',
+      requesting: 'Solicitando mantener la pantalla encendida…',
+      active: 'La pantalla permanecerá encendida. Toca para desactivar.',
+      waiting: 'Se intentará reactivar al volver a la aplicación.',
+      released: 'El sistema liberó la pantalla activa. Toca para intentarlo otra vez.',
+      failed: 'No se pudo activar. Comprueba la batería o el modo de ahorro y vuelve a tocar.',
+      unsupported: 'Este navegador no permite mantener la pantalla encendida.'
+    };
+    ['screen-wake-lock-btn', 'live-screen-wake-lock-btn'].forEach(id => {
+      const button = document.getElementById(id);
+      if (!button) return;
+      button.disabled = !supported;
+      button.textContent = supported ? (labels[screenWakeLockStatus] || labels.off) : labels.unsupported;
+      button.title = supported ? (titles[screenWakeLockStatus] || titles.off) : titles.unsupported;
+      button.setAttribute('aria-label', active ? 'Desactivar pantalla siempre encendida' : 'Mantener pantalla encendida');
+      button.setAttribute('aria-pressed', String(screenWakeLockEnabled));
+      button.classList.toggle('primary', active);
+    });
+  }
+
+  async function requestScreenWakeLock() {
+    if (!screenWakeLockEnabled || !isSongReadingVisible() || document.visibilityState !== 'visible') return;
+    if (!navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') {
+      screenWakeLockEnabled = false;
+      screenWakeLockStatus = 'unsupported';
+      updateScreenWakeLockUI();
+      return;
+    }
+    if (screenWakeLockSentinel && !screenWakeLockSentinel.released) return;
+
+    const requestToken = ++screenWakeLockRequestToken;
+    screenWakeLockStatus = 'requesting';
+    updateScreenWakeLockUI();
+    try {
+      const sentinel = await navigator.wakeLock.request('screen');
+      if (requestToken !== screenWakeLockRequestToken || !screenWakeLockEnabled ||
+          !isSongReadingVisible() || document.visibilityState !== 'visible') {
+        await sentinel.release();
+        return;
+      }
+      screenWakeLockSentinel = sentinel;
+      screenWakeLockStatus = 'active';
+      sentinel.addEventListener('release', () => {
+        if (screenWakeLockSentinel !== sentinel) return;
+        screenWakeLockSentinel = null;
+        if (document.visibilityState === 'hidden') {
+          screenWakeLockStatus = 'waiting';
+        } else {
+          screenWakeLockEnabled = false;
+          screenWakeLockStatus = 'released';
+        }
+        updateScreenWakeLockUI();
+      }, { once: true });
+      updateScreenWakeLockUI();
+    } catch (error) {
+      if (requestToken !== screenWakeLockRequestToken) return;
+      screenWakeLockSentinel = null;
+      screenWakeLockEnabled = false;
+      screenWakeLockStatus = 'failed';
+      console.warn('No se pudo mantener la pantalla encendida:', error);
+      updateScreenWakeLockUI();
+    }
+  }
+
+  async function toggleScreenWakeLock() {
+    if (screenWakeLockEnabled) {
+      disableScreenWakeLock();
+      return;
+    }
+    screenWakeLockEnabled = true;
+    screenWakeLockStatus = 'requesting';
+    updateScreenWakeLockUI();
+    await requestScreenWakeLock();
+  }
+
+  function disableScreenWakeLock() {
+    screenWakeLockEnabled = false;
+    screenWakeLockRequestToken++;
+    const sentinel = screenWakeLockSentinel;
+    screenWakeLockSentinel = null;
+    screenWakeLockStatus = 'off';
+    if (sentinel) Promise.resolve(sentinel.release()).catch(() => {});
+    updateScreenWakeLockUI();
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!screenWakeLockEnabled) return;
+    if (document.visibilityState === 'visible' && isSongReadingVisible()) {
+      requestScreenWakeLock();
+    } else if (document.visibilityState === 'hidden') {
+      screenWakeLockStatus = 'waiting';
+      updateScreenWakeLockUI();
+    }
+  });
+
+  updateScreenWakeLockUI();
+
   function openLiveView() {
     if (!currentSong) return;
     const liveScreen = document.getElementById('live-screen');
@@ -4772,6 +4895,7 @@
   }
 
   function showList() {  
+    disableScreenWakeLock();
     broadcastToMusicians({ type: 'CLOSE_SONG' });
     stopAutoScroll();
     // Al volver a la lista ya no hay una canción abierta.
