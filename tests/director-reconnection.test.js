@@ -76,7 +76,7 @@ assert.match(index, /const duplicate = \[\.\.\.musicianConns, \.\.\.projectionCo
 assert.match(index, /conn\.metadata && conn\.metadata\.role === 'projection'/);
 assert.match(index, /data\.type === 'IDENTIFY_PROJECTION'/);
 assert.match(index, /blockInstanceId: block\?\.dataset\.blockInstanceId \|\| null/);
-assert.match(index, /broadcastProjectionSelect\(anchor\.blockInstanceId\)/);
+assert.match(index, /broadcastProjectionSelect\(projectionInstanceId\)/);
 
 const projectionPage = fs.readFileSync(path.join(__dirname, '..', 'projection.html'), 'utf8');
 assert.match(projectionPage, /PROJECTION_STATE/);
