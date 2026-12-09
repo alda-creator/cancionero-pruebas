@@ -50,6 +50,6 @@ assert(html.includes("document.addEventListener('pointerdown'"));
 const wakeRequest = section('async function requestScreenWakeLock()', 'function disableScreenWakeLock()');
 assert(wakeRequest.includes("error.name === 'NotAllowedError'"));
 assert(!wakeRequest.includes('screenWakeLockEnabled = false'), 'Un rechazo temporal no debe desactivar la función.');
-assert(html.includes('v1.6.5 · Pantalla activa automática · (PRUEBAS)'));
+assert(html.includes('v1.6.7 · Proyección sigue el último bloque · (PRUEBAS)'));
 
 console.log('Automatic screen wake lock checks passed.');
