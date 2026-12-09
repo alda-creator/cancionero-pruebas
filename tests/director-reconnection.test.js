@@ -75,7 +75,6 @@ assert.match(musicianConnect, /scheduleMusicianReconnect\(token\)/);
 assert.match(index, /<option value="projection">🖥 Ser Proyección \(Pantalla\)<\/option>/);
 assert.match(index, /if \(role === 'projection'\) \{[\s\S]*?window\.location\.href = 'projection\.html'/);
 assert.match(index, /let projectionConns = \[\]/);
-assert.match(index, /if \(conn\.metadata && conn\.metadata\.role === 'projection'\)/);
 assert.match(index, /const duplicate = \[\.\.\.musicianConns, \.\.\.projectionConns\]\.find\(existing => existing\.peer === conn\.peer\)/);
 assert.match(index, /conn\.metadata && conn\.metadata\.role === 'projection'/);
 assert.match(index, /data\.type === 'IDENTIFY_PROJECTION'/);
