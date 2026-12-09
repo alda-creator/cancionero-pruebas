@@ -1,8 +1,9 @@
-const CACHE_NAME = 'cancionero-lab-cache-v103';
+const CACHE_NAME = 'cancionero-lab-cache-v104';
 const LEGACY_CACHE_NAMES = ['cancionero-cache-v65'];
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
+  './projection.html',
   './manifest.json',
   './js/peerjs.min.js',
   './js/chord-model.js',

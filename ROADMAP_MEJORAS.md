@@ -579,7 +579,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ## 21. Modo de proyección sincronizada — diseño acordado (9 de diciembre de 2026)
 
-**Estado:** alcance funcional definido; auditoría técnica inicial realizada; implementación pendiente en laboratorio.
+**Estado:** alcance definido; primera implementación del receptor y del canal de proyección en desarrollo en laboratorio; validación automatizada y manual pendiente.
 
 **Objetivo:** permitir que una pantalla externa siga al Director en tiempo real y muestre exclusivamente la letra de la canción, con una experiencia de diapositivas por bloques similar a Holyrics.
 
@@ -614,3 +614,4 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 **Secuencia de trabajo:** (1) completar auditoría de transporte, estructura de bloques y ciclo de conexión; (2) documentar el protocolo mínimo de proyección; (3) implementar receptor y rol aislados; (4) conectar órdenes del Director; (5) pruebas automatizadas y de regresión; (6) validación manual AirPlay/HDMI. No tocar producción, Firebase productivo, reglas, importador ni datos de canciones.
 
+**Avance de implementación (9 de diciembre de 2026):** se añadió en laboratorio la página independiente `projection.html`, con conexión por código de sala, reconexión automática y presentación de una sola diapositiva de letra; se incorporó el canal PeerJS diferenciado por metadatos/identificación de rol; el Director prepara una instantánea textual de bloques sin acordes ni ID de canción y transmite cambios de bloque usando `blockInstanceId`; la salida oculta controles y estado mientras proyecta. Se agregó la página al precaché del service worker y se incrementó a `cancionero-lab-cache-v104`. Todo está en una rama de trabajo; no se ha publicado ni validado en dispositivos. Pendiente: revisión del diff, CI, regresión Director/Músico, prueba real de conexión y prueba de salida AirPlay/HDMI.
