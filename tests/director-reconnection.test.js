@@ -83,7 +83,7 @@ assert.match(projectionPage, /PROJECTION_STATE/);
 assert.match(projectionPage, /PROJECTION_SELECT/);
 assert.match(projectionPage, /row\.textContent = line\.slice\(0, 500\)/);
 assert.match(projectionPage, /metadata: \{ role: 'projection', protocolVersion: 1 \}/);
-const projectionInlineScript = projectionPage.match(/<script>([\\s\\S]*?)<\\/script>/);
+const projectionInlineScript = projectionPage.match(/<script>([\s\S]*?)<\/script>/);
 assert.ok(projectionInlineScript, 'La página de proyección debe contener su controlador de conexión.');
 assert.doesNotThrow(() => new vm.Script(projectionInlineScript[1]), 'El JavaScript de proyección debe tener sintaxis válida.');
 assert.doesNotMatch(projectionPage, /innerHTML/, 'La letra recibida debe insertarse como texto, no como HTML.');
