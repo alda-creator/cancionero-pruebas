@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente por el usuario en laboratorio:** v1.6.5 (PR #170), probada satisfactoriamente en iPhone 14 y iPhone 11. **Versión actual del laboratorio:** v1.6.5; CI y GitHub Pages verificados. **Producción:** sin cambios en esta etapa; repositorio y Firebase productivos permanecen intactos.
+**Última versión validada manualmente por el usuario en laboratorio:** v1.6.6 (PR #175), con la primera versión de proyección probada satisfactoriamente por el usuario. **Versión integrada actual del laboratorio:** v1.6.6; CI y GitHub Pages verificados. **Siguiente versión en revisión:** v1.6.7 (corrección del último bloque de proyección). **Producción:** sin cambios en esta etapa; repositorio y Firebase productivos permanecen intactos.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -579,7 +579,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ## 21. Modo de proyección sincronizada — diseño acordado (9 de diciembre de 2026)
 
-**Estado:** primera implementación integrada en la rama activa del laboratorio; suite automatizada aprobada; despliegue web y validación manual en dispositivos pendientes.
+**Estado:** primera implementación integrada y desplegada en laboratorio; el usuario confirmó que la proyección funciona. Está en desarrollo la corrección de la transición al último bloque durante Auto-Scroll. Después se incorporará Proyección como tercer rol independiente en el selector.
 
 **Objetivo:** permitir que una pantalla externa siga al Director en tiempo real y muestre exclusivamente la letra de la canción, con una experiencia de diapositivas por bloques similar a Holyrics.
 
@@ -614,4 +614,21 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 **Secuencia de trabajo:** (1) completar auditoría de transporte, estructura de bloques y ciclo de conexión; (2) documentar el protocolo mínimo de proyección; (3) implementar receptor y rol aislados; (4) conectar órdenes del Director; (5) pruebas automatizadas y de regresión; (6) validación manual AirPlay/HDMI. No tocar producción, Firebase productivo, reglas, importador ni datos de canciones.
 
-**Avance de implementación (9 de diciembre de 2026):** se integró mediante PR #175 la página independiente `projection.html`, con conexión por código de sala, reconexión automática y presentación de una sola diapositiva de letra; se incorporó el canal PeerJS diferenciado por metadatos/identificación de rol; el Director prepara una instantánea textual de bloques sin acordes ni ID de canción y transmite cambios de bloque usando `blockInstanceId`; la salida oculta controles y estado mientras proyecta. Se agregó la página al precaché del service worker (`cancionero-lab-cache-v104`). Las pruebas automatizadas de la suite completa pasaron en los runs #48380069328 y #48380125159; las pruebas incluyen reconexión del Director, aislamiento de proyección, ausencia de acordes/ID de canción en el payload, bloques repetidos, sintaxis de la página y aislamiento de caché. Merge commit: `af8376b05f229354d5e3101541e5afadf89b0eb3`. El contenido ya está integrado en la rama activa; todavía no se ha confirmado el despliegue de Pages ni se han hecho pruebas en dispositivos. Pendiente: confirmar despliegue de Pages, probar conexión Director/Proyección/Músico, verificar contador/roster, validar reconexión y probar AirPlay/HDMI. No se tocó el Worker de Himnoteca, Firebase ni producción.
+**Avance de implementación (9 de diciembre de 2026):** PR #175 integró la página independiente `projection.html`, la conexión por código de sala, la reconexión automática y la diapositiva de letra por bloque. El canal PeerJS de proyección está separado del canal y contador de músicos; el Director transmite una instantánea textual sanitizada, sin acordes ni ID de canción, y sigue las apariciones mediante `blockInstanceId`. La página quedó precargada en `cancionero-lab-cache-v104`. CI y Pages finalizaron correctamente (runs #48380069328, #48380125159 y despliegue #48380529778). El usuario probó la proyección y confirmó que funciona correctamente. No se modificaron Worker, Firebase ni producción.
+
+
+### 21.1 — Transición al último bloque durante Auto-Scroll
+
+**Estado:** corrección en desarrollo en la rama `fix/projection-final-block-autoscroll-v167`; PR y CI pendientes. La versión integrada y validada sigue siendo v1.6.6 hasta que esta corrección se integre y publique.
+
+**Incidencia observada por el usuario:** la proyección sigue los cambios manuales de bloque, pero durante Auto-Scroll puede no avanzar al bloque final (por ejemplo, el coro final) cuando el Director llega al límite inferior del contenido.
+
+**Causa técnica identificada:** el punto guía de lectura del Director puede permanecer dentro del bloque anterior cuando ya se alcanzó el máximo desplazamiento físico. Además, el throttle de sincronización de músicos podía descartar el último aviso. La proyección ya funciona como diapositivas por bloque; no necesita un motor de desplazamiento independiente.
+
+**Corrección propuesta:** al alcanzar el final real del documento con contenido desplazable, seleccionar para proyección la última aparición que contiene letra, sin alterar el ancla ni la corrección de lectura del músico. La selección de diapositiva se procesa antes del throttle de posiciones de músicos. Se conserva el protocolo actual de proyección y el motor de Auto-Scroll del Director.
+
+**Pruebas de regresión añadidas:** selección de la última aparición al alcanzar el final; envío de esa selección aunque el throttle de músicos esté activo; conservación de las pruebas de reconexión, aislamiento del canal y sanitización de letra. La caché del laboratorio se incrementa a v105. La etiqueta de la aplicación pasa a v1.6.7.
+
+**Criterios de aceptación manual:** con una canción que tenga varios bloques y coro final, comprobar que Auto-Scroll del Director hace avanzar cada diapositiva y muestra el último bloque; comprobar también navegación manual al final y que Director/Músico continúa sincronizando como antes. Si el documento no tiene desplazamiento físico, no forzar la selección del último bloque al abrir la canción.
+
+**Siguiente mejora acordada:** incorporar Proyección como tercer rol independiente en el selector de sincronización, conservando una sola sala/código compartido y sin sumarla al roster de músicos.

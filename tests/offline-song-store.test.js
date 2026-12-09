@@ -60,7 +60,7 @@ assert.doesNotMatch(html, /localStorage\.setItem\(['"]cancionero_lab_songs['"]/,
   'No debe volver a serializar el catálogo completo en localStorage.');
 assert.doesNotMatch(html, /localStorage\.setItem\(PENDING_SYNC_KEY/,
   'La cola de sincronización no debe ocupar una clave grande de localStorage.');
-assert.match(sw, /cancionero-lab-cache-v104/);
+assert.match(sw, /cancionero-lab-cache-v105/);
 assert.ok(sw.includes("'./projection.html'"), 'La página de proyección debe formar parte de la precarga offline.');
 assert.ok(sw.includes("const ASSETS_TO_CACHE = ["),
   'El Service Worker debe declarar la lista única de recursos locales.');
