@@ -19,19 +19,19 @@ assert.match(live, /buildBlocksHTML\(liveBody\);[\s\S]{0,260}liveScreen\.style\.
 
 assert.ok(!source.includes('screen-wake-lock-btn'), 'Los botones manuales de Wake Lock deben desaparecer.');
 assert.ok(!source.includes('live-screen-wake-lock-btn'), 'El botón manual de En Vivo debe desaparecer.');
-assert.doesNotMatch(source, /function toggleScreenWakeLock\\(\\)/);
-assert.match(source, /function enableAutomaticScreenWakeLock\\(\\)/);
-assert.match(source, /navigator\\.wakeLock\\.request\\('screen'\\)/);
-assert.match(source, /document\\.addEventListener\\('visibilitychange'/);
-assert.match(source, /document\\.addEventListener\\('pointerdown'/);
-assert.match(source, /function disableScreenWakeLock\\(\\)/);
+assert.ok(!source.includes('function toggleScreenWakeLock()'));
+assert.ok(source.includes('function enableAutomaticScreenWakeLock()'));
+assert.ok(source.includes("navigator.wakeLock.request('screen')"));
+assert.ok(source.includes("document.addEventListener('visibilitychange'"));
+assert.ok(source.includes("document.addEventListener('pointerdown'"));
+assert.ok(source.includes('function disableScreenWakeLock()'));
 const showListStart = source.indexOf('function showList()');
 const showListEnd = source.indexOf('function deleteCurrentSong()', showListStart);
 assert.ok(showListStart >= 0 && showListEnd > showListStart);
-assert.match(source.slice(showListStart, showListEnd), /disableScreenWakeLock\\(\\)/);
+assert.ok(source.slice(showListStart, showListEnd).includes('disableScreenWakeLock();'));
 const editStart = source.indexOf('function editCurrentSong()');
 const editEnd = source.indexOf('function deleteCurrentSong()', editStart);
 assert.ok(editStart >= 0 && editEnd > editStart);
-assert.match(source.slice(editStart, editEnd), /disableScreenWakeLock\\(\\)/);
+assert.ok(source.slice(editStart, editEnd).includes('disableScreenWakeLock();'));
 
 console.log('Live navigation and automatic screen wake lock contract tests passed.');
