@@ -33,7 +33,9 @@ assert(showList.includes('disableScreenWakeLock();'));
 const openEditor = section('function openEditor()', 'function editCurrentSong()');
 assert(openEditor.includes('disableScreenWakeLock();'));
 
-const editSong = section('function editCurrentSong()', 'function loadHimnotecaSongIntoEditor');
+const editStart = html.indexOf('function editCurrentSong()');
+assert(editStart >= 0);
+const editSong = html.slice(editStart, editStart + 1800);
 assert(editSong.includes('disableScreenWakeLock();'));
 
 // Volver de En Vivo al visor sigue siendo lectura: no debe liberar el bloqueo.
