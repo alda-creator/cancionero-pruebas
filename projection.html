@@ -20,7 +20,6 @@
     #status { min-height:1.5em; color:var(--muted); text-align:center; font-size:14px; }
     #projection { display:none; width:100%; min-height:100dvh; padding:clamp(22px,5vw,76px); align-items:center; justify-content:center; text-align:center; overflow:hidden; }
     #projection-content { width:100%; max-height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:clamp(12px,2.4vh,28px); }
-    #block-label { color:#cbd5e1; font-size:clamp(14px,2vw,24px); font-weight:650; letter-spacing:.08em; text-transform:uppercase; }
     #lyrics { width:100%; display:flex; flex-direction:column; justify-content:center; gap:clamp(8px,1.8vh,22px); font-size:clamp(25px,4.1vw,64px); font-weight:650; line-height:1.28; white-space:pre-wrap; overflow-wrap:anywhere; }
     .lyric-line:empty { min-height:1em; }
     #projection-status { position:fixed; left:12px; right:12px; bottom:10px; color:#64748b; font-size:11px; text-align:center; opacity:.7; }
@@ -43,7 +42,6 @@
   <main id="projection" aria-live="polite" aria-atomic="true">
     <button id="reconnect" type="button" aria-label="Reconectar a la sala">Reconectar</button>
     <div id="projection-content">
-      <div id="block-label"></div>
       <div id="lyrics"></div>
     </div>
     <div id="projection-status">Proyección · esperando al Director</div>
@@ -55,8 +53,8 @@
       const connectButton = document.getElementById('connect-button');
       const status = document.getElementById('status');
       const projectionStatus = document.getElementById('projection-status');
-      const label = document.getElementById('block-label');
       const lyrics = document.getElementById('lyrics');
+      let currentBlocks = [];
       const reconnectButton = document.getElementById('reconnect');
       let peer = null;
       let connection = null;
@@ -72,21 +70,22 @@
       }
 
       function clearSlide() {
-        label.textContent = '';
+        currentBlocks = [];
         lyrics.replaceChildren();
       }
 
       function showSlide(state) {
         if (!state || !Array.isArray(state.blocks) || state.blocks.length > 100) return;
-        const active = state.blocks.find(block =>
-          block && typeof block.instanceId === 'string' &&
-          block.instanceId === state.activeInstanceId
-        );
+        currentBlocks = state.blocks.filter(block => block && typeof block.instanceId === 'string');
+        renderActiveSlide(state.activeInstanceId); 
+      }
+
+      function renderActiveSlide(activeInstanceId) {
+        const active = currentBlocks.find(block => block.instanceId === activeInstanceId);
         if (!active || !Array.isArray(active.lines) || active.lines.length > 80) {
           clearSlide();
           return;
         }
-        label.textContent = typeof active.label === 'string' ? active.label.slice(0, 80) : '';
         lyrics.replaceChildren();
         active.lines.forEach(line => {
           if (typeof line !== 'string') return;
@@ -150,6 +149,7 @@
           conn.on('data', data => {
             if (token !== sessionToken || connection !== conn || !data || typeof data.type !== 'string') return;
             if (data.type === 'PROJECTION_STATE') showSlide(data);
+            else if (data.type === 'PROJECTION_SELECT') renderActiveSlide(data.activeInstanceId);
             else if (data.type === 'PROJECTION_CLEAR') clearSlide();
           });
           conn.on('close', () => {
