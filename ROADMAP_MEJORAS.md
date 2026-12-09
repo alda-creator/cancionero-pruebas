@@ -81,13 +81,13 @@ Observación del usuario: símbolos como `Mib/Sol` y `Fam` no se empalman, pero 
 
 **Estado:** auditoría realizada; corrección preparada en PR #181 (propuesta v1.6.9), pendiente de CI, integración, despliegue y validación manual en iPhone.
 
-**Comportamiento observado:** Safari amplía la vista al enfocar campos de texto con fuente inferior a 16 px. El usuario reportó el zoom al escribir el código de sala como Músico; el mismo riesgo se detectó en el nombre de invitado y la búsqueda del catálogo.
+**Comportamiento observado:** Safari amplía la vista al enfocar campos de texto con fuente inferior a 16 px. El usuario reportó el zoom al escribir el código de sala como Músico. La auditoría completa encontró además 15 px en el editor de letras (`.editor-layer`); nombre de invitado y campos `.search-bar` ya estaban corregidos a 16 px en esta rama.
 
-**Causa confirmada en el código:** `#join-room-input` y `#musician-display-name` tenían `font-size:13px` en estilos inline; `.search-bar` tenía `font-size:15px`. Safari/WebKit en iOS puede ampliar automáticamente al enfocar esos campos.
+**Causa confirmada en el código:** inicialmente `#join-room-input` y `#musician-display-name` tenían `font-size:13px` en estilos inline y `.search-bar` tenía `15px`. La auditoría ampliada encontró `.editor-layer` en `15px`, compartido por el textarea de letras y su vista superpuesta.
 
-**Corrección implementada en v1.6.9:** `.search-bar`, `#join-room-input` y `#musician-display-name` usan `font-size:16px`. Se conserva el viewport estándar y no se desactiva el zoom general de Safari, para proteger accesibilidad. La corrección no modifica lógica de sincronización ni almacenamiento.
+**Corrección propuesta en v1.6.9:** los campos `.search-bar`, código de sala y nombre de invitado usan 16px; se añadió una regla preventiva de 16px para controles textuales (`input`, `textarea` y `select`, excluyendo controles no textuales y archivos). `.editor-layer` sube de 15px a 16px en el textarea y la capa de vista previa a la vez, para conservar su alineación. Proyección conserva 24px. Se mantiene el viewport y el zoom general de Safari.
 
-**Criterio de aceptación:** al enfocar el código de sala, nombre de invitado y búsqueda en PWA/Safari de iPhone, el teclado aparece sin ampliación automática; búsqueda, conexión y composición responsive siguen funcionando. El zoom manual de accesibilidad permanece disponible. La validación manual en iPhone está pendiente.
+**Criterio de aceptación:** al enfocar código de sala, nombre de invitado, búsquedas, editor de letras, campos de acordes y demás controles textuales en PWA/Safari de iPhone, el teclado aparece sin ampliación automática; búsqueda, conexión y composición responsive siguen funcionando. El zoom manual de accesibilidad permanece disponible. La validación manual en iPhone está pendiente.
 
 ### 3.4 — Importación de acordes unidos por guion
 
@@ -665,10 +665,11 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 **Estado:** corrección preparada en la rama `fix/ios-input-auto-zoom-v169` y propuesta mediante PR #181; pendiente de CI, integración, despliegue y validación manual.
 
-- Auditoría encontró `font-size:13px` en el código de sala y nombre del músico, y `15px` en los campos `.search-bar`.
-- Se ajustaron esos campos a 16 px, umbral que evita el zoom automático habitual de Safari iOS al enfocar controles de texto.
+- Auditoría de todos los HTML y controles estáticos/dinámicos: se detectó `.editor-layer` en 15px; los campos de pegar/editar letra, renombrar secciones y acordes estructurados ya usaban 16px. El campo de conexión de Proyección usa 24px. El selector de archivo no abre teclado y se excluye de la regla.
+- Se añadió una regla preventiva de 16px para entradas textuales, `textarea` y `select`, excluyendo archivos, controles ocultos y controles no textuales.
+- `.editor-layer` se ajustó a 16px tanto en textarea como en la capa de vista previa para conservar la alineación de letra/acordes.
 - No se modificó la meta viewport ni se desactivó el zoom general; se preserva la accesibilidad.
 - No se modificaron el protocolo Director/Músico/Proyección, PeerJS, Firebase, IndexedDB, catálogo ni producción.
-- La prueba automatizada verifica el tamaño mínimo de los tres campos y que no se deshabilite el zoom general.
+- La prueba automatizada verifica el umbral general, editor superpuesto, campo de Proyección y que el zoom general siga habilitado.
 
-**Validación manual pendiente:** probar en iPhone 14 y 11, tanto en PWA instalada como Safari si es posible: tocar Código de la Sala, Tu nombre y Buscar; confirmar que el teclado aparece sin ampliar la pantalla, y comprobar que la conexión de músico y la búsqueda siguen funcionando.
+**Validación manual pendiente:** probar en iPhone 14 y 11, en PWA instalada y Safari si es posible: código de sala, nombre de invitado, búsqueda, editor de letras y campos de edición. Confirmar que el teclado aparece sin ampliar la pantalla y que la alineación del editor sigue correcta.
