@@ -22,9 +22,7 @@
     #projection-content { width:100%; max-height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:clamp(12px,2.4vh,28px); }
     #lyrics { width:100%; display:flex; flex-direction:column; justify-content:center; gap:clamp(8px,1.8vh,22px); font-size:clamp(25px,4.1vw,64px); font-weight:650; line-height:1.28; white-space:pre-wrap; overflow-wrap:anywhere; }
     .lyric-line:empty { min-height:1em; }
-    #projection-status { position:fixed; left:12px; right:12px; bottom:10px; color:#64748b; font-size:11px; text-align:center; opacity:.7; }
-    #reconnect { position:fixed; top:12px; right:12px; padding:8px 12px; font-size:12px; opacity:.18; }
-    #reconnect:focus, #reconnect:hover { opacity:1; }
+    #projection-status, #reconnect { display:none !important; }
     body.projecting #join-panel { display:none; }
     body.projecting #projection { display:flex; }
     body.projecting #projection-status { color:#475569; }
@@ -40,7 +38,6 @@
     <div id="status" role="status" aria-live="polite">Esperando código de sala.</div>
   </main>
   <main id="projection" aria-live="polite" aria-atomic="true">
-    <button id="reconnect" type="button" aria-label="Reconectar a la sala">Reconectar</button>
     <div id="projection-content">
       <div id="lyrics"></div>
     </div>
@@ -55,7 +52,6 @@
       const projectionStatus = document.getElementById('projection-status');
       const lyrics = document.getElementById('lyrics');
       let currentBlocks = [];
-      const reconnectButton = document.getElementById('reconnect');
       let peer = null;
       let connection = null;
       let roomCode = '';
@@ -75,7 +71,10 @@
       }
 
       function showSlide(state) {
-        if (!state || !Array.isArray(state.blocks) || state.blocks.length > 100) return;
+        if (!state || !Array.isArray(state.blocks) || state.blocks.length > 100) {
+          clearSlide();
+          return;
+        }
         currentBlocks = state.blocks.filter(block => block && typeof block.instanceId === 'string');
         renderActiveSlide(state.activeInstanceId); 
       }
@@ -112,6 +111,7 @@
       function scheduleReconnect(token) {
         if (token !== sessionToken || reconnectTimer || !roomCode) return;
         const delay = Math.min(1000 * Math.pow(2, Math.min(reconnectAttempt++, 4)), MAX_RECONNECT_DELAY);
+        document.body.classList.remove('projecting');
         setStatus('Conexión interrumpida. Reintentando…');
         reconnectTimer = setTimeout(() => {
           reconnectTimer = null;
@@ -174,9 +174,6 @@
       }
 
       connectButton.addEventListener('click', () => connectToRoom(codeInput.value));
-      reconnectButton.addEventListener('click', () => {
-        if (roomCode) connectToRoom(roomCode);
-      });
       codeInput.addEventListener('input', () => {
         codeInput.value = codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
       });
