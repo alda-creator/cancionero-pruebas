@@ -637,7 +637,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 21.2 — Proyección como tercer rol independiente en el acceso
 
-**Estado:** implementada, integrada y desplegada en laboratorio mediante PR #179. CI completo aprobado (run #48407134640, 37/37 pasos) y GitHub Pages exitoso (run #48407132573). Versión v1.6.8; pendiente de validación manual del usuario.
+**Estado:** implementada, integrada, desplegada y validada manualmente por el usuario en laboratorio mediante PR #179. El usuario confirmó conexión correcta con la misma sala y funcionamiento sin interferir con el Director ni el contador de músicos. CI completo aprobado (run #48407134640, 37/37 pasos) y GitHub Pages exitoso (run #48407132573). Versión v1.6.8; validación manual cerrada.
 
 **Diseño acordado:**
 - El selector de Sincronización ofrece tres roles: Director, Músico y Proyección.
@@ -658,7 +658,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 **Implementación y pruebas automatizadas:** PR #179, merge commit 7c5193218d994a22a4a1c587228c90ff3b3d7325. Se verificó el contrato del selector/redirect, el canal separado de Proyección y los contratos de versión/caché. Suite completa CI aprobada: 37/37 pasos (run #48407134640). GitHub Pages desplegado correctamente (run #48407132573). Versión v1.6.8; caché de laboratorio v106.
 
-**Validación manual pendiente:** desde un dispositivo de prueba, seleccionar «Ser Proyección (Pantalla)», comprobar que abre el receptor y conectarlo con el mismo código de sala del Director. Confirmar que el Director conserva su sala al abrir el enlace rápido en otra ventana y que Proyección no aparece en el contador de Músicos. Probar después navegación y Auto-Scroll. Android/PC se validarán con dispositivos reales antes de declarar compatibilidad probada.
+**Validación manual:** completada por el usuario en dos dispositivos iPhone; seleccionó Proyección, conectó con el código de la misma sala y confirmó que el funcionamiento existente se conserva. Android/PC se validarán con dispositivos reales antes de declarar compatibilidad probada.
 
 
 ### 21.3 — Evitar zoom automático al enfocar campos en iPhone
