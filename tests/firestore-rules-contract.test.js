@@ -1,3 +1,5 @@
+assert.match(rules, /request\\.resource\\.data\\.displayName is string/);
+assert.match(rules, /request\\.resource\\.data\\.photoURL == null/);
 'use strict';
 
 // Contrato estructural mínimo de las reglas. No sustituye una ejecución real
