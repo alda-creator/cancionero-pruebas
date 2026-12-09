@@ -2,17 +2,17 @@
 
 **Documento vivo y fuente de referencia del proyecto.** Actualizarlo al cerrar cada mejora, prueba o decisión. No volver a proponer como pendiente una función marcada como implementada y validada. No borrar elementos históricos: cambiar su estado y anotar el motivo.
 
-**Última actualización:** 28 de noviembre de 2026  
+**Última actualización:** 9 de diciembre de 2026  
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente por el usuario en laboratorio:** v1.3.34 (PR #122), con división contextual de secciones validada en iPhone. **Versión actual del laboratorio:** v1.3.34. **Producción:** v1.3.34 (PR #3, commit `22804ac33b12257660f4ac01d1a4be06097724eb`), publicada en GitHub Pages; pendiente de pruebas manuales finales en la PWA instalada. Firebase productivo y sus claves locales se conservaron.
+**Última versión validada manualmente por el usuario en laboratorio:** v1.6.5 (PR #170), probada satisfactoriamente en iPhone 14 y iPhone 11. **Versión actual del laboratorio:** v1.6.5; CI y GitHub Pages verificados. **Producción:** sin cambios en esta etapa; repositorio y Firebase productivos permanecen intactos.
 
 ## 1. Reglas permanentes de trabajo
 
-1. Desarrollar primero en una rama basada en `main` del repositorio de pruebas. No trabajar sobre ramas antiguas divergentes.
+1. Desarrollar exclusivamente en el repositorio de pruebas y sobre la rama activa `seguridad-firestore-catalogo-oficial`, mediante ramas de trabajo y PR dirigidos a esa rama. No trabajar sobre `main` ni sobre ramas antiguas divergentes.
 2. Hacer cambios pequeños y enfocados, con pruebas automatizadas, revisión de diff y validación real en iPhone/dispositivos cuando corresponda.
-3. No anunciar una versión para probar hasta que esté integrada en el `main` del laboratorio y GitHub Pages haya publicado esa versión.
+3. No anunciar una versión para probar hasta que esté integrada en la rama activa del laboratorio y GitHub Pages haya publicado esa versión.
 4. No modificar el repositorio de producción, Firebase de producción ni sus reglas sin autorización explícita.
 5. No alterar canciones ni posiciones musicales guardadas como efecto secundario de cambios del editor o del renderizador.
 6. Antes de cada promoción a producción: respaldo verificable, pruebas de regresión, revisión de Firebase/permisos, comprobación offline/sincronización y plan de reversión.
@@ -43,6 +43,12 @@
 | Visualización móvil y modo Director | Corregidos y probados en v1.3.0 | El usuario confirmó que el tamaño y encuadre regresaron a lo esperado. |
 | Compatibilidad con posiciones después de la última palabra | Implementada y probada a nivel de modelo | Mantener pruebas de regresión para acordes al final de la frase. |
 | Importación de secuencias de acordes separadas por guion | Implementada y validada manualmente en v1.3.26 (PR #110) | Reconoce cada acorde, conserva su columna original y protege `C-` como Do menor. |
+| Catálogo completo disponible sin conexión | Implementado y validado por el usuario | Catálogo y módulos locales precargados; las pruebas offline recientes confirmaron acceso al catálogo completo. PR #148 (ver historial). |
+| Respaldo, restauración y recuperación de pendientes | Implementados y validados por el usuario | Restauración no destructiva; agrega solo elementos ausentes y conserva registros existentes. PR #153–#158 (ver historial). |
+| Persistencia offline y sincronización mediante IndexedDB | Implementadas y validadas por el usuario | Cola y catálogo local conservados; pruebas de sincronización y recuperación pendientes de red superadas. PR #147–#149 (ver historial). |
+| Reconexión Director–Músico | Corregida y validada por el usuario | Recuperación de canales al reconectar Director y músico; pruebas en dos iPhone satisfactorias. PR #161–#162 (ver historial). |
+| Identidad privada de músicos Google | Implementada y validada por el usuario | Nombre/perfil recuperados desde el proveedor vinculado sin exponer correo; sesión persistente en PWA. PR #163–#168 (ver historial). |
+| Mantener pantalla encendida al leer | Implementado y validado por el usuario en iPhone 14 y 11 | v1.6.5, PR #170; activación automática en lectura y En Vivo, liberación al salir y recuperación al volver a primer plano. |
 
 ## 3. Incidencias y mejoras activas
 
@@ -173,13 +179,13 @@ Alcance acordado:
 | P0 | Editor unificado: entrada inteligente y edición musical | Implementado y validado en laboratorio (v1.3.16–v1.3.20) | Pegado directo, conversión segura, respaldo literal, edición de filas y acordes, bloques, offsets y panel contextual; compatibilidad conservada. |
 | P2 | Evitar zoom automático en campos al abrir teclado en iPhone | Anotado; auditoría posterior | Buscar y clave del Director no deben provocar ampliación automática molesta. Véase sección 3.3. |
 | P0 | Compatibilidad de canciones antiguas y nuevas | Siguiente etapa: auditoría integral dirigida (sección 3.5) | Ninguna canción pierde texto, acordes, bloques ni posiciones; conversiones ambiguas permanecen intactas. |
-| P0 | Director/Músico y modo offline | Auditoría final | Tono, orden, secuencia, notación local y seguimiento correctos tras conexión, desconexión y reconexión. |
-| P1 | Modo proyección/pantalla externa | Pendiente | Mostrar letra y acordes o solo letra; seguir la secuencia del Director. |
-| P1 | Estado de músicos conectados | Pendiente | El Director identifica de forma útil quién está conectado y su estado. |
-| P1 | Indicador de conexión/offline | Pendiente de auditoría | Diferenciar conectado, desconectado y cambios pendientes de sincronización. |
+| P0 | Director/Músico y modo offline | Implementado y validado en laboratorio hasta v1.6.5 | Catálogo offline, identidad privada, sesión, canales, reconexión, tono/orden/secuencia y seguimiento comprobados en pruebas recientes con dos iPhone. Mantener como regresión obligatoria. |
+| P1 | Modo proyección/pantalla externa | Siguiente mejora a auditar (no iniciar implementación sin revisar primero el código existente) | Mostrar letra y acordes o solo letra; seguir la secuencia del Director, con controles adecuados para pantalla externa. |
+| P1 | Estado de músicos conectados | Implementado parcialmente; validación funcional básica completada; mejora visual pendiente | El Director distingue músico Google y alias de invitado, conectado/desconectado. No exponer correo. Revisar únicamente claridad de presentación si la auditoría lo justifica. |
+| P1 | Indicador de conexión/offline | Parcialmente implementado; auditoría de claridad pendiente | Diferenciar conexión en tiempo real, disponibilidad offline y cambios pendientes de sincronización sin mensajes engañosos. |
 | P1 | Centro de actualizaciones manual de PWA | Pendiente de diseño e implementación futura | Mostrar versión instalada, buscar una versión publicada, permitir confirmar su descarga/aplicación y proteger borradores y sincronización pendiente. Véase sección 3.6. |
-| P1 | Exportación/importación de respaldo | Pendiente | Respaldo recuperable, validado antes de importar y protegido contra sobrescritura accidental. |
-| P1 | Mantener pantalla encendida | Pendiente | Opción durante lectura/servicio, con degradación segura si el navegador no lo soporta. |
+| P1 | Exportación/importación de respaldo | Implementada y validada en laboratorio; conservar como prueba de regresión | Respaldo validado antes de restaurar; restauración no destructiva y recuperación de elementos ausentes/pendientes. PR #153–#158. |
+| P1 | Mantener pantalla encendida | Completado y validado en iPhone 14 y 11 (v1.6.5, PR #170) | Wake Lock automático durante lectura y En Vivo; liberación al salir y reintentos seguros al recuperar actividad. No reabrir salvo regresión. |
 | P1 | Acción "Iniciar servicio" desde Mi Set | Pendiente de auditoría | Revisar si existe parcialmente y completar el flujo solo si falta. |
 | P1 | Editor enriquecido de bloques | Integrar en editor unificado | Intro, Verso, Pre-Coro, Coro, Puente, Interludio, Solo, Instrumental y Final; preservar secuencias existentes. |
 | P1 | Biblioteca/diccionario de acordes | Implementación inicial existente; pruebas/diagramas pendientes | Fórmulas, notas, variantes, equivalencias y diagramas/posiciones de guitarra validados. |
@@ -239,13 +245,15 @@ La promoción a producción no implica migrar masivamente canciones ni cambiar r
 - [x] GO_TO_BLOCK lleva a la instancia exacta cuando hay bloques repetidos.
 - [x] Cambiar canción en En Vivo reinicia la lectura al inicio, incluso después de desplazarse hasta el final (v1.3.2, PR #71).
 - [ ] Auditar y corregir, si procede, el zoom automático al enfocar búsqueda y clave del Director en iPhone.
-- [ ] Director/Músico comparte canción, tono, orden y secuencia personalizados.
-- [ ] Cada dispositivo conserva su notación CDE/Do-Re-Mi.
-- [ ] Desplazamiento manual y Auto-Scroll siguen correctamente al Director.
-- [ ] Pruebas en iPhone y, si es posible, más de un dispositivo simultáneo.
-- [ ] Pruebas con conexión, offline y reconexión.
-- [ ] Cerrar y reabrir la PWA sin perder tonos, secuencias ni cambios.
-- [ ] Completar la auditoría integral de canciones nuevas y antiguas (sección 3.5), incluyendo formatos mixtos y reapertura.
+- [x] Director/Músico comparte canción, tono, orden y secuencia personalizados; pruebas recientes de dos dispositivos satisfactorias.
+- [x] Cada dispositivo conserva su notación CDE/Do-Re-Mi.
+- [x] Desplazamiento manual y Auto-Scroll siguen correctamente al Director.
+- [x] Catálogo completo y lectura disponibles offline; reconexión y recuperación de canales validadas.
+- [x] Identidad privada de músicos Google y sesión persistente validadas.
+- [x] Mantener pantalla encendida durante lectura/En Vivo validado en iPhone 14 y 11 (v1.6.5).
+- [x] Pruebas con conexión, offline y reconexión; la pérdida de conexión del Director y la recuperación de canales se validaron en dos iPhone.
+- [x] Cerrar y reabrir la PWA sin perder sesión Google; tonos, secuencias y catálogo offline conservados en las pruebas recientes.
+- [x] Auditoría integral de canciones nuevas y antiguas (sección 3.5), incluyendo formatos mixtos, edición, guardado y reapertura.
 - [ ] Probar transposición con acordes extendidos, inversiones y ambas nomenclaturas.
 - [ ] Probar el editor unificado y las filas instrumentales.
 - [ ] Probar modo proyección en el equipo real que se utilizará.
@@ -557,3 +565,14 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - La sugerencia automática aplica tanto la raíz como el modo. El modo no altera el cálculo de transposición.
 - Se mantiene la compatibilidad de letras, acordes, offsets, estructuras y texto heredado.
 
+
+
+### Registro de avance — 9 de diciembre de 2026
+
+- **v1.4.7–v1.4.9:** IndexedDB para catálogo y cola de sincronización, guardados sin duplicados y retorno contextual del editor; PR #147–#149. **v1.5.4–v1.5.7:** respaldo/restauración segura, validación no destructiva y estados claros de sincronización/restauración; PR #153–#158. **v1.5.6–v1.5.7:** precarga de módulos y conservación del catálogo completo offline, PR #159–#160; el usuario confirmó acceso al catálogo completo sin conexión.
+- **v1.5.9:** recuperación de canales del músico al reconectar el Director; validada en pruebas de dos iPhone. PR #161–#162.
+- **v1.6.0–v1.6.3:** identificación privada del músico mediante Google, persistencia/renovación de sesión y recuperación del perfil desde el proveedor vinculado; pruebas manuales satisfactorias. PR #163–#168.
+- **v1.6.4:** primera iteración de Wake Lock opcional, sustituida por la activación automática de v1.6.5. PR #169.
+- **v1.6.5:** Wake Lock automático durante lectura y En Vivo; el usuario realizó todas las pruebas en iPhone 14 y iPhone 11 y confirmó que funcionan correctamente. PR #170, merge commit `23ab9d55331fb70874e2c1661fbfd263c5641931`; CI, pruebas posteriores a la integración y GitHub Pages exitosos.
+- **Estado de producción:** no se modificó el repositorio ni Firebase productivos.
+- **Siguiente trabajo:** auditar el alcance real del modo proyección/pantalla externa (P1) y verificar qué partes ya existen antes de diseñar o implementar. Mantener como prioridades transversales la seguridad, el funcionamiento offline y las pruebas de regresión.
