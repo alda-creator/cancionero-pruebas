@@ -576,3 +576,40 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - **v1.6.5:** Wake Lock automático durante lectura y En Vivo; el usuario realizó todas las pruebas en iPhone 14 y iPhone 11 y confirmó que funcionan correctamente. PR #170, merge commit `23ab9d55331fb70874e2c1661fbfd263c5641931`; CI, pruebas posteriores a la integración y GitHub Pages exitosos.
 - **Estado de producción:** no se modificó el repositorio ni Firebase productivos.
 - **Siguiente trabajo:** auditar el alcance real del modo proyección/pantalla externa (P1) y verificar qué partes ya existen antes de diseñar o implementar. Mantener como prioridades transversales la seguridad, el funcionamiento offline y las pruebas de regresión.
+
+## 21. Modo de proyección sincronizada — diseño acordado (9 de diciembre de 2026)
+
+**Estado:** alcance funcional definido; auditoría técnica inicial realizada; implementación pendiente en laboratorio.
+
+**Objetivo:** permitir que una pantalla externa siga al Director en tiempo real y muestre exclusivamente la letra de la canción, con una experiencia de diapositivas por bloques similar a Holyrics.
+
+**Comportamiento acordado con el usuario:**
+- El Director conserva el control: al seleccionar una canción, cambiar de bloque o avanzar/retroceder, la pantalla de proyección recibe la orden y presenta el mismo bloque.
+- La letra se muestra por bloques, no como una página completa con desplazamiento continuo.
+- La salida de proyección es limpia: solo letra; sin acordes, controles, menús, datos de músicos, edición ni catálogo visible.
+- Debe poder usarse desde un iPhone mediante AirPlay (reflejando la vista limpia de proyección) y desde una PC conectada por HDMI (navegador en pantalla extendida).
+- El receptor de proyección no debe contarse como músico ni aparecer en la lista de músicos conectados.
+
+**Arquitectura a investigar/implementar:**
+- Añadir un rol/canal independiente de proyección, separado de Director y Músico.
+- Mantener una colección de conexiones de proyección separada de las conexiones de músicos.
+- Reutilizar el modelo de sala/código y el transporte en tiempo real existente solo después de verificar su aislamiento y seguridad.
+- Enviar al receptor únicamente el contenido textual del bloque y el estado de presentación necesario; no exigir que descargue el catálogo ni que tenga acceso a la identidad/cuenta del Director.
+- Mantener intactos el protocolo y la interfaz actuales de Músico, En Vivo, Mi Set, catálogo offline y autenticación.
+- Diseñar una ruta/vista de receptor de pantalla completa, legible a distancia y sin controles interactivos.
+- Evaluar estados de conexión, reconexión, cambio de canción, bloques repetidos, pantalla en blanco y cierre de proyección.
+
+**Auditoría inicial del código:** el protocolo actual contempla roles Director y Músico; el manejador de órdenes remotas está condicionado al rol Músico y la difusión usa conexiones de músicos. Por tanto, no se debe reutilizar el rol Músico ni sumar proyección a su contador. La nueva ruta deberá aislarse para evitar regresiones.
+
+**Criterios de aceptación:**
+1. El receptor se une a la sala mediante el mecanismo de conexión previsto y queda identificado como Proyección.
+2. Al abrir una canción, recibe y muestra el bloque correcto sin necesitar el catálogo local.
+3. Cada orden de navegación del Director actualiza la proyección al bloque correspondiente, incluso cuando hay bloques repetidos.
+4. La pantalla muestra únicamente letra y conserva saltos de línea legibles; nunca muestra acordes ni controles.
+5. La proyección no aparece en la lista/contador de músicos y no altera el seguimiento del Músico.
+6. Si se interrumpe la conexión, el receptor informa el estado y recupera la presentación actual al reconectar.
+7. AirPlay desde iPhone y HDMI desde PC se validan en dispositivos reales antes de cerrar la mejora.
+8. Todas las pruebas existentes de offline, canciones, Mi Set, Director/Músico, identidad y Wake Lock continúan aprobadas.
+
+**Secuencia de trabajo:** (1) completar auditoría de transporte, estructura de bloques y ciclo de conexión; (2) documentar el protocolo mínimo de proyección; (3) implementar receptor y rol aislados; (4) conectar órdenes del Director; (5) pruebas automatizadas y de regresión; (6) validación manual AirPlay/HDMI. No tocar producción, Firebase productivo, reglas, importador ni datos de canciones.
+
