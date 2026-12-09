@@ -1454,6 +1454,8 @@
   let peer = null;
   let directorConn = null;
   let musicianConns = [];
+  let projectionConns = [];
+  let lastProjectionActiveInstanceId = null;
   let currentRole = 'none';
   let myRoomCode = '';
   let isRemoteScroll = false;
@@ -2275,6 +2277,7 @@
     document.getElementById('current-key-display').innerText = formatKeyDisplay(baseKey, currentSong.originalMode || 'major');  
     buildBlocksHTML(document.getElementById('song-content'));
     updateSequenceEditorUI();
+    if (currentRole === 'director') broadcastProjectionState();
   }  
 
   function transpose(steps) {
@@ -4404,7 +4407,8 @@
     return {
       lineIndex: index,
       offsetRatio,
-      blockId: block?.dataset.blockId || null
+      blockId: block?.dataset.blockId || null,
+      blockInstanceId: block?.dataset.blockInstanceId || null
     };
   }
 
@@ -4440,6 +4444,7 @@
         ...anchor,
         source: isScrolling ? 'auto' : 'manual'
       });
+      if (anchor.blockInstanceId) broadcastProjectionSelect(anchor.blockInstanceId);
     }
   }
 
@@ -5353,8 +5358,10 @@
   // cada Músico active su propio reintento y vuelva a entrar a la misma sala.
   function closeDirectorConnectionsForReconnect(token, directorPeer) {
     if (currentRole !== 'director' || token !== peerSessionToken || peer !== directorPeer) return;
-    const staleConnections = musicianConns.slice();
+    const staleConnections = [...musicianConns, ...projectionConns];
     musicianConns = [];
+    projectionConns = [];
+    lastProjectionActiveInstanceId = null;
     staleConnections.forEach((conn) => {
       try { conn.close(); } catch (_) {}
     });
@@ -5391,18 +5398,30 @@
         conn.close();
         return;
       }
-      const duplicate = musicianConns.find(existing => existing.peer === conn.peer);
+      const duplicate = [...musicianConns, ...projectionConns].find(existing => existing.peer === conn.peer);
       if (duplicate) {
         conn.close();
         return;
       }
       musicianConns = musicianConns.filter(existing => existing.peer !== conn.peer || existing.open);
+      conn.cancioneroRole = 'musician';
       conn.cancioneroIdentity = { displayName: 'Músico sin identificar', photoURL: null, identityType: 'unknown' };
       musicianConns.push(conn);
       updateDirectorConnectionCount();
 
       conn.on('data', (data) => {
-        if (data && data.type === 'IDENTIFY_MUSICIAN') verifyMusicianIdentity(conn, data, token);
+        if (!data || !data.type || token !== peerSessionToken || peer !== directorPeer) return;
+        if (data.type === 'IDENTIFY_PROJECTION') {
+          musicianConns = musicianConns.filter(existing => existing !== conn);
+          conn.cancioneroRole = 'projection';
+          if (!projectionConns.includes(conn)) projectionConns.push(conn);
+          updateDirectorConnectionCount();
+          broadcastProjectionState(conn);
+          return;
+        }
+        if (data.type === 'IDENTIFY_MUSICIAN' && conn.cancioneroRole !== 'projection') {
+          verifyMusicianIdentity(conn, data, token);
+        }
       });
 
       conn.on('open', () => {
@@ -5421,12 +5440,14 @@
       conn.on('close', () => {
         if (token !== peerSessionToken || peer !== directorPeer) return;
         musicianConns = musicianConns.filter(existing => existing !== conn);
+        projectionConns = projectionConns.filter(existing => existing !== conn);
         updateDirectorConnectionCount();
       });
 
       conn.on('error', () => {
         if (token !== peerSessionToken || peer !== directorPeer) return;
         musicianConns = musicianConns.filter(existing => existing !== conn);
+        projectionConns = projectionConns.filter(existing => existing !== conn);
         updateDirectorConnectionCount();
       });
     });
@@ -5655,6 +5676,48 @@
         if (conn.open) conn.send(data);
       });
     }
+  }
+
+  function broadcastToProjection(data, targetConn = null) {
+    if (currentRole !== 'director') return;
+    const connections = targetConn ? [targetConn] : projectionConns;
+    connections.forEach(conn => {
+      if (conn && conn.open && projectionConns.includes(conn)) conn.send(data);
+    });
+  }
+
+  function broadcastProjectionSelect(instanceId) {
+    if (currentRole !== 'director' || !instanceId || instanceId === lastProjectionActiveInstanceId) return;
+    lastProjectionActiveInstanceId = instanceId;
+    broadcastToProjection({ type: 'PROJECTION_SELECT', activeInstanceId: instanceId });
+  }
+
+  function broadcastProjectionState(targetConn = null) {
+    if (currentRole !== 'director' || !currentSong) return;
+    const displayModel = getSongDisplayModel(currentSong);
+    const blocksById = new Map(displayModel.blocks.map(block => [block.id, block]));
+    const sequence = getEffectiveBlockSequence(displayModel.blocks);
+    const blocks = sequence.slice(0, 100).map(entry => {
+      const block = blocksById.get(entry.blockId);
+      if (!block) return null;
+      const sourceLines = displayModel.usesNormalizedDocument
+        ? (Array.isArray(block.rows) ? block.rows.map(row => row && row.lyric) : [])
+        : (Array.isArray(block.legacyLines) ? block.legacyLines.map(line => line && line.text) : []);
+      return {
+        blockId: String(block.id || ''),
+        instanceId: String(entry.instanceId || ''),
+        lines: sourceLines.slice(0, 100).map(line => String(line == null ? '' : line).slice(0, 1000))
+      };
+    }).filter(block => block && block.instanceId);
+    if (!blocks.length) {
+      broadcastToProjection({ type: 'PROJECTION_CLEAR' }, targetConn);
+      return;
+    }
+    const activeInstanceId = blocks.some(block => block.instanceId === lastProjectionActiveInstanceId)
+      ? lastProjectionActiveInstanceId
+      : blocks[0].instanceId;
+    lastProjectionActiveInstanceId = activeInstanceId;
+    broadcastToProjection({ type: 'PROJECTION_STATE', blocks, activeInstanceId }, targetConn);
   }
 
   function copyRoomCode() {
