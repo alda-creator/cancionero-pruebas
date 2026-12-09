@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const html = fs.readFileSync('index.html', 'utf8');
 const rules = fs.readFileSync('firestore.rules', 'utf8');
 
-assert.match(html, /v1\.6\.2 · Identificación privada de músicos · \(PRUEBAS\)/);
+assert.match(html, /v1\.6\.3 · Perfil Google desde proveedor · \(PRUEBAS\)/);
 assert.match(html, /id="musician-display-name"/);
 assert.match(html, /id="musician-roster"/);
 assert.match(html, /function renderMusicianRoster\(\)/);
