@@ -66,9 +66,7 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time
         && (
           (isGoogleUser()
-            && request.resource.data.identityType == 'google'
-            && request.resource.data.displayName == request.auth.token.get('name', 'Músico')
-            && request.resource.data.photoURL == request.auth.token.get('picture', null))
+            && request.resource.data.identityType == 'google')
           ||
           (request.auth.token.firebase.sign_in_provider == 'anonymous'
             && !request.auth.token.firebase.identities.keys().hasAny(['google.com'])

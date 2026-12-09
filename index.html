@@ -699,7 +699,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.6.2 · Identificación privada de músicos · (PRUEBAS)</div>
+        <div class="app-version">v1.6.3 · Perfil Google desde proveedor · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -5110,17 +5110,17 @@
       if (!user || currentRole !== 'musician' || token !== peerSessionToken || directorConn !== conn || !conn.open) return;
       const googleIdentity = isGoogleUserSession();
       const aliasInput = document.getElementById('musician-display-name');
-      // Usar los mismos claims que validan las reglas de Firestore. Así el
-      // perfil no depende de que displayName/photoURL estén hidratados en
-      // las propiedades superiores de Firebase User en Safari/iOS.
-      const tokenResult = googleIdentity ? await user.getIdTokenResult(true) : null;
-      const claims = tokenResult && tokenResult.claims ? tokenResult.claims : {};
-      const googleDisplayName = typeof claims.name === 'string' && claims.name.length
-        ? claims.name
-        : 'Músico';
-      const googlePhotoURL = typeof claims.picture === 'string' && claims.picture.length
-        ? claims.picture
+      // Firebase ID tokens no garantizan los campos de perfil name/picture.
+      // El perfil entregado por el proveedor vinculado Google vive en providerData.
+      const googleProvider = googleIdentity && Array.isArray(user.providerData)
+        ? user.providerData.find(provider => provider && provider.providerId === 'google.com')
         : null;
+      const googleDisplayName = googleProvider && typeof googleProvider.displayName === 'string' && googleProvider.displayName.trim()
+        ? googleProvider.displayName.trim()
+        : (typeof user.displayName === 'string' && user.displayName.trim() ? user.displayName.trim() : 'Músico');
+      const googlePhotoURL = googleProvider && typeof googleProvider.photoURL === 'string' && /^https:\/\//i.test(googleProvider.photoURL)
+        ? googleProvider.photoURL
+        : (typeof user.photoURL === 'string' && /^https:\/\//i.test(user.photoURL) ? user.photoURL : null);
       const displayName = googleIdentity
         ? googleDisplayName
         : String(aliasInput && aliasInput.value || 'Invitado').trim().slice(0, 40) || 'Invitado';
