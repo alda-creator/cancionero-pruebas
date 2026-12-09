@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente por el usuario en laboratorio:** v1.6.6 (PR #175), con la primera versión de proyección probada satisfactoriamente por el usuario. **Versión integrada actual del laboratorio:** v1.6.6; CI y GitHub Pages verificados. **Siguiente versión en revisión:** v1.6.7 (corrección del último bloque de proyección). **Producción:** sin cambios en esta etapa; repositorio y Firebase productivos permanecen intactos.
+**Última versión validada manualmente por el usuario en laboratorio:** v1.6.6 (PR #175), con la primera versión de proyección probada satisfactoriamente por el usuario. **Versión integrada actual del laboratorio:** v1.6.7; CI y GitHub Pages verificados. **Pendiente de validación manual:** transición automática al último bloque en v1.6.7. **Producción:** sin cambios en esta etapa; repositorio y Firebase productivos permanecen intactos.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -619,16 +619,16 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 21.1 — Transición al último bloque durante Auto-Scroll
 
-**Estado:** corrección en desarrollo en la rama `fix/projection-final-block-autoscroll-v167`; PR y CI pendientes. La versión integrada y validada sigue siendo v1.6.6 hasta que esta corrección se integre y publique.
+**Estado:** implementada, integrada y desplegada en laboratorio mediante PR #177. CI completo y GitHub Pages exitosos; pendiente de validación manual del usuario en iPhone.
 
 **Incidencia observada por el usuario:** la proyección sigue los cambios manuales de bloque, pero durante Auto-Scroll puede no avanzar al bloque final (por ejemplo, el coro final) cuando el Director llega al límite inferior del contenido.
 
 **Causa técnica identificada:** el punto guía de lectura del Director puede permanecer dentro del bloque anterior cuando ya se alcanzó el máximo desplazamiento físico. Además, el throttle de sincronización de músicos podía descartar el último aviso. La proyección ya funciona como diapositivas por bloque; no necesita un motor de desplazamiento independiente.
 
-**Corrección propuesta:** al alcanzar el final real del documento con contenido desplazable, seleccionar para proyección la última aparición que contiene letra, sin alterar el ancla ni la corrección de lectura del músico. La selección de diapositiva se procesa antes del throttle de posiciones de músicos. Se conserva el protocolo actual de proyección y el motor de Auto-Scroll del Director.
+**Corrección aplicada:** al alcanzar el final real del documento con contenido desplazable, se selecciona para proyección la última aparición de bloque que contiene letra, sin alterar el ancla ni la corrección de lectura del músico. La selección de diapositiva se procesa antes del throttle de posiciones de músicos. Se conserva el protocolo actual de proyección y el motor de Auto-Scroll del Director. PR #177, merge commit `b6693093229c1e6ba9a27cda4af7537a5b874607`.
 
-**Pruebas de regresión añadidas:** selección de la última aparición al alcanzar el final; envío de esa selección aunque el throttle de músicos esté activo; conservación de las pruebas de reconexión, aislamiento del canal y sanitización de letra. La caché del laboratorio se incrementa a v105. La etiqueta de la aplicación pasa a v1.6.7.
+**Pruebas de regresión:** selección de la última aparición al alcanzar el final; envío de esa selección aunque el throttle de músicos esté activo; conservación de las pruebas de reconexión, aislamiento del canal y sanitización de letra. Suite completa aprobada: run #48394604219 (37/37 pasos). Caché del laboratorio v105; etiqueta de aplicación v1.6.7. Pages desplegado correctamente: run #48394880745.
 
-**Criterios de aceptación manual:** con una canción que tenga varios bloques y coro final, comprobar que Auto-Scroll del Director hace avanzar cada diapositiva y muestra el último bloque; comprobar también navegación manual al final y que Director/Músico continúa sincronizando como antes. Si el documento no tiene desplazamiento físico, no forzar la selección del último bloque al abrir la canción.
+**Criterios de aceptación manual pendientes:** con una canción que tenga varios bloques y coro final, comprobar que Auto-Scroll del Director hace avanzar cada diapositiva y muestra el último bloque; comprobar también navegación manual al final y que Director/Músico continúa sincronizando como antes. Si el documento no tiene desplazamiento físico, no forzar la selección del último bloque al abrir la canción. No se debe anunciar como validada hasta que el usuario complete estas pruebas.
 
 **Siguiente mejora acordada:** incorporar Proyección como tercer rol independiente en el selector de sincronización, conservando una sola sala/código compartido y sin sumarla al roster de músicos.
