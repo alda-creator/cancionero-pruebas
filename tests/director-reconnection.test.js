@@ -109,6 +109,51 @@ assert.equal(projectionMessages[0].blocks.length, 2, 'Las apariciones repetidas 
 assert.equal(projectionMessages[0].blocks[0].lines[0], 'Solo letra', 'La proyección recibe la letra, no los acordes.');
 assert.equal('songId' in projectionMessages[0], false, 'La instantánea no debe enviar el ID de canción ni requerir el catálogo.');
 assert.equal(projectionMessages[0].activeInstanceId, 'chorus-first');
+
+// La diapositiva final debe activarse aunque el punto guía siga dentro
+// del bloque anterior cuando el Director alcanza el límite físico del documento.
+const projectionAnchorStart = index.indexOf('function getProjectionReadingBlockInstanceId(container, anchor)');
+const projectionAnchorEnd = index.indexOf('function broadcastReadingPosition(container, force = false)', projectionAnchorStart);
+assert.ok(projectionAnchorStart >= 0 && projectionAnchorEnd > projectionAnchorStart);
+const projectionAnchorSource = index.slice(projectionAnchorStart, projectionAnchorEnd);
+const lastLyricLine = { closest() { return { dataset: { blockInstanceId: 'chorus-final-instance' } }; } };
+const projectionAnchorContext = {
+  window: { innerHeight: 400 },
+  getReadingElements() { return [{}, lastLyricLine]; },
+  getContainerScrollTop() { return 600; }
+};
+const projectionContainer = { scrollHeight: 1000, clientHeight: 400 };
+const finalProjectionInstance = vm.runInNewContext(
+  projectionAnchorSource + '\\ngetProjectionReadingBlockInstanceId(container, { blockInstanceId: 'middle-instance' });',
+  { ...projectionAnchorContext, container: projectionContainer }
+);
+assert.equal(finalProjectionInstance, 'chorus-final-instance',
+  'Al llegar al final real del documento, la proyección debe seleccionar la última aparición de bloque.');
+
+const readingBroadcastStart = index.indexOf('function broadcastReadingPosition(container, force = false)');
+const readingBroadcastEnd = index.indexOf('function getDesiredScrollForReadingPosition', readingBroadcastStart);
+assert.ok(readingBroadcastStart >= 0 && readingBroadcastEnd > readingBroadcastStart);
+const readingBroadcastSource = index.slice(readingBroadcastStart, readingBroadcastEnd);
+const readingMessages = [];
+const readingBroadcastContext = {
+  currentRole: 'director',
+  isRemoteScroll: false,
+  lastReadingSyncAt: Date.now(),
+  SCROLL_CORRECTION_INTERVAL: 250,
+  isScrolling: true,
+  getReadingAnchor() { return { blockInstanceId: 'previous-instance', lineIndex: 9 }; },
+  getProjectionReadingBlockInstanceId() { return 'chorus-final-instance'; },
+  broadcastProjectionSelect(instanceId) { readingMessages.push({ channel: 'projection', instanceId }); },
+  broadcastToMusicians(message) { readingMessages.push({ channel: 'musicians', message }); },
+  Date
+};
+vm.runInNewContext(
+  readingBroadcastSource + '\\nbroadcastReadingPosition({});',
+  readingBroadcastContext
+);
+assert.deepEqual(readingMessages, [{ channel: 'projection', instanceId: 'chorus-final-instance' }],
+  'La selección final de proyección no debe perderse por el throttle de sincronización de músicos.');
+
 assert.match(index, /MUSICIAN_INITIAL_RETRY_LIMIT = 5/);
 assert.match(index, /Math\.min\(1000 \* Math\.pow\(2, Math\.min\(attempt, 5\)\), PEER_RECONNECT_MAX_DELAY\)/);
 assert.ok(index.includes('v1.6.5 · Pantalla activa automática · (PRUEBAS)'));
