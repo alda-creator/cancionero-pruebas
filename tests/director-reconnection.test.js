@@ -72,6 +72,10 @@ assert.match(musicianConnect, /if \(directorConn && directorConn\.open\) return/
 assert.match(musicianConnect, /conn\.on\('close'/);
 assert.match(musicianConnect, /scheduleMusicianReconnect\(token\)/);
 
+assert.match(index, /<option value="projection">🖥 Ser Proyección \(Pantalla\)<\/option>/);
+assert.match(index, /if \(role === 'projection'\) \{[\s\S]*?window\.location\.href = 'projection\.html'/);
+assert.match(index, /let projectionConns = \[\]/);
+assert.match(index, /if \(conn\.metadata && conn\.metadata\.role === 'projection'\)/);
 assert.match(index, /const duplicate = \[\.\.\.musicianConns, \.\.\.projectionConns\]\.find\(existing => existing\.peer === conn\.peer\)/);
 assert.match(index, /conn\.metadata && conn\.metadata\.role === 'projection'/);
 assert.match(index, /data\.type === 'IDENTIFY_PROJECTION'/);
@@ -156,7 +160,7 @@ assert.deepEqual(readingMessages, [{ channel: 'projection', instanceId: 'chorus-
 
 assert.match(index, /MUSICIAN_INITIAL_RETRY_LIMIT = 5/);
 assert.match(index, /Math\.min\(1000 \* Math\.pow\(2, Math\.min\(attempt, 5\)\), PEER_RECONNECT_MAX_DELAY\)/);
-assert.ok(index.includes('v1.6.7 · Proyección sigue el último bloque · (PRUEBAS)'));
+assert.ok(index.includes('v1.6.8 · Proyección como tercer rol · (PRUEBAS)'));
 assert.match(sw, /cancionero-lab-cache-v105/);
 assert.match(sw, /'\.\/projection\.html'/);
 
