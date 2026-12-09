@@ -43,11 +43,11 @@
 | Visualización móvil y modo Director | Corregidos y probados en v1.3.0 | El usuario confirmó que el tamaño y encuadre regresaron a lo esperado. |
 | Compatibilidad con posiciones después de la última palabra | Implementada y probada a nivel de modelo | Mantener pruebas de regresión para acordes al final de la frase. |
 | Importación de secuencias de acordes separadas por guion | Implementada y validada manualmente en v1.3.26 (PR #110) | Reconoce cada acorde, conserva su columna original y protege `C-` como Do menor. |
-| Catálogo completo disponible sin conexión | Implementado y validado por el usuario | Catálogo y módulos locales precargados; las pruebas offline recientes confirmaron acceso al catálogo completo. PR #147–#149 (ver historial). |
-| Respaldo, restauración y recuperación de pendientes | Implementados y validados por el usuario | Restauración no destructiva; agrega solo elementos ausentes y conserva registros existentes. PR #150–#153 (ver historial). |
-| Persistencia offline y sincronización mediante IndexedDB | Implementadas y validadas por el usuario | Cola y catálogo local conservados; pruebas de sincronización y recuperación pendientes de red superadas. PR #154 (ver historial). |
-| Reconexión Director–Músico | Corregida y validada por el usuario | Recuperación de canales al reconectar Director y músico; pruebas en dos iPhone satisfactorias. PR #158–#159 (ver historial). |
-| Identidad privada de músicos Google | Implementada y validada por el usuario | Nombre/perfil recuperados desde el proveedor vinculado sin exponer correo; sesión persistente en PWA. PR #160–#163 (ver historial). |
+| Catálogo completo disponible sin conexión | Implementado y validado por el usuario | Catálogo y módulos locales precargados; las pruebas offline recientes confirmaron acceso al catálogo completo. PR #159–#160 (ver historial). |
+| Respaldo, restauración y recuperación de pendientes | Implementados y validados por el usuario | Restauración no destructiva; agrega solo elementos ausentes y conserva registros existentes. PR #153–#158 (ver historial). |
+| Persistencia offline y sincronización mediante IndexedDB | Implementadas y validadas por el usuario | Cola y catálogo local conservados; pruebas de sincronización y recuperación pendientes de red superadas. PR #159–#160 (ver historial). |
+| Reconexión Director–Músico | Corregida y validada por el usuario | Recuperación de canales al reconectar Director y músico; pruebas en dos iPhone satisfactorias. PR #161–#162 (ver historial). |
+| Identidad privada de músicos Google | Implementada y validada por el usuario | Nombre/perfil recuperados desde el proveedor vinculado sin exponer correo; sesión persistente en PWA. PR #163–#168 (ver historial). |
 | Mantener pantalla encendida al leer | Implementado y validado por el usuario en iPhone 14 y 11 | v1.6.5, PR #170; activación automática en lectura y En Vivo, liberación al salir y recuperación al volver a primer plano. |
 
 ## 3. Incidencias y mejoras activas
@@ -570,8 +570,8 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 ### Registro de avance — 9 de diciembre de 2026
 
 - **v1.5.4–v1.5.8:** respaldo/restauración segura, recuperación de sincronización pendiente, restauración no destructiva, precarga de módulos y catálogo completo offline; el usuario confirmó acceso al catálogo completo sin conexión y resultados correctos de restauración. PR #150–#157 (referencias a confirmar contra el historial de PR si se amplía esta sección).
-- **v1.5.9:** recuperación de canales del músico al reconectar el Director; validada en pruebas de dos iPhone. PR #158–#159.
-- **v1.6.0–v1.6.3:** identificación privada del músico mediante Google, persistencia/renovación de sesión y recuperación del perfil desde el proveedor vinculado; pruebas manuales satisfactorias. PR #160–#163.
+- **v1.5.9:** recuperación de canales del músico al reconectar el Director; validada en pruebas de dos iPhone. PR #161–#162.
+- **v1.6.0–v1.6.3:** identificación privada del músico mediante Google, persistencia/renovación de sesión y recuperación del perfil desde el proveedor vinculado; pruebas manuales satisfactorias. PR #163–#168.
 - **v1.6.4:** primera iteración de Wake Lock opcional, sustituida por la activación automática de v1.6.5. PR #169.
 - **v1.6.5:** Wake Lock automático durante lectura y En Vivo; el usuario realizó todas las pruebas en iPhone 14 y iPhone 11 y confirmó que funcionan correctamente. PR #170, merge commit `23ab9d55331fb70874e2c1661fbfd263c5641931`; CI, pruebas posteriores a la integración y GitHub Pages exitosos.
 - **Estado de producción:** no se modificó el repositorio ni Firebase productivos.
