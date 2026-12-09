@@ -87,7 +87,7 @@
     .search-bar {  
       width: 100%;  
       padding: 12px 16px;  
-      font-size: 15px;  
+      font-size: 16px;  
       border: 1px solid var(--card-border);  
       border-radius: 12px;  
       background: var(--card);  
@@ -96,6 +96,14 @@
       margin-bottom: 12px;  
       outline: none;  
     }  
+
+    /* Evita el zoom automático de Safari iOS en controles que reciben texto.
+       Se excluyen controles no textuales y selectores de archivos. */
+    input:not([type="file"]):not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+    textarea,
+    select {
+      font-size: 16px;
+    }
 
     .tabs-bar {  
       display: flex;  
@@ -436,7 +444,7 @@
       padding: 12px;
       padding-bottom: 80px;
       font-family: "Courier New", Courier, monospace;
-      font-size: 15px;
+      font-size: 16px;
       line-height: 1.5;
       box-sizing: border-box;
       white-space: pre-wrap;
@@ -699,7 +707,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.6.8 · Proyección como tercer rol · (PRUEBAS)</div>
+        <div class="app-version">v1.6.9 · Ajuste zoom iPhone · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -750,8 +758,8 @@
 
       <!-- Controles para el Músico / Seguidor -->
       <div id="musician-controls" style="display: none; gap: 6px; flex-wrap: wrap;">
-        <input type="text" id="join-room-input" class="search-bar" placeholder="Código de la Sala" style="flex:1 1 140px; min-width:0; margin-bottom:0; padding:6px 10px; font-size:13px;">
-        <input type="text" id="musician-display-name" class="search-bar" maxlength="40" autocomplete="nickname" placeholder="Tu nombre (modo invitado)" aria-label="Nombre para mostrar como invitado" style="flex:1 1 140px; min-width:0; margin-bottom:0; padding:6px 10px; font-size:13px;">
+        <input type="text" id="join-room-input" class="search-bar" placeholder="Código de la Sala" style="flex:1 1 140px; min-width:0; margin-bottom:0; padding:6px 10px; font-size:16px;">
+        <input type="text" id="musician-display-name" class="search-bar" maxlength="40" autocomplete="nickname" placeholder="Tu nombre (modo invitado)" aria-label="Nombre para mostrar como invitado" style="flex:1 1 140px; min-width:0; margin-bottom:0; padding:6px 10px; font-size:16px;">
         <button class="btn-action primary" onclick="connectToDirector()" style="white-space: nowrap;">Conectar</button>
         <span id="musician-identity-hint" style="flex-basis:100%;font-size:10px;color:var(--text-muted);">Con Google se mostrará tu nombre y fotografía de perfil; nunca tu correo.</span>
       </div>
