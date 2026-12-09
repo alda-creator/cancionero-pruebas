@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente por el usuario en laboratorio:** v1.6.8 (PR #179), incluida la proyección como tercer rol independiente, conectada a la misma sala y fuera del contador de músicos. **Versión integrada actual del laboratorio:** v1.6.9; ajuste de zoom de campos iPhone implementado, pendiente de CI, despliegue y validación manual. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
+**Última versión validada manualmente por el usuario en laboratorio:** v1.6.8 (PR #179), incluida la proyección como tercer rol independiente, conectada a la misma sala y fuera del contador de músicos. **Versión integrada actual del laboratorio:** v1.6.8. **Propuesta en PR #181:** v1.6.9, con ajuste de zoom de campos iPhone; pendiente de CI, integración, despliegue y validación manual. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -79,7 +79,7 @@ Observación del usuario: símbolos como `Mib/Sol` y `Fam` no se empalman, pero 
 
 ### 3.3 P2 — Zoom automático al enfocar campos de texto en iPhone
 
-**Estado:** auditoría realizada; corrección implementada en v1.6.9 del laboratorio, pendiente de CI, despliegue y validación manual en iPhone.
+**Estado:** auditoría realizada; corrección preparada en PR #181 (propuesta v1.6.9), pendiente de CI, integración, despliegue y validación manual en iPhone.
 
 **Comportamiento observado:** Safari amplía la vista al enfocar campos de texto con fuente inferior a 16 px. El usuario reportó el zoom al escribir el código de sala como Músico; el mismo riesgo se detectó en el nombre de invitado y la búsqueda del catálogo.
 
@@ -663,7 +663,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 21.3 — Evitar zoom automático al enfocar campos en iPhone
 
-**Estado:** corrección implementada en laboratorio mediante la rama `fix/ios-input-auto-zoom-v169`; pendiente de CI, despliegue y validación manual.
+**Estado:** corrección preparada en la rama `fix/ios-input-auto-zoom-v169` y propuesta mediante PR #181; pendiente de CI, integración, despliegue y validación manual.
 
 - Auditoría encontró `font-size:13px` en el código de sala y nombre del músico, y `15px` en los campos `.search-bar`.
 - Se ajustaron esos campos a 16 px, umbral que evita el zoom automático habitual de Safari iOS al enfocar controles de texto.
