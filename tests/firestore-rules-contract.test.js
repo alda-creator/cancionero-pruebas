@@ -57,11 +57,14 @@ assert.match(rules, /match \/liveRooms\/\{roomCode\}/);
 assert.match(rules, /match \/livePresence\/\{presenceId\}/);
 assert.match(rules, /request\.auth\.uid == request\.resource\.data\.uid/);
 assert.match(rules, /request\.resource\.data\.peerId == presenceId/);
-assert.match(rules, /request\\.resource\\.data\\.displayName is string/);
-assert.match(rules, /request\\.resource\\.data\\.photoURL == null/);
 assert.match(rules, /request\.resource\.data\.displayName is string/);
 assert.match(rules, /request\.resource\.data\.photoURL == null/);
 assert.doesNotMatch(rules, /request\.auth\.token\.get\('name'/);
 assert.doesNotMatch(rules, /request\.auth\.token\.get\('picture'/);
 assert.match(rules, /directorOwnsRoom\(resource\.data\.roomCode\)/);
 assert.match(rules, /allow list: if false;/);
+
+assert.ok(rules.includes('request.resource.data.displayName is string'));
+assert.ok(rules.includes('request.resource.data.photoURL == null'));
+assert.ok(!rules.includes("request.auth.token.get('name'"));
+assert.ok(!rules.includes("request.auth.token.get('picture'"));
