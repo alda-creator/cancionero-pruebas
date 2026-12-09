@@ -147,7 +147,7 @@ async function main() {
     await assertFails(getDoc(doc(userB, 'liveRooms/AB12')));
     await assertFails(getDocs(collection(userA, 'livePresence')));
     await assertFails(setDoc(doc(userB, 'livePresence/musician-peer-123'), {
-      uid: 'user-b', displayName: 'Nombre falso',
+      uid: 'user-b', displayName: '',
       photoURL: 'https://profiles.example.test/falso.jpg',
       identityType: 'google', roomCode: 'AB12',
       peerId: 'musician-peer-123', updatedAt: serverTimestamp()
