@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const html = fs.readFileSync('index.html', 'utf8');
 const rules = fs.readFileSync('firestore.rules', 'utf8');
 
-assert.ok(html.includes('v1.6.4 · Pantalla activa opcional · (PRUEBAS)'));
+assert.ok(html.includes('v1.6.5 · Pantalla activa automática · (PRUEBAS)'));
 assert.ok(html.includes('id="musician-display-name"'));
 assert.ok(html.includes('id="musician-roster"'));
 assert.ok(html.includes('function renderMusicianRoster()'));

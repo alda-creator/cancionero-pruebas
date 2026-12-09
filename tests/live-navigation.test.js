@@ -17,24 +17,21 @@ const live = source.slice(liveStart, liveEnd);
 assert.match(live, /buildBlocksHTML\(liveBody\);[\s\S]{0,260}liveScreen\.style\.display\s*=\s*'flex';[\s\S]{0,260}liveScreen\.scrollTop\s*=\s*0;/);
 
 
-const wakeLockButtons = [
-  'id="screen-wake-lock-btn"',
-  'id="live-screen-wake-lock-btn"'
-];
-for (const button of wakeLockButtons) assert.ok(source.includes(button), 'Wake Lock control must exist in both reading views');
-assert.match(source, /function toggleScreenWakeLock\(\)/);
-assert.match(source, /navigator\.wakeLock\.request\('screen'\)/);
-assert.match(source, /document\.addEventListener\('visibilitychange'/);
-assert.match(source, /function disableScreenWakeLock\(\)/);
+assert.ok(!source.includes('screen-wake-lock-btn'), 'Los botones manuales de Wake Lock deben desaparecer.');
+assert.ok(!source.includes('live-screen-wake-lock-btn'), 'El botón manual de En Vivo debe desaparecer.');
+assert.ok(!source.includes('function toggleScreenWakeLock()'));
+assert.ok(source.includes('function enableAutomaticScreenWakeLock()'));
+assert.ok(source.includes("navigator.wakeLock.request('screen')"));
+assert.ok(source.includes("document.addEventListener('visibilitychange'"));
+assert.ok(source.includes("document.addEventListener('pointerdown'"));
+assert.ok(source.includes('function disableScreenWakeLock()'));
 const showListStart = source.indexOf('function showList()');
 const showListEnd = source.indexOf('function deleteCurrentSong()', showListStart);
 assert.ok(showListStart >= 0 && showListEnd > showListStart);
-assert.match(source.slice(showListStart, showListEnd), /disableScreenWakeLock\(\)/);
+assert.ok(source.slice(showListStart, showListEnd).includes('disableScreenWakeLock();'));
 const editStart = source.indexOf('function editCurrentSong()');
 const editEnd = source.indexOf('function deleteCurrentSong()', editStart);
 assert.ok(editStart >= 0 && editEnd > editStart);
-assert.match(source.slice(editStart, editEnd), /disableScreenWakeLock\(\)/);
-assert.match(source, /aria-pressed="false"/);
-assert.match(source, /screenWakeLockStatus = 'waiting'/);
+assert.ok(source.slice(editStart, editEnd).includes('disableScreenWakeLock();'));
 
-console.log('Live navigation and optional screen wake lock contract tests passed.');
+console.log('Live navigation and automatic screen wake lock contract tests passed.');

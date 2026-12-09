@@ -78,6 +78,8 @@ jobs:
         run: node tests/director-reconnection.test.js
       - name: Test live song navigation scroll reset
         run: node tests/live-navigation.test.js
+      - name: Test automatic screen wake lock
+        run: node tests/screen-wake-lock.test.js
       - name: Test editor cancel and back gesture navigation
         run: node tests/editor-cancel-navigation.test.js
       - name: Test editor save and Firebase confirmation safeguards
