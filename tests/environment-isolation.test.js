@@ -21,7 +21,7 @@ for (const sharedKey of ['church_songs', 'church_song_set', 'church_notation']) 
 }
 
 // El Service Worker solo limpia sus propias cachés y la caché anterior conocida del laboratorio.
-assert(serviceWorker.includes("const CACHE_NAME = 'cancionero-lab-cache-v114'"));
+assert(serviceWorker.includes("const CACHE_NAME = 'cancionero-lab-cache-v115'"));
 assert(serviceWorker.includes("'./projection.html'"), 'La página de proyección debe estar disponible desde la caché de laboratorio.');
 assert(serviceWorker.includes("const LEGACY_CACHE_NAMES = ['cancionero-cache-v65']"));
 assert(serviceWorker.includes("cacheName.startsWith('cancionero-lab-cache-')"));
