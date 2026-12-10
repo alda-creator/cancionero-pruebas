@@ -69,7 +69,7 @@ for (const required of [
   'grid-template-columns:minmax(0,1fr) 320px',
   `.container:has(> #list-view:not([style*="display: none"])) { max-width:900px; }`,
   '@media (max-width: 639px)',
-  'v1.6.11 · Catálogo adaptable · (PRUEBAS)'
+  'v1.6.12 · Corrección de navegación · (PRUEBAS)'
 ]) {
   if (!html.includes(required)) throw new Error('Falta el contrato responsive del catálogo: ' + required);
 }
@@ -99,3 +99,13 @@ if (!catalogFilterSource.includes("setAttribute('aria-pressed'")) {
   throw new Error('El estado accesible de los filtros del catálogo debe actualizarse al seleccionarlos');
 }
 console.log('✓ estados accesibles de pestañas y filtros');
+
+// El visor y el editor deben quedar fuera de #list-view; ocultar el catálogo no debe ocultarlos también.
+const listOpen = html.indexOf('<div id="list-view">');
+const listClose = html.indexOf('<!-- Cierra #list-view:', listOpen);
+const viewerOpen = html.indexOf('<div id="song-viewer"');
+const editorOpen = html.indexOf('<div id="song-editor"');
+if (listOpen < 0 || listClose < 0 || viewerOpen < listClose || editorOpen < listClose) {
+  throw new Error('El visor y el editor deben ser hermanos de #list-view, no hijos de su contenedor ocultable');
+}
+console.log('✓ visor y editor fuera del contenedor del catálogo');
