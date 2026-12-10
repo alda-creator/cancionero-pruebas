@@ -765,12 +765,12 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.5 — Mi Set como espacio de preparación de repertorio (v1.6.15)
 
-**Estado:** en desarrollo en la rama `feat/my-set-experience-v1615`. Exclusivamente laboratorio; producción permanece intacta.
+**Estado:** implementada, integrada y desplegada en laboratorio mediante PR #191; el usuario validó el 10 de diciembre de 2026 que el encabezado, el contador, la incorporación de canciones y el reordenamiento funcionan correctamente. Ajuste editorial posterior en PR de pulido: se adopta lenguaje congregacional («Prepara el repertorio de alabanzas para el próximo culto»). Exclusivamente laboratorio; producción permanece intacta.
 
 **Objetivo:** diferenciar visualmente Mi Set de la biblioteca general. No debe sentirse como otra lista de canciones, sino como el espacio donde el músico prepara y ordena el repertorio que utilizará.
 
 **Primera iteración visual:**
-- Encabezado contextual propio con título, breve explicación de organización y total de canciones.
+- Encabezado contextual propio con título, explicación de organización en lenguaje congregacional («Prepara el repertorio de alabanzas para el próximo culto») y total de canciones.
 - Indicador numérico de posición por canción para hacer visible el orden del repertorio.
 - Control de arrastre más reconocible y con área táctil cómoda.
 - Jerarquía de tarjetas y controles ajustada para lectura rápida en móvil.

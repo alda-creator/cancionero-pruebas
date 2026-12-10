@@ -108,6 +108,7 @@ console.log('✓ estados accesibles de pestañas y filtros');
 // Contrato visual y de interacción de Mi Set como espacio de repertorio.
 for (const required of [
   'id="set-view-context"',
+  'Prepara el repertorio de alabanzas para el próximo culto. Mantén presionado el control de arrastre para cambiar el orden.',
   'id="set-view-title"',
   'id="set-view-count"',
   'class="set-view-context"',
