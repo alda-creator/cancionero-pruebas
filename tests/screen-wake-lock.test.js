@@ -50,7 +50,7 @@ assert(html.includes("document.addEventListener('pointerdown'"));
 const wakeRequest = section('async function requestScreenWakeLock()', 'function disableScreenWakeLock()');
 assert(wakeRequest.includes("error.name === 'NotAllowedError'"));
 assert(!wakeRequest.includes('screenWakeLockEnabled = false'), 'Un rechazo temporal no debe desactivar la función.');
-assert(html.includes('v1.6.14 · Editor adaptable · (PRUEBAS)'));
+assert(html.includes('v1.6.15 · Mi Set · (PRUEBAS)'));
 
 // Safari en iOS evita el zoom automático al enfocar inputs con fuente >= 16px.
 const searchCssStart = html.indexOf('.search-bar {');

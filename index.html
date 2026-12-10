@@ -130,6 +130,51 @@
       border-color: var(--accent);  
     }
 
+    .set-view-context {
+      display:flex; align-items:center; justify-content:space-between; gap:14px;
+      margin:2px 0 14px; padding:16px 18px;
+      border:1px solid var(--card-border); border-radius:15px;
+      background:linear-gradient(120deg,var(--card),var(--bg));
+    }
+    .set-view-context[hidden] { display:none; }
+    .set-view-context-copy { min-width:0; }
+    .set-view-eyebrow { display:block; margin-bottom:5px; color:var(--accent); font-size:10px; font-weight:800; letter-spacing:.09em; }
+    .set-view-context h3 { margin:0; color:var(--text); font-size:20px; line-height:1.2; }
+    .set-view-context p { max-width:540px; margin:5px 0 0; color:var(--text-muted); font-size:12px; line-height:1.45; }
+    .set-view-count { flex:0 0 auto; display:grid; justify-items:center; gap:1px; min-width:58px; padding:8px 10px; border:1px solid var(--card-border); border-radius:11px; background:var(--bg); }
+    .set-view-count strong { color:var(--text); font-size:20px; line-height:1.1; font-variant-numeric:tabular-nums; }
+    .set-view-count span { color:var(--text-muted); font-size:10px; }
+    .catalog-main.is-set-view .song-list { gap:8px; }
+    .catalog-main.is-set-view .song-card {
+      min-height:76px; padding:12px 14px; border-radius:13px;
+      background:var(--card); transition:border-color .16s ease,background .16s ease;
+    }
+    .catalog-main.is-set-view .song-card:active { border-color:var(--accent); }
+    .catalog-main.is-set-view .drag-handle {
+      display:grid; place-items:center; flex:0 0 34px; width:34px; height:38px;
+      margin-right:10px; padding:0; border:1px solid var(--card-border);
+      border-radius:9px; background:var(--bg); color:var(--text-muted);
+      font-size:16px; touch-action:none;
+    }
+    .catalog-main.is-set-view .song-card-title { font-size:16px; line-height:1.35; }
+    .catalog-main.is-set-view .song-card-author { margin-top:3px; line-height:1.4; }
+    .catalog-main.is-set-view .badge-key { min-width:42px; text-align:center; padding:6px 8px; }
+    .catalog-main.is-set-view .btn-set { min-width:38px; min-height:38px; margin-left:7px; border-radius:10px; }
+    .catalog-main.is-set-view .song-card-actions { gap:7px; }
+    .catalog-main.is-set-view .song-card-position {
+      display:inline-flex; align-items:center; justify-content:center;
+      flex:0 0 26px; width:26px; height:26px; margin-right:8px;
+      border-radius:8px; background:var(--badge-bg); color:var(--accent);
+      font-size:11px; font-weight:800; font-variant-numeric:tabular-nums;
+    }
+    @media (max-width:520px) {
+      .set-view-context { align-items:flex-start; padding:13px 14px; }
+      .set-view-context p { font-size:11px; }
+      .set-view-count { min-width:50px; padding:7px 8px; }
+      .catalog-main.is-set-view .song-card { padding:10px; }
+      .catalog-main.is-set-view .drag-handle { flex-basis:30px; width:30px; height:36px; margin-right:8px; }
+    }
+
     .catalog-filters { display:flex; gap:7px; margin:-5px 0 12px; }
     .catalog-filter-btn {
       flex:1; min-width:0; padding:9px 6px;
@@ -956,7 +1001,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.6.14 · Editor adaptable · (PRUEBAS)</div>
+        <div class="app-version">v1.6.15 · Mi Set · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -985,6 +1030,15 @@
           <button class="tab-btn active" id="tab-all" role="tab" aria-selected="true" onclick="switchTab('all')">Todas</button>
           <button class="tab-btn" id="tab-set" role="tab" aria-selected="false" onclick="switchTab('set')">★ Mi Set (<span id="set-count">0</span>)</button>
         </div>
+
+        <section id="set-view-context" class="set-view-context" aria-labelledby="set-view-title" hidden>
+          <div class="set-view-context-copy">
+            <span class="set-view-eyebrow">REPERTORIO PERSONAL</span>
+            <h3 id="set-view-title">Mi Set</h3>
+            <p>Organiza las canciones para tu próxima participación. Mantén presionado el control de arrastre para cambiar el orden.</p>
+          </div>
+          <div class="set-view-count" aria-live="polite"><strong id="set-view-count">0</strong><span>canciones</span></div>
+        </section>
 
         <div id="catalog-filters" class="catalog-filters" role="group" aria-label="Filtrar catálogo">
           <button type="button" class="catalog-filter-btn active" id="catalog-filter-all" aria-pressed="true" onclick="filterCatalog('all')">Todos</button>
@@ -1863,6 +1917,10 @@
     setTab.setAttribute('aria-selected', String(tab === 'set'));  
     const filters = document.getElementById('catalog-filters');
     if (filters) filters.style.display = tab === 'all' ? 'flex' : 'none';
+    const catalogMain = document.querySelector('.catalog-main');
+    if (catalogMain) catalogMain.classList.toggle('is-set-view', tab === 'set');
+    const setContext = document.getElementById('set-view-context');
+    if (setContext) setContext.hidden = tab !== 'set';
     renderCurrentTab();  
   }
 
@@ -1899,6 +1957,8 @@
     // automáticamente por una diferencia temporal entre la copia local y Firestore.
 
     document.getElementById('set-count').innerText = songSetIds.length;
+    const setViewCount = document.getElementById('set-view-count');
+    if (setViewCount) setViewCount.textContent = String(songSetIds.length);
 
     let listToRender = [];
     if (currentTab === 'set') {
@@ -1929,7 +1989,7 @@
     if (items.length === 0) {
       const empty = document.createElement('div');
       empty.style.cssText = 'text-align:center;padding:20px;color:var(--text-muted);';
-      empty.textContent = 'No hay canciones registradas.';
+      empty.textContent = currentTab === 'set' ? 'Tu repertorio está vacío. Agrega canciones desde la biblioteca para comenzar.' : 'No hay canciones registradas.';
       container.appendChild(empty);
       return;
     }
@@ -1940,9 +2000,16 @@
       const inSet = songSetIds.includes(song.id);
 
       if (currentTab === 'set') {
+        const position = document.createElement('span');
+        position.className = 'song-card-position';
+        position.textContent = String(songSetIds.indexOf(song.id) + 1);
+        position.setAttribute('aria-label', 'Posición ' + position.textContent + ' del repertorio');
+        card.appendChild(position);
+
         const dragHandle = document.createElement('span');
         dragHandle.className = 'drag-handle';
-        dragHandle.textContent = '☰';
+        dragHandle.textContent = '⠿';
+        dragHandle.setAttribute('aria-hidden', 'true');
         card.appendChild(dragHandle);
       }
 
@@ -1988,6 +2055,7 @@
       card.appendChild(info);
 
       const actions = document.createElement('div');
+      actions.className = 'song-card-actions';
       actions.style.cssText = 'display:flex;align-items:center;';
       const key = document.createElement('span');
       key.className = 'badge-key';
@@ -2030,6 +2098,13 @@
           });
 
           localStorage.setItem('cancionero_lab_song_set', JSON.stringify(songSetIds));
+          Array.from(container.children).forEach(card => {
+            const position = card.querySelector('.song-card-position');
+            if (!position) return;
+            const nextPosition = songSetIds.indexOf(card.dataset.id) + 1;
+            position.textContent = String(nextPosition);
+            position.setAttribute('aria-label', 'Posición ' + nextPosition + ' del repertorio');
+          });
         }
       });
     }

@@ -69,7 +69,7 @@ for (const required of [
   'grid-template-columns:minmax(0,1fr) 320px',
   `.container:has(> #list-view:not([style*="display: none"])) { max-width:900px; }`,
   '@media (max-width: 639px)',
-  'v1.6.14 · Editor adaptable · (PRUEBAS)',
+  'v1.6.15 · Mi Set · (PRUEBAS)',
   '#song-editor {',
   '#song-editor .structured-editor-block-card',
   '#song-editor #save-song-button',
@@ -105,6 +105,29 @@ if (!catalogFilterSource.includes("setAttribute('aria-pressed'")) {
 }
 console.log('✓ estados accesibles de pestañas y filtros');
 
+// Contrato visual y de interacción de Mi Set como espacio de repertorio.
+for (const required of [
+  'id="set-view-context"',
+  'id="set-view-title"',
+  'id="set-view-count"',
+  'class="set-view-context"',
+  "position.className = 'song-card-position'",
+  'catalogMain.classList.toggle(\'is-set-view\', tab === \'set\')',
+  "setContext.hidden = tab !== 'set'",
+  'String(songSetIds.indexOf(song.id) + 1)',
+  "actions.className = 'song-card-actions'",
+  "currentTab === 'set' ? 'Tu repertorio está vacío. Agrega canciones desde la biblioteca para comenzar.' : 'No hay canciones registradas.'",
+  "const nextPosition = songSetIds.indexOf(card.dataset.id) + 1",
+  "position.setAttribute('aria-label', 'Posición ' + nextPosition + ' del repertorio')"
+]) {
+  if (!html.includes(required)) throw new Error('Falta el contrato de Mi Set: ' + required);
+}
+if (!switchTabSource.includes("classList.toggle('is-set-view'")) {
+  throw new Error('Mi Set debe activar su propia presentación al seleccionar la pestaña');
+}
+console.log('✓ Mi Set: encabezado contextual, contador, posición y control de arrastre');
+
+
 // El visor y el editor deben quedar fuera de #list-view; ocultar el catálogo no debe ocultarlos también.
 const listOpen = html.indexOf('<div id="list-view">');
 const listClose = html.indexOf('<!-- Cierra #list-view:', listOpen);
@@ -127,7 +150,7 @@ for (const required of [
   'min-height:42px',
   '@media (max-width: 639px)',
   'grid-template-columns:repeat(5,minmax(0,1fr))',
-  'v1.6.14 · Editor adaptable · (PRUEBAS)'
+  'v1.6.15 · Mi Set · (PRUEBAS)'
 ]) {
   if (!html.includes(required)) throw new Error('Falta el contrato responsive del visor: ' + required);
 }
