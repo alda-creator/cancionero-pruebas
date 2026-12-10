@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente por el usuario en laboratorio:** v1.6.11 (PR #185); catálogo, buscador y herramientas principales confirmados, con incidencia detectada al abrir visor/editor. **Versión integrada y desplegada actual del laboratorio:** v1.6.12 (PR #187); corrección estructural del contenedor, CI post-merge exitoso (run #48634594690) y GitHub Pages exitoso (run #48634592523). Validación manual de apertura de canción y editor pendiente. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
+**Última versión validada manualmente por el usuario en laboratorio:** v1.6.12 (PR #187); el usuario confirmó que la apertura del visor y editor ya está corregida. **Siguiente versión en desarrollo:** v1.6.13, pulido responsive del visor de canciones; aún no integrada ni desplegada. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -724,12 +724,29 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.2 — Corrección de pantalla negra al abrir canciones o editor (v1.6.12)
 
-**Estado:** corregida, integrada y desplegada exclusivamente en laboratorio mediante PR #187 (merge commit `1a952fa5d218ad150271bb3541fb0f4eb3c54a1a`). CI post-merge exitoso (run #48634594690, todas las pruebas aprobadas); GitHub Pages exitoso (run #48634592523). Validación manual del usuario pendiente.
+**Estado:** corregida, integrada, desplegada y validada manualmente por el usuario en laboratorio mediante PR #187 (merge commit `1a952fa5d218ad150271bb3541fb0f4eb3c54a1a`). El usuario confirmó que la incidencia ya está corregida.
 
 **Causa raíz:** durante la reorganización de v1.6.11, el contenedor `#list-view` quedó abierto alrededor de `#song-viewer` y `#song-editor`. Al ocultar la lista para mostrar cualquiera de esas pantallas, el ancestro oculto impedía que se vieran, produciendo una pantalla negra.
 
 **Corrección:** cerrar `#list-view` inmediatamente después del catálogo, dejando diccionario, visor y editor fuera del contenedor ocultable. No se cambió la lógica de `openSong`, `openEditor`, `showList`, `cancelEditor`, guardado, canciones, IndexedDB ni sincronización. Se añadió una prueba estructural de regresión para garantizar que visor y editor permanezcan fuera de `#list-view`. Versión v1.6.12; caché PWA de laboratorio v111.
 
-**Prueba manual pendiente:** abrir una canción, volver al catálogo, abrir Nueva canción, cancelar y volver a abrir una canción. Confirmar que el visor/editor aparecen y que el catálogo, Mi Set, búsqueda, cuenta, respaldos y conexión siguen funcionando. No pedir limpieza de caché ni borrado de datos.
+**Validación manual completada:** el usuario confirmó que la incidencia ya está corregida. No se pidió limpiar caché ni borrar datos.
 
 **Salvaguardas:** producción y Firebase productivo intactos; sin cambios en reglas, datos, Worker o sincronización.
+
+
+### 22.3 — Pulido adaptable del visor de canciones (v1.6.13)
+
+**Estado:** en desarrollo en la rama `feat/song-viewer-responsive-v1613`; pendiente de CI, integración, despliegue y validación manual. La corrección estructural de v1.6.12 ya fue confirmada por el usuario.
+
+**Objetivo:** dar al visor una jerarquía visual clara y una distribución cómoda en teléfono, tablet y escritorio, sin cambiar el contenido musical ni su comportamiento.
+
+**Alcance visual:**
+- Encabezado de lectura con título destacado, tono y autor agrupados en una superficie limpia.
+- Navegación Volver / Anterior / Siguiente / En Vivo ordenada en una barra adaptable.
+- Transposición y lectura (Auto-Scroll, notación y velocidad) organizadas en grupos identificables.
+- Controles con áreas táctiles de al menos 42 px y redistribución en una columna en teléfonos estrechos.
+- Área de contenido centrada y con ancho máximo razonable en escritorio; conserva el ancho natural y desplazamiento horizontal de las líneas instrumentales cuando corresponda.
+- Se mantiene el tema claro/oscuro existente y los controles originales; no se ocultan acciones.
+
+**Salvaguardas técnicas:** cambios de presentación y clases del visor únicamente. No modificar la estructura de bloques, tipografía/posiciones de acordes, canciones guardadas, transposición, Auto-Scroll, Wake Lock, Mi Set, sincronización Director–Músico–Proyección, IndexedDB, respaldo, autenticación, Firebase ni producción. Se agregan contratos estructurales para proteger IDs y controles existentes. La siguiente iteración abordará el editor por separado, después de validar esta etapa.

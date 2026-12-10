@@ -195,7 +195,39 @@
 
     .viewer, .editor { display: none; }  
 
-    #song-viewer { touch-action: manipulation; }
+    #song-viewer {
+      width:100%; max-width:1100px; margin:0 auto; padding-bottom:24px;
+      touch-action:manipulation;
+    }
+    .song-viewer-topbar {
+      display:flex; justify-content:space-between; align-items:center;
+      gap:10px; flex-wrap:wrap; margin-bottom:18px;
+    }
+    .song-viewer-topbar-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .song-viewer-topbar .btn-action { min-height:42px; }
+    .song-header {
+      margin-bottom:16px; padding:18px 20px; background:var(--card);
+      border:1px solid var(--card-border); border-radius:16px;
+    }
+    #song-viewer .song-title-large {
+      font-size:clamp(24px,3vw,32px); line-height:1.2;
+      letter-spacing:-.025em; overflow-wrap:anywhere;
+    }
+    .song-meta-tags { gap:8px; }
+    .meta-tag { min-height:32px; display:inline-flex; align-items:center; }
+    .song-control-group {
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px; padding:10px 12px;
+    }
+    .song-control-label { flex:0 0 auto; color:var(--text-muted); font-size:13px; font-weight:700; }
+    .song-control-buttons, .song-reading-actions, .song-reading-speed {
+      display:flex; align-items:center; gap:6px;
+    }
+    #song-viewer .song-control-group .btn-action {
+      min-width:42px; min-height:42px; padding:8px 11px; border-radius:10px;
+    }
+    .song-reading-speed #scroll-speed-display { min-width:30px !important; }
+    #song-content { width:100%; max-width:920px; margin:0 auto; }
 
     .song-header { margin-bottom: 16px; }  
     .song-title-large { font-size: 26px; font-weight: 800; margin: 0 0 6px 0; }  
@@ -756,7 +788,31 @@
     @media (min-width: 1280px) {
       .catalog-layout { grid-template-columns:minmax(0,1fr) 340px; gap:30px; }
     }
+    @media (min-width: 900px) {
+      #song-viewer { padding:4px 10px 32px; }
+      .song-header { padding:22px 24px; }
+      .song-control-group { padding:12px 16px; }
+    }
     @media (max-width: 639px) {
+      #song-viewer { padding-bottom:18px; }
+      #song-viewer .song-header { padding:16px; border-radius:14px; }
+      #song-viewer .song-title-large { font-size:clamp(23px,6vw,28px); }
+      #song-viewer .song-control-group {
+        align-items:stretch; flex-direction:column; gap:8px; padding:10px;
+      }
+      #song-viewer .song-control-buttons {
+        display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; width:100%;
+      }
+      #song-viewer .song-control-buttons .btn-action { min-width:0; padding:8px 3px; }
+      #song-viewer .song-reading-group {
+        flex-direction:row; align-items:center; flex-wrap:wrap;
+      }
+      #song-viewer .song-reading-actions { flex:1 1 auto; }
+      #song-viewer .song-reading-actions .btn-action:first-child { flex:1 1 auto; }
+      #song-viewer .song-reading-speed { margin-left:auto; }
+      #song-viewer .song-viewer-topbar { margin-bottom:14px; }
+      #song-viewer .song-viewer-topbar-actions { gap:6px; }
+      #song-viewer .nav-setlist-btns { flex-wrap:wrap; }
       body { padding:12px; }
       .catalog-heading { margin-bottom:12px; }
       .catalog-search-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; }
@@ -779,7 +835,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.6.12 · Corrección de navegación · (PRUEBAS)</div>
+        <div class="app-version">v1.6.13 · Visor adaptable · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -882,10 +938,10 @@
     </div>
   </div>
 <div id="song-viewer" class="viewer">  
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 6px; flex-wrap: wrap;">  
+    <div class="song-viewer-topbar">  
       <button class="btn-action" onclick="showList()">← Volver</button>  
       
-      <div style="display: flex; gap: 6px; align-items: center;">  
+      <div class="song-viewer-topbar-actions">  
         <!-- BOTONES DE NAVEGACIÓN EN EL VISOR (SOLO VISIBLES EN MI SET) -->
         <div class="nav-setlist-btns" style="display: none; gap: 4px;">
           <button class="btn-action" onclick="navigateSetlist(-1)">⏮️ Ant</button>
@@ -903,9 +959,9 @@
       </div>  
     </div>  
 
-    <div class="controls-bar">  
-      <span style="font-size: 13px; font-weight: 600;">Transponer:</span>  
-      <div style="display: flex; gap: 4px;">  
+    <div class="controls-bar song-control-group song-transpose-group">  
+      <span class="song-control-label">Transponer</span>  
+      <div class="song-control-buttons">  
         <button class="btn-action" onclick="transpose(-2)">-1</button>  
         <button class="btn-action" onclick="transpose(-1)">-½</button>  
         <button class="btn-action" onclick="resetKey()">Orig</button>  
@@ -915,15 +971,15 @@
     </div>  
 
     <!-- BARRA REORGANIZADA: AUTO-SCROLL, C»Do Y VELOCIDAD -->
-    <div class="controls-bar">  
-      <div style="display: flex; gap: 6px; align-items: center;">
+    <div class="controls-bar song-control-group song-reading-group">  
+      <div class="song-reading-actions">
         <button class="btn-action primary" id="scroll-toggle-btn" onclick="toggleAutoScroll()">▶ Auto-Scroll</button>  
         <button class="btn-action" onclick="toggleNotation()" id="notation-btn">C»Do</button>  
       </div>
-      <div style="display: flex; align-items: center; gap: 6px;">  
-        <button class="btn-action" onclick="changeScrollSpeed(-1)">-</button>  
+      <div class="song-reading-speed">  
+        <button class="btn-action" aria-label="Disminuir velocidad de desplazamiento" onclick="changeScrollSpeed(-1)">−</button>  
         <span id="scroll-speed-display" style="font-size: 13px; font-weight: bold; width: 20px; text-align: center;">1x</span>  
-        <button class="btn-action" onclick="changeScrollSpeed(1)">+</button>  
+        <button class="btn-action" aria-label="Aumentar velocidad de desplazamiento" onclick="changeScrollSpeed(1)">+</button>  
       </div>  
     </div>  
 

@@ -69,7 +69,7 @@ for (const required of [
   'grid-template-columns:minmax(0,1fr) 320px',
   `.container:has(> #list-view:not([style*="display: none"])) { max-width:900px; }`,
   '@media (max-width: 639px)',
-  'v1.6.12 · Corrección de navegación · (PRUEBAS)'
+  'v1.6.13 · Visor adaptable · (PRUEBAS)'
 ]) {
   if (!html.includes(required)) throw new Error('Falta el contrato responsive del catálogo: ' + required);
 }
@@ -109,3 +109,26 @@ if (listOpen < 0 || listClose < 0 || viewerOpen < listClose || editorOpen < list
   throw new Error('El visor y el editor deben ser hermanos de #list-view, no hijos de su contenedor ocultable');
 }
 console.log('✓ visor y editor fuera del contenedor del catálogo');
+
+// Contrato visual del visor adaptable: controles cómodos y reorganización móvil.
+for (const required of [
+  'class="song-viewer-topbar"',
+  'class="song-viewer-topbar-actions"',
+  'class="controls-bar song-control-group song-transpose-group"',
+  'class="controls-bar song-control-group song-reading-group"',
+  'class="song-reading-speed"',
+  'max-width:1100px',
+  'max-width:920px',
+  'min-height:42px',
+  '@media (max-width: 639px)',
+  'grid-template-columns:repeat(5,minmax(0,1fr))',
+  'v1.6.13 · Visor adaptable · (PRUEBAS)'
+]) {
+  if (!html.includes(required)) throw new Error('Falta el contrato responsive del visor: ' + required);
+}
+for (const id of ['song-viewer','song-title','current-key-display','song-author','scroll-toggle-btn','notation-btn','scroll-speed-display','song-content']) {
+  const count = [...html.matchAll(new RegExp('id="' + id + '"', 'g'))].length;
+  if (count !== 1) throw new Error('El control del visor #' + id + ' debe existir exactamente una vez; encontrado: ' + count);
+}
+console.log('✓ visor adaptable: jerarquía visual, controles táctiles y estructura conservada');
+
