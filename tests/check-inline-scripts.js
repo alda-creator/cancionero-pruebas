@@ -58,3 +58,29 @@ if (!/const draft = ensureStructuredDraft\(\)/.test(splitSource) ||
   throw new Error('La división contextual debe recuperar el borrador con ensureStructuredDraft antes de dividir');
 }
 console.log('✓ división contextual recupera el mismo borrador que + Sección');
+
+// Contrato estructural del primer rediseño adaptable del catálogo.
+for (const required of [
+  'class="catalog-layout"',
+  'class="catalog-main"',
+  'class="catalog-sidebar"',
+  'class="catalog-search-row"',
+  'aria-label="Catálogo de canciones"',
+  'grid-template-columns:minmax(0,1fr) 320px',
+  '@media (max-width: 639px)',
+  'v1.6.11 · Catálogo adaptable · (PRUEBAS)'
+]) {
+  if (!html.includes(required)) throw new Error('Falta el contrato responsive del catálogo: ' + required);
+}
+for (const id of [
+  'connection-status','pending-sync','account-status','google-signin-btn',
+  'auth-diagnostic','backup-panel','backup-export-button','backup-file-input',
+  'backup-status','backup-restore-button','director-panel','sync-role-select',
+  'director-controls','room-code-display','musician-controls','musician-roster',
+  'sync-status-msg','tab-all','tab-set','catalog-filters','catalog-filter-all',
+  'catalog-filter-hymns','catalog-filter-choruses','search-input','song-container'
+]) {
+  const count = [...html.matchAll(new RegExp('id="' + id + '"', 'g'))].length;
+  if (count !== 1) throw new Error('El elemento #' + id + ' debe existir exactamente una vez; encontrado: ' + count);
+}
+console.log('✓ estructura responsive del catálogo y conservación de controles existentes');
