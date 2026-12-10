@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente por el usuario en laboratorio:** v1.6.9 (PR #181), incluyendo la corrección del zoom automático de Safari. El usuario probó los campos de texto auditados en las pestañas y confirmó que ya no se produce la ampliación automática. **Versión integrada y desplegada actual del laboratorio:** v1.6.9 (PR #181); CI post-merge aprobado 37/37 (run #48410387047) y GitHub Pages exitoso (run #48410383202). **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
+**Última versión validada manualmente por el usuario en laboratorio:** v1.6.10 (PR #184); búsqueda por número confirmada y funciones existentes en orden. **Versión integrada y desplegada actual del laboratorio:** v1.6.10 (PR #184), CI post-merge y GitHub Pages exitosos. La siguiente etapa v1.6.11 está en desarrollo en una rama aislada. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
 
 ## 1. Reglas permanentes de trabajo
 
