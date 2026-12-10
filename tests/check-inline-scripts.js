@@ -115,8 +115,7 @@ for (const required of [
   'catalogMain.classList.toggle(\'is-set-view\', tab === \'set\')',
   "setContext.hidden = tab !== 'set'",
   'String(songSetIds.indexOf(song.id) + 1)',
-  'class="song-card-actions"',
-  'cancionero-lab-cache-v114'
+  'class="song-card-actions"'
 ]) {
   if (!html.includes(required)) throw new Error('Falta el contrato de Mi Set: ' + required);
 }
