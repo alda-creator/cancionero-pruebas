@@ -115,7 +115,7 @@ for (const required of [
   'catalogMain.classList.toggle(\'is-set-view\', tab === \'set\')',
   "setContext.hidden = tab !== 'set'",
   'String(songSetIds.indexOf(song.id) + 1)',
-  'class="song-card-actions"',
+  "actions.className = 'song-card-actions'",
   "currentTab === 'set' ? 'Tu repertorio está vacío. Agrega canciones desde la biblioteca para comenzar.' : 'No hay canciones registradas.'",
   "const nextPosition = songSetIds.indexOf(card.dataset.id) + 1",
   "position.setAttribute('aria-label', 'Posición ' + nextPosition + ' del repertorio')"
