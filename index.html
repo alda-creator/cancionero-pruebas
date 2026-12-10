@@ -742,6 +742,7 @@
     .catalog-sync-panel #sync-status-msg { margin-top:8px; text-align:left !important; color:var(--text-muted); font-size:11px; line-height:1.4; }
 
     @media (min-width: 640px) {
+      .container:has(> #list-view:not([style*="display: none"])) { max-width:900px; }
       .catalog-layout { gap:22px; }
       .catalog-main .song-card { padding:15px 18px; }
     }
