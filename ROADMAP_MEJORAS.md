@@ -747,7 +747,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.4 — Primera iteración visual del editor adaptable (v1.6.14)
 
-**Estado:** en desarrollo en la rama `feat/editor-responsive-polish-v1614`; pendiente de CI, integración, despliegue y validación manual. Producción permanece intacta.
+**Estado:** implementada, integrada y desplegada en laboratorio mediante PR #190; el usuario confirmó que la presentación se ve bien y autorizó continuar. La validación funcional detallada del editor queda pendiente y no se declara cerrada. Producción permanece intacta.
 
 **Objetivo:** mejorar la jerarquía y comodidad de la pantalla de edición, sin rediseñar todavía las interacciones musicales internas.
 
@@ -761,3 +761,19 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - Conservar campos textuales en 16px o más para evitar el zoom automático de Safari iPhone.
 
 **Salvaguardas técnicas:** cambios de CSS y etiquetas accesibles de título/autor únicamente. No modificar `renderStructuredEditor`, `handleEditorInput`, `ChordModel`, conversión de canciones heredadas, offsets, selección/arrastre de acordes, bloques, guardado, sincronización, IndexedDB, Firebase, autenticación ni importador. Añadir contratos estructurales y actualizar la caché PWA. Validar en iPhone apertura, edición estructurada, texto heredado, teclado, selección de acordes, guardado y cancelación antes de cerrar la etapa.
+
+
+### 22.5 — Mi Set como espacio de preparación de repertorio (v1.6.15)
+
+**Estado:** en desarrollo en la rama `feat/my-set-experience-v1615`. Exclusivamente laboratorio; producción permanece intacta.
+
+**Objetivo:** diferenciar visualmente Mi Set de la biblioteca general. No debe sentirse como otra lista de canciones, sino como el espacio donde el músico prepara y ordena el repertorio que utilizará.
+
+**Primera iteración visual:**
+- Encabezado contextual propio con título, breve explicación de organización y total de canciones.
+- Indicador numérico de posición por canción para hacer visible el orden del repertorio.
+- Control de arrastre más reconocible y con área táctil cómoda.
+- Jerarquía de tarjetas y controles ajustada para lectura rápida en móvil.
+- La biblioteca Todas conserva su presentación y filtros actuales.
+
+**Salvaguardas:** conservar el orden persistido, búsqueda dentro de Mi Set, tonos individuales, secuencias de bloques, navegación anterior/siguiente, modo En Vivo y sincronización Director/Músico. No cambiar el formato de almacenamiento local, IDs, canciones ni datos remotos. El contador del encabezado refleja el total guardado, no solo los resultados filtrados. No eliminar preferencias al cambiar de pestaña ni al reordenar resultados filtrados.
