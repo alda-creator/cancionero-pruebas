@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente por el usuario en laboratorio:** v1.6.10 (PR #184); búsqueda por número confirmada y funciones existentes en orden. **Versión integrada y desplegada actual del laboratorio:** v1.6.11 (PR #185); CI post-merge exitoso (run #48630800733) y GitHub Pages publicado correctamente (run #48630799872). La validación manual de la nueva distribución queda pendiente. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
+**Última versión validada manualmente por el usuario en laboratorio:** v1.6.11 (PR #185); catálogo, buscador y herramientas principales confirmados, con incidencia detectada al abrir visor/editor. **Versión integrada y desplegada actual del laboratorio:** v1.6.12 (PR #187); corrección estructural del contenedor, CI post-merge exitoso (run #48634594690) y GitHub Pages exitoso (run #48634592523). Validación manual de apertura de canción y editor pendiente. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -720,3 +720,16 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Criterios de aceptación:** la búsqueda y los filtros mantienen su comportamiento; Mi Set continúa accesible; las herramientas no desaparecen; el catálogo es la primera área útil en móvil; en pantallas amplias el catálogo y las herramientas se organizan en columnas; la vista de canción/editor y la proyección no reciben cambios visuales colaterales. Pruebas automatizadas y despliegue de Pages aprobados. La validación manual debe comprobar la distribución en iPhone; Android, tabletas y escritorio se declararán probados solo después de validación real en esos dispositivos.
 
 **Fuera de alcance de esta etapa:** rediseño del visor, editor, Director/Músico y receptor de Proyección; cambios en datos, IndexedDB, reglas, autenticación, sincronización, importador, Worker o producción. Estas pantallas se abordarán en iteraciones independientes.
+
+
+### 22.2 — Corrección de pantalla negra al abrir canciones o editor (v1.6.12)
+
+**Estado:** corregida, integrada y desplegada exclusivamente en laboratorio mediante PR #187 (merge commit `1a952fa5d218ad150271bb3541fb0f4eb3c54a1a`). CI post-merge exitoso (run #48634594690, todas las pruebas aprobadas); GitHub Pages exitoso (run #48634592523). Validación manual del usuario pendiente.
+
+**Causa raíz:** durante la reorganización de v1.6.11, el contenedor `#list-view` quedó abierto alrededor de `#song-viewer` y `#song-editor`. Al ocultar la lista para mostrar cualquiera de esas pantallas, el ancestro oculto impedía que se vieran, produciendo una pantalla negra.
+
+**Corrección:** cerrar `#list-view` inmediatamente después del catálogo, dejando diccionario, visor y editor fuera del contenedor ocultable. No se cambió la lógica de `openSong`, `openEditor`, `showList`, `cancelEditor`, guardado, canciones, IndexedDB ni sincronización. Se añadió una prueba estructural de regresión para garantizar que visor y editor permanezcan fuera de `#list-view`. Versión v1.6.12; caché PWA de laboratorio v111.
+
+**Prueba manual pendiente:** abrir una canción, volver al catálogo, abrir Nueva canción, cancelar y volver a abrir una canción. Confirmar que el visor/editor aparecen y que el catálogo, Mi Set, búsqueda, cuenta, respaldos y conexión siguen funcionando. No pedir limpieza de caché ni borrado de datos.
+
+**Salvaguardas:** producción y Firebase productivo intactos; sin cambios en reglas, datos, Worker o sincronización.
