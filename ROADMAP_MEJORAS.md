@@ -677,7 +677,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ## 22. Rediseño UX/UI adaptable y búsqueda del catálogo (10 de diciembre de 2026)
 
-**Estado:** iniciativa aprobada por el usuario; diseño visual en preparación. Desarrollo técnico por etapas, exclusivamente en laboratorio. La base funcional actual sigue siendo v1.6.9 hasta que la primera mejora se integre y despliegue.
+**Estado:** iniciativa aprobada por el usuario; implementación visual iniciada en laboratorio sobre la base v1.6.10. Desarrollo técnico por etapas, exclusivamente en laboratorio. Producción permanece intacta.
 
 **Dirección visual acordada:** interfaz limpia y minimalista, con acabado moderno y elegante y capas visuales discretas. La prioridad es legibilidad, facilidad de aprendizaje, accesibilidad y consistencia; evitar efectos decorativos que resten claridad. El diseño debe sentirse como una sola aplicación coherente en todos los roles.
 
@@ -690,7 +690,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 **Alcance visual por pantallas:** inicio/roles, catálogo y búsqueda, Mi Set, visor de canción, editor, herramientas del Director (respaldos, diccionario y gestión de acordes), estados de conexión/sincronización y Proyección. Las herramientas existentes deben organizarse mejor sin desaparecer ni perder capacidades.
 
-**Implementación candidata v1.6.10:** búsqueda numérica añadida al filtro existente y pruebas unitarias para formatos alternativos, coincidencia exacta y exclusión de canciones comunitarias. Durante la integración de pruebas se actualizó también el contrato de caché del Service Worker a v109. Validación automatizada pendiente; no habilitar prueba manual hasta CI y Pages exitosos.
+**v1.6.10 — Búsqueda por número:** integrada, desplegada y validada manualmente por el usuario en laboratorio. La búsqueda numérica complementa título, autor y letra; acepta formatos habituales y evita coincidencias parciales (por ejemplo, 12 no devuelve 120). Caché PWA v109.
 
 **Primera mejora funcional priorizada — búsqueda por número de catálogo:**
 - Permitir encontrar himnos y estribillos por su número oficial, además de conservar búsqueda por título, autor y letra.
@@ -701,3 +701,22 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - Añadir pruebas automatizadas para números con ceros iniciales, formatos alternativos, coincidencias exactas y separación de canciones comunitarias.
 
 **Salvaguardas:** cada etapa tendrá auditoría previa, rama desde `seguridad-firestore-catalogo-oficial`, PR, pruebas automatizadas, revisión de cambios y verificación de CI/Pages. No se modifica producción, Firebase, reglas, datos de canciones ni funciones de respaldo/offline como parte del rediseño sin una necesidad demostrada y autorización correspondiente. La implementación visual masiva queda prohibida: avanzar por componentes pequeños y reversibles.
+
+
+### 22.1 — Primera etapa del rediseño: estructura adaptable del catálogo (v1.6.11)
+
+**Estado:** implementación en curso en la rama `feat/catalog-responsive-shell-v1611`, derivada del commit integrado de v1.6.10. Solo laboratorio; no se ha modificado producción ni Firebase.
+
+**Objetivo de esta etapa:** convertir el catálogo en la pantalla principal y reorganizar la distribución para que aproveche el ancho disponible sin cambiar la lógica de canciones.
+
+**Cambios de interfaz propuestos en esta rama:**
+- Biblioteca como área principal, con buscador destacado por número, título, autor y letra.
+- Acceso visible a Todas y Mi Set; filtros Todos, Himnos y Estribillos claramente agrupados.
+- Acciones Nueva canción y Acordes junto al buscador, con áreas táctiles cómodas.
+- Panel secundario para cuenta, respaldo/restauración y conexión de sala; en escritorio se presenta a un costado y en teléfono pasa debajo del catálogo.
+- Distribución de una columna en teléfono y dos áreas en pantallas amplias, con puntos de adaptación para tabletas y escritorio.
+- Conservación de los identificadores y manejadores existentes para no alterar autenticación, respaldos, Director, Músico, Proyección ni el filtrado de canciones.
+
+**Criterios de aceptación:** la búsqueda y los filtros mantienen su comportamiento; Mi Set continúa accesible; las herramientas no desaparecen; el catálogo es la primera área útil en móvil; en pantallas amplias el catálogo y las herramientas se organizan en columnas; la vista de canción/editor y la proyección no reciben cambios visuales colaterales. Las pruebas automatizadas y el despliegue de Pages deben aprobarse antes de solicitar validación manual.
+
+**Fuera de alcance de esta etapa:** rediseño del visor, editor, Director/Músico y receptor de Proyección; cambios en datos, IndexedDB, reglas, autenticación, sincronización, importador, Worker o producción. Estas pantallas se abordarán en iteraciones independientes.
