@@ -69,7 +69,7 @@ for (const required of [
   'grid-template-columns:minmax(0,1fr) 320px',
   `.container:has(> #list-view:not([style*="display: none"])) { max-width:900px; }`,
   '@media (max-width: 639px)',
-  'v1.6.14 · Editor adaptable · (PRUEBAS)',
+  'v1.6.15 · Mi Set · (PRUEBAS)',
   '#song-editor {',
   '#song-editor .structured-editor-block-card',
   '#song-editor #save-song-button',
@@ -127,7 +127,7 @@ for (const required of [
   'min-height:42px',
   '@media (max-width: 639px)',
   'grid-template-columns:repeat(5,minmax(0,1fr))',
-  'v1.6.14 · Editor adaptable · (PRUEBAS)'
+  'v1.6.15 · Mi Set · (PRUEBAS)'
 ]) {
   if (!html.includes(required)) throw new Error('Falta el contrato responsive del visor: ' + required);
 }
