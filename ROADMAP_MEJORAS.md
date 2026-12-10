@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente por el usuario en laboratorio:** v1.6.10 (PR #184); búsqueda por número confirmada y funciones existentes en orden. **Versión integrada y desplegada actual del laboratorio:** v1.6.10 (PR #184), CI post-merge y GitHub Pages exitosos. La siguiente etapa v1.6.11 está en desarrollo en una rama aislada. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
+**Última versión validada manualmente por el usuario en laboratorio:** v1.6.10 (PR #184); búsqueda por número confirmada y funciones existentes en orden. **Versión integrada y desplegada actual del laboratorio:** v1.6.11 (PR #185); CI post-merge exitoso (run #48630800733) y GitHub Pages publicado correctamente (run #48630799872). La validación manual de la nueva distribución queda pendiente. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -705,11 +705,11 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.1 — Primera etapa del rediseño: estructura adaptable del catálogo (v1.6.11)
 
-**Estado:** implementación en curso en la rama `feat/catalog-responsive-shell-v1611`, derivada del commit integrado de v1.6.10. Solo laboratorio; no se ha modificado producción ni Firebase.
+**Estado:** implementada, integrada y desplegada en laboratorio mediante PR #185 (merge commit `c2988614a1ab7d754bd58f6dce18fae7162bc0e7`). CI post-merge exitoso (run #48630800733); GitHub Pages exitoso (run #48630799872). Validación manual pendiente. Producción y Firebase productivos permanecen intactos.
 
 **Objetivo de esta etapa:** convertir el catálogo en la pantalla principal y reorganizar la distribución para que aproveche el ancho disponible sin cambiar la lógica de canciones.
 
-**Cambios de interfaz propuestos en esta rama:**
+**Cambios de interfaz implementados:**
 - Biblioteca como área principal, con buscador destacado por número, título, autor y letra.
 - Acceso visible a Todas y Mi Set; filtros Todos, Himnos y Estribillos claramente agrupados.
 - Acciones Nueva canción y Acordes junto al buscador, con áreas táctiles cómodas.
@@ -717,6 +717,6 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - Distribución de una columna en teléfono y dos áreas en pantallas amplias, con puntos de adaptación para tabletas y escritorio.
 - Conservación de los identificadores y manejadores existentes para no alterar autenticación, respaldos, Director, Músico, Proyección ni el filtrado de canciones.
 
-**Criterios de aceptación:** la búsqueda y los filtros mantienen su comportamiento; Mi Set continúa accesible; las herramientas no desaparecen; el catálogo es la primera área útil en móvil; en pantallas amplias el catálogo y las herramientas se organizan en columnas; la vista de canción/editor y la proyección no reciben cambios visuales colaterales. Las pruebas automatizadas y el despliegue de Pages deben aprobarse antes de solicitar validación manual.
+**Criterios de aceptación:** la búsqueda y los filtros mantienen su comportamiento; Mi Set continúa accesible; las herramientas no desaparecen; el catálogo es la primera área útil en móvil; en pantallas amplias el catálogo y las herramientas se organizan en columnas; la vista de canción/editor y la proyección no reciben cambios visuales colaterales. Pruebas automatizadas y despliegue de Pages aprobados. La validación manual debe comprobar la distribución en iPhone; Android, tabletas y escritorio se declararán probados solo después de validación real en esos dispositivos.
 
 **Fuera de alcance de esta etapa:** rediseño del visor, editor, Director/Músico y receptor de Proyección; cambios en datos, IndexedDB, reglas, autenticación, sincronización, importador, Worker o producción. Estas pantallas se abordarán en iteraciones independientes.
