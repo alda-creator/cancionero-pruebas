@@ -84,3 +84,17 @@ for (const id of [
   if (count !== 1) throw new Error('El elemento #' + id + ' debe existir exactamente una vez; encontrado: ' + count);
 }
 console.log('✓ estructura responsive del catálogo y conservación de controles existentes');
+
+const switchTabStart = html.indexOf('function switchTab(tab)');
+const switchTabEnd = html.indexOf('function filterCatalog(filter)', switchTabStart);
+const switchTabSource = html.slice(switchTabStart, switchTabEnd);
+if (!switchTabSource.includes("setAttribute('aria-selected'")) {
+  throw new Error('El estado accesible de las pestañas debe actualizarse al cambiar entre Todas y Mi Set');
+}
+const catalogFilterStart = html.indexOf('function filterCatalog(filter)');
+const catalogFilterEnd = html.indexOf('function toggleSetItem', catalogFilterStart);
+const catalogFilterSource = html.slice(catalogFilterStart, catalogFilterEnd);
+if (!catalogFilterSource.includes("setAttribute('aria-pressed'")) {
+  throw new Error('El estado accesible de los filtros del catálogo debe actualizarse al seleccionarlos');
+}
+console.log('✓ estados accesibles de pestañas y filtros');
