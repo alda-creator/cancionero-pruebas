@@ -2,7 +2,7 @@
 
 **Documento vivo y fuente de referencia del proyecto.** Actualizarlo al cerrar cada mejora, prueba o decisión. No volver a proponer como pendiente una función marcada como implementada y validada. No borrar elementos históricos: cambiar su estado y anotar el motivo.
 
-**Última actualización:** 9 de diciembre de 2026  
+**Última actualización:** 10 de diciembre de 2026  
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
@@ -673,3 +673,29 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - La prueba automatizada verifica el umbral general, editor superpuesto, campo de Proyección y que el zoom general siga habilitado.
 
 **Validación manual:** completada por el usuario en los campos de texto de las pestañas; confirmó que ya no se produce zoom automático y que todo funciona correctamente. No se declara compatibilidad Android/PC a partir de estas pruebas.
+
+
+## 22. Rediseño UX/UI adaptable y búsqueda del catálogo (10 de diciembre de 2026)
+
+**Estado:** iniciativa aprobada por el usuario; diseño visual en preparación. Desarrollo técnico por etapas, exclusivamente en laboratorio. La base funcional actual sigue siendo v1.6.9 hasta que la primera mejora se integre y despliegue.
+
+**Dirección visual acordada:** interfaz limpia y minimalista, con acabado moderno y elegante y capas visuales discretas. La prioridad es legibilidad, facilidad de aprendizaje, accesibilidad y consistencia; evitar efectos decorativos que resten claridad. El diseño debe sentirse como una sola aplicación coherente en todos los roles.
+
+**Diseño adaptable obligatorio:**
+- Teléfonos iOS y Android: navegación compacta, controles táctiles cómodos, catálogo visible y accesible sin quedar escondido en menús.
+- Tablets iPad y Android/Samsung: reorganización de paneles según orientación vertical u horizontal y aprovechamiento del espacio adicional.
+- Computadoras Windows, macOS y Linux: distribución de escritorio con paneles y herramientas accesibles.
+- Proyección: receptor independiente, letras grandes, alto contraste y ausencia de controles de administración en la pantalla de la congregación.
+- No declarar compatibilidad manualmente probada en plataformas/dispositivos que no se hayan validado físicamente.
+
+**Alcance visual por pantallas:** inicio/roles, catálogo y búsqueda, Mi Set, visor de canción, editor, herramientas del Director (respaldos, diccionario y gestión de acordes), estados de conexión/sincronización y Proyección. Las herramientas existentes deben organizarse mejor sin desaparecer ni perder capacidades.
+
+**Primera mejora funcional priorizada — búsqueda por número de catálogo:**
+- Permitir encontrar himnos y estribillos por su número oficial, además de conservar búsqueda por título, autor y letra.
+- Aceptar número simple y formatos habituales como #12, n.º 12 y número 12.
+- Comparar el número exacto de catálogo para evitar que una búsqueda de 12 devuelva por error el número 120.
+- Respetar el filtro actual (Todos/Himnos/Estribillos) y el contexto Todas/Mi Set.
+- No modificar documentos, IDs, numeración, orden, datos offline ni sincronización.
+- Añadir pruebas automatizadas para números con ceros iniciales, formatos alternativos, coincidencias exactas y separación de canciones comunitarias.
+
+**Salvaguardas:** cada etapa tendrá auditoría previa, rama desde `seguridad-firestore-catalogo-oficial`, PR, pruebas automatizadas, revisión de cambios y verificación de CI/Pages. No se modifica producción, Firebase, reglas, datos de canciones ni funciones de respaldo/offline como parte del rediseño sin una necesidad demostrada y autorización correspondiente. La implementación visual masiva queda prohibida: avanzar por componentes pequeños y reversibles.
