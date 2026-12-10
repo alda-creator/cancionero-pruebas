@@ -690,6 +690,8 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 **Alcance visual por pantallas:** inicio/roles, catálogo y búsqueda, Mi Set, visor de canción, editor, herramientas del Director (respaldos, diccionario y gestión de acordes), estados de conexión/sincronización y Proyección. Las herramientas existentes deben organizarse mejor sin desaparecer ni perder capacidades.
 
+**Implementación candidata v1.6.10:** búsqueda numérica añadida al filtro existente y pruebas unitarias para formatos alternativos, coincidencia exacta y exclusión de canciones comunitarias. Durante la integración de pruebas se actualizó también el contrato de caché del Service Worker a v109. Validación automatizada pendiente; no habilitar prueba manual hasta CI y Pages exitosos.
+
 **Primera mejora funcional priorizada — búsqueda por número de catálogo:**
 - Permitir encontrar himnos y estribillos por su número oficial, además de conservar búsqueda por título, autor y letra.
 - Aceptar número simple y formatos habituales como #12, n.º 12 y número 12.
