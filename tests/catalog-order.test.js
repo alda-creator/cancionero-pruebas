@@ -28,3 +28,22 @@ assert.equal(CatalogOrder.adjacentFilter('estribillero', 1), 'estribillero');
 assert.equal(CatalogOrder.adjacentFilter('estribillero', -1), 'himnario');
 assert.equal(CatalogOrder.adjacentFilter('himnario', -1), 'all');
 assert.equal(CatalogOrder.adjacentFilter('all', -1), 'all');
+
+
+// La búsqueda numérica identifica el número de catálogo, sin confundir
+// números parciales ni mezclar colecciones distintas.
+const hymn12 = official('himnario', 12, 'Himno doce', 'himnario-id7', 'Himnario ID7');
+const chorus12 = official('estribillero', 12, 'Estribillo doce', '1745249736-dulces-alabanzas-2025', 'Dulces Alabanzas (2025)');
+assert.equal(CatalogOrder.matchesCatalogNumber(hymn12, '12'), true);
+assert.equal(CatalogOrder.matchesCatalogNumber(hymn12, '012'), true);
+assert.equal(CatalogOrder.matchesCatalogNumber(hymn12, '#12'), true);
+assert.equal(CatalogOrder.matchesCatalogNumber(hymn12, 'n.º 12'), true);
+assert.equal(CatalogOrder.matchesCatalogNumber(hymn12, 'n° 12'), true);
+assert.equal(CatalogOrder.matchesCatalogNumber(hymn12, 'número 12'), true);
+assert.equal(CatalogOrder.matchesCatalogNumber(hymn12, '120'), false);
+assert.equal(CatalogOrder.matchesCatalogNumber(chorus12, '12'), true);
+assert.equal(CatalogOrder.matchesCatalogNumber({ id: 'community', title: 'Canto 12' }, '12'), false);
+assert.equal(CatalogOrder.matchesCatalogNumber(hymn12, ''), false);
+assert.equal(CatalogOrder.matchesCatalogNumber(hymn12, '0'), false);
+assert.equal(CatalogOrder.matchesCatalogNumber(hymn12, '12 coro'), false);
+console.log('Catalog number search matching passed.');

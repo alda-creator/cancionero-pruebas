@@ -707,7 +707,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.6.9 · Ajuste zoom iPhone · (PRUEBAS)</div>
+        <div class="app-version">v1.6.10 · Búsqueda por número · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -780,7 +780,7 @@
     </div>
 
     <div style="display: flex; gap: 8px;">  
-      <input type="text" class="search-bar" id="search-input" placeholder="Buscar título, letra o tono..." oninput="filterSongs()">  
+      <input type="text" class="search-bar" id="search-input" aria-label="Buscar canciones por número, título, autor o letra" placeholder="Buscar por número, título, autor o letra..." oninput="filterSongs()">  
       <button class="btn-action primary" style="height: 45px; white-space: nowrap;" onclick="openEditor()">+ Nuevo</button>
       <button class="btn-action" style="height:45px;white-space:nowrap;" onclick="openChordLibrary()">♬ Acordes</button>  
     </div>  
@@ -1638,13 +1638,16 @@
         : [...songs].sort((a,b) => a.title.localeCompare(b.title));
     }
 
-    const query = document.getElementById('search-input').value.toLowerCase();  
-    if (query) {  
-      listToRender = listToRender.filter(s =>   
-        s.title.toLowerCase().includes(query) ||   
-        (s.author && s.author.toLowerCase().includes(query)) ||  
-        (getSongRawText(s) && getSongRawText(s).toLowerCase().includes(query))  
-      );  
+    const query = document.getElementById('search-input').value.trim().toLocaleLowerCase('es');
+    if (query) {
+      listToRender = listToRender.filter(song => {
+        const matchesText = String(song.title || '').toLocaleLowerCase('es').includes(query) ||
+          (song.author && String(song.author).toLocaleLowerCase('es').includes(query)) ||
+          (getSongRawText(song) && getSongRawText(song).toLocaleLowerCase('es').includes(query));
+        const matchesNumber = window.CancioneroCatalogOrder &&
+          window.CancioneroCatalogOrder.matchesCatalogNumber(song, query);
+        return matchesText || matchesNumber;
+      });
     }  
     renderSongList(listToRender);  
   }  
