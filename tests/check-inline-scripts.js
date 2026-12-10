@@ -111,7 +111,7 @@ for (const required of [
   'id="set-view-title"',
   'id="set-view-count"',
   'class="set-view-context"',
-  'class="song-card-position"',
+  "position.className = 'song-card-position'",
   'catalogMain.classList.toggle(\'is-set-view\', tab === \'set\')',
   "setContext.hidden = tab !== 'set'",
   'String(songSetIds.indexOf(song.id) + 1)',
