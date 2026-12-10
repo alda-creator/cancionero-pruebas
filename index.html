@@ -1989,7 +1989,7 @@
     if (items.length === 0) {
       const empty = document.createElement('div');
       empty.style.cssText = 'text-align:center;padding:20px;color:var(--text-muted);';
-      empty.textContent = 'No hay canciones registradas.';
+      empty.textContent = currentTab === 'set' ? 'Tu repertorio está vacío. Agrega canciones desde la biblioteca para comenzar.' : 'No hay canciones registradas.';
       container.appendChild(empty);
       return;
     }
@@ -2098,6 +2098,13 @@
           });
 
           localStorage.setItem('cancionero_lab_song_set', JSON.stringify(songSetIds));
+          Array.from(container.children).forEach(card => {
+            const position = card.querySelector('.song-card-position');
+            if (!position) return;
+            const nextPosition = songSetIds.indexOf(card.dataset.id) + 1;
+            position.textContent = String(nextPosition);
+            position.setAttribute('aria-label', 'Posición ' + nextPosition + ' del repertorio');
+          });
         }
       });
     }
