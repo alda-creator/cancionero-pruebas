@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente por el usuario en laboratorio:** v1.6.12 (PR #187); el usuario confirmó que la apertura del visor y editor ya está corregida. **Siguiente versión en desarrollo:** v1.6.13, pulido responsive del visor de canciones; aún no integrada ni desplegada. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
+**Última versión validada manualmente por el usuario en laboratorio:** v1.6.13 (PR #189); el usuario confirmó una mejora visual importante del visor y que las funciones existentes continúan funcionando correctamente. **Siguiente versión en desarrollo:** v1.6.14, pulido adaptable del editor; exclusivamente laboratorio. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -737,16 +737,27 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.3 — Pulido adaptable del visor de canciones (v1.6.13)
 
-**Estado:** en desarrollo en la rama `feat/song-viewer-responsive-v1613`; pendiente de CI, integración, despliegue y validación manual. La corrección estructural de v1.6.12 ya fue confirmada por el usuario.
+**Estado:** implementada, integrada y desplegada en laboratorio mediante PR #189; validada manualmente por el usuario el 10 de diciembre de 2026. El usuario informó una mejora visual importante y confirmó que las funciones existentes siguen funcionando correctamente. Queda abierta la posibilidad de pulidos adicionales posteriores, sin bloquear el avance a otras pantallas.
 
 **Objetivo:** dar al visor una jerarquía visual clara y una distribución cómoda en teléfono, tablet y escritorio, sin cambiar el contenido musical ni su comportamiento.
 
-**Alcance visual:**
-- Encabezado de lectura con título destacado, tono y autor agrupados en una superficie limpia.
-- Navegación Volver / Anterior / Siguiente / En Vivo ordenada en una barra adaptable.
-- Transposición y lectura (Auto-Scroll, notación y velocidad) organizadas en grupos identificables.
-- Controles con áreas táctiles de al menos 42 px y redistribución en una columna en teléfonos estrechos.
-- Área de contenido centrada y con ancho máximo razonable en escritorio; conserva el ancho natural y desplazamiento horizontal de las líneas instrumentales cuando corresponda.
-- Se mantiene el tema claro/oscuro existente y los controles originales; no se ocultan acciones.
+**Alcance visual implementado:** encabezado de lectura con título, tono y autor agrupados; navegación adaptable; controles de transposición y lectura organizados; áreas táctiles cómodas; contenido centrado en pantallas amplias y redistribución en móviles. Se conservaron los controles originales, tema claro/oscuro y geometría de acordes.
 
-**Salvaguardas técnicas:** cambios de presentación y clases del visor únicamente. No modificar la estructura de bloques, tipografía/posiciones de acordes, canciones guardadas, transposición, Auto-Scroll, Wake Lock, Mi Set, sincronización Director–Músico–Proyección, IndexedDB, respaldo, autenticación, Firebase ni producción. Se agregan contratos estructurales para proteger IDs y controles existentes. La siguiente iteración abordará el editor por separado, después de validar esta etapa.
+**Salvaguardas:** no se modificaron bloques, posiciones de acordes, canciones guardadas, transposición, Auto-Scroll, Wake Lock, Mi Set, sincronización Director–Músico–Proyección, IndexedDB, respaldos, autenticación, Firebase ni producción.
+
+### 22.4 — Primera iteración visual del editor adaptable (v1.6.14)
+
+**Estado:** en desarrollo en la rama `feat/editor-responsive-polish-v1614`; pendiente de CI, integración, despliegue y validación manual. Producción permanece intacta.
+
+**Objetivo:** mejorar la jerarquía y comodidad de la pantalla de edición, sin rediseñar todavía las interacciones musicales internas.
+
+**Alcance de presentación:**
+- Limitar y centrar el ancho del editor en pantallas grandes, conservando el aprovechamiento del espacio en móviles.
+- Dar jerarquía clara al encabezado y a los campos de título y autor, con estados de foco visibles.
+- Presentar la asignación de catálogo y la tonalidad como paneles coherentes.
+- Dar mayor separación visual a la edición estructurada y a cada bloque musical, sin cambiar su contenido ni orden.
+- Mantener las áreas de importación como secciones secundarias desplegables.
+- Mantener accesible el botón Guardar durante el desplazamiento mediante una posición adhesiva, respetando el área segura inferior del dispositivo.
+- Conservar campos textuales en 16px o más para evitar el zoom automático de Safari iPhone.
+
+**Salvaguardas técnicas:** cambios de CSS y etiquetas accesibles de título/autor únicamente. No modificar `renderStructuredEditor`, `handleEditorInput`, `ChordModel`, conversión de canciones heredadas, offsets, selección/arrastre de acordes, bloques, guardado, sincronización, IndexedDB, Firebase, autenticación ni importador. Añadir contratos estructurales y actualizar la caché PWA. Validar en iPhone apertura, edición estructurada, texto heredado, teclado, selección de acordes, guardado y cancelación antes de cerrar la etapa.
