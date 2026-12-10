@@ -793,6 +793,123 @@
       .song-header { padding:22px 24px; }
       .song-control-group { padding:12px 16px; }
     }
+    /* v1.6.14 — jerarquía visual del editor; solo presentación. */
+    #song-editor {
+      width:100%;
+      max-width:920px;
+      margin:0 auto;
+      padding-bottom:calc(88px + env(safe-area-inset-bottom, 0px));
+    }
+    #song-editor > .btn-action:first-child {
+      min-height:44px;
+      margin-bottom:16px !important;
+      border-radius:11px;
+    }
+    #song-editor #editor-heading {
+      margin:0 0 18px;
+      font-size:clamp(23px, 3vw, 29px);
+      line-height:1.2;
+      letter-spacing:-.025em;
+    }
+    #song-editor #edit-title,
+    #song-editor #edit-author {
+      display:block;
+      box-sizing:border-box;
+      width:100%;
+      padding:13px 14px;
+      border:1px solid var(--card-border);
+      border-radius:12px;
+      background:var(--card);
+      color:var(--text);
+    }
+    #song-editor #edit-title:focus,
+    #song-editor #edit-author:focus,
+    #song-editor #edit-original-key:focus {
+      border-color:var(--accent);
+      outline:2px solid color-mix(in srgb, var(--accent) 18%, transparent);
+      outline-offset:1px;
+    }
+    #song-editor #editor-catalog-assignment {
+      box-sizing:border-box;
+      border-radius:12px !important;
+      margin:4px 0 14px !important;
+      padding:14px !important;
+    }
+    #song-editor .editor-key-card {
+      margin:0 0 16px;
+      padding:14px;
+      border-radius:12px;
+    }
+    #song-editor .structured-import-panel {
+      margin:0 0 12px;
+      border-radius:12px;
+      overflow:hidden;
+    }
+    #song-editor .structured-import-panel > summary {
+      min-height:42px;
+      display:flex;
+      align-items:center;
+      padding:10px 13px;
+      font-size:13px;
+    }
+    #song-editor .structured-editor-panel {
+      margin:0 0 16px;
+      padding:12px;
+      border:1px solid var(--card-border);
+      border-radius:14px;
+      background:var(--card);
+    }
+    #song-editor .structured-editor-heading {
+      align-items:center;
+      flex-wrap:wrap;
+      gap:8px;
+      margin:0 0 10px;
+    }
+    #song-editor .structured-editor-heading strong {
+      color:var(--text);
+      font-size:15px;
+    }
+    #song-editor .structured-editor-block-card {
+      padding:9px 10px 11px;
+      border:1px solid var(--card-border);
+      border-radius:11px;
+      background:var(--bg);
+    }
+    #song-editor .structured-editor-block-heading {
+      min-height:38px;
+      margin:0 0 5px;
+    }
+    #song-editor .structured-editor-block-heading strong {
+      color:var(--text-muted);
+      font-size:12px;
+      letter-spacing:.02em;
+    }
+    #song-editor .structured-editor-help {
+      margin-top:9px;
+      font-size:12px;
+      line-height:1.5;
+    }
+    #song-editor #legacy-editor-panel {
+      margin:0 0 14px;
+    }
+    #song-editor .editor-container {
+      height:min(52vh, 460px);
+      min-height:260px;
+      border-radius:13px;
+      background:var(--card);
+    }
+    #song-editor #save-song-button {
+      position:sticky;
+      bottom:calc(env(safe-area-inset-bottom, 0px) + 8px);
+      z-index:40;
+      min-height:50px;
+      border-radius:12px;
+      box-shadow:0 5px 18px rgba(0,0,0,.16);
+    }
+    #song-editor #save-song-status {
+      padding:5px 0 8px;
+    }
+
     @media (max-width: 639px) {
       #song-viewer { padding-bottom:18px; }
       #song-viewer .song-header { padding:16px; border-radius:14px; }
@@ -813,7 +930,7 @@
       #song-viewer .song-viewer-topbar { margin-bottom:14px; }
       #song-viewer .song-viewer-topbar-actions { gap:6px; }
       #song-viewer .nav-setlist-btns { flex-wrap:wrap; }
-      body { padding:12px; }
+      body { padding:12px; }\n      #song-editor { padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px)); }\n      #song-editor .structured-editor-panel { padding:10px; }\n      #song-editor .structured-editor-block-card { padding:8px; }\n      #song-editor .editor-container { height: min(48vh, 390px); min-height:240px; }
       .catalog-heading { margin-bottom:12px; }
       .catalog-search-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; }
       .catalog-search-row .search-bar { grid-column:1 / -1; }
@@ -835,7 +952,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.6.13 · Visor adaptable · (PRUEBAS)</div>
+        <div class="app-version">v1.6.14 · Editor adaptable · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -1028,8 +1145,8 @@
         </details>
       </div>
     </details>
-    <input type="text" class="search-bar" id="edit-title" placeholder="Título de la canción">  
-    <input type="text" class="search-bar" id="edit-author" placeholder="Autor / Grupo (Opcional)">
+    <input type="text" class="search-bar" id="edit-title" aria-label="Título de la canción" placeholder="Título de la canción">  
+    <input type="text" class="search-bar" id="edit-author" aria-label="Autor o grupo (opcional)" placeholder="Autor / Grupo (Opcional)">
     <section id="editor-catalog-assignment" style="margin:12px 0;padding:12px;border:1px solid var(--card-border);border-radius:10px;background:var(--card);">
       <label for="edit-catalog-kind" style="display:block;font-weight:600;margin-bottom:8px;">Catálogo oficial (opcional)</label>
       <select id="edit-catalog-kind" class="search-bar" style="margin:0 0 8px;" onchange="updateCatalogNumberLimit()">
