@@ -696,6 +696,77 @@
       outline-offset:2px;
     }
 
+
+    /* Catálogo adaptable: la biblioteca conserva prioridad visual en cualquier pantalla. */
+    .catalog-layout {
+      display:grid;
+      grid-template-columns:minmax(0,1fr);
+      gap:18px;
+      align-items:start;
+    }
+    .catalog-main, .catalog-sidebar { min-width:0; }
+    .catalog-main { padding:2px 0; }
+    .catalog-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin:2px 0 14px; }
+    .catalog-heading h2 { margin:0; font-size:clamp(20px,2.4vw,25px); line-height:1.2; letter-spacing:-.025em; }
+    .catalog-heading p { margin:5px 0 0; color:var(--text-muted); font-size:13px; line-height:1.45; }
+    .catalog-search-row { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:8px; align-items:start; margin-bottom:14px; }
+    .catalog-search-row .search-bar { min-width:0; min-height:48px; margin:0; border-radius:13px; }
+    .catalog-search-row .btn-action { min-height:48px; white-space:nowrap; border-radius:11px; }
+    .catalog-main .tabs-bar { gap:8px; margin:0 0 12px; }
+    .catalog-main .tab-btn { min-height:44px; border-radius:11px; }
+    .catalog-main .catalog-filters { gap:8px; margin:0 0 14px; }
+    .catalog-main .catalog-filter-btn { min-height:40px; border-radius:10px; font-size:13px; }
+    .catalog-main .song-list { gap:9px; }
+    .catalog-main .song-card { min-height:66px; padding:14px 16px; border-radius:13px; }
+    .catalog-main .song-card-info { min-width:0; }
+    .catalog-sidebar { display:grid; align-content:start; gap:12px; }
+    .catalog-side-panel { min-width:0; margin:0 !important; padding:13px 14px; border:1px solid var(--card-border); border-radius:13px; background:var(--card); }
+    .catalog-side-heading { margin:0 0 10px; font-size:13px; font-weight:750; color:var(--text); }
+    .catalog-account-actions { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; }
+    .catalog-account-actions #account-status { min-width:0; color:var(--text-muted); font-size:12px; }
+    #auth-diagnostic { margin:9px 0 0 !important; color:var(--text-muted); font-size:10px; line-height:1.4; overflow-wrap:anywhere; }
+    #backup-panel summary { font-size:13px; font-weight:700; cursor:pointer; }
+    #backup-panel p { margin:10px 0; color:var(--text-muted); font-size:12px; line-height:1.5; }
+    .catalog-backup-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    #backup-panel label { display:block; margin:12px 0 5px; font-size:12px; font-weight:600; }
+    #backup-panel input[type="file"] { display:block; width:100%; max-width:100%; font-size:13px; }
+    #backup-status { margin-top:8px; color:var(--text-muted); font-size:12px; line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere; }
+    #backup-restore-button { margin-top:8px; }
+    .catalog-sync-panel #director-panel { display:flex; margin:0; padding:0; border:0; background:transparent; box-shadow:none; }
+    .catalog-sync-panel #director-panel > div:first-child { gap:8px; flex-wrap:wrap; }
+    .catalog-sync-panel #sync-role-select { max-width:100%; }
+    .catalog-sync-panel #director-controls { flex-wrap:wrap; gap:8px; }
+    .catalog-sync-panel #musician-controls { align-items:stretch; }
+    .catalog-sync-panel #musician-identity-hint { flex-basis:100%; color:var(--text-muted); font-size:11px; line-height:1.4; }
+    .catalog-sync-panel #musician-roster { overflow-wrap:anywhere; }
+    .catalog-sync-panel #sync-status-msg { margin-top:8px; text-align:left !important; color:var(--text-muted); font-size:11px; line-height:1.4; }
+
+    @media (min-width: 640px) {
+      .catalog-layout { gap:22px; }
+      .catalog-main .song-card { padding:15px 18px; }
+    }
+    @media (min-width: 960px) {
+      body { padding:24px; }
+      .container { max-width:1320px; }
+      .catalog-layout { grid-template-columns:minmax(0,1fr) 320px; gap:26px; }
+      .catalog-sidebar { padding-top:2px; }
+      .catalog-heading { margin-bottom:18px; }
+    }
+    @media (min-width: 1280px) {
+      .catalog-layout { grid-template-columns:minmax(0,1fr) 340px; gap:30px; }
+    }
+    @media (max-width: 639px) {
+      body { padding:12px; }
+      .catalog-heading { margin-bottom:12px; }
+      .catalog-search-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; }
+      .catalog-search-row .search-bar { grid-column:1 / -1; }
+      .catalog-search-row .btn-action { width:100%; padding-left:8px; padding-right:8px; }
+      .catalog-main .tab-btn { padding:11px 8px; }
+      .catalog-main .catalog-filter-btn { padding:9px 5px; font-size:12px; }
+      .catalog-sidebar { gap:10px; }
+      .catalog-account-actions #google-signin-btn { flex:1 1 100%; }
+    }
+
   </style>  
 </head>  
 <body>  
@@ -707,86 +778,98 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.6.10 · Búsqueda por número · (PRUEBAS)</div>
+        <div class="app-version">v1.6.11 · Catálogo adaptable · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
 
-    <div class="status-bar">  
-      <span id="connection-status">Cargando...</span>  
-      <span id="pending-sync" style="color: #f59e0b;"></span>  
-    </div>  
-
-    <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:-7px 0 12px;">
-      <span id="account-status" style="font-size:11px;color:var(--text-muted);">Modo visitante</span>
-      <button class="btn-action" id="google-signin-btn" type="button" onclick="toggleGoogleSignIn()">Iniciar sesión con Google</button>
-    </div>
-    <div id="auth-diagnostic" style="font-size:10px;color:var(--text-muted);text-align:right;margin:-8px 0 12px;">Diagnóstico de acceso: esperando Firebase…</div>
-
-    <details id="backup-panel" style="margin:10px 0 14px;padding:10px 12px;border:1px solid var(--card-border);border-radius:10px;background:var(--card);">
-      <summary style="font-size:13px;font-weight:700;cursor:pointer;">💾 Respaldo y restauración</summary>
-      <p style="font-size:12px;color:var(--text-muted);line-height:1.45;margin:9px 0;">Exporta canciones guardadas, cambios pendientes y preferencias de Mi Set. La restauración solo agrega registros que no existen; nunca reemplaza canciones ni operaciones locales. Las canciones oficiales se recuperan desde el catálogo del servidor.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <button class="btn-action primary" id="backup-export-button" type="button" onclick="exportCancioneroBackup()">Crear respaldo</button>
-        <a id="backup-download-link" class="btn-action" hidden style="text-decoration:none;display:none;" download>Descargar archivo JSON</a>
-      </div>
-      <label for="backup-file-input" style="display:block;font-size:12px;font-weight:600;margin:12px 0 5px;">Seleccionar archivo para restaurar</label>
-      <input id="backup-file-input" type="file" accept="application/json,.json" onchange="previewCancioneroBackup(this.files && this.files[0])" style="display:block;width:100%;font-size:13px;">
-      <div id="backup-status" role="status" aria-live="polite" style="font-size:12px;color:var(--text-muted);white-space:pre-wrap;margin-top:8px;">Aún no se ha seleccionado un respaldo.</div>
-      <button class="btn-action primary" id="backup-restore-button" type="button" onclick="restoreCancioneroBackup()" disabled style="margin-top:8px;">Restaurar elementos faltantes</button>
-    </details>
-
-    <!-- PANEL MODO DIRECTOR / SINCRONIZACIÓN -->
-    <div class="controls-bar" id="director-panel" style="flex-direction: column; align-items: stretch; gap: 8px;">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <span style="font-size: 13px; font-weight: 700;">📡 Sincronización:</span>
-        <select id="sync-role-select" class="btn-action" onchange="changeSyncRole(this.value)" style="padding: 4px 8px;">
-          <option value="none">OFF (Individual)</option>
-          <option value="director">👑 Ser Director</option>
-          <option value="musician">🎸 Ser Músico (Seguidor)</option>
-          <option value="projection">🖥 Ser Proyección (Pantalla)</option>
-        </select>
-      </div>
-
-      <!-- Controles para el Director -->
-      <div id="director-controls" style="display: none; align-items: center; justify-content: space-between; background: var(--bg); padding: 8px; border-radius: 8px;">
-        <span style="font-size: 12px; color: var(--text-muted);">Código de Sala:</span>
-        <strong id="room-code-display" style="font-size: 14px; color: var(--accent); letter-spacing: 1px;">CREANDO...</strong>
-        <button class="btn-action" onclick="copyRoomCode()" style="padding: 4px 8px; font-size: 11px;">📋 Copiar</button>
-        <a class="btn-action" href="projection.html" target="_blank" rel="noopener" style="padding: 4px 8px; font-size: 11px; text-decoration:none;">🖥 Abrir proyección</a>
-      </div>
-
-      <!-- Controles para el Músico / Seguidor -->
-      <div id="musician-controls" style="display: none; gap: 6px; flex-wrap: wrap;">
-        <input type="text" id="join-room-input" class="search-bar" placeholder="Código de la Sala" style="flex:1 1 140px; min-width:0; margin-bottom:0; padding:6px 10px; font-size:16px;">
-        <input type="text" id="musician-display-name" class="search-bar" maxlength="40" autocomplete="nickname" placeholder="Tu nombre (modo invitado)" aria-label="Nombre para mostrar como invitado" style="flex:1 1 140px; min-width:0; margin-bottom:0; padding:6px 10px; font-size:16px;">
-        <button class="btn-action primary" onclick="connectToDirector()" style="white-space: nowrap;">Conectar</button>
-        <span id="musician-identity-hint" style="flex-basis:100%;font-size:10px;color:var(--text-muted);">Con Google se mostrará tu nombre y fotografía de perfil; nunca tu correo.</span>
-      </div>
-      <div id="musician-roster" aria-live="polite" aria-label="Músicos conectados" style="display:none;margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--bg);"></div>
-
-      <div id="sync-status-msg" style="font-size: 11px; text-align: center; color: var(--text-muted); display: none;"></div>
+    <div class="status-bar" role="status" aria-live="polite">
+      <span id="connection-status">Cargando...</span>
+      <span id="pending-sync" style="color: #f59e0b;"></span>
     </div>
 
-    <div class="tabs-bar">  
-      <button class="tab-btn active" id="tab-all" onclick="switchTab('all')">Todas</button>  
-      <button class="tab-btn" id="tab-set" onclick="switchTab('set')">★ Mi Set (<span id="set-count">0</span>)</button>  
+    <div class="catalog-layout">
+      <main class="catalog-main" aria-label="Catálogo de canciones">
+        <div class="catalog-heading">
+          <div>
+            <h2>Biblioteca de canciones</h2>
+            <p>Busca por número, título, autor o una frase de la letra.</p>
+          </div>
+        </div>
+
+        <div class="catalog-search-row">
+          <input type="text" class="search-bar" id="search-input" aria-label="Buscar canciones por número, título, autor o letra" placeholder="Buscar por número, título, autor o letra..." oninput="filterSongs()">
+          <button class="btn-action primary" type="button" onclick="openEditor()">+ Nueva canción</button>
+          <button class="btn-action" type="button" onclick="openChordLibrary()">♬ Acordes</button>
+        </div>
+
+        <div class="tabs-bar" role="tablist" aria-label="Biblioteca y Mi Set">
+          <button class="tab-btn active" id="tab-all" role="tab" aria-selected="true" onclick="switchTab('all')">Todas</button>
+          <button class="tab-btn" id="tab-set" role="tab" aria-selected="false" onclick="switchTab('set')">★ Mi Set (<span id="set-count">0</span>)</button>
+        </div>
+
+        <div id="catalog-filters" class="catalog-filters" role="group" aria-label="Filtrar catálogo">
+          <button type="button" class="catalog-filter-btn active" id="catalog-filter-all" aria-pressed="true" onclick="filterCatalog('all')">Todos</button>
+          <button type="button" class="catalog-filter-btn" id="catalog-filter-hymns" aria-pressed="false" onclick="filterCatalog('himnario')">Himnos</button>
+          <button type="button" class="catalog-filter-btn" id="catalog-filter-choruses" aria-pressed="false" onclick="filterCatalog('estribillero')">Estribillos</button>
+        </div>
+
+        <div id="song-container" class="song-list" aria-live="polite"></div>
+      </main>
+
+      <aside class="catalog-sidebar" aria-label="Cuenta, conexión y herramientas">
+        <section class="catalog-side-panel catalog-account-panel" aria-label="Cuenta">
+          <div class="catalog-side-heading">Cuenta</div>
+          <div class="catalog-account-actions">
+            <span id="account-status">Modo visitante</span>
+            <button class="btn-action" id="google-signin-btn" type="button" onclick="toggleGoogleSignIn()">Iniciar sesión con Google</button>
+          </div>
+          <div id="auth-diagnostic">Diagnóstico de acceso: esperando Firebase…</div>
+        </section>
+
+        <details id="backup-panel" class="catalog-side-panel">
+          <summary>💾 Respaldo y restauración</summary>
+          <p>Exporta canciones guardadas, cambios pendientes y preferencias de Mi Set. La restauración solo agrega registros que no existen; nunca reemplaza canciones ni operaciones locales. Las canciones oficiales se recuperan desde el catálogo del servidor.</p>
+          <div class="catalog-backup-actions">
+            <button class="btn-action primary" id="backup-export-button" type="button" onclick="exportCancioneroBackup()">Crear respaldo</button>
+            <a id="backup-download-link" class="btn-action" hidden style="text-decoration:none;display:none;" download>Descargar archivo JSON</a>
+          </div>
+          <label for="backup-file-input">Seleccionar archivo para restaurar</label>
+          <input id="backup-file-input" type="file" accept="application/json,.json" onchange="previewCancioneroBackup(this.files && this.files[0])">
+          <div id="backup-status" role="status" aria-live="polite">Aún no se ha seleccionado un respaldo.</div>
+          <button class="btn-action primary" id="backup-restore-button" type="button" onclick="restoreCancioneroBackup()" disabled>Restaurar elementos faltantes</button>
+        </details>
+
+        <section class="catalog-side-panel catalog-sync-panel" aria-label="Conexión de músicos y proyección">
+          <div class="catalog-side-heading">📡 Conexión de sala</div>
+          <div class="controls-bar" id="director-panel" style="flex-direction: column; align-items: stretch; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 13px; font-weight: 700;">Sincronización:</span>
+              <select id="sync-role-select" class="btn-action" onchange="changeSyncRole(this.value)" style="padding: 4px 8px;">
+                <option value="none">OFF (Individual)</option>
+                <option value="director">👑 Ser Director</option>
+                <option value="musician">🎸 Ser Músico (Seguidor)</option>
+                <option value="projection">🖥 Ser Proyección (Pantalla)</option>
+              </select>
+            </div>
+            <div id="director-controls" style="display: none; align-items: center; justify-content: space-between; background: var(--bg); padding: 8px; border-radius: 8px;">
+              <span style="font-size: 12px; color: var(--text-muted);">Código de Sala:</span>
+              <strong id="room-code-display" style="font-size: 14px; color: var(--accent); letter-spacing: 1px;">CREANDO...</strong>
+              <button class="btn-action" onclick="copyRoomCode()" style="padding: 4px 8px; font-size: 11px;">📋 Copiar</button>
+              <a class="btn-action" href="projection.html" target="_blank" rel="noopener" style="padding: 4px 8px; font-size: 11px; text-decoration:none;">🖥 Abrir proyección</a>
+            </div>
+            <div id="musician-controls" style="display: none; gap: 6px; flex-wrap: wrap;">
+              <input type="text" id="join-room-input" class="search-bar" placeholder="Código de la Sala" style="flex:1 1 140px; min-width:0; margin-bottom:0; padding:6px 10px; font-size:16px;">
+              <input type="text" id="musician-display-name" class="search-bar" maxlength="40" autocomplete="nickname" placeholder="Tu nombre (modo invitado)" aria-label="Nombre para mostrar como invitado" style="flex:1 1 140px; min-width:0; margin-bottom:0; padding:6px 10px; font-size:16px;">
+              <button class="btn-action primary" onclick="connectToDirector()" style="white-space: nowrap;">Conectar</button>
+              <span id="musician-identity-hint">Con Google se mostrará tu nombre y fotografía de perfil; nunca tu correo.</span>
+            </div>
+            <div id="musician-roster" aria-live="polite" aria-label="Músicos conectados" style="display:none;margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--bg);"></div>
+            <div id="sync-status-msg"> </div>
+          </div>
+        </section>
+      </aside>
     </div>  
-
-    <div id="catalog-filters" class="catalog-filters" role="group" aria-label="Filtrar catálogo">
-      <button type="button" class="catalog-filter-btn active" id="catalog-filter-all" onclick="filterCatalog('all')">Todos</button>
-      <button type="button" class="catalog-filter-btn" id="catalog-filter-hymns" onclick="filterCatalog('himnario')">Himnos</button>
-      <button type="button" class="catalog-filter-btn" id="catalog-filter-choruses" onclick="filterCatalog('estribillero')">Estribillos</button>
-    </div>
-
-    <div style="display: flex; gap: 8px;">  
-      <input type="text" class="search-bar" id="search-input" aria-label="Buscar canciones por número, título, autor o letra" placeholder="Buscar por número, título, autor o letra..." oninput="filterSongs()">  
-      <button class="btn-action primary" style="height: 45px; white-space: nowrap;" onclick="openEditor()">+ Nuevo</button>
-      <button class="btn-action" style="height:45px;white-space:nowrap;" onclick="openChordLibrary()">♬ Acordes</button>  
-    </div>  
-
-    <div id="song-container" class="song-list"></div>  
-  </div>  
 
   
   <div id="chord-library" style="display:none;position:fixed;inset:0;z-index:10000;background:var(--bg);color:var(--text);padding:16px;overflow-y:auto;">
