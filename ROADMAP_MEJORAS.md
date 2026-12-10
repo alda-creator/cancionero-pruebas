@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente por el usuario en laboratorio:** v1.6.10 (PR #184); búsqueda por número confirmada y funciones existentes en orden. **Versión integrada y desplegada actual del laboratorio:** v1.6.11 (PR #185); CI post-merge exitoso (run #48630800733) y GitHub Pages publicado correctamente (run #48630799872). La validación manual de la nueva distribución queda pendiente. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
+**Última versión validada manualmente por el usuario en laboratorio:** v1.6.10 (PR #184); búsqueda por número confirmada y funciones existentes en orden. **Versión integrada y desplegada actual del laboratorio:** v1.6.11 (PR #185); CI post-merge exitoso (run #48630800733) y GitHub Pages publicado correctamente (run #48630799872). La validación manual de la nueva distribución queda pendiente. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
 
 ## 1. Reglas permanentes de trabajo
 
