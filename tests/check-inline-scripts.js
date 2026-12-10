@@ -105,6 +105,27 @@ if (!catalogFilterSource.includes("setAttribute('aria-pressed'")) {
 }
 console.log('✓ estados accesibles de pestañas y filtros');
 
+// Contrato visual y de interacción de Mi Set como espacio de repertorio.
+for (const required of [
+  'id="set-view-context"',
+  'id="set-view-title"',
+  'id="set-view-count"',
+  'class="set-view-context"',
+  'class="song-card-position"',
+  'catalogMain.classList.toggle(\'is-set-view\', tab === \'set\')',
+  "setContext.hidden = tab !== 'set'",
+  'String(songSetIds.indexOf(song.id) + 1)',
+  'class="song-card-actions"',
+  'cancionero-lab-cache-v114'
+]) {
+  if (!html.includes(required)) throw new Error('Falta el contrato de Mi Set: ' + required);
+}
+if (!switchTabSource.includes("classList.toggle('is-set-view'")) {
+  throw new Error('Mi Set debe activar su propia presentación al seleccionar la pestaña');
+}
+console.log('✓ Mi Set: encabezado contextual, contador, posición y control de arrastre');
+
+
 // El visor y el editor deben quedar fuera de #list-view; ocultar el catálogo no debe ocultarlos también.
 const listOpen = html.indexOf('<div id="list-view">');
 const listClose = html.indexOf('<!-- Cierra #list-view:', listOpen);
