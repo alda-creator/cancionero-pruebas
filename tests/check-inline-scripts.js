@@ -18,6 +18,7 @@ scripts.forEach((match, index) => {
 console.log('✓ sintaxis JavaScript: ' + scripts.length + ' bloque(s) inline');
 
 const serviceWorker = fs.readFileSync('sw.js', 'utf8');
+if (!serviceWorker.includes("cancionero-lab-cache-v116")) throw new Error('La caché PWA debe avanzar a v116');
 new vm.Script(serviceWorker, { filename: 'sw.js' });
 console.log('✓ sintaxis del Service Worker');
 
@@ -144,7 +145,7 @@ for (const required of [
   'aria-modal="true"',
   '.director-tool-card',
   '.director-tools-intro',
-  'cancionero-lab-cache-v116'
+  'aria-modal="true"'
 ]) {
   if (!html.includes(required)) throw new Error('Falta el contrato de Herramientas del Director: ' + required);
 }
