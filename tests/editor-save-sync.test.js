@@ -28,7 +28,7 @@ assert.match(html, /function returnAfterSongSave\(\)[\s\S]*?openSong\(context\.s
   'Al guardar debe regresar al visor previo o al listado según el contexto.');
 assert.match(html, /if \(stillPending\)[\s\S]*?returnAfterSongSave\(\);[\s\S]*?return;/,
   'Un guardado local pendiente debe cerrar el editor sin alerta y conservar la cola.');
-assert.match(html, //v1\\.6\\.13 · Visor adaptable · \\(PRUEBAS\\)//,
+assert.match(html, /v1\\.6\\.13 · Visor adaptable · \\(PRUEBAS\\)/,
   'La versión de laboratorio debe identificar la mejora vigente.');
 
 console.log('Editor save/sync safeguards: all tests passed.');
