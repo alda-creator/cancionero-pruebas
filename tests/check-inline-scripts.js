@@ -67,7 +67,7 @@ for (const required of [
   'class="catalog-search-row"',
   'aria-label="Catálogo de canciones"',
   'grid-template-columns:minmax(0,1fr) 320px',
-  '.container:has(> #list-view:not([style*="display: none"])) { max-width:900px; },
+  `.container:has(> #list-view:not([style*="display: none"])) { max-width:900px; }`,
   '@media (max-width: 639px)',
   'v1.6.11 · Catálogo adaptable · (PRUEBAS)'
 ]) {
