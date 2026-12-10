@@ -865,7 +865,7 @@
               <span id="musician-identity-hint">Con Google se mostrará tu nombre y fotografía de perfil; nunca tu correo.</span>
             </div>
             <div id="musician-roster" aria-live="polite" aria-label="Músicos conectados" style="display:none;margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--bg);"></div>
-            <div id="sync-status-msg"> </div>
+            <div id="sync-status-msg" style="display:none;"> </div>
           </div>
         </section>
       </aside>
@@ -1687,9 +1687,15 @@
   function filterCatalog(filter) {
     if (!['all', 'himnario', 'estribillero'].includes(filter)) return;
     currentCatalogFilter = filter;
-    document.getElementById('catalog-filter-all').classList.toggle('active', filter === 'all');
-    document.getElementById('catalog-filter-hymns').classList.toggle('active', filter === 'himnario');
-    document.getElementById('catalog-filter-choruses').classList.toggle('active', filter === 'estribillero');
+    const allFilter = document.getElementById('catalog-filter-all');
+    const hymnFilter = document.getElementById('catalog-filter-hymns');
+    const chorusFilter = document.getElementById('catalog-filter-choruses');
+    allFilter.classList.toggle('active', filter === 'all');
+    hymnFilter.classList.toggle('active', filter === 'himnario');
+    chorusFilter.classList.toggle('active', filter === 'estribillero');
+    allFilter.setAttribute('aria-pressed', String(filter === 'all'));
+    hymnFilter.setAttribute('aria-pressed', String(filter === 'himnario'));
+    chorusFilter.setAttribute('aria-pressed', String(filter === 'estribillero'));
     renderCurrentTab();
   }  
 
