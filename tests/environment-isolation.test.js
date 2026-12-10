@@ -45,7 +45,7 @@ assert(serviceWorker.includes('./js/offline-song-store.js'));
 assert(serviceWorker.includes('./js/catalog-order.js'));
 assert(index.includes('./js/himnoteca-importer.js'));
 assert(serviceWorker.includes('./js/himnoteca-importer.js'));
-assert(index.includes('const draft = ensureStructuredDraft();\\n    if (!draft || !window.ChordModel'));
+assert(index.includes('const draft = ensureStructuredDraft();\n    if (!draft || !window.ChordModel'));
 assert(index.includes('v1.6.10 · Búsqueda por número · (PRUEBAS)'));
 assert(index.includes("navigator.serviceWorker.addEventListener('controllerchange'"));
 assert(serviceWorker.includes('fetchWithTimeout(request, timeoutMs = 2500)'));
