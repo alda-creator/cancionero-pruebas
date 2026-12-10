@@ -1678,8 +1678,12 @@
 
   function switchTab(tab) {  
     currentTab = tab;  
-    document.getElementById('tab-all').classList.toggle('active', tab === 'all');  
-    document.getElementById('tab-set').classList.toggle('active', tab === 'set');  
+    const allTab = document.getElementById('tab-all');
+    const setTab = document.getElementById('tab-set');
+    allTab.classList.toggle('active', tab === 'all');
+    setTab.classList.toggle('active', tab === 'set');
+    allTab.setAttribute('aria-selected', String(tab === 'all'));
+    setTab.setAttribute('aria-selected', String(tab === 'set'));  
     const filters = document.getElementById('catalog-filters');
     if (filters) filters.style.display = tab === 'all' ? 'flex' : 'none';
     renderCurrentTab();  
