@@ -138,7 +138,20 @@ for (const required of [
   'onclick="switchMainView(\'guide\')"',
   'id="catalog-layout"',
   'id="guide-view"',
+  'id="mode-view"',
+  'id="mode-title"',
+  'id="main-tab-guide"',
   'aria-labelledby="main-tab-guide"',
+  'id="menu-toggle"',
+  'id="app-menu-overlay"',
+  'id="app-menu"',
+  'class="mode-entry-card"',
+  'class="role-cards"',
+  'data-sync-role="director"',
+  'data-sync-role="musician"',
+  'data-sync-role="projection"',
+  'function chooseSyncRole(role)',
+  'function openAppMenu()',
   '<h2 id="guide-title">Guía</h2>',
   '.main-nav-btn.active',
   '.catalog-layout[hidden], .guide-view[hidden]',
@@ -168,6 +181,9 @@ for (const required of [
   'id="backup-export-button"',
   'id="backup-file-input"',
   'id="backup-restore-button"',
+  'id="account-status"',
+  'id="google-signin-btn"',
+  'id="auth-diagnostic"',
   'role="dialog"',
   'aria-modal="true"',
   '.director-tool-card',
@@ -203,7 +219,7 @@ for (const required of [
   'min-height:42px',
   '@media (max-width: 639px)',
   'grid-template-columns:repeat(5,minmax(0,1fr))',
-  'v1.6.17 · Guía · (PRUEBAS)'
+  'v1.6.18 · Navegación · (PRUEBAS)'
 ]) {
   if (!html.includes(required)) throw new Error('Falta el contrato responsive del visor: ' + required);
 }
