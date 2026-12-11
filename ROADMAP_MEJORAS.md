@@ -901,3 +901,17 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Siguientes fases del rediseño global:** cabecera/identidad visual; navegación y composición de catálogo; Mi Set; panel de Director y editor; diccionario visual de acordes; panel de estado/conexión; proyección. Se abordarán por módulos, comparando cada resultado con el mockup y preservando el comportamiento existente.
 
 **Salvaguardas:** no cambiar lógica de roles, PeerJS, proyección, catálogo, canciones, Mi Set, editor, acordes, IndexedDB, respaldos, autenticación, Firebase, reglas ni producción. Incrementar la caché PWA y mantener contratos de versión genéricos. No solicitar limpieza de caché o almacenamiento. La fase no se considera terminada hasta CI, despliegue y validación manual del usuario.
+
+
+### 22.13 — Ilustraciones originales en las tarjetas de participación (v1.6.23)
+
+**Estado:** en desarrollo en la rama feature/role-card-illustrations-v1623; pendiente de CI, integración, despliegue y validación manual. Exclusivamente laboratorio.
+
+**Cambios:**
+- Sustituir los emojis por tres ilustraciones vectoriales locales, derivadas visualmente del mockup aprobado: director musical con brazos elevados y batuta, músico tocando guitarra y pantalla de proyección con símbolo de reproducción.
+- SVG blancos con fondo transparente, trazados y optimizados; ubicados en assets/role-director.svg, assets/role-musician.svg y assets/role-projection.svg.
+- En escritorio/tableta se muestran con mayor tamaño y centrados; en móvil se reducen y quedan junto al texto, manteniendo las tarjetas horizontales compactas.
+- Los SVG son locales, no dependen de red externa, no requieren fuentes ni librerías adicionales y conservan accesibilidad decorativa (alt vacío y aria-hidden).
+- Mantener sin cambios los handlers chooseSyncRole, data-sync-role, aria-pressed, controles de sala, Director/Músico/Proyección y estilos responsivos.
+
+**Salvaguardas:** solo laboratorio. Sin cambios a Firebase, reglas, catálogo, canciones, Mi Set, editor, transposición, PeerJS, proyección, almacenamiento ni producción. Actualizar caché PWA a v123 y agregar pruebas que verifiquen referencias y estructura de los SVG. No borrar caché ni almacenamiento. La validación visual manual queda pendiente después de CI y despliegue.
