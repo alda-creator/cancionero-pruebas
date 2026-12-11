@@ -14,6 +14,12 @@ for (const role of ['director', 'musician', 'projection']) {
 assert.ok(html.includes('.role-card[data-sync-role="director"] { --role-accent:#1678e8; background:linear-gradient(145deg,#168cf5 0%,#0759c7 100%); }'));
 assert.ok(html.includes('.role-card[data-sync-role="musician"] { --role-accent:#079b72; background:linear-gradient(145deg,#20c997 0%,#07845f 100%); }'));
 assert.ok(html.includes('.role-card[data-sync-role="projection"] { --role-accent:#7440d5; background:linear-gradient(145deg,#9855ed 0%,#6330bf 100%); }'));
+for (const [role, asset] of [['director','role-director.svg'],['musician','role-musician.svg'],['projection','role-projection.svg']]) {
+  assert.ok(html.includes('src="assets/' + asset + '"'), 'La tarjeta ' + role + ' debe usar su ilustración SVG local.');
+  const svg = fs.readFileSync(path.join(__dirname, '..', 'assets', asset), 'utf8');
+  assert.match(svg, /<svg[^>]+viewBox="0 0 256 256"/);
+  assert.match(svg, /fill="#fff"/);
+}
 assert.ok(html.includes('@media (max-width:680px) {\n      .role-cards { grid-template-columns:1fr; gap:10px; }'));
 assert.ok(html.includes('grid-template-columns:52px minmax(0,1fr) 30px'));
 assert.ok(html.includes('background:#fff; color:var(--role-accent); font-size:12px; font-weight:800;'));
