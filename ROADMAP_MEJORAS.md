@@ -843,7 +843,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Alcance:**
 - Retirar la navegación principal «Guía»; Canciones será la única pantalla principal.
 - Integrar «Recursos y herramientas» como sección desplegable dentro del menú hamburguesa, conservando en una sola instancia el diccionario de acordes y el panel de respaldo/restauración con todos sus IDs y manejadores.
-- Mantener Cuenta, diagnóstico de acceso, apariencia y acceso rápido a Modo Director dentro del mismo menú.
+- Mantener Cuenta, diagnóstico de acceso, apariencia y acceso rápido a Modo Director dentro del mismo menú.\n- En Cuenta, mostrar foto y nombre de Google usando primero el perfil de proveedor `google.com` y después el perfil Firebase como respaldo; indicar «Administrador» o «Cuenta Google» en una segunda línea, sin exponer correo. Mantener intacta la presentación de visitante.
 - Modo Director tendrá retorno directo a Canciones y conservará las tres tarjetas independientes.
 - Pulir las tarjetas con jerarquía visual, iconografía destacada, acciones claras, estados seleccionados, accesibilidad y adaptación móvil/escritorio.
 - Eliminar únicamente el enlace redundante «Abrir proyección» dentro de los controles de Director. La tarjeta Proyección seguirá abriendo `projection.html` mediante el flujo existente.
