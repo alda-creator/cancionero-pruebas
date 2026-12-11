@@ -16,7 +16,7 @@ assert.ok(html.includes('Canta · Comparte · Adora'));
 assert.ok(html.includes('¡Bienvenido, Director!'));
 assert.ok(html.includes('.dashboard-status-strip'));
 assert.ok(html.includes('.mode-view::before,.mode-view::after'));
-assert.match(html, /v1\.6\.31 · Legibilidad móvil del catálogo · \(PRUEBAS\)/);
+assert.match(html, /v1\.6\.32 · Fondo suave del catálogo · \(PRUEBAS\)/);
 assert.ok(html.includes('.header-live-status'));
 assert.ok(html.includes('id="connection-status"'));
 assert.ok(html.includes('id="pending-sync"'));
