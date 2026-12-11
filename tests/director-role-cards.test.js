@@ -19,6 +19,8 @@ assert.ok(html.includes('@media (prefers-reduced-motion:reduce)'));
 assert.match(sw, /const CACHE_NAME = ['\"]cancionero-lab-cache-v\\d+['\"]/);
 assert.ok(sw.includes("LEGACY_CACHE_NAMES = ['cancionero-cache-v65']"));
 
+assert.ok(html.includes('onclick="switchMainView(\'songs\')">← Volver a Canciones</button>'), 'El botón visible de regreso debe conservarse.');
+
 const gestureStart = html.indexOf('// --- GESTOS TÁCTILES ---');
 const gestureEnd = html.indexOf('// Doble toque en el centro', gestureStart);
 assert.ok(gestureStart >= 0 && gestureEnd > gestureStart, 'El manejador global de gestos debe existir.');
