@@ -59,9 +59,8 @@ assert.ok(html.includes('env(safe-area-inset-bottom,0px)'));
 assert.ok(html.includes('v1.6.28 · Búsqueda contextual · (PRUEBAS)'));
 assert.ok(!html.includes('.catalog-layout { grid-template-columns:minmax(0,1fr) 320px;'));
 assert.match(sw, /cancionero-lab-cache-v\d+/);
-assert.match(sw, /cancionero-lab-cache-v127/);
+assert.match(sw, /cancionero-lab-cache-v128/);
 console.log('Home dashboard status tests passed.');
-
 assert.ok(html.includes('onclick="openWorkspaceSearch()"'));
 assert.match(html, /\.catalog-search-row \{ display:none; \}/);
 assert.match(html, /\.catalog-layout\.search-mode \.catalog-search-row \{ display:grid; \}/);
