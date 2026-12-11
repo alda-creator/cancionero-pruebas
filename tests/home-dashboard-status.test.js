@@ -16,6 +16,15 @@ assert.ok(html.includes('Canta · Comparte · Adora'));
 assert.ok(html.includes('¡Bienvenido, Director!'));
 assert.ok(html.includes('.dashboard-status-strip'));
 assert.ok(html.includes('.mode-view::before,.mode-view::after'));
+assert.ok(html.includes('v1.6.26 · Panel compacto y cabecera · (PRUEBAS)'));
+assert.ok(html.includes('.header-live-status'));
+assert.ok(html.includes('id="connection-status"'));
+assert.ok(html.includes('id="pending-sync"'));
+assert.ok(!html.includes('<div class="status-bar" role="status" aria-live="polite">'));
+assert.ok(html.includes('.mode-view { box-sizing:border-box;'));
+assert.ok(html.includes('.role-cards { display:grid; box-sizing:border-box; width:100%; min-width:0;'));
+assert.ok(html.includes('.dashboard-status-copy small { display:none; }'));
+assert.ok(html.includes("element.setAttribute('aria-label', title + '. ' + detail)"));
 assert.ok(html.includes('@media (min-width:681px) and (max-width:900px)'));
 assert.ok(html.includes('@media (max-width:380px)'));
 assert.ok(html.includes('grid-template-columns:repeat(2,minmax(0,1fr))'));
@@ -36,4 +45,5 @@ for (const asset of ['role-director.svg', 'role-musician.svg', 'role-projection.
   assert.ok(sw.includes('./assets/' + asset), 'El Service Worker debe precargar ' + asset + ' para uso offline.');
 }
 assert.match(sw, /cancionero-lab-cache-v\d+/);
+assert.match(sw, /cancionero-lab-cache-v126/);
 console.log('Home dashboard status tests passed.');

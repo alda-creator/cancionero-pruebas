@@ -78,6 +78,11 @@
     .dashboard-status-item[data-state="warning"] .dashboard-status-dot { background:#f59e0b; box-shadow:0 0 0 3px rgba(245,158,11,.15); }
     .dashboard-status-item[data-state="offline"] .dashboard-status-dot { background:#dc5252; box-shadow:0 0 0 3px rgba(220,82,82,.14); }
     .dashboard-status-copy { display:grid; min-width:0; gap:2px; }
+    .header-live-status { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:4px; min-height:15px; color:rgba(255,255,255,.9); font-size:10px; line-height:1.25; }
+    .header-live-status .badge-online { color:#86efac; }
+    .header-live-status .badge-offline { color:#fecaca; }
+    .header-live-status #pending-sync { color:rgba(255,255,255,.76) !important; font-size:10px; }
+    .header-live-status #pending-sync:empty { display:none; }
     .dashboard-status-copy strong { overflow:hidden; color:#19345c; font-size:11px; font-weight:800; text-overflow:ellipsis; white-space:nowrap; }
     .dashboard-status-copy small { overflow:hidden; color:#60718a; font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
     body:not(.light-mode) .dashboard-status-strip { background:rgba(20,32,54,.92); border-color:rgba(148,163,184,.2); }
@@ -837,7 +842,7 @@
     .mode-entry-card > span:nth-child(2) { display:grid; flex:1; gap:4px; min-width:0; }
     .mode-entry-card strong { font-size:16px; }
     .mode-entry-card small { color:var(--text-muted); font-size:12px; line-height:1.4; }
-    .mode-view { position:relative; isolation:isolate; width:100%; max-width:1160px; min-height:560px; margin:0 auto; padding:clamp(18px,3vw,34px); overflow:hidden; border:1px solid rgba(148,163,184,.22); border-radius:24px; background:radial-gradient(ellipse at 82% 2%,rgba(96,165,250,.22),transparent 34%),linear-gradient(145deg,#f8fbff 0%,#eaf2ff 52%,#f5f8ff 100%); box-shadow:0 14px 38px rgba(37,75,130,.09); }
+    .mode-view { box-sizing:border-box; position:relative; isolation:isolate; width:100%; max-width:1160px; min-height:560px; margin:0 auto; padding:clamp(18px,3vw,34px); overflow:hidden; border:1px solid rgba(148,163,184,.22); border-radius:24px; background:radial-gradient(ellipse at 82% 2%,rgba(96,165,250,.22),transparent 34%),linear-gradient(145deg,#f8fbff 0%,#eaf2ff 52%,#f5f8ff 100%); box-shadow:0 14px 38px rgba(37,75,130,.09); }
     .mode-view::before,.mode-view::after { content:""; position:absolute; z-index:-1; pointer-events:none; border-radius:50%; }
     .mode-view::before { width:78%; height:230px; right:-13%; top:-132px; background:rgba(147,197,253,.22); transform:rotate(-8deg); }
     .mode-view::after { width:68%; height:180px; left:-18%; top:110px; background:rgba(191,219,254,.22); transform:rotate(9deg); }
@@ -850,11 +855,11 @@
     body:not(.light-mode) .mode-heading p { color:#bdcbe0; }
     .mode-heading .guide-eyebrow { color:#2866b0; font-weight:850; letter-spacing:.12em; }
     body:not(.light-mode) .mode-heading .guide-eyebrow { color:#93c5fd; }
-    .role-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:0 0 20px; align-items:stretch; }
+    .role-cards { display:grid; box-sizing:border-box; width:100%; min-width:0; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:0 0 20px; align-items:stretch; }
     .role-card {
       --role-accent:#1678e8;
       display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:9px;
-      position:relative; min-width:0; min-height:190px; padding:17px 15px 14px;
+      position:relative; box-sizing:border-box; width:100%; min-width:0; min-height:190px; padding:17px 15px 14px;
       overflow:hidden; border:1px solid transparent; border-radius:18px;
       background:linear-gradient(145deg,#1688f4 0%,#0759c7 100%);
       color:#fff; text-align:center; cursor:pointer;
@@ -920,8 +925,15 @@
       }
       .role-card-action > span { width:25px; height:25px; background:transparent; color:#fff; font-size:20px; }
       .mode-heading { padding:0 2px; }
-      .dashboard-status-strip { grid-template-columns:1fr; gap:2px; padding:7px; }
-      .dashboard-status-item { padding:5px 7px; }
+      .dashboard-status-strip { grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; padding:5px; margin-bottom:13px; }
+      .dashboard-status-item { display:flex; align-items:center; gap:5px; min-width:0; padding:5px 3px; }
+      .dashboard-status-dot { width:7px; height:7px; }
+      .dashboard-status-copy { min-width:0; }
+      .dashboard-status-copy strong { font-size:9px; line-height:1.2; white-space:normal; overflow-wrap:anywhere; }
+      .dashboard-status-copy small { display:none; }
+      .header-live-status { gap:6px; margin-top:3px; font-size:9px; }
+      .header-live-status #pending-sync { font-size:9px; }
+      .mode-view,.role-cards,.role-card { box-sizing:border-box; width:100%; min-width:0; }
       #list-view > header { align-items:center; padding:12px 13px; border-radius:15px; gap:8px; }
       #list-view > header > div:first-child { gap:9px; }
       .brand-mark { flex-basis:38px; width:38px; height:38px; border-radius:11px; font-size:27px; }
@@ -951,7 +963,9 @@
       .brand-mark { flex-basis:34px; width:34px; height:34px; font-size:24px; }
       .brand-title { font-size:18px; }
       .brand-subtitle { font-size:9px; }
-      .app-version { font-size:8px; }
+      .app-version { font-size:8px; line-height:1.2; }
+      .header-live-status { font-size:8px; gap:5px; }
+      .header-live-status #pending-sync { font-size:8px; }
       .header-actions { gap:6px; }
       .header-account-button { width:34px; height:34px; }
       .menu-button { min-width:36px; min-height:36px; padding:6px; }
@@ -1253,7 +1267,8 @@
         <div class="brand-copy">
           <h1 class="brand-title">Cancionero</h1>
           <div class="brand-subtitle">Canta · Comparte · Adora</div>
-          <div class="app-version">v1.6.24 · Inicio y estados de conexión · (PRUEBAS)</div>
+          <div class="app-version">v1.6.26 · Panel compacto y cabecera · (PRUEBAS)</div>
+          <div class="header-live-status" role="status" aria-live="polite"><span id="connection-status"><span class="badge-offline">● Conectando a Firebase…</span></span><span id="pending-sync" style="color:rgba(255,255,255,.76);"></span></div>
         </div>
       </div>
       <div class="header-actions">
@@ -1314,12 +1329,6 @@
       </aside>
     </div>
 
-    <div class="status-bar" role="status" aria-live="polite">
-      <span id="connection-status">Cargando...</span>
-      <span id="pending-sync" style="color: #f59e0b;"></span>
-    </div>
-
-    
 
     <div class="catalog-layout" id="catalog-layout" role="tabpanel" aria-labelledby="main-tab-songs">
       <main class="catalog-main" aria-label="Catálogo de canciones">
@@ -2232,17 +2241,19 @@
     const setStatus = (element, state, title, detail) => {
       if (!element) return;
       element.dataset.state = state;
+      element.setAttribute('aria-label', title + '. ' + detail);
+      element.title = title + '. ' + detail;
       const strong = element.querySelector('strong');
       const small = element.querySelector('small');
       if (strong) strong.textContent = title;
       if (small) small.textContent = detail;
     };
-    if (!navigator.onLine) setStatus(cloud, 'offline', 'Sin conexión a internet', 'Cancionero continúa disponible localmente');
-    else if (songsCollection && firebaseAuthenticated) setStatus(cloud, 'good', 'Conectado a la nube', 'Conexión con Firebase disponible');
+    if (!navigator.onLine) setStatus(cloud, 'offline', 'Sin internet', 'Cancionero continúa disponible localmente');
+    else if (songsCollection && firebaseAuthenticated) setStatus(cloud, 'good', 'Nube conectada', 'Conexión con Firebase disponible');
     else if (firebaseAuthError) setStatus(cloud, 'warning', 'Nube sin sesión', 'El catálogo local sigue disponible');
     else setStatus(cloud, 'warning', 'Conectando a la nube…', 'Verificando disponibilidad');
 
-    if (pendingCount > 0) setStatus(sync, 'warning', pendingCount + ' cambio(s) pendiente(s)', navigator.onLine ? 'Esperando sincronización' : 'Se enviarán al recuperar conexión');
+    if (pendingCount > 0) setStatus(sync, 'warning', 'Pendientes: ' + pendingCount, navigator.onLine ? 'Esperando sincronización' : 'Se enviarán al recuperar conexión');
     else if (navigator.onLine && songsCollection && firebaseAuthenticated) setStatus(sync, 'good', 'Sincronización al día', 'No hay cambios pendientes por enviar');
     else setStatus(sync, 'offline', 'Guardado en este dispositivo', 'La copia local permanece disponible');
 
@@ -2253,7 +2264,7 @@
     } else if (currentRole === 'musician') {
       const connected = !!(directorConn && directorConn.open);
       setStatus(room, connected ? 'good' : 'warning', connected ? 'Conectado a la sala' : 'Esperando al Director', connected ? 'Recibiendo cambios del repertorio' : 'Ingresa el código de la sala');
-    } else setStatus(room, 'warning', 'Sala no activa', 'Sin participantes conectados');
+    } else setStatus(room, 'warning', 'Sala inactiva', 'Sin participantes conectados');
   }
 
   function updateSyncStatus() {
