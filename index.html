@@ -774,6 +774,43 @@
     }
 
 
+    /* Navegación principal entre la biblioteca y el espacio de recursos. */
+    .main-nav {
+      display:flex; gap:8px; margin:0 0 16px; padding:5px;
+      border:1px solid var(--card-border); border-radius:14px; background:var(--card);
+    }
+    .main-nav-btn {
+      flex:1; min-width:0; min-height:44px; border:0; border-radius:10px;
+      background:transparent; color:var(--text-muted); font-size:14px;
+      font-weight:750; cursor:pointer;
+    }
+    .main-nav-btn.active { background:var(--accent); color:#fff; }
+    .main-nav-btn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .catalog-layout[hidden], .guide-view[hidden] { display:none !important; }
+    .guide-view { width:100%; max-width:1100px; margin:0 auto; }
+    .guide-heading {
+      display:flex; align-items:flex-end; justify-content:space-between;
+      gap:14px; margin:4px 0 18px; padding:18px 20px;
+      border:1px solid var(--card-border); border-radius:16px;
+      background:linear-gradient(120deg,var(--card),var(--bg));
+    }
+    .guide-eyebrow { display:block; margin-bottom:6px; color:var(--accent); font-size:10px; font-weight:800; letter-spacing:.09em; }
+    .guide-heading h2 { margin:0; font-size:clamp(23px,3vw,30px); line-height:1.2; }
+    .guide-heading p { max-width:620px; margin:7px 0 0; color:var(--text-muted); font-size:13px; line-height:1.5; }
+    .guide-tools-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:14px; align-items:start; }
+    .guide-tools-grid > #director-tools-panel { gap:12px; padding:18px; }
+    .guide-tools-grid .director-tools-panel .catalog-side-heading { font-size:16px; }
+    .guide-tools-grid #backup-panel { margin-top:2px; }
+    .guide-tools-grid .director-tool-card { min-height:76px; padding:13px 14px; }
+    .guide-tools-grid .director-tool-copy strong { font-size:14px; }
+    .guide-tools-grid .director-tool-copy small { font-size:12px; }
+    @media (max-width:520px) {
+      .main-nav { margin-bottom:13px; }
+      .main-nav-btn { min-height:46px; font-size:14px; }
+      .guide-heading { padding:16px; margin-bottom:13px; }
+      .guide-tools-grid > #director-tools-panel { padding:14px; }
+    }
+
     /* Catálogo adaptable: la biblioteca conserva prioridad visual en cualquier pantalla. */
     .catalog-layout {
       display:grid;
@@ -1016,7 +1053,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.6.16 · Herramientas del Director · (PRUEBAS)</div>
+        <div class="app-version">v1.6.17 · Guía · (PRUEBAS)</div>
       </div>
       <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
     </header>  
@@ -1026,7 +1063,12 @@
       <span id="pending-sync" style="color: #f59e0b;"></span>
     </div>
 
-    <div class="catalog-layout">
+    <nav class="main-nav" aria-label="Secciones principales">
+      <button class="main-nav-btn active" id="main-tab-songs" type="button" role="tab" aria-selected="true" onclick="switchMainView('songs')">♫ Canciones</button>
+      <button class="main-nav-btn" id="main-tab-guide" type="button" role="tab" aria-selected="false" onclick="switchMainView('guide')">⌁ Guía</button>
+    </nav>
+
+    <div class="catalog-layout" id="catalog-layout">
       <main class="catalog-main" aria-label="Catálogo de canciones">
         <div class="catalog-heading">
           <div>
@@ -1073,29 +1115,6 @@
           <div id="auth-diagnostic">Diagnóstico de acceso: esperando Firebase…</div>
         </section>
 
-        <section id="director-tools-panel" class="catalog-side-panel director-tools-panel" aria-labelledby="director-tools-heading">
-          <div class="catalog-side-heading" id="director-tools-heading">🧰 Herramientas del Director</div>
-          <p class="director-tools-intro">Recursos para preparar el servicio y mantener a salvo tu repertorio.</p>
-          <button class="director-tool-card" id="open-chord-library-button" type="button" onclick="openChordLibrary()" aria-haspopup="dialog">
-            <span class="director-tool-icon" aria-hidden="true">♬</span>
-            <span class="director-tool-copy"><strong>Diccionario de acordes</strong><small>Consulta acordes, variantes, fórmulas y notas.</small></span>
-            <span class="director-tool-arrow" aria-hidden="true">›</span>
-          </button>
-          <div class="director-tool-divider"></div>
-          <details id="backup-panel" class="catalog-side-panel">
-          <summary>💾 Respaldo y restauración</summary>
-          <p>Exporta canciones guardadas, cambios pendientes y preferencias de Mi Set. La restauración solo agrega registros que no existen; nunca reemplaza canciones ni operaciones locales. Las canciones oficiales se recuperan desde el catálogo del servidor.</p>
-          <div class="catalog-backup-actions">
-            <button class="btn-action primary" id="backup-export-button" type="button" onclick="exportCancioneroBackup()">Crear respaldo</button>
-            <a id="backup-download-link" class="btn-action" hidden style="text-decoration:none;display:none;" download>Descargar archivo JSON</a>
-          </div>
-          <label for="backup-file-input">Seleccionar archivo para restaurar</label>
-          <input id="backup-file-input" type="file" accept="application/json,.json" onchange="previewCancioneroBackup(this.files && this.files[0])">
-          <div id="backup-status" role="status" aria-live="polite">Aún no se ha seleccionado un respaldo.</div>
-          <button class="btn-action primary" id="backup-restore-button" type="button" onclick="restoreCancioneroBackup()" disabled>Restaurar elementos faltantes</button>
-        </details>
-        </section>
-
                 <section class="catalog-side-panel catalog-sync-panel" aria-label="Conexión de músicos y proyección">
           <div class="catalog-side-heading">📡 Conexión de sala</div>
           <div class="controls-bar" id="director-panel" style="flex-direction: column; align-items: stretch; gap: 8px;">
@@ -1125,7 +1144,41 @@
           </div>
         </section>
       </aside>
-    </div>  
+    </div>
+
+    <section id="guide-view" class="guide-view" hidden aria-labelledby="guide-title">
+      <header class="guide-heading">
+        <div>
+          <span class="guide-eyebrow">RECURSOS PARA PREPARAR EL SERVICIO</span>
+          <h2 id="guide-title">Guía</h2>
+          <p>Consulta recursos musicales y herramientas para organizar y cuidar tu repertorio.</p>
+        </div>
+      </header>
+      <div class="guide-tools-grid">
+        <section id="director-tools-panel" class="catalog-side-panel director-tools-panel" aria-labelledby="director-tools-heading">
+          <div class="catalog-side-heading" id="director-tools-heading">Herramientas del Director</div>
+          <p class="director-tools-intro">Recursos para preparar el servicio y mantener a salvo tu repertorio.</p>
+          <button class="director-tool-card" id="open-chord-library-button" type="button" onclick="openChordLibrary()" aria-haspopup="dialog">
+            <span class="director-tool-icon" aria-hidden="true">♬</span>
+            <span class="director-tool-copy"><strong>Diccionario de acordes</strong><small>Consulta acordes, variantes, fórmulas y notas.</small></span>
+            <span class="director-tool-arrow" aria-hidden="true">›</span>
+          </button>
+          <div class="director-tool-divider"></div>
+          <details id="backup-panel" class="catalog-side-panel">
+            <summary>💾 Respaldo y restauración</summary>
+            <p>Exporta canciones guardadas, cambios pendientes y preferencias de Mi Set. La restauración solo agrega registros que no existen; nunca reemplaza canciones ni operaciones locales. Las canciones oficiales se recuperan desde el catálogo del servidor.</p>
+            <div class="catalog-backup-actions">
+              <button class="btn-action primary" id="backup-export-button" type="button" onclick="exportCancioneroBackup()">Crear respaldo</button>
+              <a id="backup-download-link" class="btn-action" hidden style="text-decoration:none;display:none;" download>Descargar archivo JSON</a>
+            </div>
+            <label for="backup-file-input">Seleccionar archivo para restaurar</label>
+            <input id="backup-file-input" type="file" accept="application/json,.json" onchange="previewCancioneroBackup(this.files && this.files[0])">
+            <div id="backup-status" role="status" aria-live="polite">Aún no se ha seleccionado un respaldo.</div>
+            <button class="btn-action primary" id="backup-restore-button" type="button" onclick="restoreCancioneroBackup()" disabled>Restaurar elementos faltantes</button>
+          </details>
+        </section>
+      </div>
+    </section>
   </div> <!-- Cierra #list-view: visor y editor deben ser pantallas hermanas, no descendientes del catálogo. -->
 
   <div id="chord-library" role="dialog" aria-modal="true" aria-labelledby="chord-library-title" style="display:none;position:fixed;inset:0;z-index:10000;background:var(--bg);color:var(--text);padding:16px;overflow-y:auto;">
@@ -1930,6 +1983,23 @@
   updateAuthUI();
   window.addEventListener('online', () => { updateSyncStatus(); listenToSongs(); syncPendingFirestoreChanges(); });
   window.addEventListener('offline', updateSyncStatus);  
+
+  function switchMainView(view) {
+    const showGuide = view === 'guide';
+    const catalogLayout = document.getElementById('catalog-layout');
+    const guideView = document.getElementById('guide-view');
+    const songsTab = document.getElementById('main-tab-songs');
+    const guideTab = document.getElementById('main-tab-guide');
+    if (!catalogLayout || !guideView || !songsTab || !guideTab) return;
+
+    catalogLayout.hidden = showGuide;
+    guideView.hidden = !showGuide;
+    songsTab.classList.toggle('active', !showGuide);
+    guideTab.classList.toggle('active', showGuide);
+    songsTab.setAttribute('aria-selected', String(!showGuide));
+    guideTab.setAttribute('aria-selected', String(showGuide));
+    if (!showGuide) renderCurrentTab();
+  }
 
   function switchTab(tab) {  
     currentTab = tab;  
