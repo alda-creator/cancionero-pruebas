@@ -827,24 +827,55 @@
     .mode-heading { display:grid; justify-items:start; gap:10px; margin:4px 0 18px; padding:18px 20px; border:1px solid var(--card-border); border-radius:16px; background:linear-gradient(120deg,var(--card),var(--bg)); }
     .mode-heading h2 { margin:0; font-size:clamp(24px,3vw,30px); }
     .mode-heading p { max-width:620px; margin:0; color:var(--text-muted); font-size:13px; line-height:1.5; }
-    .role-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:0 0 18px; }
-    .role-card { position:relative; display:grid; grid-template-columns:54px minmax(0,1fr); grid-template-rows:auto auto 1fr; align-items:center; gap:5px 13px; min-width:0; min-height:174px; padding:18px; overflow:hidden; border:1px solid var(--card-border); border-radius:18px; background:linear-gradient(145deg,var(--card),var(--bg)); color:var(--text); text-align:left; cursor:pointer; box-shadow:0 5px 18px rgba(0,0,0,.07); transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease; }
-    .role-card::before { content:""; position:absolute; inset:0 auto 0 0; width:3px; background:var(--accent); opacity:.35; }
-    .role-card[aria-pressed="true"] { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent),0 8px 22px rgba(37,99,235,.12); }
+    .role-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:0 0 20px; align-items:stretch; }
+    .role-card {
+      --role-accent:var(--accent);
+      position:relative; display:grid; grid-template-columns:58px minmax(0,1fr); grid-template-rows:auto auto 1fr auto;
+      align-items:center; gap:5px 14px; min-width:0; min-height:194px; padding:20px;
+      overflow:hidden; border:1px solid var(--card-border); border-radius:20px;
+      background:var(--card); color:var(--text); text-align:left; cursor:pointer;
+      box-shadow:0 7px 22px rgba(15,23,42,.08);
+      transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease,background .18s ease;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .role-card[data-sync-role="director"] { --role-accent:#d6a84f; }
+    .role-card[data-sync-role="musician"] { --role-accent:#3b82f6; }
+    .role-card[data-sync-role="projection"] { --role-accent:#8b5cf6; }
+    body.light-mode .role-card { background:linear-gradient(155deg,#fff 0%,#f8fafc 100%); }
+    body:not(.light-mode) .role-card { background:linear-gradient(155deg,#192438 0%,#121a29 100%); }
+    .role-card::before { content:""; position:absolute; inset:0 0 auto; height:4px; background:var(--role-accent); }
+    .role-card[aria-pressed="true"] { border-color:var(--role-accent); box-shadow:inset 0 0 0 1px var(--role-accent),0 10px 26px rgba(15,23,42,.13); }
     .role-card:active { transform:translateY(1px); }
-    .role-card:focus-visible,.app-menu-link:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
-    .role-card-icon { grid-row:span 2; display:grid; place-items:center; width:54px; height:54px; border:1px solid var(--card-border); border-radius:16px; background:var(--badge-bg); font-size:27px; }
-    .role-card strong { align-self:end; font-size:17px; letter-spacing:-.01em; }
-    .role-card small { grid-column:2; align-self:start; color:var(--text-muted); font-size:12px; line-height:1.5; }
-    .role-card-action { grid-column:2; display:inline-flex; align-items:center; gap:7px; justify-self:start; margin-top:8px; padding:7px 10px; border:1px solid var(--card-border); border-radius:9px; background:var(--badge-bg); color:var(--accent); font-size:12px; font-weight:800; }
-    .role-card-action span { font-size:15px; line-height:1; }
+    .role-card:focus-visible,.app-menu-link:focus-visible { outline:3px solid var(--role-accent,var(--accent)); outline-offset:3px; }
+    .role-card-icon {
+      grid-column:1; grid-row:1 / span 3; display:grid; place-items:center;
+      width:58px; height:58px; border:1px solid color-mix(in srgb,var(--role-accent) 32%,var(--card-border));
+      border-radius:18px; background:color-mix(in srgb,var(--role-accent) 13%,var(--badge-bg));
+      color:var(--role-accent); font-size:29px;
+    }
+    .role-card strong { grid-column:2; align-self:end; font-size:19px; line-height:1.2; letter-spacing:-.025em; }
+    .role-card small { grid-column:2; align-self:start; color:var(--text-muted); font-size:13px; line-height:1.5; }
+    .role-card-action {
+      grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; gap:10px;
+      min-height:42px; margin-top:14px; padding:0 13px; border:1px solid color-mix(in srgb,var(--role-accent) 38%,var(--card-border));
+      border-radius:12px; background:color-mix(in srgb,var(--role-accent) 10%,var(--badge-bg));
+      color:var(--role-accent); font-size:13px; font-weight:800;
+    }
+    .role-card-action span { display:grid; place-items:center; width:25px; height:25px; border-radius:8px; background:color-mix(in srgb,var(--role-accent) 15%,transparent); font-size:17px; line-height:1; transition:transform .18s ease; }
+    .role-card[aria-pressed="true"] .role-card-action { background:color-mix(in srgb,var(--role-accent) 17%,var(--badge-bg)); }
     .mode-connection-panel { padding:16px; }
     .mode-connection-panel #director-controls { flex-wrap:wrap; gap:8px; }
     .mode-connection-panel #musician-controls { align-items:stretch; }
     .mode-connection-panel #musician-identity-hint { flex-basis:100%; color:var(--text-muted); font-size:11px; line-height:1.4; }
     .mode-connection-panel #sync-status-msg { margin-top:8px; color:var(--text-muted); font-size:12px; line-height:1.45; }
     .mode-connection-panel #musician-roster { overflow-wrap:anywhere; }
-    @media (max-width:680px) { .role-cards { grid-template-columns:1fr; gap:10px; } .role-card { min-height:122px; grid-template-columns:48px minmax(0,1fr); padding:14px; gap:4px 11px; } .role-card-icon { grid-row:span 3; width:48px; height:48px; border-radius:14px; font-size:24px; } .role-card small,.role-card-action { grid-column:2; } .role-card-action { margin-top:5px; } .mode-heading { padding:16px; } }
+    @media (hover:hover) and (pointer:fine) {
+      .role-card:hover { transform:translateY(-3px); border-color:var(--role-accent); box-shadow:0 13px 30px rgba(15,23,42,.14); }
+      .role-card:hover .role-card-action span { transform:translateX(3px); }
+    }
+    @media (max-width:900px) { .role-cards { gap:11px; } .role-card { padding:16px; min-height:184px; grid-template-columns:48px minmax(0,1fr); gap:5px 11px; } .role-card-icon { width:48px; height:48px; border-radius:15px; font-size:25px; } .role-card strong { font-size:17px; } .role-card small { font-size:12px; } }
+    @media (max-width:680px) { .role-cards { grid-template-columns:1fr; gap:12px; } .role-card { min-height:0; grid-template-columns:54px minmax(0,1fr); padding:16px; gap:4px 13px; border-radius:17px; } .role-card-icon { width:54px; height:54px; border-radius:16px; font-size:27px; } .role-card strong { font-size:18px; } .role-card small { font-size:13px; } .role-card-action { min-height:44px; margin-top:12px; } .mode-heading { padding:16px; } }
+    @media (prefers-reduced-motion:reduce) { .role-card,.role-card-action span { transition:none; } .role-card:active { transform:none; } }
 
     /* Navegación principal entre la biblioteca y el espacio de recursos. */
     .main-nav {
@@ -1125,7 +1156,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.6.19 · Menú y roles · (PRUEBAS)</div>
+        <div class="app-version">v1.6.20 · Tarjetas de participación · (PRUEBAS)</div>
       </div>
       <div class="header-actions">
         <button class="btn-action menu-button" id="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="app-menu-overlay" onclick="openAppMenu()">☰</button>
@@ -1230,9 +1261,9 @@
         <p>Elige cómo deseas participar en el servicio. Los dispositivos conectados seguirán la dirección de la sala.</p>
       </header>
       <div class="role-cards" role="group" aria-label="Seleccionar modo de participación">
-        <button class="role-card" type="button" data-sync-role="director" aria-pressed="false" onclick="chooseSyncRole('director')"><span class="role-card-icon" aria-hidden="true">👑</span><strong>Director</strong><small>Prepara el repertorio y dirige el avance de las canciones.</small><span class="role-card-action">Crear sala <span aria-hidden="true">→</span></span></button>
-        <button class="role-card" type="button" data-sync-role="musician" aria-pressed="false" onclick="chooseSyncRole('musician')"><span class="role-card-icon" aria-hidden="true">🎸</span><strong>Músico</strong><small>Conéctate a la sala para seguir canciones, tonos y secciones.</small><span class="role-card-action">Unirme a una sala <span aria-hidden="true">→</span></span></button>
-        <button class="role-card" type="button" data-sync-role="projection" aria-pressed="false" onclick="chooseSyncRole('projection')"><span class="role-card-icon" aria-hidden="true">🖥️</span><strong>Proyección</strong><small>Muestra únicamente la letra en una pantalla o proyector.</small><span class="role-card-action">Abrir pantalla <span aria-hidden="true">→</span></span></button>
+        <button class="role-card" type="button" data-sync-role="director" aria-pressed="false" onclick="chooseSyncRole('director')"><span class="role-card-icon" aria-hidden="true">👑</span><strong>Director</strong><small>Organiza el repertorio, establece los tonos y guía el desarrollo del culto.</small><span class="role-card-action">Crear sala <span aria-hidden="true">→</span></span></button>
+        <button class="role-card" type="button" data-sync-role="musician" aria-pressed="false" onclick="chooseSyncRole('musician')"><span class="role-card-icon" aria-hidden="true">🎸</span><strong>Músico</strong><small>Únete a la sala y sigue en tiempo real las canciones, tonalidades y secciones.</small><span class="role-card-action">Unirme a una sala <span aria-hidden="true">→</span></span></button>
+        <button class="role-card" type="button" data-sync-role="projection" aria-pressed="false" onclick="chooseSyncRole('projection')"><span class="role-card-icon" aria-hidden="true">🖥️</span><strong>Proyección</strong><small>Envía solamente las letras, limpias y legibles, a la pantalla o proyector.</small><span class="role-card-action">Abrir pantalla <span aria-hidden="true">→</span></span></button>
       </div>
       <section class="mode-connection-panel catalog-side-panel catalog-sync-panel" aria-label="Estado y controles de conexión">
         <div class="catalog-side-heading">Estado de la sala</div>

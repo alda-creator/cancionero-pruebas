@@ -2,11 +2,11 @@
 
 **Documento vivo y fuente de referencia del proyecto.** Actualizarlo al cerrar cada mejora, prueba o decisión. No volver a proponer como pendiente una función marcada como implementada y validada. No borrar elementos históricos: cambiar su estado y anotar el motivo.
 
-**Última actualización:** 10 de diciembre de 2026  
+**Última actualización:** 11 de diciembre de 2026  
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente en laboratorio:** v1.6.17 (PR #194), navegación principal «Canciones/Guía»; el usuario confirmó que Guía, diccionario y respaldo abren correctamente y que búsqueda y Mi Set se conservan. **Siguiente versión en desarrollo:** v1.6.18, rediseño de navegación global, Cuenta en menú lateral y selector de roles en una vista propia; exclusivamente laboratorio. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
+**Última versión validada manualmente en laboratorio:** v1.6.19 (PR #196), menú único de recursos y selector Director/Músico/Proyección; el usuario confirmó que la navegación y las tarjetas se ven mucho mejor. **Siguiente versión en desarrollo:** v1.6.20, rediseño visual de las tarjetas de participación en Modo Director; exclusivamente laboratorio. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -847,3 +847,22 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Validación del usuario:** completada en la PWA de laboratorio después del despliegue de Pages. El usuario confirmó que el resultado es mucho mejor. La validación manual de v1.6.19 queda cerrada.
 
 **Salvaguardas:** no se modificaron producción, Firebase productivo, reglas, catálogo, canciones, Mi Set, editor, sincronización ni los datos locales. No se solicitó limpiar caché ni almacenamiento.
+
+
+### 22.10 — Rediseño visual de las tarjetas de participación (v1.6.20)
+
+**Estado:** en desarrollo en la rama `feature/director-role-cards-v1620`; pendiente de CI, integración, despliegue y validación manual del usuario. Exclusivamente laboratorio.
+
+**Motivo:** después de validar el menú y los tres roles en v1.6.19, el usuario pidió que las tarjetas Director, Músico y Proyección se acerquen más al lenguaje visual del mockup acordado. La iteración anterior mejoró proporciones y jerarquía, pero aún conservaba una apariencia demasiado uniforme.
+
+**Objetivo:** hacer que las tres opciones se perciban como accesos principales, claros y atractivos, con identidad visual propia y una presentación coherente en iPhone, tablet y escritorio.
+
+**Alcance visual de v1.6.20:**
+- Tarjetas con mayor jerarquía, superficies limpias, esquinas amplias, sombra discreta y franja superior de acento.
+- Identidad cromática sutil por rol: Director en dorado, Músico en azul y Proyección en violeta; compatible con tema claro y oscuro.
+- Iconografía más visible, nombre con mayor peso, descripción breve y acción inferior amplia, fácil de reconocer y tocar.
+- Tres columnas en escritorio y tarjetas apiladas en móvil, con áreas táctiles cómodas.
+- Estados de foco, selección y respuesta al puntero; respetar la preferencia de movimiento reducido.
+- Ajustar el texto para explicar claramente la función de cada rol en el servicio.
+
+**Salvaguardas:** cambio limitado a presentación CSS, textos descriptivos y contrato estructural de las tarjetas. Conservar los tres IDs/data attributes, `chooseSyncRole`, `changeSyncRole`, controles de sala, PeerJS, `projection.html`, roles y sincronización. No cambiar catálogo, canciones, Mi Set, editor, acordes, IndexedDB, respaldos, autenticación, Firebase, reglas ni producción. Incrementar caché del Service Worker y mantener la prueba genérica de versión. Validar en iPhone los tres accesos y estados, además del diseño adaptable; no declarar la mejora cerrada hasta recibir confirmación del usuario.

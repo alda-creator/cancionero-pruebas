@@ -210,10 +210,12 @@ for (const required of [
   'max-width:920px',
   'min-height:42px',
   '@media (max-width: 639px)',
-  'grid-template-columns:repeat(5,minmax(0,1fr))',
-  'v1.6.19 · Menú y roles · (PRUEBAS)'
+  'grid-template-columns:repeat(5,minmax(0,1fr))'
 ]) {
   if (!html.includes(required)) throw new Error('Falta el contrato responsive del visor: ' + required);
+}
+if (!/class="app-version">v\d+\.\d+\.\d+(?:\.\d+)? · .+ · \(PRUEBAS\)<\/div>/.test(html)) {
+  throw new Error('La etiqueta de versión del laboratorio debe conservar su formato sin fijar un número concreto');
 }
 for (const id of ['song-viewer','song-title','current-key-display','song-author','scroll-toggle-btn','notation-btn','scroll-speed-display','song-content']) {
   const count = [...html.matchAll(new RegExp('id="' + id + '"', 'g'))].length;
