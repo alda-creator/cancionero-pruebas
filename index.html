@@ -167,7 +167,11 @@
     .catalog-main.is-set-view .song-list { gap:8px; }
     .catalog-main.is-set-view .song-card {
       min-height:76px; padding:12px 14px; border-radius:13px;
-      background:var(--card); transition:border-color .16s ease,background .16s ease;
+      background:linear-gradient(125deg,
+        color-mix(in srgb,var(--accent) 16%,var(--card)) 0%,
+        color-mix(in srgb,var(--accent) 7%,var(--card)) 58%,
+        color-mix(in srgb,var(--accent) 9%,var(--bg)) 100%);
+      transition:border-color .16s ease,background .16s ease;
     }
     .catalog-main.is-set-view .song-card:active { border-color:var(--accent); }
     .catalog-main.is-set-view .drag-handle {
@@ -1357,7 +1361,7 @@
         <div class="brand-copy">
           <h1 class="brand-title">Cancionero</h1>
           <div class="brand-subtitle">Canta · Comparte · Adora</div>
-          <div class="app-version">v1.6.32 · Fondo suave del catálogo · (PRUEBAS)</div>
+          <div class="app-version">v1.6.33 · Fondo suave en Mi Set · (PRUEBAS)</div>
           <div class="header-live-status" role="status" aria-live="polite"><span id="connection-status"><span class="badge-offline">● Conectando a Firebase…</span></span><span id="pending-sync" style="color:rgba(255,255,255,.76);"></span></div>
         </div>
       </div>
