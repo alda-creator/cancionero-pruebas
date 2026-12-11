@@ -789,6 +789,10 @@
     .app-menu-link strong { font-size:14px; }
     .app-menu-link small { color:var(--text-muted); font-size:11px; }
     .catalog-account-panel { display:grid; gap:8px; }
+    .account-status { display:flex; align-items:center; gap:9px; min-width:0; color:var(--text-muted); font-size:12px; }
+    .account-avatar { display:grid; place-items:center; flex:0 0 34px; width:34px; height:34px; overflow:hidden; border-radius:50%; background:var(--badge-bg); font-size:17px; }
+    .account-avatar img { width:100%; height:100%; object-fit:cover; }
+    .account-status-label { min-width:0; overflow-wrap:anywhere; }
     .account-diagnostics { color:var(--text-muted); font-size:12px; }
     .account-diagnostics summary { cursor:pointer; padding:7px 0; }
     .account-diagnostics #auth-diagnostic { margin-top:4px !important; }
@@ -799,6 +803,7 @@
     .mode-entry-card strong { font-size:16px; }
     .mode-entry-card small { color:var(--text-muted); font-size:12px; line-height:1.4; }
     .mode-view { width:100%; max-width:900px; margin:0 auto; }
+    .mode-view[hidden] { display:none !important; }
     .mode-heading { display:grid; justify-items:start; gap:10px; margin:4px 0 18px; padding:18px 20px; border:1px solid var(--card-border); border-radius:16px; background:linear-gradient(120deg,var(--card),var(--bg)); }
     .mode-heading h2 { margin:0; font-size:clamp(24px,3vw,30px); }
     .mode-heading p { max-width:620px; margin:0; color:var(--text-muted); font-size:13px; line-height:1.5; }
@@ -1114,12 +1119,12 @@
         <section class="catalog-side-panel catalog-account-panel" aria-label="Cuenta">
           <div class="catalog-side-heading">Cuenta</div>
           <div class="catalog-account-actions">
-            <span id="account-status">Modo visitante</span>
+            <div id="account-status" class="account-status"><span class="account-avatar" aria-hidden="true">👤</span><span class="account-status-label">Modo visitante</span></div>
             <button class="btn-action" id="google-signin-btn" type="button" onclick="toggleGoogleSignIn()">Iniciar sesión con Google</button>
           </div>
           <details class="account-diagnostics"><summary>Detalles de acceso</summary><div id="auth-diagnostic">Diagnóstico de acceso: esperando Firebase…</div></details>
         </section>
-        <button class="app-menu-link" id="theme-btn" type="button" onclick="toggleDarkMode()"><span aria-hidden="true">◐</span><span><strong>Apariencia</strong><small>Cambiar entre tema claro y oscuro</small></span><span aria-hidden="true">↔</span></button>
+        <button class="app-menu-link" id="theme-btn" type="button" onclick="toggleDarkMode()"><span id="theme-icon" aria-hidden="true">◐</span><span><strong>Apariencia</strong><small>Cambiar entre tema claro y oscuro</small></span><span aria-hidden="true">↔</span></button>
       </aside>
     </div>
 
@@ -1621,9 +1626,26 @@
     if (musicianIdentityHint) musicianIdentityHint.textContent = googleUser
       ? 'Tu nombre y fotografía de Google se mostrarán al Director; tu correo permanece privado.'
       : 'Puedes conectarte como invitado y elegir un alias, sin mostrar correo ni fotografía.';
-    if (status) status.textContent = googleUser
-      ? (adminUser ? 'Administrador · ' : 'Usuario · ') + (user.displayName || 'Google')
-      : 'Modo visitante · solo lectura';
+    if (status) {
+      const avatar = document.createElement('span');
+      avatar.className = 'account-avatar';
+      avatar.setAttribute('aria-hidden', 'true');
+      if (googleUser && user.photoURL && /^https:\/\//i.test(user.photoURL)) {
+        const photo = document.createElement('img');
+        photo.src = user.photoURL;
+        photo.alt = '';
+        photo.referrerPolicy = 'no-referrer';
+        avatar.appendChild(photo);
+      } else {
+        avatar.textContent = googleUser ? '👤' : '👤';
+      }
+      const label = document.createElement('span');
+      label.className = 'account-status-label';
+      label.textContent = googleUser
+        ? (adminUser ? 'Administrador · ' : 'Usuario · ') + (user.displayName || 'Google')
+        : 'Modo visitante · solo lectura';
+      status.replaceChildren(avatar, label);
+    }
     if (button) {
       button.textContent = googleUser ? 'Cerrar sesión' : 'Iniciar sesión con Google';
       button.disabled = googleSignInInFlight;
@@ -5677,9 +5699,10 @@
   }
 
   function toggleDarkMode() {  
-    document.body.classList.toggle('light-mode');  
-    const isLight = document.body.classList.contains('light-mode');  
-    document.getElementById('theme-btn').innerText = isLight ? '☀️' : '🌙';  
+    document.body.classList.toggle('light-mode');
+    const isLight = document.body.classList.contains('light-mode');
+    const themeIcon = document.getElementById('theme-icon');
+    if (themeIcon) themeIcon.textContent = isLight ? '☀️' : '🌙';  
   }  
 
   // --- LÓGICA MODO DIRECTOR (PEERJS) ---
