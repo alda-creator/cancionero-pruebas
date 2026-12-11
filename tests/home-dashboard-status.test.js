@@ -47,3 +47,15 @@ for (const asset of ['role-director.svg', 'role-musician.svg', 'role-projection.
 assert.match(sw, /cancionero-lab-cache-v\d+/);
 assert.match(sw, /cancionero-lab-cache-v126/);
 console.log('Home dashboard status tests passed.');
+
+assert.ok(html.includes('class="workspace-nav workspace-nav-desktop"'));
+assert.ok(html.includes('class="workspace-nav-mobile"'));
+assert.ok(html.includes('data-workspace-nav="home"'));
+assert.ok(html.includes('data-workspace-nav="set"'));
+assert.ok(html.includes('data-workspace-nav="catalog"'));
+assert.ok(html.includes('function setWorkspaceNavActive(key)'));
+assert.ok(html.includes('function openWorkspaceBackup()'));
+assert.ok(html.includes('env(safe-area-inset-bottom,0px)'));
+assert.ok(html.includes('v1.6.27 · Navegación adaptable · (PRUEBAS)'));
+assert.ok(!html.includes('.catalog-layout { grid-template-columns:minmax(0,1fr) 320px;'));
+assert.match(sw, /cancionero-lab-cache-v127/);
