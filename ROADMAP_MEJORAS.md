@@ -1012,3 +1012,19 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Corrección:** usar `.catalog-layout .catalog-search-row { display:none; }` en el breakpoint móvil. El selector de apertura `.catalog-layout.search-mode .catalog-search-row { display:grid; }` mantiene mayor especificidad y permite mostrarlo al tocar Buscar. Tableta/escritorio permanecen sin cambios.
 
 **Salvaguardas:** solo CSS, pruebas, versión y documentación. Sin cambios a datos, canciones, catálogo, IndexedDB, Firestore, Firebase, autenticación, reglas, sincronización, editor, respaldos, PeerJS ni producción. Caché PWA incrementada a v129; no limpiar datos ni cachés manualmente.
+
+
+### 22.20 — Jerarquía visual de las tarjetas del catálogo (v1.6.30)
+
+**Estado:** en desarrollo en la rama `ui/catalog-card-hierarchy-v1630`; pendiente de CI, integración, despliegue y validación manual. Exclusivamente laboratorio.
+
+**Motivo:** el usuario validó la corrección de la búsqueda móvil en v1.6.29. La siguiente etapa del mockup maestro es hacer más fácil recorrer la biblioteca y distinguir cada canto sin reconstruir el catálogo.
+
+**Alcance de v1.6.30:**
+- Diferenciar visualmente el número oficial mediante una etiqueta compacta, conservando el número como dato independiente del título y sin alterar el orden.
+- Dar mayor jerarquía al título y presentar Himno/Estribillo como distintivo de colección; el autor permanece como dato secundario.
+- Unificar el área de tonalidad y el control de Mi Set en una zona de acciones compacta.
+- Dar al filtro activo Todos/Himnos/Estribillos un estado visual inequívoco y conservar sus manejadores y atributos accesibles.
+- Limitar estos estilos a la biblioteca; Mi Set mantiene su presentación y controles de orden actuales. Adaptar espaciado y tamaños a teléfonos.
+
+**Salvaguardas:** solo CSS, etiqueta de versión, caché y pruebas estructurales. No modificar renderizado/datos, búsqueda, orden oficial, filtros, apertura por clic/teclado, tonalidades, Mi Set/Sortable, editor, IndexedDB, sincronización, Firebase, autenticación, reglas, PeerJS, Proyección ni producción. Caché PWA incrementada a v130. No borrar cachés ni almacenamiento.
