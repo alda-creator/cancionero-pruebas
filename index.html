@@ -788,6 +788,23 @@
     .app-menu-link > span:nth-child(2) { display:grid; gap:3px; flex:1; min-width:0; }
     .app-menu-link strong { font-size:14px; }
     .app-menu-link small { color:var(--text-muted); font-size:11px; }
+    .menu-resources { border:1px solid var(--card-border); border-radius:14px; background:var(--card); overflow:hidden; }
+    .menu-resources > summary { display:flex; align-items:center; gap:11px; min-height:62px; padding:10px 13px; list-style:none; cursor:pointer; }
+    .menu-resources > summary::-webkit-details-marker { display:none; }
+    .menu-resources > summary > span:first-child { display:grid; place-items:center; width:36px; height:36px; border-radius:10px; background:var(--badge-bg); font-size:20px; }
+    .menu-resources > summary > span:nth-child(2) { display:grid; gap:3px; flex:1; min-width:0; }
+    .menu-resources > summary strong { font-size:14px; }
+    .menu-resources > summary small { color:var(--text-muted); font-size:11px; }
+    .menu-resource-chevron { color:var(--text-muted); transition:transform .18s ease; }
+    .menu-resources[open] .menu-resource-chevron { transform:rotate(180deg); }
+    .menu-resources > #director-tools-panel { display:grid; gap:11px; margin:0; padding:0 13px 14px; border:0; border-top:1px solid var(--card-border); border-radius:0; background:transparent; box-shadow:none; }
+    .menu-resources .director-tools-intro { margin:0; font-size:11px; line-height:1.45; color:var(--text-muted); }
+    .menu-resources .director-tool-card { min-height:66px; padding:10px; }
+    .menu-resources #backup-panel { margin:0; padding:0; }
+    .menu-resources #backup-panel summary { padding:10px 0; font-size:13px; }
+    .menu-resources #backup-panel p { font-size:11px; line-height:1.5; }
+    .menu-resources #backup-panel label { display:block; margin:10px 0 5px; font-size:12px; }
+    .menu-resources #backup-panel input[type="file"] { max-width:100%; font-size:12px; }
     .catalog-account-panel { display:grid; gap:8px; }
     .account-status { display:flex; align-items:center; gap:9px; min-width:0; color:var(--text-muted); font-size:12px; }
     .account-avatar { display:grid; place-items:center; flex:0 0 34px; width:34px; height:34px; overflow:hidden; border-radius:50%; background:var(--badge-bg); font-size:17px; }
@@ -807,21 +824,24 @@
     .mode-heading { display:grid; justify-items:start; gap:10px; margin:4px 0 18px; padding:18px 20px; border:1px solid var(--card-border); border-radius:16px; background:linear-gradient(120deg,var(--card),var(--bg)); }
     .mode-heading h2 { margin:0; font-size:clamp(24px,3vw,30px); }
     .mode-heading p { max-width:620px; margin:0; color:var(--text-muted); font-size:13px; line-height:1.5; }
-    .role-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:16px; }
-    .role-card { display:flex; flex-direction:column; align-items:flex-start; gap:9px; min-width:0; min-height:190px; padding:16px; border:1px solid var(--card-border); border-radius:15px; background:var(--card); color:var(--text); text-align:left; cursor:pointer; }
-    .role-card[aria-pressed="true"] { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
-    .role-card:focus-visible,.mode-entry-card:focus-visible,.app-menu-link:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-    .role-card-icon { display:grid; place-items:center; width:44px; height:44px; border-radius:12px; background:var(--badge-bg); font-size:23px; }
-    .role-card strong { font-size:16px; }
-    .role-card small { flex:1; color:var(--text-muted); font-size:12px; line-height:1.45; }
-    .role-card-action { color:var(--accent); font-size:12px; font-weight:750; }
+    .role-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:0 0 18px; }
+    .role-card { position:relative; display:grid; grid-template-columns:54px minmax(0,1fr); grid-template-rows:auto auto 1fr; align-items:center; gap:5px 13px; min-width:0; min-height:174px; padding:18px; overflow:hidden; border:1px solid var(--card-border); border-radius:18px; background:linear-gradient(145deg,var(--card),var(--bg)); color:var(--text); text-align:left; cursor:pointer; box-shadow:0 5px 18px rgba(0,0,0,.07); transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease; }
+    .role-card::before { content:""; position:absolute; inset:0 auto 0 0; width:3px; background:var(--accent); opacity:.35; }
+    .role-card[aria-pressed="true"] { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent),0 8px 22px rgba(37,99,235,.12); }
+    .role-card:active { transform:translateY(1px); }
+    .role-card:focus-visible,.app-menu-link:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+    .role-card-icon { grid-row:span 2; display:grid; place-items:center; width:54px; height:54px; border:1px solid var(--card-border); border-radius:16px; background:var(--badge-bg); font-size:27px; }
+    .role-card strong { align-self:end; font-size:17px; letter-spacing:-.01em; }
+    .role-card small { grid-column:2; align-self:start; color:var(--text-muted); font-size:12px; line-height:1.5; }
+    .role-card-action { grid-column:2; display:inline-flex; align-items:center; gap:7px; justify-self:start; margin-top:8px; padding:7px 10px; border:1px solid var(--card-border); border-radius:9px; background:var(--badge-bg); color:var(--accent); font-size:12px; font-weight:800; }
+    .role-card-action span { font-size:15px; line-height:1; }
     .mode-connection-panel { padding:16px; }
     .mode-connection-panel #director-controls { flex-wrap:wrap; gap:8px; }
     .mode-connection-panel #musician-controls { align-items:stretch; }
     .mode-connection-panel #musician-identity-hint { flex-basis:100%; color:var(--text-muted); font-size:11px; line-height:1.4; }
     .mode-connection-panel #sync-status-msg { margin-top:8px; color:var(--text-muted); font-size:12px; line-height:1.45; }
     .mode-connection-panel #musician-roster { overflow-wrap:anywhere; }
-    @media (max-width:680px) { .role-cards { grid-template-columns:1fr; } .role-card { min-height:0; display:grid; grid-template-columns:44px minmax(0,1fr); align-items:center; gap:5px 12px; } .role-card-icon { grid-row:span 3; } .role-card small,.role-card-action { grid-column:2; } .mode-heading { padding:16px; } }
+    @media (max-width:680px) { .role-cards { grid-template-columns:1fr; gap:10px; } .role-card { min-height:122px; grid-template-columns:48px minmax(0,1fr); padding:14px; gap:4px 11px; } .role-card-icon { grid-row:span 3; width:48px; height:48px; border-radius:14px; font-size:24px; } .role-card small,.role-card-action { grid-column:2; } .role-card-action { margin-top:5px; } .mode-heading { padding:16px; } }
 
     /* Navegación principal entre la biblioteca y el espacio de recursos. */
     .main-nav {
@@ -835,7 +855,7 @@
     }
     .main-nav-btn.active { background:var(--accent); color:#fff; }
     .main-nav-btn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-    .catalog-layout[hidden], .guide-view[hidden] { display:none !important; }
+    .catalog-layout[hidden], .mode-view[hidden] { display:none !important; }
     .guide-view { width:100%; max-width:1100px; margin:0 auto; }
     .guide-heading {
       display:flex; align-items:flex-end; justify-content:space-between;
@@ -1102,7 +1122,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.6.18 · Navegación · (PRUEBAS)</div>
+        <div class="app-version">v1.6.19 · Menú y roles · (PRUEBAS)</div>
       </div>
       <div class="header-actions">
         <button class="btn-action menu-button" id="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="app-menu-overlay" onclick="openAppMenu()">☰</button>
@@ -1125,6 +1145,31 @@
           <details class="account-diagnostics"><summary>Detalles de acceso</summary><div id="auth-diagnostic">Diagnóstico de acceso: esperando Firebase…</div></details>
         </section>
         <button class="app-menu-link" id="theme-btn" type="button" onclick="toggleDarkMode()"><span id="theme-icon" aria-hidden="true">◐</span><span><strong>Apariencia</strong><small>Cambiar entre tema claro y oscuro</small></span><span aria-hidden="true">↔</span></button>
+        <details class="menu-resources">
+          <summary><span aria-hidden="true">♫</span><span><strong>Recursos y herramientas</strong><small>Diccionario de acordes y respaldos</small></span><span class="menu-resource-chevron" aria-hidden="true">⌄</span></summary>
+          <section id="director-tools-panel" class="catalog-side-panel director-tools-panel" aria-labelledby="director-tools-heading">
+          <div class="catalog-side-heading" id="director-tools-heading">Herramientas del Director</div>
+          <p class="director-tools-intro">Recursos para preparar el servicio y mantener a salvo tu repertorio.</p>
+          <button class="director-tool-card" id="open-chord-library-button" type="button" onclick="openChordLibrary()" aria-haspopup="dialog">
+            <span class="director-tool-icon" aria-hidden="true">♬</span>
+            <span class="director-tool-copy"><strong>Diccionario de acordes</strong><small>Consulta acordes, variantes, fórmulas y notas.</small></span>
+            <span class="director-tool-arrow" aria-hidden="true">›</span>
+          </button>
+          <div class="director-tool-divider"></div>
+          <details id="backup-panel" class="catalog-side-panel">
+            <summary>💾 Respaldo y restauración</summary>
+            <p>Exporta canciones guardadas, cambios pendientes y preferencias de Mi Set. La restauración solo agrega registros que no existen; nunca reemplaza canciones ni operaciones locales. Las canciones oficiales se recuperan desde el catálogo del servidor.</p>
+            <div class="catalog-backup-actions">
+              <button class="btn-action primary" id="backup-export-button" type="button" onclick="exportCancioneroBackup()">Crear respaldo</button>
+              <a id="backup-download-link" class="btn-action" hidden style="text-decoration:none;display:none;" download>Descargar archivo JSON</a>
+            </div>
+            <label for="backup-file-input">Seleccionar archivo para restaurar</label>
+            <input id="backup-file-input" type="file" accept="application/json,.json" onchange="previewCancioneroBackup(this.files && this.files[0])">
+            <div id="backup-status" role="status" aria-live="polite">Aún no se ha seleccionado un respaldo.</div>
+            <button class="btn-action primary" id="backup-restore-button" type="button" onclick="restoreCancioneroBackup()" disabled>Restaurar elementos faltantes</button>
+          </details>
+        </section>
+        </details>
       </aside>
     </div>
 
@@ -1133,10 +1178,7 @@
       <span id="pending-sync" style="color: #f59e0b;"></span>
     </div>
 
-    <nav class="main-nav" role="tablist" aria-label="Secciones principales">
-      <button class="main-nav-btn active" id="main-tab-songs" type="button" role="tab" aria-controls="catalog-layout" aria-selected="true" onclick="switchMainView('songs')">♫ Canciones</button>
-      <button class="main-nav-btn" id="main-tab-guide" type="button" role="tab" aria-controls="guide-view" aria-selected="false" onclick="switchMainView('guide')">⌁ Guía</button>
-    </nav>
+    
 
     <div class="catalog-layout" id="catalog-layout" role="tabpanel" aria-labelledby="main-tab-songs">
       <main class="catalog-main" aria-label="Catálogo de canciones">
@@ -1177,56 +1219,17 @@
 
     </div>
 
-    <section id="guide-view" class="guide-view" role="tabpanel" hidden aria-labelledby="main-tab-guide">
-      <header class="guide-heading">
-        <div>
-          <span class="guide-eyebrow">RECURSOS PARA PREPARAR EL SERVICIO</span>
-          <h2 id="guide-title">Guía</h2>
-          <p>Consulta recursos musicales y herramientas para organizar y cuidar tu repertorio.</p>
-        </div>
-      </header>
-      <button class="mode-entry-card" type="button" onclick="switchMainView('mode')">
-        <span class="mode-entry-icon" aria-hidden="true">🎛️</span>
-        <span><strong>Modo Director</strong><small>Abre una sala y conecta a los músicos o la pantalla de proyección.</small></span>
-        <span class="director-tool-arrow" aria-hidden="true">›</span>
-      </button>
-      <div class="guide-tools-grid">
-        <section id="director-tools-panel" class="catalog-side-panel director-tools-panel" aria-labelledby="director-tools-heading">
-          <div class="catalog-side-heading" id="director-tools-heading">Herramientas del Director</div>
-          <p class="director-tools-intro">Recursos para preparar el servicio y mantener a salvo tu repertorio.</p>
-          <button class="director-tool-card" id="open-chord-library-button" type="button" onclick="openChordLibrary()" aria-haspopup="dialog">
-            <span class="director-tool-icon" aria-hidden="true">♬</span>
-            <span class="director-tool-copy"><strong>Diccionario de acordes</strong><small>Consulta acordes, variantes, fórmulas y notas.</small></span>
-            <span class="director-tool-arrow" aria-hidden="true">›</span>
-          </button>
-          <div class="director-tool-divider"></div>
-          <details id="backup-panel" class="catalog-side-panel">
-            <summary>💾 Respaldo y restauración</summary>
-            <p>Exporta canciones guardadas, cambios pendientes y preferencias de Mi Set. La restauración solo agrega registros que no existen; nunca reemplaza canciones ni operaciones locales. Las canciones oficiales se recuperan desde el catálogo del servidor.</p>
-            <div class="catalog-backup-actions">
-              <button class="btn-action primary" id="backup-export-button" type="button" onclick="exportCancioneroBackup()">Crear respaldo</button>
-              <a id="backup-download-link" class="btn-action" hidden style="text-decoration:none;display:none;" download>Descargar archivo JSON</a>
-            </div>
-            <label for="backup-file-input">Seleccionar archivo para restaurar</label>
-            <input id="backup-file-input" type="file" accept="application/json,.json" onchange="previewCancioneroBackup(this.files && this.files[0])">
-            <div id="backup-status" role="status" aria-live="polite">Aún no se ha seleccionado un respaldo.</div>
-            <button class="btn-action primary" id="backup-restore-button" type="button" onclick="restoreCancioneroBackup()" disabled>Restaurar elementos faltantes</button>
-          </details>
-        </section>
-      </div>
-    </section>
-
     <section id="mode-view" class="mode-view" role="tabpanel" hidden aria-labelledby="mode-title">
       <header class="mode-heading">
-        <button class="btn-action" type="button" onclick="switchMainView('guide')">← Volver a Guía</button>
+        <button class="btn-action" type="button" onclick="switchMainView('songs')">← Volver a Canciones</button>
         <span class="guide-eyebrow">CONEXIÓN DE SALA</span>
         <h2 id="mode-title">Modo Director</h2>
         <p>Elige cómo deseas participar en el servicio. Los dispositivos conectados seguirán la dirección de la sala.</p>
       </header>
       <div class="role-cards" role="group" aria-label="Seleccionar modo de participación">
-        <button class="role-card" type="button" data-sync-role="director" aria-pressed="false" onclick="chooseSyncRole('director')"><span class="role-card-icon" aria-hidden="true">👑</span><strong>Director</strong><small>Prepara el repertorio y dirige el avance de las canciones.</small><span class="role-card-action">Crear sala</span></button>
-        <button class="role-card" type="button" data-sync-role="musician" aria-pressed="false" onclick="chooseSyncRole('musician')"><span class="role-card-icon" aria-hidden="true">🎸</span><strong>Músico</strong><small>Conéctate a la sala para seguir canciones, tonos y secciones.</small><span class="role-card-action">Unirme a una sala</span></button>
-        <button class="role-card" type="button" data-sync-role="projection" aria-pressed="false" onclick="chooseSyncRole('projection')"><span class="role-card-icon" aria-hidden="true">🖥️</span><strong>Proyección</strong><small>Muestra únicamente la letra en una pantalla o proyector.</small><span class="role-card-action">Abrir pantalla</span></button>
+        <button class="role-card" type="button" data-sync-role="director" aria-pressed="false" onclick="chooseSyncRole('director')"><span class="role-card-icon" aria-hidden="true">👑</span><strong>Director</strong><small>Prepara el repertorio y dirige el avance de las canciones.</small><span class="role-card-action">Crear sala <span aria-hidden="true">→</span></span></button>
+        <button class="role-card" type="button" data-sync-role="musician" aria-pressed="false" onclick="chooseSyncRole('musician')"><span class="role-card-icon" aria-hidden="true">🎸</span><strong>Músico</strong><small>Conéctate a la sala para seguir canciones, tonos y secciones.</small><span class="role-card-action">Unirme a una sala <span aria-hidden="true">→</span></span></button>
+        <button class="role-card" type="button" data-sync-role="projection" aria-pressed="false" onclick="chooseSyncRole('projection')"><span class="role-card-icon" aria-hidden="true">🖥️</span><strong>Proyección</strong><small>Muestra únicamente la letra en una pantalla o proyector.</small><span class="role-card-action">Abrir pantalla <span aria-hidden="true">→</span></span></button>
       </div>
       <section class="mode-connection-panel catalog-side-panel catalog-sync-panel" aria-label="Estado y controles de conexión">
         <div class="catalog-side-heading">Estado de la sala</div>
@@ -1237,7 +1240,7 @@
           <div id="director-controls" style="display:none;align-items:center;justify-content:space-between;background:var(--bg);padding:8px;border-radius:8px;">
             <span style="font-size:12px;color:var(--text-muted);">Código de Sala:</span><strong id="room-code-display" style="font-size:14px;color:var(--accent);letter-spacing:1px;">CREANDO...</strong>
             <button class="btn-action" onclick="copyRoomCode()" style="padding:4px 8px;font-size:11px;">📋 Copiar</button>
-            <a class="btn-action" href="projection.html" target="_blank" rel="noopener" style="padding:4px 8px;font-size:11px;text-decoration:none;">🖥 Abrir proyección</a>
+            
           </div>
           <div id="musician-controls" style="display:none;gap:6px;flex-wrap:wrap;">
             <input type="text" id="join-room-input" class="search-bar" placeholder="Código de la Sala" style="flex:1 1 140px;min-width:0;margin-bottom:0;padding:6px 10px;font-size:16px;">
@@ -2114,23 +2117,14 @@
   });
 
   function switchMainView(view) {
-    const showGuide = view === 'guide';
     const showMode = view === 'mode';
     const catalogLayout = document.getElementById('catalog-layout');
-    const guideView = document.getElementById('guide-view');
     const modeView = document.getElementById('mode-view');
-    const songsTab = document.getElementById('main-tab-songs');
-    const guideTab = document.getElementById('main-tab-guide');
-    if (!catalogLayout || !guideView || !modeView || !songsTab || !guideTab) return;
+    if (!catalogLayout || !modeView) return;
 
-    catalogLayout.hidden = showGuide || showMode;
-    guideView.hidden = !showGuide;
+    catalogLayout.hidden = showMode;
     modeView.hidden = !showMode;
-    songsTab.classList.toggle('active', !showGuide && !showMode);
-    guideTab.classList.toggle('active', showGuide || showMode);
-    songsTab.setAttribute('aria-selected', String(!showGuide && !showMode));
-    guideTab.setAttribute('aria-selected', String(showGuide || showMode));
-    if (view === 'songs') renderCurrentTab();
+    if (!showMode) renderCurrentTab();
     if (showMode) updateRoleCardState(currentRole);
   }
 
