@@ -130,51 +130,37 @@ if (!switchTabSource.includes("classList.toggle('is-set-view'")) {
 console.log('✓ Mi Set: encabezado contextual, contador, posición y control de arrastre');
 
 
-// Contrato de navegación principal y espacio independiente «Guía».
+// Contrato de navegación: catálogo protagonista, recursos dentro del menú y roles independientes.
 for (const required of [
-  'id="main-tab-songs"',
-  'id="main-tab-guide"',
-  'onclick="switchMainView(\'guide\')"',
-  'id="catalog-layout"',
-  'id="guide-view"',
-  'id="mode-view"',
-  'id="mode-title"',
-  'id="main-tab-guide"',
-  'aria-labelledby="main-tab-guide"',
-  'id="menu-toggle"',
-  'id="app-menu-overlay"',
-  'id="app-menu"',
-  'id="account-status"',
-  'id="google-signin-btn"',
-  'id="auth-diagnostic"',
-  'class="mode-entry-card"',
-  'class="role-cards"',
-  'data-sync-role="director"',
-  'data-sync-role="musician"',
-  'data-sync-role="projection"',
-  'function chooseSyncRole(role)',
-  'function openAppMenu()',
-  'id="theme-icon"',
-  'class="account-avatar"',
-  'user.displayName || \'Google\'',
-  'user.photoURL',
-  '<h2 id="guide-title">Guía</h2>',
-  '.main-nav-btn.active',
-  '.catalog-layout[hidden], .guide-view[hidden]',
-  'function switchMainView(view)'
+  'id="catalog-layout"', 'id="mode-view"', 'id="mode-title"',
+  'id="menu-toggle"', 'id="app-menu-overlay"', 'id="app-menu"',
+  'id="account-status"', 'id="google-signin-btn"', 'id="auth-diagnostic"',
+  'class="menu-resources"', 'id="director-tools-panel"',
+  'id="open-chord-library-button"', 'id="backup-panel"', 'id="backup-export-button"',
+  'class="role-cards"', 'data-sync-role="director"', 'data-sync-role="musician"',
+  'data-sync-role="projection"', 'function chooseSyncRole(role)', 'function openAppMenu()',
+  'id="theme-icon"', 'class="account-avatar"', "googleDisplayName",
+  'user.photoURL', 'googleProvider.displayName', 'googleProvider.photoURL',
+  'account-status-identity', 'Cuenta Google', 'Modo visitante · solo lectura',
+  '← Volver a Canciones', 'function switchMainView(view)',
+  'class="role-card-action"', 'Crear sala', 'Unirme a una sala', 'Abrir pantalla'
 ]) {
-  if (!html.includes(required)) throw new Error('Falta la navegación principal de Guía: ' + required);
+  if (!html.includes(required)) throw new Error('Falta el contrato de menú y roles: ' + required);
 }
-const guideStart = html.indexOf('<section id="guide-view"');
-const toolsStart = html.indexOf('<section id="director-tools-panel"');
-const toolsEnd = html.indexOf('</section>', toolsStart);
-if (guideStart < 0 || toolsStart < guideStart || toolsEnd < toolsStart) {
-  throw new Error('Las Herramientas del Director deben vivir dentro de la pantalla Guía');
+if (html.includes('id="main-tab-guide"') || html.includes('id="guide-view"') || html.includes('>⌁ Guía</button>')) {
+  throw new Error('Guía no debe permanecer como sección de navegación principal');
 }
-if (html.indexOf('id="director-tools-panel"', html.indexOf('id="director-tools-panel"') + 1) !== -1) {
-  throw new Error('El panel de herramientas debe existir una sola vez');
+if (html.includes('Abrir proyección</a>')) throw new Error('El enlace redundante Abrir proyección debe desaparecer');
+const menuStart = html.indexOf('<aside id="app-menu"');
+const resourcesStart = html.indexOf('<details class="menu-resources">', menuStart);
+const toolsStart = html.indexOf('<section id="director-tools-panel"', resourcesStart);
+const modeStart = html.indexOf('<section id="mode-view"');
+if (menuStart < 0 || resourcesStart < menuStart || toolsStart < resourcesStart || modeStart < toolsStart) {
+  throw new Error('Los recursos deben estar dentro del menú y antes de Modo Director');
 }
-console.log('✓ navegación principal: Canciones y Guía; herramientas ubicadas en su pantalla independiente');
+const toolsIdEnd = toolsStart + '<section id="director-tools-panel"'.length;
+if (html.indexOf('id="director-tools-panel"', toolsIdEnd) !== -1) throw new Error('Panel de herramientas duplicado');
+console.log('✓ navegación: Canciones como pantalla principal; recursos en hamburguesa; selector de roles independiente');
 
 // Contrato del centro de Herramientas del Director: accesos agrupados sin duplicar lógica.
 for (const required of [
@@ -225,7 +211,7 @@ for (const required of [
   'min-height:42px',
   '@media (max-width: 639px)',
   'grid-template-columns:repeat(5,minmax(0,1fr))',
-  'v1.6.18 · Navegación · (PRUEBAS)'
+  'v1.6.19 · Menú y roles · (PRUEBAS)'
 ]) {
   if (!html.includes(required)) throw new Error('Falta el contrato responsive del visor: ' + required);
 }

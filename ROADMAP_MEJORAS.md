@@ -819,7 +819,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.8 — Navegación global, Cuenta y selector de roles (v1.6.18)
 
-**Estado:** en desarrollo en laboratorio, rama `feat/main-navigation-role-hub-v1618`. PR, CI y despliegue pendientes. Producción y Firebase productivos permanecen intactos.
+**Estado:** implementada, integrada, publicada y validada manualmente por el usuario en laboratorio mediante PR #195 (merge commit `c3c946cd62f635ef4e5ae0974267b7b2b4cf88e8`). El usuario confirmó que v1.6.18 está publicada y probó la interfaz. Producción y Firebase productivos permanecen intactos.
 
 **Motivo:** tras validar Guía, el usuario pidió acercar la interfaz al mockup original: Cuenta y opciones generales no deben competir con el catálogo ni permanecer al final de la página. También solicitó que «Modo Director» abra una pantalla propia con tres accesos claros para Director, Músico y Proyección.
 
@@ -832,3 +832,21 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - La Cuenta muestra el nombre de perfil de Google, no el correo electrónico.
 
 **Salvaguardas:** conservar los IDs y manejadores de autenticación, conexión, código de sala, alias, roster y sincronización; no cambiar protocolo PeerJS, roles, datos, canciones, Mi Set, editor, motor de acordes, IndexedDB, respaldos, Firebase, reglas ni producción. Mantener controles táctiles, foco visible, Escape para cerrar el menú y áreas seguras de iPhone. Actualizar caché PWA y pruebas estructurales; validar navegación, apertura/cierre del menú, tres roles y regreso a Guía/Canciones en iPhone antes de cerrar la etapa.
+
+
+### 22.9 — Menú único de recursos y pulido de Modo Director (v1.6.19)
+
+**Estado:** en desarrollo en laboratorio, rama `feat/hamburger-resources-role-cards-v1619`. PR, CI y despliegue pendientes. Producción y Firebase productivos permanecen intactos.
+
+**Motivo:** tras probar v1.6.18, el usuario pidió eliminar «Guía» como apartado principal y concentrar sus herramientas en el menú de hamburguesa. También señaló que el panel Director conserva un enlace «Abrir proyección» redundante, pues Proyección ya tiene su tarjeta independiente. Solicitó acercar visualmente las tres tarjetas al mockup.
+
+**Alcance:**
+- Retirar la navegación principal «Guía»; Canciones será la única pantalla principal.
+- Integrar «Recursos y herramientas» como sección desplegable dentro del menú hamburguesa, conservando en una sola instancia el diccionario de acordes y el panel de respaldo/restauración con todos sus IDs y manejadores.
+- Mantener Cuenta, diagnóstico de acceso, apariencia y acceso rápido a Modo Director dentro del mismo menú.\n- En Cuenta, mostrar foto y nombre de Google usando primero el perfil de proveedor `google.com` y después el perfil Firebase como respaldo; indicar «Administrador» o «Cuenta Google» en una segunda línea, sin exponer correo. Mantener intacta la presentación de visitante.
+- Modo Director tendrá retorno directo a Canciones y conservará las tres tarjetas independientes.
+- Pulir las tarjetas con jerarquía visual, iconografía destacada, acciones claras, estados seleccionados, accesibilidad y adaptación móvil/escritorio.
+- Eliminar únicamente el enlace redundante «Abrir proyección» dentro de los controles de Director. La tarjeta Proyección seguirá abriendo `projection.html` mediante el flujo existente.
+- No modificar `changeSyncRole`, PeerJS, protocolo, presencia, datos, canciones, Mi Set, editor, modelo de acordes, IndexedDB, respaldos, autenticación, Firebase ni reglas.
+
+**Aceptación:** las herramientas se abren desde el menú sin duplicar IDs; el diccionario y respaldo mantienen sus funciones; la navegación vuelve de Modo Director a Canciones; las tres tarjetas siguen invocando sus roles originales; no aparece el enlace redundante en Director; pruebas estructurales/CI y Pages aprobados. Validación manual enfocada en iPhone antes de cerrar la etapa.
