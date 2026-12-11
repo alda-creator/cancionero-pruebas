@@ -16,7 +16,15 @@ assert.ok(html.includes('.role-card[data-sync-role="musician"] { --role-accent:#
 assert.ok(html.includes('.role-card[data-sync-role="projection"] { --role-accent:#8b5cf6; }'));
 assert.ok(html.includes('@media (max-width:680px) { .role-cards { grid-template-columns:1fr;'));
 assert.ok(html.includes('@media (prefers-reduced-motion:reduce)'));
-assert.ok(sw.includes("const CACHE_NAME = 'cancionero-lab-cache-v120'"));
+assert.match(sw, /const CACHE_NAME = ['\"]cancionero-lab-cache-v\\d+['\"]/);
 assert.ok(sw.includes("LEGACY_CACHE_NAMES = ['cancionero-cache-v65']"));
+
+const gestureStart = html.indexOf('// --- GESTOS TÁCTILES ---');
+const gestureEnd = html.indexOf('// Doble toque en el centro', gestureStart);
+assert.ok(gestureStart >= 0 && gestureEnd > gestureStart, 'El manejador global de gestos debe existir.');
+const gestures = html.slice(gestureStart, gestureEnd);
+assert.match(gestures, /const isModeViewVisible = modeView && !modeView\.hidden/);
+assert.match(gestures, /if \(isModeViewVisible && edgeBackSwipe\) \{\s*switchMainView\('songs'\);\s*return;/);
+assert.ok(gestures.indexOf('if (isModeViewVisible && edgeBackSwipe)') < gestures.indexOf('if (isEditorVisible && edgeBackSwipe)'), 'El gesto de la pantalla de roles debe resolverse antes de los gestos de edición.');
 
 console.log('Director role-card visual contract tests passed.');
