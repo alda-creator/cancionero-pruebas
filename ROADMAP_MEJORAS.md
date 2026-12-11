@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente en laboratorio:** v1.6.19 (PR #196), menú único de recursos y selector Director/Músico/Proyección; el usuario confirmó que la navegación y las tarjetas se ven mucho mejor. **Siguiente versión en desarrollo:** v1.6.20, rediseño visual de las tarjetas de participación en Modo Director; exclusivamente laboratorio. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
+**Última versión validada manualmente en laboratorio:** v1.6.33 (PR #213), con el fondo suave aplicado también a las tarjetas de Mi Set; el usuario confirmó que funciona y se ve mucho mejor. **Versión actual del laboratorio:** v1.6.33. **Producción:** v1.6.33 publicada mediante PR #11 (commit `08c88ab8c0f4de8a421a8de3910325cd02f89e8d`); CI post-merge #48898071654 y GitHub Pages #48898069904 completados correctamente. La configuración Firebase productiva y `firestore.rules` permanecieron idénticas; no se migraron ni escribieron datos. Se conserva la base IndexedDB productiva `cancionero_offline` v2 y las claves locales `church_*`. La verificación de identidad Google en vivo por `liveRooms/livePresence` queda desactivada en producción hasta una revisión/autorización independiente de reglas.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -178,15 +178,17 @@ Alcance acordado:
 | P0 | Corregir GO_TO_BLOCK para instancias repetidas | Completado y validado | PR #69; el segundo Coro lleva al músico a su segunda instancia. |
 | P0 | Editor unificado: entrada inteligente y edición musical | Implementado y validado en laboratorio (v1.3.16–v1.3.20) | Pegado directo, conversión segura, respaldo literal, edición de filas y acordes, bloques, offsets y panel contextual; compatibilidad conservada. |
 | P2 | Evitar zoom automático en campos al abrir teclado en iPhone | Completado y validado manualmente en laboratorio (v1.6.9, PR #181) | Los campos de texto auditados ya no provocan ampliación automática; zoom de accesibilidad conservado. Véase sección 3.3. |
-| P0 | Compatibilidad de canciones antiguas y nuevas | Siguiente etapa: auditoría integral dirigida (sección 3.5) | Ninguna canción pierde texto, acordes, bloques ni posiciones; conversiones ambiguas permanecen intactas. |
-| P0 | Director/Músico y modo offline | Implementado y validado en laboratorio hasta v1.6.5 | Catálogo offline, identidad privada, sesión, canales, reconexión, tono/orden/secuencia y seguimiento comprobados en pruebas recientes con dos iPhone. Mantener como regresión obligatoria. |
-| P1 | Modo proyección/pantalla externa | Siguiente mejora a auditar (no iniciar implementación sin revisar primero el código existente) | Mostrar letra y acordes o solo letra; seguir la secuencia del Director, con controles adecuados para pantalla externa. |
-| P1 | Estado de músicos conectados | Implementado parcialmente; validación funcional básica completada; mejora visual pendiente | El Director distingue músico Google y alias de invitado, conectado/desconectado. No exponer correo. Revisar únicamente claridad de presentación si la auditoría lo justifica. |
-| P1 | Indicador de conexión/offline | Parcialmente implementado; auditoría de claridad pendiente | Diferenciar conexión en tiempo real, disponibilidad offline y cambios pendientes de sincronización sin mensajes engañosos. |
+| P0 | Compatibilidad de canciones antiguas y nuevas | Completada y validada manualmente en laboratorio (v1.3.27, sección 3.5) | Formatos antiguos, pegados y nuevos; letra, acordes, offsets, filas instrumentales y guardado/reapertura sin pérdida. Mantener como regresión obligatoria. |
+| P0 | Director/Músico y modo offline | Implementado y probado; mejoras visuales promovidas a producción v1.6.33 | Catálogo offline, canales PeerJS, reconexión, tono/orden/secuencia y seguimiento. La verificación de identidad Google por Firestore permanece desactivada en producción para no cambiar sus reglas. |
+| P1 | Modo proyección/pantalla externa | Implementado y validado en laboratorio; publicado en producción v1.6.33 | Tercer rol independiente, pantalla de letra por bloques, seguimiento del Director y conexión separada de Músico. Pendiente de prueba de humo productiva AirPlay/HDMI. |
+| P1 | Estado de músicos conectados | Contador y conexiones PeerJS implementados; identidad verificada pendiente en producción | No contar Proyección como músico. La identificación Google con nombre/foto requiere autorizar por separado las reglas `liveRooms/livePresence`; no exponer correo. |
+| P1 | Indicador de conexión/offline | Implementado en el panel de inicio v1.6.24 y promovido en v1.6.33 | Distinguir conectividad, sincronización pendiente y estado de sala; conservar la lectura offline y no mostrar estados engañosos. |
 | P1 | Centro de actualizaciones manual de PWA | Pendiente de diseño e implementación futura | Mostrar versión instalada, buscar una versión publicada, permitir confirmar su descarga/aplicación y proteger borradores y sincronización pendiente. Véase sección 3.6. |
-| P1 | Exportación/importación de respaldo | Implementada y validada en laboratorio; conservar como prueba de regresión | Respaldo validado antes de restaurar; restauración no destructiva y recuperación de elementos ausentes/pendientes. PR #153–#158. |
-| P1 | Mantener pantalla encendida | Completado y validado en iPhone 14 y 11 (v1.6.5, PR #170) | Wake Lock automático durante lectura y En Vivo; liberación al salir y reintentos seguros al recuperar actividad. No reabrir salvo regresión. |
+| P1 | Búsqueda por número y título en el catálogo | Implementada en laboratorio y promovida a producción v1.6.33 | Búsqueda numérica directa y por título; filtros por colección y buscador móvil contextual. Mantener pruebas de regresión. |
+| P1 | Exportación/importación de respaldo | Implementada, validada y promovida a producción v1.6.33 | Respaldo vinculado al proyecto productivo; validación previa y restauración aditiva, sin sobrescribir canciones, cola pendiente ni preferencias existentes. Pruebas CI en Chromium y WebKit. |
+| P1 | Mantener pantalla encendida | Implementado, validado en iPhone 14 y 11 y promovido a producción v1.6.33 | Wake Lock automático durante lectura y En Vivo; liberación al salir y reintentos seguros al recuperar actividad. No reabrir salvo regresión. |
 | P1 | Acción "Iniciar servicio" desde Mi Set | Pendiente de auditoría | Revisar si existe parcialmente y completar el flujo solo si falta. |
+| P1 | Rediseño de inicio, navegación adaptable y tarjetas de roles | Implementado, validado en laboratorio y promovido a producción v1.6.33 | Cabecera, estados, tarjetas Director/Músico/Proyección, ilustraciones originales, navegación lateral y barra inferior; conservar como referencia visual del mockup maestro. |
 | P1 | Editor enriquecido de bloques | Integrar en editor unificado | Intro, Verso, Pre-Coro, Coro, Puente, Interludio, Solo, Instrumental y Final; preservar secuencias existentes. |
 | P1 | Biblioteca/diccionario de acordes | Implementación inicial existente; pruebas/diagramas pendientes | Fórmulas, notas, variantes, equivalencias y diagramas/posiciones de guitarra validados. |
 
@@ -195,9 +197,9 @@ Alcance acordado:
 | Mejora | Estado / siguiente paso |
 |---|---|
 | Separación visual de acordes largos en notación latina | Aplazada; anotada en sección 3.2. |
-| Rediseño de pantalla de inicio | Pospuesto hasta completar prioridades. |
-| Vista horizontal y dos columnas para tabletas | Pendiente. |
-| Filtros avanzados de búsqueda | Pendiente. |
+| Rediseño de pantalla de inicio | Completado y promovido a producción v1.6.33 (v1.6.24–v1.6.33). |
+| Navegación adaptable en teléfonos, tabletas y escritorio | Completada y promovida a producción v1.6.33. La distribución de contenido en dos columnas puede evaluarse como mejora separada. |
+| Búsqueda por número/título y filtros principales | Implementada y promovida a producción v1.6.33; filtros avanzados adicionales siguen pendientes. |
 | Canciones favoritas | Pendiente. |
 | Estadísticas básicas de repertorio/uso | Pendiente; definir valor y privacidad. |
 | Auditoría de canciones duplicadas | Pendiente; detectar y reportar, nunca fusionar/borrar automáticamente. |
@@ -205,7 +207,7 @@ Alcance acordado:
 | Preferencias de nomenclatura | Implementadas localmente; solo ampliar si hay necesidad real. |
 | Mejoras adicionales de gestos/navegación | Solo si pruebas identifican fricción real. |
 | Centro de actualizaciones manual de PWA | Pendiente para una versión futura; no implementar en la promoción v1.3.34. Mostrar versión instalada y disponible, botón de búsqueda, confirmación del usuario, descarga y activación controlada del Service Worker, recarga verificada y protección de borradores/cambios offline. |
-| Ajustes visuales de Mi Set | Pospuestos; no prioridad antes del evento. |
+| Ajustes visuales de Mi Set | Primera iteración completada en v1.6.33 y promovida a producción; futuras variaciones solo si las pruebas las justifican. |
 | Detección/sugerencia automática de tonalidad | Incluida en el cierre del editor | Auditar el código existente; analizar acordes con criterio musical, estimar confianza, sugerir solo cuando haya evidencia suficiente y permitir aceptar o elegir manualmente. Nunca imponer cambios ni alterar la tonalidad guardada sin confirmación. |
 
 ## 7. Seguridad, datos y estrategia de publicación
@@ -968,7 +970,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.17 — Navegación adaptable del mockup maestro (v1.6.27)
 
-**Estado:** en desarrollo en la rama `feature/mockup-navigation-shell-v1627`; pendiente de CI, integración, despliegue y validación manual. Exclusivamente laboratorio.
+**Estado:** completada, integrada y validada manualmente en iPhone (PR #205, v1.6.27); promovida a producción en v1.6.33. El usuario confirmó que la barra de navegación se ve como esperaba.
 
 **Referencia:** mockup maestro aprobado por el usuario, con navegación lateral para escritorio/tableta y barra inferior para teléfono.
 
@@ -1005,7 +1007,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.19 — Corrección de visibilidad del buscador móvil (v1.6.29)
 
-**Estado:** integrado en laboratorio mediante PR #208; CI post-merge y GitHub Pages completados correctamente sobre el commit `0d85c35f0130fa735bf0c0860a853d982140dbef`. Pendiente únicamente de validación manual del usuario en teléfono.
+**Estado:** integrado en laboratorio mediante PR #208; CI post-merge y GitHub Pages completados. El usuario validó en iPhone que el buscador se oculta y aparece correctamente en v1.6.29. Promovido a producción en v1.6.33.
 
 **Causa raíz:** el selector móvil `.catalog-search-row { display:none; }` tenía menor especificidad que la regla base posterior `.catalog-search-row { display:grid; ... }`, por lo que el campo permanecía visible.
 
@@ -1016,7 +1018,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.20 — Jerarquía visual de las tarjetas del catálogo (v1.6.30)
 
-**Estado:** en desarrollo en la rama `ui/catalog-card-hierarchy-v1630`; pendiente de CI, integración, despliegue y validación manual. Exclusivamente laboratorio.
+**Estado:** implementada e integrada en laboratorio mediante PR #210 (v1.6.30), validada por el usuario; el primer ajuste dejó el número y título demasiado pequeños en iPhone. Se corrigió en v1.6.31 y quedó promovida a producción en v1.6.33.
 
 **Motivo:** el usuario validó la corrección de la búsqueda móvil en v1.6.29. La siguiente etapa del mockup maestro es hacer más fácil recorrer la biblioteca y distinguir cada canto sin reconstruir el catálogo.
 
@@ -1032,7 +1034,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.21 — Legibilidad móvil y fondo suave de tarjetas del catálogo (v1.6.31)
 
-**Estado:** v1.6.31 publicada en laboratorio y validada por el usuario en iPhone; el aumento de legibilidad funcionó, pero el fondo quedó imperceptible y requiere ajuste en v1.6.32.
+**Estado:** v1.6.31 publicada y validada por el usuario en iPhone. El aumento de legibilidad quedó aprobado; el tratamiento de fondo se continuó en v1.6.32 y v1.6.33.
 
 **Motivo:** el usuario confirmó que v1.6.30 mejora la organización visual y funciona bien en tablet, pero en iPhone el número y el título quedaron demasiado pequeños para una lectura cómoda, especialmente considerando sus dificultades de visión.
 
@@ -1047,7 +1049,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.22 — Reforzar el fondo suave de las tarjetas del catálogo (v1.6.32)
 
-**Estado:** v1.6.32 integrada y publicada en laboratorio; el usuario confirmó que funciona correctamente, aunque el fondo no alcanzó la apariencia esperada.
+**Estado:** v1.6.32 integrada y publicada en laboratorio; el usuario confirmó que funciona correctamente, pero solicitó extender el mismo fondo a Mi Set. El resultado de catálogo se conserva como base visual.
 
 **Motivo:** el usuario confirmó que el tamaño de títulos y números ahora es mucho más legible, pero no percibe el fondo suave previsto en v1.6.31.
 
@@ -1058,7 +1060,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
  
 ### 22.23 — Fondo suave de tarjetas en Mi Set (v1.6.33)
 
-**Estado:** en desarrollo en laboratorio; pendiente de CI, integración, despliegue y validación manual.
+**Estado:** completada, integrada y publicada en laboratorio (PR #213); el usuario validó en iPhone que Mi Set funciona y se ve mucho mejor. Posteriormente promovida a producción como v1.6.33 mediante PR #11.
 
 **Motivo:** tras probar el fondo suave del catálogo, el usuario pidió extender el mismo tratamiento visual a Mi Set para mantener coherencia entre ambas vistas.
 
@@ -1072,3 +1074,23 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Salvaguardas:** cambio exclusivamente visual en CSS, versión, caché y pruebas. No tocar IndexedDB, Firestore, Firebase, autenticación, reglas, PeerJS, Proyección, catálogo/datos ni producción. Incrementar la caché PWA a v133. No borrar cachés ni datos locales.
 
 **Pruebas:** agregar contrato estructural para confirmar el degradado específico de Mi Set y preservar el selector de arrastre y el guardado del orden. Validar el flujo completo con CI antes de integrar.
+
+### 22.24 — Promoción controlada de v1.6.33 a producción (11 de diciembre de 2026)
+
+**Estado:** completada. PR de producción #11 integrado mediante squash; commit productivo `08c88ab8c0f4de8a421a8de3910325cd02f89e8d`. GitHub Pages publicó correctamente (run #48898069904) y CI post-merge terminó con éxito (run #48898071654, 29/29 pasos). El usuario ya había validado v1.6.33 en iPhone dentro del laboratorio antes de autorizar la promoción.
+
+**Alcance publicado:** rediseño de Inicio y navegación adaptable; tarjetas Director/Músico/Proyección con las ilustraciones originales aprobadas; búsqueda por número y título; jerarquía y fondo suave de las tarjetas del catálogo y Mi Set; pantalla de Proyección; Wake Lock automático; respaldo/restauración segura y recursos offline. Versión visible: `v1.6.33 · Fondo suave en Mi Set`; Service Worker productivo: `cancionero-cache-v16`.
+
+**Protecciones verificadas:**
+- La configuración cliente de Firebase coincide byte por byte con la configuración productiva previa (`cancionero-iglesia-7560f`).
+- `firestore.rules` no cambió (mismo SHA antes y después); no se desplegaron reglas ni se ejecutaron migraciones/escrituras de datos.
+- Se conservó IndexedDB `cancionero_offline` versión 2, el almacén metadata, el marcador de migración y las claves locales `church_*` de Mi Set/notación/cola.
+- La restauración de respaldos es aditiva; no sustituye canciones ni operaciones locales. `removePending` admite el contrato anterior por UID y el nuevo por `operationId`.
+- Las herramientas de auditoría/migración permanecen bajo `.github/dev-tools`; el importador experimental de Himnoteca y sus Workers no se copiaron a producción.
+- Se creó la rama de reversión de código `backup/pre-v1.6.33-production-2026-12-11` antes de integrar.
+
+**Límite deliberado:** la verificación adicional de identidad de músicos por las colecciones Firestore `liveRooms` y `livePresence` se dejó desactivada en producción porque las reglas productivas actuales no las autorizan. No se debilitó la seguridad ni se alteró la conexión PeerJS/sincronización musical. Su habilitación requiere revisión y autorización separada de reglas.
+
+**Criterio pendiente tras publicación:** prueba de humo en la PWA productiva, sin borrar caché ni almacenamiento: comprobar inicio de sesión, catálogo, Mi Set y orden, apertura de canción/editor, conexión Director/Músico, Proyección y modo offline. La restauración de un respaldo no debe probarse sobre datos reales sin una copia de seguridad verificada.
+
+**Siguiente etapa acordada:** actualizar y priorizar la hoja de ruta y continuar el rediseño por iteraciones pequeñas, usando el mockup maestro aprobado; no abrir una nueva función antes de auditar el código existente y definir sus criterios de aceptación.
