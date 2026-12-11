@@ -2,10 +2,11 @@
 
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
+const { assertLabVersionLabel } = require('./lab-version-contract');
 const html = fs.readFileSync('index.html', 'utf8');
 const rules = fs.readFileSync('firestore.rules', 'utf8');
 
-assert.ok(html.includes('v1.6.17 · Guía · (PRUEBAS)'));
+assertLabVersionLabel(html);
 assert.ok(html.includes('id="musician-display-name"'));
 assert.ok(html.includes('id="musician-roster"'));
 assert.ok(html.includes('function renderMusicianRoster()'));
