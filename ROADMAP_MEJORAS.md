@@ -1001,3 +1001,14 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Validación:** CI de PR #206 y CI de la rama de laboratorio completados correctamente; GitHub Pages completó el despliegue del commit `531e24874f99b79dac92a122ae5c646737398bcd`. La validación visual y funcional en iPhone queda pendiente.
 
 **Salvaguardas:** solo presentación y navegación. Sin cambios a datos, canciones, catálogo, IndexedDB, Firestore, Firebase, autenticación, reglas, sincronización, editor, transposición, respaldos, PeerJS ni producción. No limpiar cachés ni datos locales.
+
+
+### 22.19 — Corrección de visibilidad del buscador móvil (v1.6.29)
+
+**Estado:** preparado para integración en laboratorio; pendiente de CI, despliegue y validación manual.
+
+**Causa raíz:** el selector móvil `.catalog-search-row { display:none; }` tenía menor especificidad que la regla base posterior `.catalog-search-row { display:grid; ... }`, por lo que el campo permanecía visible.
+
+**Corrección:** usar `.catalog-layout .catalog-search-row { display:none; }` en el breakpoint móvil. El selector de apertura `.catalog-layout.search-mode .catalog-search-row { display:grid; }` mantiene mayor especificidad y permite mostrarlo al tocar Buscar. Tableta/escritorio permanecen sin cambios.
+
+**Salvaguardas:** solo CSS, pruebas, versión y documentación. Sin cambios a datos, canciones, catálogo, IndexedDB, Firestore, Firebase, autenticación, reglas, sincronización, editor, respaldos, PeerJS ni producción. Caché PWA incrementada a v129; no limpiar datos ni cachés manualmente.
