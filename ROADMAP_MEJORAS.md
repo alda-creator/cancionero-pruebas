@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente por el usuario en laboratorio:** v1.6.15 (PR #191), Mi Set; el usuario confirmó encabezado, contador, incorporación y reordenamiento. El ajuste editorial v1.6.15.1 (PR #192) ya está integrado, desplegado y con CI/Pages exitosos. **Siguiente versión en desarrollo:** v1.6.16, organización de Herramientas del Director; exclusivamente laboratorio. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
+**Última versión integrada en laboratorio:** v1.6.16 (PR #193), centro inicial de Herramientas del Director; el usuario confirmó que las funciones ya están operando. **Siguiente versión en desarrollo:** v1.6.17, navegación principal y apartado independiente «Guía»; exclusivamente laboratorio. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -781,7 +781,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.6 — Centro de Herramientas del Director (v1.6.16)
 
-**Estado:** en desarrollo en laboratorio, rama `feat/director-tools-hub-v1616`. PR y validación manual pendientes. CI/Pages de v1.6.15.1 (PR #192) completados con éxito; no se requiere ninguna acción del usuario para ese ajuste. Producción permanece intacta.
+**Estado:** implementada e integrada en laboratorio mediante PR #193 (merge commit `be77ed8442d081d4665ff169b1b537af21f18345`); CI y GitHub Pages posteriores al merge completados con éxito. El usuario confirmó que las herramientas funcionan. En la revisión de uso detectó que su ubicación en el panel lateral, al final del contenido en móvil, no corresponde al mockup; se registra la navegación «Guía» como siguiente iteración en 22.7. Producción permanece intacta.
 
 **Objetivo:** agrupar las herramientas administrativas en un espacio reconocible, sin reconstruir funciones que ya existen ni esconderlas en menús poco claros.
 
@@ -794,3 +794,24 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - No presentar todavía como «gestión de acordes» una capacidad que el código actual no ofrece: el diccionario existente es de consulta. Una herramienta de gestión/edición de acordes personalizados requiere auditoría y diseño separado antes de implementarse.
 
 **Salvaguardas:** no cambiar el formato ni contenido de respaldos, permisos Google, restauración, IndexedDB, Firebase, reglas, canciones, Mi Set, editor, motor de acordes, Director/Músico/Proyección ni producción. Actualizar caché PWA y contratos estructurales. Validar en iPhone acceso al diccionario, búsqueda/notación, abrir/cerrar respaldo, exportación y vista previa de restauración sin confirmar cambios sobre datos reales. Android/tablet/desktop solo se declararán validados después de pruebas físicas.
+
+
+### 22.7 — Apartado principal «Guía» para recursos y herramientas (v1.6.17)
+
+**Estado:** en desarrollo en laboratorio, rama `feat/guia-navigation-hub-v1617`. PR, CI y despliegue pendientes. Producción y Firebase productivos permanecen intactos.
+
+**Motivo:** la primera iteración de Herramientas del Director (v1.6.16) agrupó correctamente el diccionario y el respaldo, pero dejó el acceso en el panel lateral, debajo del catálogo en teléfonos. El usuario indicó que esta ubicación no coincide con el mockup acordado, donde «Guía» tiene un apartado propio dentro de la navegación principal.
+
+**Objetivo:** establecer dos espacios principales claramente diferenciados: «Canciones» y «Guía». El catálogo y Mi Set permanecen dentro de Canciones; Guía presenta en una pantalla propia los recursos y herramientas de apoyo para preparar el servicio.
+
+**Primera iteración de navegación:**
+- Incorporar navegación principal accesible entre «Canciones» y «Guía», con estado visual y atributos ARIA actualizados.
+- Mantener la biblioteca, la búsqueda, los filtros y las pestañas Todas/Mi Set dentro de Canciones.
+- Mover el panel existente de Herramientas del Director a la pantalla Guía, no duplicarlo ni recrear sus funciones.
+- Conservar dentro de Guía el diccionario de acordes y el respaldo/restauración con sus IDs, manejadores, advertencias y comportamiento actual.
+- Dar a Guía una jerarquía visual y una distribución adaptable propias; en teléfono debe abrirse directamente desde la navegación principal, sin desplazarse hasta el final del catálogo.
+- Mantener Cuenta y Conexión de sala en su ubicación actual durante esta etapa; su reorganización se evaluará como parte del rediseño global, sin ocultar ni eliminar controles.
+
+**Salvaguardas y aceptación:** no modificar canciones, Mi Set, editor, modelo/transposición de acordes, IndexedDB, formato de respaldos, autenticación, Firebase, reglas, sincronización Director/Músico/Proyección ni producción. La navegación debe permitir entrar y salir de Guía sin perder búsqueda, filtro o pestaña de catálogo. El diálogo del diccionario debe abrir/cerrar desde Guía. Los controles de respaldo deben conservar sus IDs y funciones. Actualizar caché PWA y pruebas estructurales. Validar en iPhone antes de declarar cerrada la etapa; otras plataformas solo se declaran probadas tras validación física.
+
+**Siguiente etapa musical ya acordada:** auditar e implementar un módulo independiente de diagramas visuales de acordes de guitarra, con digitaciones verificadas; no alterar el motor actual de acordes ni la transposición.
