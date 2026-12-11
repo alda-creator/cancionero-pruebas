@@ -1032,7 +1032,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.21 — Legibilidad móvil y fondo suave de tarjetas del catálogo (v1.6.31)
 
-**Estado:** en desarrollo en laboratorio; pendiente de CI, publicación y validación manual en iPhone.
+**Estado:** v1.6.31 publicada en laboratorio y validada por el usuario en iPhone; el aumento de legibilidad funcionó, pero el fondo quedó imperceptible y requiere ajuste en v1.6.32.
 
 **Motivo:** el usuario confirmó que v1.6.30 mejora la organización visual y funciona bien en tablet, pero en iPhone el número y el título quedaron demasiado pequeños para una lectura cómoda, especialmente considerando sus dificultades de visión.
 
@@ -1043,3 +1043,14 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - Mantener el alcance limitado a las tarjetas de la biblioteca; no cambiar el diseño ni las interacciones de Mi Set, ni la búsqueda, filtros, tonalidades, apertura de canciones o agregado al repertorio.
 
 **Validación pendiente:** pruebas automatizadas, despliegue del laboratorio y revisión del usuario en iPhone. Si el fondo no mejora la separación visual, se retirará conservando el aumento tipográfico.
+
+
+### 22.22 — Reforzar el fondo suave de las tarjetas del catálogo (v1.6.32)
+
+**Estado:** ajuste en laboratorio; pendiente de CI, despliegue y validación visual en iPhone.
+
+**Motivo:** el usuario confirmó que el tamaño de títulos y números ahora es mucho más legible, pero no percibe el fondo suave previsto en v1.6.31.
+
+**Ajuste:** aumentar el tinte del color de acento del 8% al 16% en el inicio del degradado, con transiciones intermedias de 7% y 9%. Conservar el tamaño tipográfico de v1.6.31, contraste del texto, controles e interacciones. El cambio se limita a las tarjetas del catálogo en móvil; Mi Set, tablet, escritorio, datos y Firebase no se modifican. Caché PWA incrementada a v132.
+
+**Validación pendiente:** CI, publicación de laboratorio y confirmación visual del usuario. Si el tono resulta demasiado intenso, se ajustará antes de extenderlo a otras vistas.
