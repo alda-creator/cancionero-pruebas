@@ -16,7 +16,7 @@ assert.ok(html.includes('Canta · Comparte · Adora'));
 assert.ok(html.includes('¡Bienvenido, Director!'));
 assert.ok(html.includes('.dashboard-status-strip'));
 assert.ok(html.includes('.mode-view::before,.mode-view::after'));
-assert.match(html, /v1\\.6\\.30 · Jerarquía visual del catálogo · \\(PRUEBAS\\)/);
+assert.match(html, /v1\.6\.30 · Jerarquía visual del catálogo · \(PRUEBAS\)/);
 assert.ok(html.includes('.header-live-status'));
 assert.ok(html.includes('id="connection-status"'));
 assert.ok(html.includes('id="pending-sync"'));
