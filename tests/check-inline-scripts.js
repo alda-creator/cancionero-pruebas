@@ -18,7 +18,7 @@ scripts.forEach((match, index) => {
 console.log('✓ sintaxis JavaScript: ' + scripts.length + ' bloque(s) inline');
 
 const serviceWorker = fs.readFileSync('sw.js', 'utf8');
-if (!serviceWorker.includes("cancionero-lab-cache-v117")) throw new Error('La caché PWA debe avanzar a v116');
+if (!serviceWorker.includes("cancionero-lab-cache-v117")) throw new Error('La caché PWA debe avanzar a v117');
 new vm.Script(serviceWorker, { filename: 'sw.js' });
 console.log('✓ sintaxis del Service Worker');
 
