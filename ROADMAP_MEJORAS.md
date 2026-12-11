@@ -915,3 +915,22 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - Mantener sin cambios los handlers chooseSyncRole, data-sync-role, aria-pressed, controles de sala, Director/Músico/Proyección y estilos responsivos.
 
 **Salvaguardas:** solo laboratorio. Sin cambios a Firebase, reglas, catálogo, canciones, Mi Set, editor, transposición, PeerJS, proyección, almacenamiento ni producción. Actualizar caché PWA a v123 y agregar pruebas que verifiquen referencias y estructura de los SVG. No borrar caché ni almacenamiento. La validación visual manual queda pendiente después de CI y despliegue.
+
+
+### 22.14 — Cabecera, fondo y estados reales del inicio (v1.6.24)
+
+**Estado:** en desarrollo en la rama `feature/home-dashboard-status-v1624`; pendiente de CI, integración, despliegue y validación manual. Exclusivamente laboratorio.
+
+**Referencia:** el usuario confirmó que el mockup maestro también debe guiar la cabecera, el fondo, la cuenta y los indicadores de conexión/sincronización/sala; no limitar el rediseño a las tres tarjetas.
+
+**Alcance:**
+- Cabecera azul marino con marca musical, nombre Cancionero, lema «Canta · Comparte · Adora», acceso a cuenta y menú.
+- Franja de estado con conexión a nube, sincronización y sala. Los indicadores se alimentan de los estados reales del navegador, Firebase, cola local de operaciones pendientes y conexiones PeerJS; no se muestran estados simulados.
+- La sincronización distingue cambios pendientes, disponibilidad de Firebase y funcionamiento local/offline.
+- El Director ve el código de sala y el total de conexiones PeerJS abiertas; el Músico ve si está conectado o esperando al Director. No se inventa una sala ni un número de participantes.
+- Fondo claro azulado con ondas y degradados suaves para la pantalla de selección, con adaptación al tema oscuro y móvil.
+- Acceso de cuenta en cabecera reutiliza nombre/foto de Google cuando están disponibles, sin exponer correo; visitantes conservan avatar neutro.
+- Las tres ilustraciones SVG locales quedan incluidas explícitamente en la precarga del Service Worker para su disponibilidad offline.
+- Se conserva el catálogo, el menú, Cuenta, roles y controles existentes. La navegación lateral completa y la reorganización de herramientas se abordarán en fases posteriores, comparando el mockup.
+
+**Salvaguardas:** solo presentación y lectura de estados existentes. No crear escrituras nuevas ni modificar la cola IndexedDB, Firestore, autenticación, reglas, protocolo PeerJS, catálogo, canciones, Mi Set, editor, acordes, respaldos ni producción. Incrementar caché PWA a v124. No limpiar caché ni datos locales. Añadir pruebas estructurales para cabecera, indicadores, estado basado en datos reales, avatar y precarga offline.
