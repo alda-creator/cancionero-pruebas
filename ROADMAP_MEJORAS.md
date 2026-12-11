@@ -187,7 +187,8 @@ Alcance acordado:
 | P1 | Exportación/importación de respaldo | Implementada y validada en laboratorio; conservar como prueba de regresión | Respaldo validado antes de restaurar; restauración no destructiva y recuperación de elementos ausentes/pendientes. PR #153–#158. |
 | P1 | Mantener pantalla encendida | Completado y validado en iPhone 14 y 11 (v1.6.5, PR #170) | Wake Lock automático durante lectura y En Vivo; liberación al salir y reintentos seguros al recuperar actividad. No reabrir salvo regresión. |
 | P1 | Acción "Iniciar servicio" desde Mi Set | Pendiente de auditoría | Revisar si existe parcialmente y completar el flujo solo si falta. |
-| P1 | Editor enriquecido de bloques | Integrar en editor unificado | Intro, Verso, Pre-Coro, Coro, Puente, Interludio, Solo, Instrumental y Final; preservar secuencias existentes. || P1 | Biblioteca/diccionario de acordes | Implementación inicial existente; pruebas/diagramas pendientes | Fórmulas, notas, variantes, equivalencias y diagramas/posiciones de guitarra validados. |
+| P1 | Editor enriquecido de bloques | Integrar en editor unificado | Intro, Verso, Pre-Coro, Coro, Puente, Interludio, Solo, Instrumental y Final; preservar secuencias existentes. |
+| P1 | Biblioteca/diccionario de acordes | Implementación inicial existente; pruebas/diagramas pendientes | Fórmulas, notas, variantes, equivalencias y diagramas/posiciones de guitarra validados. |
 
 ## 6. Mejoras para versiones posteriores
 
@@ -377,6 +378,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - Se conserva la personalización de tono y la secuencia de Mi Set.
 
 **Decisión de arquitectura validada:** la biblioteca es la fuente del contenido editorial; Mi Set conserva su organización y transposición personal. No reconstruir la secuencia personalizada a partir del orden de la canción fuente.
+
 ## 17. Edición de bloques — eliminar secciones (candidata v1.3.9)
 
 **Alcance:** eliminar una sección desde su encabezado en el editor unificado.
@@ -566,6 +568,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 
 ### Registro de avance — 9 de diciembre de 2026
+
 - **v1.4.7–v1.4.9:** IndexedDB para catálogo y cola de sincronización, guardados sin duplicados y retorno contextual del editor; PR #147–#149. **v1.5.4–v1.5.7:** respaldo/restauración segura, validación no destructiva y estados claros de sincronización/restauración; PR #153–#158. **v1.5.6–v1.5.7:** precarga de módulos y conservación del catálogo completo offline, PR #159–#160; el usuario confirmó acceso al catálogo completo sin conexión.
 - **v1.5.9:** recuperación de canales del músico al reconectar el Director; validada en pruebas de dos iPhone. PR #161–#162.
 - **v1.6.0–v1.6.3:** identificación privada del músico mediante Google, persistencia/renovación de sesión y recuperación del perfil desde el proveedor vinculado; pruebas manuales satisfactorias. PR #163–#168.
@@ -755,6 +758,98 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - Dar mayor separación visual a la edición estructurada y a cada bloque musical, sin cambiar su contenido ni orden.
 - Mantener las áreas de importación como secciones secundarias desplegables.
 - Mantener accesible el botón Guardar durante el desplazamiento mediante una posición adhesiva, respetando el área segura inferior del dispositivo.
+- Conservar campos textuales en 16px o más para evitar el zoom automático de Safari iPhone.
+
+**Salvaguardas técnicas:** cambios de CSS y etiquetas accesibles de título/autor únicamente. No modificar `renderStructuredEditor`, `handleEditorInput`, `ChordModel`, conversión de canciones heredadas, offsets, selección/arrastre de acordes, bloques, guardado, sincronización, IndexedDB, Firebase, autenticación ni importador. Añadir contratos estructurales y actualizar la caché PWA. Validar en iPhone apertura, edición estructurada, texto heredado, teclado, selección de acordes, guardado y cancelación antes de cerrar la etapa.
+
+
+### 22.5 — Mi Set como espacio de preparación de repertorio (v1.6.15)
+
+**Estado:** implementada, integrada y desplegada en laboratorio mediante PR #191; el usuario validó el 10 de diciembre de 2026 que el encabezado, el contador, la incorporación de canciones y el reordenamiento funcionan correctamente. Ajuste editorial posterior en PR de pulido: se adopta lenguaje congregacional («Prepara el repertorio de alabanzas para el próximo culto»). Exclusivamente laboratorio; producción permanece intacta.
+
+**Objetivo:** diferenciar visualmente Mi Set de la biblioteca general. No debe sentirse como otra lista de canciones, sino como el espacio donde el músico prepara y ordena el repertorio que utilizará.
+
+**Primera iteración visual:**
+- Encabezado contextual propio con título, explicación de organización en lenguaje congregacional («Prepara el repertorio de alabanzas para el próximo culto») y total de canciones.
+- Indicador numérico de posición por canción para hacer visible el orden del repertorio.
+- Control de arrastre más reconocible y con área táctil cómoda.
+- Jerarquía de tarjetas y controles ajustada para lectura rápida en móvil.
+- La biblioteca Todas conserva su presentación y filtros actuales.
+
+**Salvaguardas:** conservar el orden persistido, búsqueda dentro de Mi Set, tonos individuales, secuencias de bloques, navegación anterior/siguiente, modo En Vivo y sincronización Director/Músico. No cambiar el formato de almacenamiento local, IDs, canciones ni datos remotos. El contador del encabezado refleja el total guardado, no solo los resultados filtrados. No eliminar preferencias al cambiar de pestaña ni al reordenar resultados filtrados.
+
+
+### 22.6 — Centro de Herramientas del Director (v1.6.16)
+
+**Estado:** implementada e integrada en laboratorio mediante PR #193 (merge commit `be77ed8442d081d4665ff169b1b537af21f18345`); CI y GitHub Pages posteriores al merge completados con éxito. El usuario confirmó que las herramientas funcionan. En la revisión de uso detectó que su ubicación en el panel lateral, al final del contenido en móvil, no corresponde al mockup; se registra la navegación «Guía» como siguiente iteración en 22.7. Producción permanece intacta.
+
+**Objetivo:** agrupar las herramientas administrativas en un espacio reconocible, sin reconstruir funciones que ya existen ni esconderlas en menús poco claros.
+
+**Primera iteración de organización visual:**
+- Crear una sección «Herramientas del Director» en el panel lateral.
+- Dar acceso claro al diccionario de acordes con descripción de consulta de variantes, fórmulas y notas.
+- Mantener respaldo y restauración dentro del mismo grupo, conservando sus controles, advertencias, permisos y comportamiento no destructivo.
+- Retirar el acceso duplicado al diccionario junto al buscador; el catálogo conserva su espacio para búsqueda y creación de canciones.
+- Mejorar jerarquía, áreas táctiles y semántica accesible del diálogo del diccionario.
+- No presentar todavía como «gestión de acordes» una capacidad que el código actual no ofrece: el diccionario existente es de consulta. Una herramienta de gestión/edición de acordes personalizados requiere auditoría y diseño separado antes de implementarse.
+
+**Salvaguardas:** no cambiar el formato ni contenido de respaldos, permisos Google, restauración, IndexedDB, Firebase, reglas, canciones, Mi Set, editor, motor de acordes, Director/Músico/Proyección ni producción. Actualizar caché PWA y contratos estructurales. Validar en iPhone acceso al diccionario, búsqueda/notación, abrir/cerrar respaldo, exportación y vista previa de restauración sin confirmar cambios sobre datos reales. Android/tablet/desktop solo se declararán validados después de pruebas físicas.
+
+
+### 22.7 — Apartado principal «Guía» para recursos y herramientas (v1.6.17)
+
+**Estado:** implementada, integrada y desplegada en laboratorio mediante PR #194 (merge commit `4bbb194aaa52f1e3083f3c19dfeb57517d80265f`); CI y GitHub Pages posteriores al merge exitosos. El usuario validó manualmente en iPhone el acceso a Guía, el diccionario, el panel de respaldo y el regreso a Canciones conservando búsqueda y Mi Set. Producción y Firebase productivos permanecen intactos.
+
+**Motivo:** la primera iteración de Herramientas del Director (v1.6.16) agrupó correctamente el diccionario y el respaldo, pero dejó el acceso en el panel lateral, debajo del catálogo en teléfonos. El usuario indicó que esta ubicación no coincide con el mockup acordado, donde «Guía» tiene un apartado propio dentro de la navegación principal.
+
+**Objetivo:** establecer dos espacios principales claramente diferenciados: «Canciones» y «Guía». El catálogo y Mi Set permanecen dentro de Canciones; Guía presenta en una pantalla propia los recursos y herramientas de apoyo para preparar el servicio.
+
+**Primera iteración de navegación:**
+- Incorporar navegación principal accesible entre «Canciones» y «Guía», con estado visual y atributos ARIA actualizados.
+- Mantener la biblioteca, la búsqueda, los filtros y las pestañas Todas/Mi Set dentro de Canciones.
+- Mover el panel existente de Herramientas del Director a la pantalla Guía, no duplicarlo ni recrear sus funciones.
+- Conservar dentro de Guía el diccionario de acordes y el respaldo/restauración con sus IDs, manejadores, advertencias y comportamiento actual.
+- Dar a Guía una jerarquía visual y una distribución adaptable propias; en teléfono debe abrirse directamente desde la navegación principal, sin desplazarse hasta el final del catálogo.
+- Mantener Cuenta y Conexión de sala en su ubicación actual durante esta etapa; su reorganización se evaluará como parte del rediseño global, sin ocultar ni eliminar controles.
+
+**Salvaguardas y aceptación:** no modificar canciones, Mi Set, editor, modelo/transposición de acordes, IndexedDB, formato de respaldos, autenticación, Firebase, reglas, sincronización Director/Músico/Proyección ni producción. La navegación debe permitir entrar y salir de Guía sin perder búsqueda, filtro o pestaña de catálogo. El diálogo del diccionario debe abrir/cerrar desde Guía. Los controles de respaldo deben conservar sus IDs y funciones. Actualizar caché PWA y pruebas estructurales. Validar en iPhone antes de declarar cerrada la etapa; otras plataformas solo se declaran probadas tras validación física.
+
+**Siguiente etapa musical ya acordada:** auditar e implementar un módulo independiente de diagramas visuales de acordes de guitarra, con digitaciones verificadas; no alterar el motor actual de acordes ni la transposición.
+
+
+### 22.8 — Navegación global, Cuenta y selector de roles (v1.6.18)
+
+**Estado:** implementada, integrada, publicada y validada manualmente por el usuario en laboratorio mediante PR #195 (merge commit `c3c946cd62f635ef4e5ae0974267b7b2b4cf88e8`). El usuario confirmó que v1.6.18 está publicada y probó la interfaz. Producción y Firebase productivos permanecen intactos.
+
+**Motivo:** tras validar Guía, el usuario pidió acercar la interfaz al mockup original: Cuenta y opciones generales no deben competir con el catálogo ni permanecer al final de la página. También solicitó que «Modo Director» abra una pantalla propia con tres accesos claros para Director, Músico y Proyección.
+
+**Arquitectura de navegación propuesta e implementada en esta iteración:**
+- Mantener «Canciones» y «Guía» como secciones principales; el catálogo conserva protagonismo y acceso directo.
+- Incorporar un menú lateral tipo hamburguesa para Cuenta, apariencia y acceso rápido a Modo Director. Los diagnósticos técnicos de autenticación quedan dentro de un desplegable secundario.
+- Mantener dentro de Guía los recursos musicales y el diccionario/respaldo, e incluir un acceso destacado a Modo Director.
+- Abrir Modo Director como vista independiente con tres tarjetas grandes: Director (crear sala), Músico (unirse a sala) y Proyección (pantalla limpia). El panel existente de conexión, código, roster y alias aparece debajo según el rol elegido.
+- Reutilizar `changeSyncRole`, PeerJS, controles y canales actuales; no crear una segunda implementación de sincronización. Proyección continúa abriendo `projection.html` y no se cuenta como Músico.
+- La Cuenta muestra el nombre de perfil de Google, no el correo electrónico.
+
+**Salvaguardas:** conservar los IDs y manejadores de autenticación, conexión, código de sala, alias, roster y sincronización; no cambiar protocolo PeerJS, roles, datos, canciones, Mi Set, editor, motor de acordes, IndexedDB, respaldos, Firebase, reglas ni producción. Mantener controles táctiles, foco visible, Escape para cerrar el menú y áreas seguras de iPhone. Actualizar caché PWA y pruebas estructurales; validar navegación, apertura/cierre del menú, tres roles y regreso a Guía/Canciones en iPhone antes de cerrar la etapa.
+
+
+### 22.9 — Menú único de recursos y pulido de Modo Director (v1.6.19)
+
+**Estado:** en desarrollo en laboratorio, rama `feat/hamburger-resources-role-cards-v1619`. PR, CI y despliegue pendientes. Producción y Firebase productivos permanecen intactos.
+
+**Motivo:** tras probar v1.6.18, el usuario pidió eliminar «Guía» como apartado principal y concentrar sus herramientas en el menú de hamburguesa. También señaló que el panel Director conserva un enlace «Abrir proyección» redundante, pues Proyección ya tiene su tarjeta independiente. Solicitó acercar visualmente las tres tarjetas al mockup.
+
+**Alcance:**
+- Retirar la navegación principal «Guía»; Canciones será la única pantalla principal.
+- Integrar «Recursos y herramientas» como sección desplegable dentro del menú hamburguesa, conservando en una sola instancia el diccionario de acordes y el panel de respaldo/restauración con todos sus IDs y manejadores.
+- Mantener Cuenta, diagnóstico de acceso, apariencia y acceso rápido a Modo Director dentro del mismo menú.\n- En Cuenta, mostrar foto y nombre de Google usando primero el perfil de proveedor `google.com` y después el perfil Firebase como respaldo; indicar «Administrador» o «Cuenta Google» en una segunda línea, sin exponer correo. Mantener intacta la presentación de visitante.
+- Modo Director tendrá retorno directo a Canciones y conservará las tres tarjetas independientes.
+- Pulir las tarjetas con jerarquía visual, iconografía destacada, acciones claras, estados seleccionados, accesibilidad y adaptación móvil/escritorio.
+- Eliminar únicamente el enlace redundante «Abrir proyección» dentro de los controles de Director. La tarjeta Proyección seguirá abriendo `projection.html` mediante el flujo existente.
+- No modificar `changeSyncRole`, PeerJS, protocolo, presencia, datos, canciones, Mi Set, editor, modelo de acordes, IndexedDB, respaldos, autenticación, Firebase ni reglas.
+
+**Aceptación:** las herramientas se abren desde el menú sin duplicar IDs; el diccionario y respaldo mantienen sus funciones; la navegación vuelve de Modo Director a Canciones; las tres tarjetas siguen invocando sus roles originales; no aparece el enlace redundante en Director; pruebas estructurales/CI y Pages aprobados. Validación manual enfocada en iPhone antes de cerrar la etapa.
 
 ### 22.9 — Cierre y validación manual de navegación y roles (v1.6.19)
 
