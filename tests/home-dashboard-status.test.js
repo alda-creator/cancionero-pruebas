@@ -56,7 +56,7 @@ assert.ok(html.includes('function openWorkspaceSettings()'));
 assert.ok(html.includes('function openWorkspaceChords()'));
 assert.ok(html.includes('.workspace-content { min-width:0; padding-bottom:calc(82px + env(safe-area-inset-bottom,0px)); }'));
 assert.ok(html.includes('env(safe-area-inset-bottom,0px)'));
-assert.ok(html.includes('v1.6.27 · Navegación adaptable · (PRUEBAS)'));
+assert.ok(html.includes('v1.6.28 · Búsqueda contextual · (PRUEBAS)'));
 assert.ok(!html.includes('.catalog-layout { grid-template-columns:minmax(0,1fr) 320px;'));
 assert.match(sw, /cancionero-lab-cache-v\d+/);
 assert.match(sw, /cancionero-lab-cache-v127/);
