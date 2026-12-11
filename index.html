@@ -774,6 +774,55 @@
     }
 
 
+    /* Navegación global y menú lateral del rediseño. */
+    .header-actions { display:flex; align-items:center; gap:8px; }
+    .menu-button { width:44px; height:44px; padding:0; font-size:21px; }
+    .app-menu-overlay { position:fixed; inset:0; z-index:12000; }
+    .app-menu-overlay[hidden] { display:none !important; }
+    .app-menu-backdrop { position:absolute; inset:0; width:100%; height:100%; border:0; background:rgba(2,6,23,.58); }
+    .app-menu { position:absolute; top:0; right:0; display:flex; flex-direction:column; gap:14px; width:min(390px,88vw); height:100%; box-sizing:border-box; overflow-y:auto; padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom)); background:var(--bg); border-left:1px solid var(--card-border); box-shadow:-16px 0 42px rgba(0,0,0,.2); }
+    .app-menu-header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .app-menu-header h2 { margin:0; font-size:24px; }
+    .app-menu-link { display:flex; align-items:center; gap:12px; width:100%; min-height:60px; padding:11px 13px; border:1px solid var(--card-border); border-radius:13px; background:var(--card); color:var(--text); text-align:left; cursor:pointer; }
+    .app-menu-link > span:first-child { font-size:22px; }
+    .app-menu-link > span:nth-child(2) { display:grid; gap:3px; flex:1; min-width:0; }
+    .app-menu-link strong { font-size:14px; }
+    .app-menu-link small { color:var(--text-muted); font-size:11px; }
+    .catalog-account-panel { display:grid; gap:8px; }
+    .account-status { display:flex; align-items:center; gap:9px; min-width:0; color:var(--text-muted); font-size:12px; }
+    .account-avatar { display:grid; place-items:center; flex:0 0 34px; width:34px; height:34px; overflow:hidden; border-radius:50%; background:var(--badge-bg); font-size:17px; }
+    .account-avatar img { width:100%; height:100%; object-fit:cover; }
+    .account-status-label { min-width:0; overflow-wrap:anywhere; }
+    .account-diagnostics { color:var(--text-muted); font-size:12px; }
+    .account-diagnostics summary { cursor:pointer; padding:7px 0; }
+    .account-diagnostics #auth-diagnostic { margin-top:4px !important; }
+    #catalog-layout { grid-template-columns:minmax(0,1fr); }
+    .mode-entry-card { display:flex; align-items:center; gap:14px; width:100%; min-height:88px; margin:0 0 16px; padding:16px; border:1px solid var(--card-border); border-radius:16px; background:var(--card); color:var(--text); text-align:left; cursor:pointer; }
+    .mode-entry-icon { display:grid; place-items:center; flex:0 0 48px; height:48px; border-radius:13px; background:var(--badge-bg); font-size:25px; }
+    .mode-entry-card > span:nth-child(2) { display:grid; flex:1; gap:4px; min-width:0; }
+    .mode-entry-card strong { font-size:16px; }
+    .mode-entry-card small { color:var(--text-muted); font-size:12px; line-height:1.4; }
+    .mode-view { width:100%; max-width:900px; margin:0 auto; }
+    .mode-view[hidden] { display:none !important; }
+    .mode-heading { display:grid; justify-items:start; gap:10px; margin:4px 0 18px; padding:18px 20px; border:1px solid var(--card-border); border-radius:16px; background:linear-gradient(120deg,var(--card),var(--bg)); }
+    .mode-heading h2 { margin:0; font-size:clamp(24px,3vw,30px); }
+    .mode-heading p { max-width:620px; margin:0; color:var(--text-muted); font-size:13px; line-height:1.5; }
+    .role-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:16px; }
+    .role-card { display:flex; flex-direction:column; align-items:flex-start; gap:9px; min-width:0; min-height:190px; padding:16px; border:1px solid var(--card-border); border-radius:15px; background:var(--card); color:var(--text); text-align:left; cursor:pointer; }
+    .role-card[aria-pressed="true"] { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+    .role-card:focus-visible,.mode-entry-card:focus-visible,.app-menu-link:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .role-card-icon { display:grid; place-items:center; width:44px; height:44px; border-radius:12px; background:var(--badge-bg); font-size:23px; }
+    .role-card strong { font-size:16px; }
+    .role-card small { flex:1; color:var(--text-muted); font-size:12px; line-height:1.45; }
+    .role-card-action { color:var(--accent); font-size:12px; font-weight:750; }
+    .mode-connection-panel { padding:16px; }
+    .mode-connection-panel #director-controls { flex-wrap:wrap; gap:8px; }
+    .mode-connection-panel #musician-controls { align-items:stretch; }
+    .mode-connection-panel #musician-identity-hint { flex-basis:100%; color:var(--text-muted); font-size:11px; line-height:1.4; }
+    .mode-connection-panel #sync-status-msg { margin-top:8px; color:var(--text-muted); font-size:12px; line-height:1.45; }
+    .mode-connection-panel #musician-roster { overflow-wrap:anywhere; }
+    @media (max-width:680px) { .role-cards { grid-template-columns:1fr; } .role-card { min-height:0; display:grid; grid-template-columns:44px minmax(0,1fr); align-items:center; gap:5px 12px; } .role-card-icon { grid-row:span 3; } .role-card small,.role-card-action { grid-column:2; } .mode-heading { padding:16px; } }
+
     /* Navegación principal entre la biblioteca y el espacio de recursos. */
     .main-nav {
       display:flex; gap:8px; margin:0 0 16px; padding:5px;
@@ -1053,10 +1102,31 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.6.17 · Guía · (PRUEBAS)</div>
+        <div class="app-version">v1.6.18 · Navegación · (PRUEBAS)</div>
       </div>
-      <button class="btn-action" onclick="toggleDarkMode()" id="theme-btn">🌙</button>  
-    </header>  
+      <div class="header-actions">
+        <button class="btn-action menu-button" id="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="app-menu-overlay" onclick="openAppMenu()">☰</button>
+      </div>
+    </header>
+    <div id="app-menu-overlay" class="app-menu-overlay" hidden>
+      <button class="app-menu-backdrop" type="button" aria-label="Cerrar menú" onclick="closeAppMenu()"></button>
+      <aside id="app-menu" class="app-menu" role="dialog" aria-modal="true" aria-labelledby="app-menu-title">
+        <div class="app-menu-header">
+          <div><span class="guide-eyebrow">CANCIONERO ID7</span><h2 id="app-menu-title">Menú</h2></div>
+          <button class="btn-action" type="button" aria-label="Cerrar menú" onclick="closeAppMenu()">✕</button>
+        </div>
+        <button class="app-menu-link" type="button" onclick="closeAppMenu(); switchMainView('mode')"><span aria-hidden="true">🎛️</span><span><strong>Modo Director</strong><small>Director, Músico y Proyección</small></span><span aria-hidden="true">›</span></button>
+        <section class="catalog-side-panel catalog-account-panel" aria-label="Cuenta">
+          <div class="catalog-side-heading">Cuenta</div>
+          <div class="catalog-account-actions">
+            <div id="account-status" class="account-status"><span class="account-avatar" aria-hidden="true">👤</span><span class="account-status-label">Modo visitante</span></div>
+            <button class="btn-action" id="google-signin-btn" type="button" onclick="toggleGoogleSignIn()">Iniciar sesión con Google</button>
+          </div>
+          <details class="account-diagnostics"><summary>Detalles de acceso</summary><div id="auth-diagnostic">Diagnóstico de acceso: esperando Firebase…</div></details>
+        </section>
+        <button class="app-menu-link" id="theme-btn" type="button" onclick="toggleDarkMode()"><span id="theme-icon" aria-hidden="true">◐</span><span><strong>Apariencia</strong><small>Cambiar entre tema claro y oscuro</small></span><span aria-hidden="true">↔</span></button>
+      </aside>
+    </div>
 
     <div class="status-bar" role="status" aria-live="polite">
       <span id="connection-status">Cargando...</span>
@@ -1105,45 +1175,6 @@
         <div id="song-container" class="song-list" aria-live="polite"></div>
       </main>
 
-      <aside class="catalog-sidebar" aria-label="Cuenta, conexión y herramientas">
-        <section class="catalog-side-panel catalog-account-panel" aria-label="Cuenta">
-          <div class="catalog-side-heading">Cuenta</div>
-          <div class="catalog-account-actions">
-            <span id="account-status">Modo visitante</span>
-            <button class="btn-action" id="google-signin-btn" type="button" onclick="toggleGoogleSignIn()">Iniciar sesión con Google</button>
-          </div>
-          <div id="auth-diagnostic">Diagnóstico de acceso: esperando Firebase…</div>
-        </section>
-
-                <section class="catalog-side-panel catalog-sync-panel" aria-label="Conexión de músicos y proyección">
-          <div class="catalog-side-heading">📡 Conexión de sala</div>
-          <div class="controls-bar" id="director-panel" style="flex-direction: column; align-items: stretch; gap: 8px;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 13px; font-weight: 700;">Sincronización:</span>
-              <select id="sync-role-select" class="btn-action" onchange="changeSyncRole(this.value)" style="padding: 4px 8px;">
-                <option value="none">OFF (Individual)</option>
-                <option value="director">👑 Ser Director</option>
-                <option value="musician">🎸 Ser Músico (Seguidor)</option>
-                <option value="projection">🖥 Ser Proyección (Pantalla)</option>
-              </select>
-            </div>
-            <div id="director-controls" style="display: none; align-items: center; justify-content: space-between; background: var(--bg); padding: 8px; border-radius: 8px;">
-              <span style="font-size: 12px; color: var(--text-muted);">Código de Sala:</span>
-              <strong id="room-code-display" style="font-size: 14px; color: var(--accent); letter-spacing: 1px;">CREANDO...</strong>
-              <button class="btn-action" onclick="copyRoomCode()" style="padding: 4px 8px; font-size: 11px;">📋 Copiar</button>
-              <a class="btn-action" href="projection.html" target="_blank" rel="noopener" style="padding: 4px 8px; font-size: 11px; text-decoration:none;">🖥 Abrir proyección</a>
-            </div>
-            <div id="musician-controls" style="display: none; gap: 6px; flex-wrap: wrap;">
-              <input type="text" id="join-room-input" class="search-bar" placeholder="Código de la Sala" style="flex:1 1 140px; min-width:0; margin-bottom:0; padding:6px 10px; font-size:16px;">
-              <input type="text" id="musician-display-name" class="search-bar" maxlength="40" autocomplete="nickname" placeholder="Tu nombre (modo invitado)" aria-label="Nombre para mostrar como invitado" style="flex:1 1 140px; min-width:0; margin-bottom:0; padding:6px 10px; font-size:16px;">
-              <button class="btn-action primary" onclick="connectToDirector()" style="white-space: nowrap;">Conectar</button>
-              <span id="musician-identity-hint">Con Google se mostrará tu nombre y fotografía de perfil; nunca tu correo.</span>
-            </div>
-            <div id="musician-roster" aria-live="polite" aria-label="Músicos conectados" style="display:none;margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--bg);"></div>
-            <div id="sync-status-msg" style="display:none;"> </div>
-          </div>
-        </section>
-      </aside>
     </div>
 
     <section id="guide-view" class="guide-view" role="tabpanel" hidden aria-labelledby="main-tab-guide">
@@ -1154,6 +1185,11 @@
           <p>Consulta recursos musicales y herramientas para organizar y cuidar tu repertorio.</p>
         </div>
       </header>
+      <button class="mode-entry-card" type="button" onclick="switchMainView('mode')">
+        <span class="mode-entry-icon" aria-hidden="true">🎛️</span>
+        <span><strong>Modo Director</strong><small>Abre una sala y conecta a los músicos o la pantalla de proyección.</small></span>
+        <span class="director-tool-arrow" aria-hidden="true">›</span>
+      </button>
       <div class="guide-tools-grid">
         <section id="director-tools-panel" class="catalog-side-panel director-tools-panel" aria-labelledby="director-tools-heading">
           <div class="catalog-side-heading" id="director-tools-heading">Herramientas del Director</div>
@@ -1178,6 +1214,42 @@
           </details>
         </section>
       </div>
+    </section>
+
+    <section id="mode-view" class="mode-view" role="tabpanel" hidden aria-labelledby="mode-title">
+      <header class="mode-heading">
+        <button class="btn-action" type="button" onclick="switchMainView('guide')">← Volver a Guía</button>
+        <span class="guide-eyebrow">CONEXIÓN DE SALA</span>
+        <h2 id="mode-title">Modo Director</h2>
+        <p>Elige cómo deseas participar en el servicio. Los dispositivos conectados seguirán la dirección de la sala.</p>
+      </header>
+      <div class="role-cards" role="group" aria-label="Seleccionar modo de participación">
+        <button class="role-card" type="button" data-sync-role="director" aria-pressed="false" onclick="chooseSyncRole('director')"><span class="role-card-icon" aria-hidden="true">👑</span><strong>Director</strong><small>Prepara el repertorio y dirige el avance de las canciones.</small><span class="role-card-action">Crear sala</span></button>
+        <button class="role-card" type="button" data-sync-role="musician" aria-pressed="false" onclick="chooseSyncRole('musician')"><span class="role-card-icon" aria-hidden="true">🎸</span><strong>Músico</strong><small>Conéctate a la sala para seguir canciones, tonos y secciones.</small><span class="role-card-action">Unirme a una sala</span></button>
+        <button class="role-card" type="button" data-sync-role="projection" aria-pressed="false" onclick="chooseSyncRole('projection')"><span class="role-card-icon" aria-hidden="true">🖥️</span><strong>Proyección</strong><small>Muestra únicamente la letra en una pantalla o proyector.</small><span class="role-card-action">Abrir pantalla</span></button>
+      </div>
+      <section class="mode-connection-panel catalog-side-panel catalog-sync-panel" aria-label="Estado y controles de conexión">
+        <div class="catalog-side-heading">Estado de la sala</div>
+        <div class="controls-bar" id="director-panel" style="flex-direction:column;align-items:stretch;gap:8px;">
+          <select id="sync-role-select" class="btn-action" aria-hidden="true" tabindex="-1" hidden onchange="changeSyncRole(this.value)" style="padding:4px 8px;">
+            <option value="none">OFF (Individual)</option><option value="director">👑 Ser Director</option><option value="musician">🎸 Ser Músico (Seguidor)</option><option value="projection">🖥 Ser Proyección (Pantalla)</option>
+          </select>
+          <div id="director-controls" style="display:none;align-items:center;justify-content:space-between;background:var(--bg);padding:8px;border-radius:8px;">
+            <span style="font-size:12px;color:var(--text-muted);">Código de Sala:</span><strong id="room-code-display" style="font-size:14px;color:var(--accent);letter-spacing:1px;">CREANDO...</strong>
+            <button class="btn-action" onclick="copyRoomCode()" style="padding:4px 8px;font-size:11px;">📋 Copiar</button>
+            <a class="btn-action" href="projection.html" target="_blank" rel="noopener" style="padding:4px 8px;font-size:11px;text-decoration:none;">🖥 Abrir proyección</a>
+          </div>
+          <div id="musician-controls" style="display:none;gap:6px;flex-wrap:wrap;">
+            <input type="text" id="join-room-input" class="search-bar" placeholder="Código de la Sala" style="flex:1 1 140px;min-width:0;margin-bottom:0;padding:6px 10px;font-size:16px;">
+            <input type="text" id="musician-display-name" class="search-bar" maxlength="40" autocomplete="nickname" placeholder="Tu nombre (modo invitado)" aria-label="Nombre para mostrar como invitado" style="flex:1 1 140px;min-width:0;margin-bottom:0;padding:6px 10px;font-size:16px;">
+            <button class="btn-action primary" onclick="connectToDirector()" style="white-space:nowrap;">Conectar</button>
+            <span id="musician-identity-hint">Con Google se mostrará tu nombre y fotografía de perfil; nunca tu correo.</span>
+          </div>
+          <div id="musician-roster" aria-live="polite" aria-label="Músicos conectados" style="display:none;margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--bg);"></div>
+          <div id="sync-status-msg" style="display:none;"></div>
+          <button class="btn-action" id="sync-disconnect-button" type="button" onclick="chooseSyncRole('none')" hidden>Desactivar modo sincronizado</button>
+        </div>
+      </section>
     </section>
   </div> <!-- Cierra #list-view: visor y editor deben ser pantallas hermanas, no descendientes del catálogo. -->
 
@@ -1554,9 +1626,26 @@
     if (musicianIdentityHint) musicianIdentityHint.textContent = googleUser
       ? 'Tu nombre y fotografía de Google se mostrarán al Director; tu correo permanece privado.'
       : 'Puedes conectarte como invitado y elegir un alias, sin mostrar correo ni fotografía.';
-    if (status) status.textContent = googleUser
-      ? (adminUser ? 'Administrador · ' : 'Usuario · ') + (user.email || 'Google')
-      : 'Modo visitante · solo lectura';
+    if (status) {
+      const avatar = document.createElement('span');
+      avatar.className = 'account-avatar';
+      avatar.setAttribute('aria-hidden', 'true');
+      if (googleUser && user.photoURL && /^https:\/\//i.test(user.photoURL)) {
+        const photo = document.createElement('img');
+        photo.src = user.photoURL;
+        photo.alt = '';
+        photo.referrerPolicy = 'no-referrer';
+        avatar.appendChild(photo);
+      } else {
+        avatar.textContent = googleUser ? '👤' : '👤';
+      }
+      const label = document.createElement('span');
+      label.className = 'account-status-label';
+      label.textContent = googleUser
+        ? (adminUser ? 'Administrador · ' : 'Usuario · ') + (user.displayName || 'Google')
+        : 'Modo visitante · solo lectura';
+      status.replaceChildren(avatar, label);
+    }
     if (button) {
       button.textContent = googleUser ? 'Cerrar sesión' : 'Iniciar sesión con Google';
       button.disabled = googleSignInInFlight;
@@ -1984,21 +2073,65 @@
   window.addEventListener('online', () => { updateSyncStatus(); listenToSongs(); syncPendingFirestoreChanges(); });
   window.addEventListener('offline', updateSyncStatus);  
 
+  function openAppMenu() {
+    const overlay = document.getElementById('app-menu-overlay');
+    const toggle = document.getElementById('menu-toggle');
+    if (!overlay || !toggle) return;
+    overlay.hidden = false;
+    toggle.setAttribute('aria-expanded', 'true');
+    const closeButton = overlay.querySelector('.app-menu-header button');
+    if (closeButton) closeButton.focus();
+  }
+
+  function closeAppMenu() {
+    const overlay = document.getElementById('app-menu-overlay');
+    const toggle = document.getElementById('menu-toggle');
+    if (!overlay || !toggle) return;
+    overlay.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.focus();
+  }
+
+  function updateRoleCardState(role) {
+    document.querySelectorAll('.role-card[data-sync-role]').forEach(card => {
+      const active = card.dataset.syncRole === role;
+      card.setAttribute('aria-pressed', String(active));
+    });
+    const disconnect = document.getElementById('sync-disconnect-button');
+    if (disconnect) disconnect.hidden = role === 'none';
+  }
+
+  function chooseSyncRole(role) {
+    const selector = document.getElementById('sync-role-select');
+    if (!selector || !['none','director','musician','projection'].includes(role)) return;
+    selector.value = role;
+    updateRoleCardState(role);
+    changeSyncRole(role);
+  }
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !document.getElementById('app-menu-overlay')?.hidden) closeAppMenu();
+  });
+
   function switchMainView(view) {
     const showGuide = view === 'guide';
+    const showMode = view === 'mode';
     const catalogLayout = document.getElementById('catalog-layout');
     const guideView = document.getElementById('guide-view');
+    const modeView = document.getElementById('mode-view');
     const songsTab = document.getElementById('main-tab-songs');
     const guideTab = document.getElementById('main-tab-guide');
-    if (!catalogLayout || !guideView || !songsTab || !guideTab) return;
+    if (!catalogLayout || !guideView || !modeView || !songsTab || !guideTab) return;
 
-    catalogLayout.hidden = showGuide;
+    catalogLayout.hidden = showGuide || showMode;
     guideView.hidden = !showGuide;
-    songsTab.classList.toggle('active', !showGuide);
-    guideTab.classList.toggle('active', showGuide);
-    songsTab.setAttribute('aria-selected', String(!showGuide));
-    guideTab.setAttribute('aria-selected', String(showGuide));
-    if (!showGuide) renderCurrentTab();
+    modeView.hidden = !showMode;
+    songsTab.classList.toggle('active', !showGuide && !showMode);
+    guideTab.classList.toggle('active', showGuide || showMode);
+    songsTab.setAttribute('aria-selected', String(!showGuide && !showMode));
+    guideTab.setAttribute('aria-selected', String(showGuide || showMode));
+    if (view === 'songs') renderCurrentTab();
+    if (showMode) updateRoleCardState(currentRole);
   }
 
   function switchTab(tab) {  
@@ -5566,9 +5699,10 @@
   }
 
   function toggleDarkMode() {  
-    document.body.classList.toggle('light-mode');  
-    const isLight = document.body.classList.contains('light-mode');  
-    document.getElementById('theme-btn').innerText = isLight ? '☀️' : '🌙';  
+    document.body.classList.toggle('light-mode');
+    const isLight = document.body.classList.contains('light-mode');
+    const themeIcon = document.getElementById('theme-icon');
+    if (themeIcon) themeIcon.textContent = isLight ? '☀️' : '🌙';  
   }  
 
   // --- LÓGICA MODO DIRECTOR (PEERJS) ---
@@ -5775,6 +5909,7 @@
     if (currentRole === 'musician' && role !== 'musician') stopFollowerAutoScroll();
     if (currentRole === 'director' && role !== 'director') stopAutoScroll(true);
     currentRole = role;
+    updateRoleCardState(role);
     peerSessionToken++;
     clearPeerReconnectTimers();
     directorReconnectAttempt = 0;
