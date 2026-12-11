@@ -2,6 +2,7 @@
 
 const fs = require('node:fs');
 const vm = require('node:vm');
+const { assertLabVersionLabel, assertLabCacheVersion } = require('./lab-version-contract');
 
 const html = fs.readFileSync('index.html', 'utf8');
 const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
@@ -18,7 +19,8 @@ scripts.forEach((match, index) => {
 console.log('✓ sintaxis JavaScript: ' + scripts.length + ' bloque(s) inline');
 
 const serviceWorker = fs.readFileSync('sw.js', 'utf8');
-if (!serviceWorker.includes("cancionero-lab-cache-v117")) throw new Error('La caché PWA debe avanzar a v117');
+assertLabCacheVersion(serviceWorker);
+assertLabVersionLabel(html);
 new vm.Script(serviceWorker, { filename: 'sw.js' });
 console.log('✓ sintaxis del Service Worker');
 
@@ -70,7 +72,6 @@ for (const required of [
   'grid-template-columns:minmax(0,1fr) 320px',
   `.container:has(> #list-view:not([style*="display: none"])) { max-width:900px; }`,
   '@media (max-width: 639px)',
-  'v1.6.17 · Guía · (PRUEBAS)',
   '#song-editor {',
   '#song-editor .structured-editor-block-card',
   '#song-editor #save-song-button',
