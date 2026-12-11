@@ -1025,7 +1025,7 @@
 
     /* Catálogo adaptable: la biblioteca conserva prioridad visual en cualquier pantalla. */
 .workspace-shell { display:grid; grid-template-columns:minmax(0,1fr); gap:0; min-width:0; }
-    .workspace-content { min-width:0; }
+    .workspace-content { min-width:0; padding-bottom:calc(82px + env(safe-area-inset-bottom,0px)); }
     .workspace-nav-desktop { display:none; }
     .workspace-nav-mobile { position:fixed; z-index:950; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px)); border-top:1px solid var(--card-border); background:color-mix(in srgb,var(--card) 94%,transparent); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); box-shadow:0 -8px 24px rgba(15,35,75,.08); }
     .workspace-mobile-item { display:grid; justify-items:center; align-content:center; gap:2px; min-width:0; min-height:48px; padding:4px 2px; border:0; border-radius:11px; background:transparent; color:var(--text-muted); cursor:pointer; }
@@ -1094,6 +1094,7 @@
       .workspace-nav-item > strong { font-size:9px; line-height:1.15; text-align:center; }
       .workspace-nav-item.active { background:var(--badge-bg); color:var(--accent); }
       .workspace-nav-mobile { display:none; }
+      .workspace-content { padding-bottom:0; }
     }
     @media (min-width: 960px) {
       .workspace-shell { grid-template-columns:205px minmax(0,1fr); gap:22px; }
@@ -1358,8 +1359,8 @@
         <button type="button" class="workspace-nav-item" data-workspace-nav="set" onclick="switchMainView('songs');switchTab('set')"><span aria-hidden="true">♫</span><strong>Mi Set</strong></button>
         <button type="button" class="workspace-nav-item" data-workspace-nav="catalog" onclick="switchMainView('songs');switchTab('all');document.getElementById('search-input').focus()"><span aria-hidden="true">▤</span><strong>Catálogo</strong></button>
         <button type="button" class="workspace-nav-item" data-workspace-nav="backup" onclick="openWorkspaceBackup()"><span aria-hidden="true">☁</span><strong>Respaldos</strong></button>
-        <button type="button" class="workspace-nav-item" data-workspace-nav="chords" onclick="openChordLibrary()"><span aria-hidden="true">♬</span><strong>Acordes</strong></button>
-        <button type="button" class="workspace-nav-item" data-workspace-nav="settings" onclick="openAppMenu()"><span aria-hidden="true">⚙</span><strong>Configuración</strong></button>
+        <button type="button" class="workspace-nav-item" data-workspace-nav="chords" onclick="openWorkspaceChords()"><span aria-hidden="true">♬</span><strong>Acordes</strong></button>
+        <button type="button" class="workspace-nav-item" data-workspace-nav="settings" onclick="openWorkspaceSettings()"><span aria-hidden="true">⚙</span><strong>Configuración</strong></button>
       </nav>
       <nav class="workspace-nav-mobile" aria-label="Navegación inferior">
         <button type="button" class="workspace-mobile-item active" data-workspace-nav="home" onclick="switchMainView('mode')"><span aria-hidden="true">⌂</span><small>Inicio</small></button>
@@ -2381,6 +2382,14 @@
       item.classList.toggle('active', active);
       item.setAttribute('aria-current', active ? 'page' : 'false');
     });
+  }
+  function openWorkspaceSettings() {
+    setWorkspaceNavActive('settings');
+    openAppMenu();
+  }
+  function openWorkspaceChords() {
+    setWorkspaceNavActive('chords');
+    openChordLibrary();
   }
   function openWorkspaceBackup() {
     openAppMenu();
