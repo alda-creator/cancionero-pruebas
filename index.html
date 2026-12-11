@@ -910,6 +910,9 @@
     }
     @media (max-width:680px) {
       .role-cards { grid-template-columns:1fr; gap:10px; }
+      /* En teléfonos, la búsqueda se abre desde el acceso único de la barra inferior. */
+      .catalog-search-row { display:none; }
+      .catalog-layout.search-mode .catalog-search-row { display:grid; }
       .role-card {
         display:grid; grid-template-columns:52px minmax(0,1fr) 30px; grid-template-rows:auto auto;
         align-items:center; justify-items:start; column-gap:12px; row-gap:3px;
@@ -1289,7 +1292,7 @@
         <div class="brand-copy">
           <h1 class="brand-title">Cancionero</h1>
           <div class="brand-subtitle">Canta · Comparte · Adora</div>
-          <div class="app-version">v1.6.27 · Navegación adaptable · (PRUEBAS)</div>
+          <div class="app-version">v1.6.28 · Búsqueda contextual · (PRUEBAS)</div>
           <div class="header-live-status" role="status" aria-live="polite"><span id="connection-status"><span class="badge-offline">● Conectando a Firebase…</span></span><span id="pending-sync" style="color:rgba(255,255,255,.76);"></span></div>
         </div>
       </div>
@@ -1365,7 +1368,7 @@
       <nav class="workspace-nav-mobile" aria-label="Navegación inferior">
         <button type="button" class="workspace-mobile-item active" data-workspace-nav="home" onclick="switchMainView('mode')"><span aria-hidden="true">⌂</span><small>Inicio</small></button>
         <button type="button" class="workspace-mobile-item" data-workspace-nav="set" onclick="switchMainView('songs');switchTab('set')"><span aria-hidden="true">♫</span><small>Mi Set</small></button>
-        <button type="button" class="workspace-mobile-item" data-workspace-nav="catalog" onclick="switchMainView('songs');switchTab('all');document.getElementById('search-input').focus()"><span aria-hidden="true">⌕</span><small>Buscar</small></button>
+        <button type="button" class="workspace-mobile-item" data-workspace-nav="catalog" onclick="openWorkspaceSearch()"><span aria-hidden="true">⌕</span><small>Buscar</small></button>
         <button type="button" class="workspace-mobile-item" data-workspace-nav="settings" onclick="openAppMenu()"><span aria-hidden="true">⚙</span><small>Ajustes</small></button>
       </nav>
       <div class="workspace-content">
@@ -2383,6 +2386,14 @@
       item.setAttribute('aria-current', active ? 'page' : 'false');
     });
   }
+  function openWorkspaceSearch() {
+    switchMainView('songs');
+    switchTab('all');
+    const layout = document.getElementById('catalog-layout');
+    if (layout) layout.classList.add('search-mode');
+    const searchInput = document.getElementById('search-input');
+    if (searchInput) searchInput.focus();
+  }
   function openWorkspaceSettings() {
     setWorkspaceNavActive('settings');
     openAppMenu();
@@ -2408,13 +2419,15 @@
 
     catalogLayout.hidden = showMode;
     modeView.hidden = !showMode;
+    if (showMode) catalogLayout.classList.remove('search-mode');
     if (!showMode) renderCurrentTab();
     if (showMode) updateRoleCardState(currentRole);
   }
 
   function switchTab(tab) {  
     currentTab = tab;
-    setWorkspaceNavActive(tab === 'set' ? 'set' : 'catalog');  
+    setWorkspaceNavActive(tab === 'set' ? 'set' : 'catalog');
+    if (tab === 'set') document.getElementById('catalog-layout')?.classList.remove('search-mode');  
     const allTab = document.getElementById('tab-all');
     const setTab = document.getElementById('tab-set');
     allTab.classList.toggle('active', tab === 'all');
