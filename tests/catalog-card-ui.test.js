@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const html = fs.readFileSync('index.html', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 
-assert.match(html, /v1\.6\.31 · Legibilidad móvil del catálogo · \(PRUEBAS\)/);
+assert.match(html, /v1\.6\.32 · Fondo suave del catálogo · \(PRUEBAS\)/);
 assert.match(html, /\.catalog-main:not\(\.is-set-view\) \.song-card-number/);
 assert.match(html, /\.catalog-main:not\(\.is-set-view\) \.song-card-kind/);
 assert.match(html, /\.catalog-main:not\(\.is-set-view\) \.catalog-filter-btn\.active/);
@@ -18,6 +18,6 @@ assert.match(html, /filterCatalog\('himnario'\)/);
 assert.match(html, /filterCatalog\('estribillero'\)/);
 assert.match(html, /@media \(max-width:520px\)[\s\S]*?\.song-card-title \{ font-size:16px; line-height:1\.4; \}/);
 assert.match(html, /\.song-card-number \{[\s\S]*?font-size:13px; padding:3px 8px;/);
-assert.match(html, /color-mix\(in srgb,var\(--accent\) 8%,var\(--card\)\)/);
+assert.match(html, /color-mix\(in srgb,var\(--accent\) 16%,var\(--card\)\)/);
 assert.match(sw, /cancionero-lab-cache-v132/);
 console.log('Catalog card visual hierarchy and preserved interactions passed.');
