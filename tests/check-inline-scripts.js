@@ -139,7 +139,7 @@ for (const required of [
   'id="open-chord-library-button"', 'id="backup-panel"', 'id="backup-export-button"',
   'class="role-cards"', 'data-sync-role="director"', 'data-sync-role="musician"',
   'data-sync-role="projection"', 'function chooseSyncRole(role)', 'function openAppMenu()',
-  'id="theme-icon"', 'class="account-avatar"', "user.displayName || 'Google'",
+  'id="theme-icon"', 'class="account-avatar"', "googleDisplayName",
   'user.photoURL', 'googleProvider.displayName', 'googleProvider.photoURL',
   'account-status-identity', 'Cuenta Google', 'Modo visitante · solo lectura',
   '← Volver a Canciones', 'function switchMainView(view)',
