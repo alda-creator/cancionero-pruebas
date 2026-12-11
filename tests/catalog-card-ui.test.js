@@ -1,0 +1,20 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const html = fs.readFileSync('index.html', 'utf8');
+const sw = fs.readFileSync('sw.js', 'utf8');
+
+assert.match(html, /v1\.6\.30 · Jerarquía visual del catálogo · \(PRUEBAS\)/);
+assert.match(html, /\.catalog-main:not\(\.is-set-view\) \.song-card-number/);
+assert.match(html, /\.catalog-main:not\(\.is-set-view\) \.song-card-kind/);
+assert.match(html, /\.catalog-main:not\(\.is-set-view\) \.catalog-filter-btn\.active/);
+assert.match(html, /number\.textContent = String\(catalogMeta\.number\)\.padStart\(3, '0'\)/);
+assert.match(html, /kind\.textContent = catalogMeta\.kind === 'himnario' \? 'Himno' : 'Estribillo'/);
+assert.match(html, /info\.addEventListener\('click', \(\) => openSong\(song\.id\)\)/);
+assert.match(html, /info\.addEventListener\('keydown'/);
+assert.match(html, /setButton\.addEventListener\('click', event => toggleSetItem\(event, song\.id\)\)/);
+assert.match(html, /initOrDestroySortable\(\);/);
+assert.match(html, /filterCatalog\('all'\)/);
+assert.match(html, /filterCatalog\('himnario'\)/);
+assert.match(html, /filterCatalog\('estribillero'\)/);
+assert.match(sw, /cancionero-lab-cache-v130/);
+console.log('Catalog card visual hierarchy and preserved interactions passed.');
