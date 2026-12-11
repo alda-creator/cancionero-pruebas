@@ -1063,12 +1063,12 @@
       <span id="pending-sync" style="color: #f59e0b;"></span>
     </div>
 
-    <nav class="main-nav" aria-label="Secciones principales">
-      <button class="main-nav-btn active" id="main-tab-songs" type="button" role="tab" aria-selected="true" onclick="switchMainView('songs')">♫ Canciones</button>
-      <button class="main-nav-btn" id="main-tab-guide" type="button" role="tab" aria-selected="false" onclick="switchMainView('guide')">⌁ Guía</button>
+    <nav class="main-nav" role="tablist" aria-label="Secciones principales">
+      <button class="main-nav-btn active" id="main-tab-songs" type="button" role="tab" aria-controls="catalog-layout" aria-selected="true" onclick="switchMainView('songs')">♫ Canciones</button>
+      <button class="main-nav-btn" id="main-tab-guide" type="button" role="tab" aria-controls="guide-view" aria-selected="false" onclick="switchMainView('guide')">⌁ Guía</button>
     </nav>
 
-    <div class="catalog-layout" id="catalog-layout">
+    <div class="catalog-layout" id="catalog-layout" role="tabpanel" aria-labelledby="main-tab-songs">
       <main class="catalog-main" aria-label="Catálogo de canciones">
         <div class="catalog-heading">
           <div>
@@ -1146,7 +1146,7 @@
       </aside>
     </div>
 
-    <section id="guide-view" class="guide-view" hidden aria-labelledby="guide-title">
+    <section id="guide-view" class="guide-view" role="tabpanel" hidden aria-labelledby="main-tab-guide">
       <header class="guide-heading">
         <div>
           <span class="guide-eyebrow">RECURSOS PARA PREPARAR EL SERVICIO</span>
