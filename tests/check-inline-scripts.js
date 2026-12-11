@@ -214,7 +214,7 @@ for (const required of [
 ]) {
   if (!html.includes(required)) throw new Error('Falta el contrato responsive del visor: ' + required);
 }
-if (!/class="app-version">v\\d+\\.\\d+\\.\\d+(?:\\.\\d+)? · .+ · \\(PRUEBAS\\)<\\/div>/.test(html)) {
+if (!/class="app-version">v\d+\.\d+\.\d+(?:\.\d+)? · .+ · \(PRUEBAS\)<\/div>/.test(html)) {
   throw new Error('La etiqueta de versión del laboratorio debe conservar su formato sin fijar un número concreto');
 }
 for (const id of ['song-viewer','song-title','current-key-display','song-author','scroll-toggle-btn','notation-btn','scroll-speed-display','song-content']) {
