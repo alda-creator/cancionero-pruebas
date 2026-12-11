@@ -48,9 +48,9 @@
 | Búsqueda de catálogo por número y título | Implementada y promovida a producción v1.6.33 | Búsqueda numérica directa, filtros de colección y acceso contextual al buscador en teléfonos. |
 | Proyección sincronizada por bloques | Implementada y validada en laboratorio; publicada en producción v1.6.33 | Receptor independiente por PeerJS, letra sin acordes y seguimiento de las órdenes del Director. Prueba de humo productiva pendiente. |
 | Wake Lock automático | Implementado, validado en iPhone 14 y 11 y promovido a producción v1.6.33 | Mantiene pantalla activa durante lectura y En Vivo, con liberación y reintentos seguros. |
-| Respaldo y restauración no destructiva | Implementados, validados en CI Chromium/WebKit y promovidos a producción v1.6.33 | Conserva proyecto, canciones comunitarias, cola pendiente y preferencias; fusiona sin sobrescribir datos locales. |
+
 | Catálogo completo disponible sin conexión | Implementado y validado por el usuario | Catálogo y módulos locales precargados; las pruebas offline recientes confirmaron acceso al catálogo completo. PR #148 (ver historial). |
-| Respaldo, restauración y recuperación de pendientes | Implementados y validados por el usuario | Restauración no destructiva; agrega solo elementos ausentes y conserva registros existentes. PR #153–#158 (ver historial). |
+| Respaldo, restauración y recuperación de pendientes | Implementados, validados y promovidos a producción v1.6.33 | Respaldo ligado al proyecto correcto; restauración aditiva que agrega solo elementos ausentes y conserva canciones, cola pendiente y preferencias locales. PR #153–#158 y promoción PR #11. |
 | Persistencia offline y sincronización mediante IndexedDB | Implementadas y validadas por el usuario | Cola y catálogo local conservados; pruebas de sincronización y recuperación pendientes de red superadas. PR #147–#149 (ver historial). |
 | Reconexión Director–Músico | Corregida y validada por el usuario | Recuperación de canales al reconectar Director y músico; pruebas en dos iPhone satisfactorias. PR #161–#162 (ver historial). |
 | Identidad privada de músicos Google | Implementada y validada por el usuario | Nombre/perfil recuperados desde el proveedor vinculado sin exponer correo; sesión persistente en PWA. PR #163–#168 (ver historial). |
@@ -212,7 +212,7 @@ Alcance acordado:
 | Selección directa de tono y visualización de tono original/actual | Auditar lo existente; no duplicar selector manual ya implementado. |
 | Preferencias de nomenclatura | Implementadas localmente; solo ampliar si hay necesidad real. |
 | Mejoras adicionales de gestos/navegación | Solo si pruebas identifican fricción real. |
-| Centro de actualizaciones manual de PWA | Pendiente para una versión futura; no implementar en la promoción v1.3.34. Mostrar versión instalada y disponible, botón de búsqueda, confirmación del usuario, descarga y activación controlada del Service Worker, recarga verificada y protección de borradores/cambios offline. |
+| Centro de actualizaciones manual de PWA | Pendiente para una versión futura; no incluido en la promoción v1.6.33; planificar como mejora independiente. Mostrar versión instalada y disponible, botón de búsqueda, confirmación del usuario, descarga y activación controlada del Service Worker, recarga verificada y protección de borradores/cambios offline. |
 | Ajustes visuales de Mi Set | Primera iteración completada en v1.6.33 y promovida a producción; futuras variaciones solo si las pruebas las justifican. |
 | Detección/sugerencia automática de tonalidad | Incluida en el cierre del editor | Auditar el código existente; analizar acordes con criterio musical, estimar confianza, sugerir solo cuando haya evidencia suficiente y permitir aceptar o elegir manualmente. Nunca imponer cambios ni alterar la tonalidad guardada sin confirmación. |
 
