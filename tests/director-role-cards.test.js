@@ -16,7 +16,7 @@ assert.ok(html.includes('.role-card[data-sync-role="musician"] { --role-accent:#
 assert.ok(html.includes('.role-card[data-sync-role="projection"] { --role-accent:#8b5cf6; }'));
 assert.ok(html.includes('@media (max-width:680px) { .role-cards { grid-template-columns:1fr;'));
 assert.ok(html.includes('@media (prefers-reduced-motion:reduce)'));
-assert.match(sw, /const CACHE_NAME = ['\"]cancionero-lab-cache-v\\d+['\"]/);
+assert.match(sw, /const CACHE_NAME = ['"]cancionero-lab-cache-v[0-9]+['"]/);
 assert.ok(sw.includes("LEGACY_CACHE_NAMES = ['cancionero-cache-v65']"));
 
 assert.ok(html.includes('onclick="switchMainView(\'songs\')">← Volver a Canciones</button>'), 'El botón visible de regreso debe conservarse.');
