@@ -140,7 +140,9 @@ for (const required of [
   'class="role-cards"', 'data-sync-role="director"', 'data-sync-role="musician"',
   'data-sync-role="projection"', 'function chooseSyncRole(role)', 'function openAppMenu()',
   'id="theme-icon"', 'class="account-avatar"', "user.displayName || 'Google'",
-  'user.photoURL', '← Volver a Canciones', 'function switchMainView(view)',
+  'user.photoURL', 'googleProvider.displayName', 'googleProvider.photoURL',
+  'account-status-identity', 'Cuenta Google', 'Modo visitante · solo lectura',
+  '← Volver a Canciones', 'function switchMainView(view)',
   'class="role-card-action"', 'Crear sala', 'Unirme a una sala', 'Abrir pantalla'
 ]) {
   if (!html.includes(required)) throw new Error('Falta el contrato de menú y roles: ' + required);
@@ -156,7 +158,8 @@ const modeStart = html.indexOf('<section id="mode-view"');
 if (menuStart < 0 || resourcesStart < menuStart || toolsStart < resourcesStart || modeStart < toolsStart) {
   throw new Error('Los recursos deben estar dentro del menú y antes de Modo Director');
 }
-if (html.indexOf('id="director-tools-panel"', toolsStart + 1) !== -1) throw new Error('Panel de herramientas duplicado');
+const toolsIdEnd = toolsStart + '<section id="director-tools-panel"'.length;
+if (html.indexOf('id="director-tools-panel"', toolsIdEnd) !== -1) throw new Error('Panel de herramientas duplicado');
 console.log('✓ navegación: Canciones como pantalla principal; recursos en hamburguesa; selector de roles independiente');
 
 // Contrato del centro de Herramientas del Director: accesos agrupados sin duplicar lógica.
