@@ -43,6 +43,12 @@
 | Visualización móvil y modo Director | Corregidos y probados en v1.3.0 | El usuario confirmó que el tamaño y encuadre regresaron a lo esperado. |
 | Compatibilidad con posiciones después de la última palabra | Implementada y probada a nivel de modelo | Mantener pruebas de regresión para acordes al final de la frase. |
 | Importación de secuencias de acordes separadas por guion | Implementada y validada manualmente en v1.3.26 (PR #110) | Reconoce cada acorde, conserva su columna original y protege `C-` como Do menor. |
+| Rediseño visual de Inicio, Cuenta y navegación adaptable | Implementado, validado en laboratorio y promovido a producción v1.6.33 | Cabecera, estados reales, navegación lateral/escritorio y barra inferior móvil; conserva las acciones existentes. |
+| Tarjetas Director/Músico/Proyección e ilustraciones originales | Implementadas, validadas en laboratorio y promovidas a producción v1.6.33 | Tres roles independientes, ilustraciones aprobadas y navegación de regreso; Proyección no se cuenta como músico. |
+| Búsqueda de catálogo por número y título | Implementada y promovida a producción v1.6.33 | Búsqueda numérica directa, filtros de colección y acceso contextual al buscador en teléfonos. |
+| Proyección sincronizada por bloques | Implementada y validada en laboratorio; publicada en producción v1.6.33 | Receptor independiente por PeerJS, letra sin acordes y seguimiento de las órdenes del Director. Prueba de humo productiva pendiente. |
+| Wake Lock automático | Implementado, validado en iPhone 14 y 11 y promovido a producción v1.6.33 | Mantiene pantalla activa durante lectura y En Vivo, con liberación y reintentos seguros. |
+| Respaldo y restauración no destructiva | Implementados, validados en CI Chromium/WebKit y promovidos a producción v1.6.33 | Conserva proyecto, canciones comunitarias, cola pendiente y preferencias; fusiona sin sobrescribir datos locales. |
 | Catálogo completo disponible sin conexión | Implementado y validado por el usuario | Catálogo y módulos locales precargados; las pruebas offline recientes confirmaron acceso al catálogo completo. PR #148 (ver historial). |
 | Respaldo, restauración y recuperación de pendientes | Implementados y validados por el usuario | Restauración no destructiva; agrega solo elementos ausentes y conserva registros existentes. PR #153–#158 (ver historial). |
 | Persistencia offline y sincronización mediante IndexedDB | Implementadas y validadas por el usuario | Cola y catálogo local conservados; pruebas de sincronización y recuperación pendientes de red superadas. PR #147–#149 (ver historial). |
@@ -176,7 +182,7 @@ Alcance acordado:
 | Prioridad | Trabajo | Estado | Criterio de aceptación |
 |---|---|---|---|
 | P0 | Corregir GO_TO_BLOCK para instancias repetidas | Completado y validado | PR #69; el segundo Coro lleva al músico a su segunda instancia. |
-| P0 | Editor unificado: entrada inteligente y edición musical | Implementado y validado en laboratorio (v1.3.16–v1.3.20) | Pegado directo, conversión segura, respaldo literal, edición de filas y acordes, bloques, offsets y panel contextual; compatibilidad conservada. |
+| P0 | Editor unificado: entrada inteligente y edición musical | Implementado y validado en laboratorio (v1.3.16–v1.3.27); incluido en la promoción v1.6.33 | Pegado directo, conversión segura, respaldo literal, edición de filas y acordes, bloques, offsets y panel contextual; compatibilidad conservada. |
 | P2 | Evitar zoom automático en campos al abrir teclado en iPhone | Completado y validado manualmente en laboratorio (v1.6.9, PR #181) | Los campos de texto auditados ya no provocan ampliación automática; zoom de accesibilidad conservado. Véase sección 3.3. |
 | P0 | Compatibilidad de canciones antiguas y nuevas | Completada y validada manualmente en laboratorio (v1.3.27, sección 3.5) | Formatos antiguos, pegados y nuevos; letra, acordes, offsets, filas instrumentales y guardado/reapertura sin pérdida. Mantener como regresión obligatoria. |
 | P0 | Director/Músico y modo offline | Implementado y probado; mejoras visuales promovidas a producción v1.6.33 | Catálogo offline, canales PeerJS, reconexión, tono/orden/secuencia y seguimiento. La verificación de identidad Google por Firestore permanece desactivada en producción para no cambiar sus reglas. |
@@ -853,7 +859,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.10 — Rediseño visual de las tarjetas de participación (v1.6.20)
 
-**Estado:** en desarrollo en la rama `feature/director-role-cards-v1620`; pendiente de CI, integración, despliegue y validación manual del usuario. Exclusivamente laboratorio.
+**Estado:** completada e integrada en laboratorio mediante PR #198 (v1.6.20); la presentación inicial de roles quedó refinada en v1.6.23 con las ilustraciones originales aprobadas. Promovida a producción en v1.6.33.
 
 **Motivo:** después de validar el menú y los tres roles en v1.6.19, el usuario pidió que las tarjetas Director, Músico y Proyección se acerquen más al lenguaje visual del mockup acordado. La iteración anterior mejoró proporciones y jerarquía, pero aún conservaba una apariencia demasiado uniforme.
 
@@ -872,7 +878,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.11 — Gesto de regreso en selección de participación (v1.6.21)
 
-**Estado:** implementada en rama `feature/mode-view-edge-back-v1621`; pendiente de CI, integración, despliegue y validación manual del usuario. Exclusivamente laboratorio.
+**Estado:** integrada y desplegada en laboratorio mediante PR #199 (v1.6.21); gesto de regreso y selección de roles conservados en la navegación final v1.6.27. Promovida a producción en v1.6.33.
 
 **Motivo:** tras probar v1.6.20, el usuario confirmó que las tarjetas conservan su funcionalidad y se ven mejor, pero señaló que aún no alcanzan el diseño del mockup. También pidió habilitar un gesto de regreso en esta pantalla, además del botón visible «Volver a Canciones».
 
@@ -889,7 +895,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.12 — Primera aproximación visual al mockup maestro (v1.6.22)
 
-**Estado:** en desarrollo en la rama feature/mockup-role-cards-v1622; pendiente de CI, integración, despliegue y validación manual. Exclusivamente laboratorio.
+**Estado:** iteración visual integrada en la secuencia de rediseño v1.6.22–v1.6.24; reemplazada por las tarjetas e ilustraciones finales de v1.6.23–v1.6.24. Promovida a producción en v1.6.33.
 
 **Referencia visual:** el usuario confirmó que el collage de dos composiciones es la guía visual maestra de Cancionero. Se conserva como archivo de referencia en la Biblioteca de ChatGPT: /Cancionero/Referencias/mockup-maestro-cancionero.jpg. La imagen reúne la vista principal y ejemplos adaptables para teléfono, tableta y computadora; se utilizará para orientar las siguientes iteraciones, no como sustituto de pruebas reales.
 
@@ -907,7 +913,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.13 — Ilustraciones originales en las tarjetas de participación (v1.6.23)
 
-**Estado:** en desarrollo en la rama feature/role-card-illustrations-v1623; pendiente de CI, integración, despliegue y validación manual. Exclusivamente laboratorio.
+**Estado:** completada e integrada en laboratorio (v1.6.23); se conservaron las ilustraciones originales de Director con batuta, Músico con guitarra y Proyección. Promovida a producción en v1.6.33.
 
 **Cambios:**
 - Sustituir los emojis por tres ilustraciones vectoriales locales, derivadas visualmente del mockup aprobado: director musical con brazos elevados y batuta, músico tocando guitarra y pantalla de proyección con símbolo de reproducción.
@@ -921,7 +927,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.14 — Cabecera, fondo y estados reales del inicio (v1.6.24)
 
-**Estado:** en desarrollo en la rama `feature/home-dashboard-status-v1624`; pendiente de CI, integración, despliegue y validación manual. Exclusivamente laboratorio.
+**Estado:** integrada y desplegada en laboratorio mediante PR #202 (v1.6.24); el usuario continuó validando el panel de inicio y su estado visual en las iteraciones posteriores. Promovida a producción en v1.6.33.
 
 **Referencia:** el usuario confirmó que el mockup maestro también debe guiar la cabecera, el fondo, la cuenta y los indicadores de conexión/sincronización/sala; no limitar el rediseño a las tres tarjetas.
 
@@ -940,7 +946,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.15 — Adaptabilidad de inicio y tarjetas en tabletas y móviles compactos (v1.6.25)
 
-**Estado:** en desarrollo en la rama `feature/responsive-layout-v1625`; pendiente de CI, integración, despliegue y validación manual. Exclusivamente laboratorio.
+**Estado:** integrada en laboratorio mediante PR #203 (v1.6.25); los breakpoints y el acomodo adaptable se conservaron y refinaron en v1.6.26–v1.6.27. Promovida a producción en v1.6.33.
 
 **Alcance:**
 - Tabletas de 681–900 px: tarjetas de participación en dos columnas, tercera tarjeta a ancho completo; indicadores de estado en dos columnas con el tercero a ancho completo.
@@ -954,7 +960,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.16 — Cabecera compacta, estados resumidos y ajuste de ancho en iPhone SE (v1.6.26)
 
-**Estado:** en desarrollo en la rama `feature/compact-dashboard-header-v1626`; pendiente de CI, integración, despliegue y validación manual. Exclusivamente laboratorio.
+**Estado:** integrada y validada manualmente por el usuario en iPhone mediante PR #204 (v1.6.26); el usuario confirmó que la cabecera compacta y el panel se ven mucho mejor. Promovida a producción en v1.6.33.
 
 **Motivo:** tras probar v1.6.25, el usuario confirmó una mejora visual general, pero observó que el panel de los tres modos se desplaza hacia la derecha en la vista vertical del iPhone SE. También identificó redundancia entre los tres estados del panel superior y la barra independiente «En línea».
 
@@ -988,7 +994,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.18 — Acceso único y contextual a Buscar en teléfonos (v1.6.28)
 
-**Estado:** implementado e integrado en laboratorio (PR #206, v1.6.28); CI de la rama y de la integración aprobados; GitHub Pages publicó la versión. Pendiente de validación manual del usuario en teléfono.
+**Estado:** integrado y desplegado en laboratorio (PR #206, v1.6.28); la validación del flujo Buscar quedó cerrada por el ajuste v1.6.29 y la confirmación del usuario en iPhone. Promovido a producción en v1.6.33.
 
 **Motivo:** la barra inferior ya ofrece el acceso principal «Buscar». Mantener el campo de búsqueda visible de forma permanente en la vista móvil añade ruido visual y compite con la navegación.
 
@@ -1000,7 +1006,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - Mantener intactos el filtro por número, título, autor y letra, los resultados, Mi Set y el botón de nueva canción.
 - Actualizar la versión a v1.6.28 y la caché del Service Worker a v128.
 
-**Validación:** CI de PR #206 y CI de la rama de laboratorio completados correctamente; GitHub Pages completó el despliegue del commit `531e24874f99b79dac92a122ae5c646737398bcd`. La validación visual y funcional en iPhone queda pendiente.
+**Validación:** CI y GitHub Pages completados para PR #206; la validación final en iPhone fue confirmada por el usuario después de la corrección de especificidad en v1.6.29.
 
 **Salvaguardas:** solo presentación y navegación. Sin cambios a datos, canciones, catálogo, IndexedDB, Firestore, Firebase, autenticación, reglas, sincronización, editor, transposición, respaldos, PeerJS ni producción. No limpiar cachés ni datos locales.
 
@@ -1044,7 +1050,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - Probar un fondo muy suave con tinte del color de acento, inspirado en el tratamiento visual de las tarjetas de participación (Director/Músico/Proyección). Mantener texto y controles con sus colores de contraste actuales; evitar fondos saturados que compitan con la letra.
 - Mantener el alcance limitado a las tarjetas de la biblioteca; no cambiar el diseño ni las interacciones de Mi Set, ni la búsqueda, filtros, tonalidades, apertura de canciones o agregado al repertorio.
 
-**Validación pendiente:** pruebas automatizadas, despliegue del laboratorio y revisión del usuario en iPhone. Si el fondo no mejora la separación visual, se retirará conservando el aumento tipográfico.
+**Validación:** CI y Pages completados; el usuario validó v1.6.31 en iPhone y confirmó que la tipografía mejoró. El fondo quedó imperceptible y se ajustó en v1.6.32.
 
 
 ### 22.22 — Reforzar el fondo suave de las tarjetas del catálogo (v1.6.32)
@@ -1071,9 +1077,9 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - Conservar el control de arrastre de SortableJS, la persistencia de orden en localStorage, el contador y la posición de cada canción.
 - No modificar el comportamiento de agregar/quitar canciones, abrir el visor, búsqueda, sincronización ni almacenamiento.
 
-**Salvaguardas:** cambio exclusivamente visual en CSS, versión, caché y pruebas. No tocar IndexedDB, Firestore, Firebase, autenticación, reglas, PeerJS, Proyección, catálogo/datos ni producción. Incrementar la caché PWA a v133. No borrar cachés ni datos locales.
+**Salvaguardas durante el desarrollo en laboratorio:** cambio exclusivamente visual en CSS, versión, caché y pruebas. No tocar IndexedDB, Firestore, Firebase, autenticación, reglas, PeerJS, Proyección ni datos de canciones. La promoción controlada posterior se documenta en la sección 22.24. Caché del laboratorio v133. No borrar cachés ni datos locales.
 
-**Pruebas:** agregar contrato estructural para confirmar el degradado específico de Mi Set y preservar el selector de arrastre y el guardado del orden. Validar el flujo completo con CI antes de integrar.
+**Pruebas:** PR #213 completó las pruebas automatizadas (39 pasos de CI); las pruebas estructurales cubren degradado, control de arrastre y persistencia del orden. El usuario validó manualmente Mi Set en iPhone después de la publicación.
 
 ### 22.24 — Promoción controlada de v1.6.33 a producción (11 de diciembre de 2026)
 
