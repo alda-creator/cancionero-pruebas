@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { assertLabVersionLabel, assertLabCacheVersion } = require('./lab-version-contract');
 
 const index = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
@@ -159,8 +160,8 @@ assert.deepEqual(readingMessages, [{ channel: 'projection', instanceId: 'chorus-
 
 assert.match(index, /MUSICIAN_INITIAL_RETRY_LIMIT = 5/);
 assert.match(index, /Math\.min\(1000 \* Math\.pow\(2, Math\.min\(attempt, 5\)\), PEER_RECONNECT_MAX_DELAY\)/);
-assert.ok(index.includes('v1.6.17 · Guía · (PRUEBAS)'));
-assert.match(sw, /cancionero-lab-cache-v117/);
+assertLabVersionLabel(index);
+assertLabCacheVersion(sw);
 assert.match(sw, /'\.\/projection\.html'/);
 
 console.log('Director–Musician reconnection safeguards passed.');
