@@ -16,7 +16,7 @@ assert.ok(html.includes('Canta · Comparte · Adora'));
 assert.ok(html.includes('¡Bienvenido, Director!'));
 assert.ok(html.includes('.dashboard-status-strip'));
 assert.ok(html.includes('.mode-view::before,.mode-view::after'));
-assert.ok(html.includes('v1.6.26 · Panel compacto y cabecera · (PRUEBAS)'));
+assert.ok(html.includes('v1.6.27 · Navegación adaptable · (PRUEBAS)'));
 assert.ok(html.includes('.header-live-status'));
 assert.ok(html.includes('id="connection-status"'));
 assert.ok(html.includes('id="pending-sync"'));
