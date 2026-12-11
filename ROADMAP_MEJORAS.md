@@ -1005,7 +1005,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.19 — Corrección de visibilidad del buscador móvil (v1.6.29)
 
-**Estado:** preparado para integración en laboratorio; pendiente de CI, despliegue y validación manual.
+**Estado:** integrado en laboratorio mediante PR #208; CI post-merge y GitHub Pages completados correctamente sobre el commit `0d85c35f0130fa735bf0c0860a853d982140dbef`. Pendiente únicamente de validación manual del usuario en teléfono.
 
 **Causa raíz:** el selector móvil `.catalog-search-row { display:none; }` tenía menor especificidad que la regla base posterior `.catalog-search-row { display:grid; ... }`, por lo que el campo permanecía visible.
 
