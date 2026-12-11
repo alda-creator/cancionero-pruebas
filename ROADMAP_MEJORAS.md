@@ -986,7 +986,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.18 — Acceso único y contextual a Buscar en teléfonos (v1.6.28)
 
-**Estado:** propuesto para integración en laboratorio; pendiente de CI, despliegue y validación manual.
+**Estado:** implementado e integrado en laboratorio (PR #206, v1.6.28); CI de la rama y de la integración aprobados; GitHub Pages publicó la versión. Pendiente de validación manual del usuario en teléfono.
 
 **Motivo:** la barra inferior ya ofrece el acceso principal «Buscar». Mantener el campo de búsqueda visible de forma permanente en la vista móvil añade ruido visual y compite con la navegación.
 
@@ -997,5 +997,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - En tabletas y escritorio, conservar el buscador visible dentro del catálogo y la navegación lateral existente.
 - Mantener intactos el filtro por número, título, autor y letra, los resultados, Mi Set y el botón de nueva canción.
 - Actualizar la versión a v1.6.28 y la caché del Service Worker a v128.
+
+**Validación:** CI de PR #206 y CI de la rama de laboratorio completados correctamente; GitHub Pages completó el despliegue del commit `531e24874f99b79dac92a122ae5c646737398bcd`. La validación visual y funcional en iPhone queda pendiente.
 
 **Salvaguardas:** solo presentación y navegación. Sin cambios a datos, canciones, catálogo, IndexedDB, Firestore, Firebase, autenticación, reglas, sincronización, editor, transposición, respaldos, PeerJS ni producción. No limpiar cachés ni datos locales.
