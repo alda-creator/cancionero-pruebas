@@ -934,3 +934,17 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - Se conserva el catálogo, el menú, Cuenta, roles y controles existentes. La navegación lateral completa y la reorganización de herramientas se abordarán en fases posteriores, comparando el mockup.
 
 **Salvaguardas:** solo presentación y lectura de estados existentes. No crear escrituras nuevas ni modificar la cola IndexedDB, Firestore, autenticación, reglas, protocolo PeerJS, catálogo, canciones, Mi Set, editor, acordes, respaldos ni producción. Incrementar caché PWA a v124. No limpiar caché ni datos locales. Añadir pruebas estructurales para cabecera, indicadores, estado basado en datos reales, avatar y precarga offline.
+
+
+### 22.15 — Adaptabilidad de inicio y tarjetas en tabletas y móviles compactos (v1.6.25)
+
+**Estado:** en desarrollo en la rama `feature/responsive-layout-v1625`; pendiente de CI, integración, despliegue y validación manual. Exclusivamente laboratorio.
+
+**Alcance:**
+- Tabletas de 681–900 px: tarjetas de participación en dos columnas, tercera tarjeta a ancho completo; indicadores de estado en dos columnas con el tercero a ancho completo.
+- Móviles compactos de hasta 380 px: ajuste de márgenes, cabecera, avatar, menú, tipografía, franja de estado y tarjetas para evitar compresión y desbordamiento.
+- Respeto de safe areas de iOS en los márgenes de dispositivos compactos.
+- Conserva el diseño de tres tarjetas en escritorio y las tarjetas apiladas en teléfonos mayores; no altera la lógica de roles.
+- Pruebas de contrato para comprobar ambos rangos y reglas responsive.
+
+**Salvaguardas:** cambios de presentación exclusivamente. Sin cambios a Firebase, Firestore, IndexedDB, catálogo, canciones, Mi Set, editor, transposición, PeerJS, autenticación, reglas ni producción. Actualizar caché PWA a v125. No borrar caché ni datos locales. La validación real en iPhone, Android, iPad y escritorio queda pendiente después del despliegue.
