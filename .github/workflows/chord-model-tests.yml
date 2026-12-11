@@ -72,6 +72,8 @@ jobs:
         run: node tests/key-detector.test.js
       - name: Test major and minor key UI integration
         run: node tests/key-mode-ui.test.js
+      - name: Test Director role card visual contract
+        run: node tests/director-role-cards.test.js
       - name: Test Director repeated block navigation
         run: node tests/director-navigation.test.js
       - name: Test Director and musician reconnection
