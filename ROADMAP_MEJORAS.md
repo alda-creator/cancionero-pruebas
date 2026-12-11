@@ -836,26 +836,9 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.9 — Menú único de recursos y pulido de Modo Director (v1.6.19)
 
-**Estado:** en desarrollo en laboratorio, rama `feat/hamburger-resources-role-cards-v1619`. PR, CI y despliegue pendientes. Producción y Firebase productivos permanecen intactos.
+**Estado:** implementada, integrada, desplegada y validada manualmente por el usuario en laboratorio mediante PR #196. El usuario confirmó que, tras probar la versión publicada, la navegación y la presentación de Modo Director están mucho mejor. Se cierra la iteración visual y funcional de v1.6.19.
 
-**Motivo:** tras probar v1.6.18, el usuario pidió eliminar «Guía» como apartado principal y concentrar sus herramientas en el menú de hamburguesa. También señaló que el panel Director conserva un enlace «Abrir proyección» redundante, pues Proyección ya tiene su tarjeta independiente. Solicitó acercar visualmente las tres tarjetas al mockup.
-
-**Alcance:**
-- Retirar la navegación principal «Guía»; Canciones será la única pantalla principal.
-- Integrar «Recursos y herramientas» como sección desplegable dentro del menú hamburguesa, conservando en una sola instancia el diccionario de acordes y el panel de respaldo/restauración con todos sus IDs y manejadores.
-- Mantener Cuenta, diagnóstico de acceso, apariencia y acceso rápido a Modo Director dentro del mismo menú.\n- En Cuenta, mostrar foto y nombre de Google usando primero el perfil de proveedor `google.com` y después el perfil Firebase como respaldo; indicar «Administrador» o «Cuenta Google» en una segunda línea, sin exponer correo. Mantener intacta la presentación de visitante.
-- Modo Director tendrá retorno directo a Canciones y conservará las tres tarjetas independientes.
-- Pulir las tarjetas con jerarquía visual, iconografía destacada, acciones claras, estados seleccionados, accesibilidad y adaptación móvil/escritorio.
-- Eliminar únicamente el enlace redundante «Abrir proyección» dentro de los controles de Director. La tarjeta Proyección seguirá abriendo `projection.html` mediante el flujo existente.
-- No modificar `changeSyncRole`, PeerJS, protocolo, presencia, datos, canciones, Mi Set, editor, modelo de acordes, IndexedDB, respaldos, autenticación, Firebase ni reglas.
-
-**Aceptación:** las herramientas se abren desde el menú sin duplicar IDs; el diccionario y respaldo mantienen sus funciones; la navegación vuelve de Modo Director a Canciones; las tres tarjetas siguen invocando sus roles originales; no aparece el enlace redundante en Director; pruebas estructurales/CI y Pages aprobados. Validación manual enfocada en iPhone antes de cerrar la etapa.
-
-### 22.9 — Cierre y validación manual de navegación y roles (v1.6.19)
-
-**Estado:** implementada, integrada, desplegada y validada manualmente por el usuario en laboratorio. El usuario confirmó que, tras probar la versión publicada, la navegación y la presentación de Modo Director están mucho mejor. Se cierra la iteración visual y funcional de v1.6.19.
-
-**Alcance entregado (PR #196):**
+**Alcance entregado:**
 - Se retiró Guía de la navegación principal y se trasladaron sus recursos/herramientas al menú hamburguesa, conservando sus funciones.
 - Se pulieron las tres tarjetas independientes de acceso: Director, Músico y Proyección.
 - Se eliminó el enlace redundante «Abrir proyección» de los controles del Director; la tarjeta Proyección sigue siendo el acceso previsto.
