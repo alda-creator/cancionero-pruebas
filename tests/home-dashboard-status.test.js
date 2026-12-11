@@ -58,7 +58,7 @@ assert.ok(html.includes('.workspace-content { min-width:0; padding-bottom:calc(8
 assert.ok(html.includes('env(safe-area-inset-bottom,0px)'));
 assert.ok(!html.includes('.catalog-layout { grid-template-columns:minmax(0,1fr) 320px;'));
 assert.match(sw, /cancionero-lab-cache-v\d+/);
-assert.match(sw, /cancionero-lab-cache-v130/);
+assert.match(sw, /cancionero-lab-cache-v131/);
 assert.ok(html.includes('onclick="openWorkspaceSearch()"'));
 assert.match(html, /\.catalog-layout\.search-mode \.catalog-search-row \{ display:grid; \}/);
 assert.match(html, /function openWorkspaceSearch\(\)[\s\S]*switchMainView\('songs'\)[\s\S]*switchTab\('all'\)[\s\S]*classList\.add\('search-mode'\)[\s\S]*searchInput\.focus\(\)/);
