@@ -2,6 +2,7 @@
 const Backup = require('../js/backup-manager.js');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { assertLabCacheVersion } = require('./lab-version-contract');
 const html = fs.readFileSync('index.html', 'utf8');
 const store = fs.readFileSync('js/offline-song-store.js', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
@@ -60,7 +61,7 @@ assert.doesNotMatch(html, /localStorage\.setItem\(['"]cancionero_lab_songs['"]/,
   'No debe volver a serializar el catálogo completo en localStorage.');
 assert.doesNotMatch(html, /localStorage\.setItem\(PENDING_SYNC_KEY/,
   'La cola de sincronización no debe ocupar una clave grande de localStorage.');
-assert.match(sw, /cancionero-lab-cache-v116/);
+assertLabCacheVersion(sw);
 assert.ok(sw.includes("'./projection.html'"), 'La página de proyección debe formar parte de la precarga offline.');
 assert.ok(sw.includes("const ASSETS_TO_CACHE = ["),
   'El Service Worker debe declarar la lista única de recursos locales.');
