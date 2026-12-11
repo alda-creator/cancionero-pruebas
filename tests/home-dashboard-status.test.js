@@ -70,5 +70,5 @@ assert.match(html, /\.catalog-layout \.catalog-search-row \{ display:none; \}/);
 
 assert.match(html, /\.catalog-layout \.catalog-search-row \{ display:none; \}/);
 assert.match(html, /\.catalog-layout\.search-mode \.catalog-search-row \{ display:grid; \}/);
-assert.match(sw, /cancionero-lab-cache-v130/);
+assert.match(sw, /cancionero-lab-cache-v131/);
 console.log('Home dashboard status tests passed.');
