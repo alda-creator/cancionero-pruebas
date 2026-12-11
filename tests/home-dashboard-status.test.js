@@ -56,17 +56,20 @@ assert.ok(html.includes('function openWorkspaceSettings()'));
 assert.ok(html.includes('function openWorkspaceChords()'));
 assert.ok(html.includes('.workspace-content { min-width:0; padding-bottom:calc(82px + env(safe-area-inset-bottom,0px)); }'));
 assert.ok(html.includes('env(safe-area-inset-bottom,0px)'));
-assert.ok(html.includes('v1.6.28 · Búsqueda contextual · (PRUEBAS)'));
+assert.ok(html.includes('v1.6.29 · Búsqueda móvil corregida · (PRUEBAS)'));
 assert.ok(!html.includes('.catalog-layout { grid-template-columns:minmax(0,1fr) 320px;'));
 assert.match(sw, /cancionero-lab-cache-v\d+/);
 assert.match(sw, /cancionero-lab-cache-v129/);
-console.log('Home dashboard status tests passed.');
 assert.ok(html.includes('onclick="openWorkspaceSearch()"'));
-assert.match(html, /\.catalog-search-row \{ display:none; \}/);
 assert.match(html, /\.catalog-layout\.search-mode \.catalog-search-row \{ display:grid; \}/);
 assert.match(html, /function openWorkspaceSearch\(\)[\s\S]*switchMainView\('songs'\)[\s\S]*switchTab\('all'\)[\s\S]*classList\.add\('search-mode'\)[\s\S]*searchInput\.focus\(\)/);
 assert.match(html, /if \(showMode\) catalogLayout\.classList\.remove\('search-mode'\)/);
 assert.match(html, /if \(tab === 'set'\).*classList\.remove\('search-mode'\)/);
-assert.match(sw, /cancionero-lab-cache-v128/);
+
 
 assert.match(html, /\.catalog-layout \.catalog-search-row \{ display:none; \}/);
+
+assert.match(html, /\.catalog-layout \.catalog-search-row \{ display:none; \}/);
+assert.match(html, /\.catalog-layout\.search-mode \.catalog-search-row \{ display:grid; \}/);
+assert.match(sw, /cancionero-lab-cache-v129/);
+console.log('Home dashboard status tests passed.');
