@@ -1,10 +1,13 @@
-const CACHE_NAME = 'cancionero-lab-cache-v123';
+const CACHE_NAME = 'cancionero-lab-cache-v124';
 const LEGACY_CACHE_NAMES = ['cancionero-cache-v65'];
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './projection.html',
   './manifest.json',
+  './assets/role-director.svg',
+  './assets/role-musician.svg',
+  './assets/role-projection.svg',
   './js/peerjs.min.js',
   './js/chord-model.js',
   './js/key-detector.js',
