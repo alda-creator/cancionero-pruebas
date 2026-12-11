@@ -909,10 +909,10 @@
       .role-card-action { min-height:31px; font-size:11px; }
     }
     @media (max-width:680px) {
+      .role-cards { grid-template-columns:1fr; gap:10px; }
       /* En teléfonos, la búsqueda se abre desde el acceso único de la barra inferior. */
       .catalog-search-row { display:none; }
       .catalog-layout.search-mode .catalog-search-row { display:grid; }
-      .role-cards { grid-template-columns:1fr; gap:10px; }
       .role-card {
         display:grid; grid-template-columns:52px minmax(0,1fr) 30px; grid-template-rows:auto auto;
         align-items:center; justify-items:start; column-gap:12px; row-gap:3px;
