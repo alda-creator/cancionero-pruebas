@@ -1028,3 +1028,18 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - Limitar estos estilos a la biblioteca; Mi Set mantiene su presentación y controles de orden actuales. Adaptar espaciado y tamaños a teléfonos.
 
 **Salvaguardas:** solo CSS, etiqueta de versión, caché y pruebas estructurales. No modificar renderizado/datos, búsqueda, orden oficial, filtros, apertura por clic/teclado, tonalidades, Mi Set/Sortable, editor, IndexedDB, sincronización, Firebase, autenticación, reglas, PeerJS, Proyección ni producción. Caché PWA incrementada a v130. No borrar cachés ni almacenamiento.
+
+
+### 22.21 — Legibilidad móvil y fondo suave de tarjetas del catálogo (v1.6.31)
+
+**Estado:** en desarrollo en laboratorio; pendiente de CI, publicación y validación manual en iPhone.
+
+**Motivo:** el usuario confirmó que v1.6.30 mejora la organización visual y funciona bien en tablet, pero en iPhone el número y el título quedaron demasiado pequeños para una lectura cómoda, especialmente considerando sus dificultades de visión.
+
+**Ajuste propuesto:**
+- En pantallas de hasta 520 px, subir el título de 14 px a 16 px y el número de 11 px a 13 px; aumentar ligeramente el alto y el espaciado de las tarjetas.
+- Recuperar una jerarquía legible sin cambiar tamaños de tablet/escritorio.
+- Probar un fondo muy suave con tinte del color de acento, inspirado en el tratamiento visual de las tarjetas de participación (Director/Músico/Proyección). Mantener texto y controles con sus colores de contraste actuales; evitar fondos saturados que compitan con la letra.
+- Mantener el alcance limitado a las tarjetas de la biblioteca; no cambiar el diseño ni las interacciones de Mi Set, ni la búsqueda, filtros, tonalidades, apertura de canciones o agregado al repertorio.
+
+**Validación pendiente:** pruebas automatizadas, despliegue del laboratorio y revisión del usuario en iPhone. Si el fondo no mejora la separación visual, se retirará conservando el aumento tipográfico.
