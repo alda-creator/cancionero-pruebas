@@ -1156,7 +1156,7 @@
       <div>
         <h1 class="brand-title">Cancionero Iglesia de Dios 7d</h1>  
         <div class="brand-subtitle">Alabanzas con transposición</div>
-        <div class="app-version">v1.6.20 · Tarjetas de participación · (PRUEBAS)</div>
+        <div class="app-version">v1.6.21 · Gesto de regreso · (PRUEBAS)</div>
       </div>
       <div class="header-actions">
         <button class="btn-action menu-button" id="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="app-menu-overlay" onclick="openAppMenu()">☰</button>
@@ -6454,6 +6454,15 @@
     const isLiveVisible = liveScreen && liveScreen.style.display !== 'none';
     const isEditorVisible = songEditor && songEditor.style.display === 'block';
     const edgeBackSwipe = touchStartX <= 35 && deltaX >= 70;
+
+    // En la pantalla de selección de participación, el gesto desde el borde
+    // izquierdo vuelve a Canciones; el botón visible sigue disponible.
+    const modeView = document.getElementById('mode-view');
+    const isModeViewVisible = modeView && !modeView.hidden;
+    if (isModeViewVisible && edgeBackSwipe) {
+      switchMainView('songs');
+      return;
+    }
 
     // En el editor, el mismo gesto de regreso que usa el visor cancela
     // el borrador. Se evalúa antes de excluir campos para permitir iniciar

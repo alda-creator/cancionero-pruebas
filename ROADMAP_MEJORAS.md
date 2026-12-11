@@ -866,3 +866,20 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - Ajustar el texto para explicar claramente la función de cada rol en el servicio.
 
 **Salvaguardas:** cambio limitado a presentación CSS, textos descriptivos y contrato estructural de las tarjetas. Conservar los tres IDs/data attributes, `chooseSyncRole`, `changeSyncRole`, controles de sala, PeerJS, `projection.html`, roles y sincronización. No cambiar catálogo, canciones, Mi Set, editor, acordes, IndexedDB, respaldos, autenticación, Firebase, reglas ni producción. Incrementar caché del Service Worker y mantener la prueba genérica de versión. Validar en iPhone los tres accesos y estados, además del diseño adaptable; no declarar la mejora cerrada hasta recibir confirmación del usuario.
+
+
+### 22.11 — Gesto de regreso en selección de participación (v1.6.21)
+
+**Estado:** implementada en rama `feature/mode-view-edge-back-v1621`; pendiente de CI, integración, despliegue y validación manual del usuario. Exclusivamente laboratorio.
+
+**Motivo:** tras probar v1.6.20, el usuario confirmó que las tarjetas conservan su funcionalidad y se ven mejor, pero señaló que aún no alcanzan el diseño del mockup. También pidió habilitar un gesto de regreso en esta pantalla, además del botón visible «Volver a Canciones».
+
+**Alcance:**
+- Habilitar el gesto de deslizar desde el borde izquierdo hacia la derecha para regresar desde la pantalla de selección Director/Músico/Proyección a Canciones.
+- Conservar el botón «Volver a Canciones» como alternativa visible y accesible.
+- Reutilizar el manejador global de gestos existente y la navegación `switchMainView('songs')`; no crear una ruta paralela ni alterar el estado de sala.
+- Limitar el gesto a un deslizamiento horizontal iniciado en el borde izquierdo, con umbrales ya usados por la aplicación, para evitar interferir con botones, tarjetas y desplazamiento vertical.
+
+**Salvaguardas y aceptación:** conservar selección de roles, estado de sala, PeerJS, Director/Músico/Proyección, catálogo, Mi Set, editor, acordes, IndexedDB, respaldos, autenticación, Firebase, reglas y producción. No limpiar ni migrar almacenamiento local. Actualizar caché PWA y mantener pruebas genéricas de versión. Añadir contrato automatizado para verificar que el gesto solo actúa en la vista de participación y conserva el botón existente. La validación manual en iPhone queda pendiente del despliegue.
+
+**Pendiente visual independiente:** el usuario reiteró que las tarjetas todavía no se asemejan al mockup aprobado. El rediseño visual no se considera concluido; se debe continuar comparando la composición real con la referencia del mockup y no cerrar esa tarea por el solo hecho de añadir color, sombra o mejoras cosméticas.
