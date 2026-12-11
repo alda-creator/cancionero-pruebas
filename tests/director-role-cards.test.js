@@ -11,10 +11,12 @@ for (const role of ['director', 'musician', 'projection']) {
     `La tarjeta ${role} debe conservar su acción de selección y estado accesible.`
   );
 }
-assert.ok(html.includes('.role-card[data-sync-role="director"] { --role-accent:#d6a84f; }'));
-assert.ok(html.includes('.role-card[data-sync-role="musician"] { --role-accent:#3b82f6; }'));
-assert.ok(html.includes('.role-card[data-sync-role="projection"] { --role-accent:#8b5cf6; }'));
-assert.ok(html.includes('@media (max-width:680px) { .role-cards { grid-template-columns:1fr;'));
+assert.ok(html.includes('.role-card[data-sync-role="director"] { --role-accent:#1678e8; background:linear-gradient(145deg,#168cf5 0%,#0759c7 100%); }'));
+assert.ok(html.includes('.role-card[data-sync-role="musician"] { --role-accent:#079b72; background:linear-gradient(145deg,#20c997 0%,#07845f 100%); }'));
+assert.ok(html.includes('.role-card[data-sync-role="projection"] { --role-accent:#7440d5; background:linear-gradient(145deg,#9855ed 0%,#6330bf 100%); }'));
+assert.ok(html.includes('@media (max-width:680px) {\n      .role-cards { grid-template-columns:1fr; gap:10px; }'));
+assert.ok(html.includes('grid-template-columns:52px minmax(0,1fr) 30px'));
+assert.ok(html.includes('background:#fff; color:var(--role-accent); font-size:12px; font-weight:800;'));
 assert.ok(html.includes('@media (prefers-reduced-motion:reduce)'));
 assert.match(sw, /const CACHE_NAME = ['"]cancionero-lab-cache-v[0-9]+['"]/);
 assert.ok(sw.includes("LEGACY_CACHE_NAMES = ['cancionero-cache-v65']"));

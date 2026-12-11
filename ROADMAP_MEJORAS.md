@@ -883,3 +883,21 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Salvaguardas y aceptación:** conservar selección de roles, estado de sala, PeerJS, Director/Músico/Proyección, catálogo, Mi Set, editor, acordes, IndexedDB, respaldos, autenticación, Firebase, reglas y producción. No limpiar ni migrar almacenamiento local. Actualizar caché PWA y mantener pruebas genéricas de versión. Añadir contrato automatizado para verificar que el gesto solo actúa en la vista de participación y conserva el botón existente. La validación manual en iPhone queda pendiente del despliegue.
 
 **Pendiente visual independiente:** el usuario reiteró que las tarjetas todavía no se asemejan al mockup aprobado. El rediseño visual no se considera concluido; se debe continuar comparando la composición real con la referencia del mockup y no cerrar esa tarea por el solo hecho de añadir color, sombra o mejoras cosméticas.
+
+
+### 22.12 — Primera aproximación visual al mockup maestro (v1.6.22)
+
+**Estado:** en desarrollo en la rama feature/mockup-role-cards-v1622; pendiente de CI, integración, despliegue y validación manual. Exclusivamente laboratorio.
+
+**Referencia visual:** el usuario confirmó que el collage de dos composiciones es la guía visual maestra de Cancionero. Se conserva como archivo de referencia en la Biblioteca de ChatGPT: /Cancionero/Referencias/mockup-maestro-cancionero.jpg. La imagen reúne la vista principal y ejemplos adaptables para teléfono, tableta y computadora; se utilizará para orientar las siguientes iteraciones, no como sustituto de pruebas reales.
+
+**Primera fase implementada:** acercar las tarjetas Director, Músico y Proyección a la composición que aparece en el mockup:
+- Director azul, Músico verde y Proyección violeta, con superficies de color y contraste blanco.
+- En escritorio/tableta, tarjetas verticales con icono destacado, título, descripción centrada y acción tipo píldora blanca.
+- En teléfono, tarjetas compactas horizontales con icono a la izquierda, texto legible y flecha de acceso a la derecha.
+- Se conservan data-sync-role, chooseSyncRole, aria-pressed, las etiquetas accesibles, la selección y los controles de sala.
+- Se conserva soporte de foco visible, interacción de escritorio y movimiento reducido.
+
+**Siguientes fases del rediseño global:** cabecera/identidad visual; navegación y composición de catálogo; Mi Set; panel de Director y editor; diccionario visual de acordes; panel de estado/conexión; proyección. Se abordarán por módulos, comparando cada resultado con el mockup y preservando el comportamiento existente.
+
+**Salvaguardas:** no cambiar lógica de roles, PeerJS, proyección, catálogo, canciones, Mi Set, editor, acordes, IndexedDB, respaldos, autenticación, Firebase, reglas ni producción. Incrementar la caché PWA y mantener contratos de versión genéricos. No solicitar limpieza de caché o almacenamiento. La fase no se considera terminada hasta CI, despliegue y validación manual del usuario.
