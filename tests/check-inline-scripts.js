@@ -18,7 +18,7 @@ scripts.forEach((match, index) => {
 console.log('✓ sintaxis JavaScript: ' + scripts.length + ' bloque(s) inline');
 
 const serviceWorker = fs.readFileSync('sw.js', 'utf8');
-if (!serviceWorker.includes("cancionero-lab-cache-v116")) throw new Error('La caché PWA debe avanzar a v116');
+if (!serviceWorker.includes("cancionero-lab-cache-v117")) throw new Error('La caché PWA debe avanzar a v116');
 new vm.Script(serviceWorker, { filename: 'sw.js' });
 console.log('✓ sintaxis del Service Worker');
 
@@ -70,7 +70,7 @@ for (const required of [
   'grid-template-columns:minmax(0,1fr) 320px',
   `.container:has(> #list-view:not([style*="display: none"])) { max-width:900px; }`,
   '@media (max-width: 639px)',
-  'v1.6.16 · Herramientas del Director · (PRUEBAS)',
+  'v1.6.17 · Guía · (PRUEBAS)',
   '#song-editor {',
   '#song-editor .structured-editor-block-card',
   '#song-editor #save-song-button',
@@ -130,6 +130,32 @@ if (!switchTabSource.includes("classList.toggle('is-set-view'")) {
 console.log('✓ Mi Set: encabezado contextual, contador, posición y control de arrastre');
 
 
+// Contrato de navegación principal y espacio independiente «Guía».
+for (const required of [
+  'id="main-tab-songs"',
+  'id="main-tab-guide"',
+  'onclick="switchMainView(\'guide\')"',
+  'id="catalog-layout"',
+  'id="guide-view"',
+  'aria-labelledby="guide-title"',
+  '<h2 id="guide-title">Guía</h2>',
+  '.main-nav-btn.active',
+  '.catalog-layout[hidden], .guide-view[hidden]',
+  'function switchMainView(view)'
+]) {
+  if (!html.includes(required)) throw new Error('Falta la navegación principal de Guía: ' + required);
+}
+const guideStart = html.indexOf('<section id="guide-view"');
+const toolsStart = html.indexOf('<section id="director-tools-panel"');
+const toolsEnd = html.indexOf('</section>', toolsStart);
+if (guideStart < 0 || toolsStart < guideStart || toolsEnd < toolsStart) {
+  throw new Error('Las Herramientas del Director deben vivir dentro de la pantalla Guía');
+}
+if (html.indexOf('id="director-tools-panel"', html.indexOf('id="director-tools-panel"') + 1) !== -1) {
+  throw new Error('El panel de herramientas debe existir una sola vez');
+}
+console.log('✓ navegación principal: Canciones y Guía; herramientas ubicadas en su pantalla independiente');
+
 // Contrato del centro de Herramientas del Director: accesos agrupados sin duplicar lógica.
 for (const required of [
   'id="director-tools-panel"',
@@ -176,7 +202,7 @@ for (const required of [
   'min-height:42px',
   '@media (max-width: 639px)',
   'grid-template-columns:repeat(5,minmax(0,1fr))',
-  'v1.6.16 · Herramientas del Director · (PRUEBAS)'
+  'v1.6.17 · Guía · (PRUEBAS)'
 ]) {
   if (!html.includes(required)) throw new Error('Falta el contrato responsive del visor: ' + required);
 }
