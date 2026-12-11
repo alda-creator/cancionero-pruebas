@@ -137,7 +137,7 @@ for (const required of [
   'onclick="switchMainView(\'guide\')"',
   'id="catalog-layout"',
   'id="guide-view"',
-  'aria-labelledby="guide-title"',
+  'aria-labelledby="main-tab-guide"',
   '<h2 id="guide-title">Guía</h2>',
   '.main-nav-btn.active',
   '.catalog-layout[hidden], .guide-view[hidden]',
