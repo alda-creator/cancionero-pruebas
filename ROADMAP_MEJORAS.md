@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión integrada en laboratorio:** v1.6.16 (PR #193), centro inicial de Herramientas del Director; el usuario confirmó que las funciones ya están operando. **Siguiente versión en desarrollo:** v1.6.17, navegación principal y apartado independiente «Guía»; exclusivamente laboratorio. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
+**Última versión validada manualmente en laboratorio:** v1.6.17 (PR #194), navegación principal «Canciones/Guía»; el usuario confirmó que Guía, diccionario y respaldo abren correctamente y que búsqueda y Mi Set se conservan. **Siguiente versión en desarrollo:** v1.6.18, rediseño de navegación global, Cuenta en menú lateral y selector de roles en una vista propia; exclusivamente laboratorio. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -798,7 +798,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.7 — Apartado principal «Guía» para recursos y herramientas (v1.6.17)
 
-**Estado:** en desarrollo en laboratorio, rama `feat/guia-navigation-hub-v1617`. PR, CI y despliegue pendientes. Producción y Firebase productivos permanecen intactos.
+**Estado:** implementada, integrada y desplegada en laboratorio mediante PR #194 (merge commit `4bbb194aaa52f1e3083f3c19dfeb57517d80265f`); CI y GitHub Pages posteriores al merge exitosos. El usuario validó manualmente en iPhone el acceso a Guía, el diccionario, el panel de respaldo y el regreso a Canciones conservando búsqueda y Mi Set. Producción y Firebase productivos permanecen intactos.
 
 **Motivo:** la primera iteración de Herramientas del Director (v1.6.16) agrupó correctamente el diccionario y el respaldo, pero dejó el acceso en el panel lateral, debajo del catálogo en teléfonos. El usuario indicó que esta ubicación no coincide con el mockup acordado, donde «Guía» tiene un apartado propio dentro de la navegación principal.
 
@@ -815,3 +815,20 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Salvaguardas y aceptación:** no modificar canciones, Mi Set, editor, modelo/transposición de acordes, IndexedDB, formato de respaldos, autenticación, Firebase, reglas, sincronización Director/Músico/Proyección ni producción. La navegación debe permitir entrar y salir de Guía sin perder búsqueda, filtro o pestaña de catálogo. El diálogo del diccionario debe abrir/cerrar desde Guía. Los controles de respaldo deben conservar sus IDs y funciones. Actualizar caché PWA y pruebas estructurales. Validar en iPhone antes de declarar cerrada la etapa; otras plataformas solo se declaran probadas tras validación física.
 
 **Siguiente etapa musical ya acordada:** auditar e implementar un módulo independiente de diagramas visuales de acordes de guitarra, con digitaciones verificadas; no alterar el motor actual de acordes ni la transposición.
+
+
+### 22.8 — Navegación global, Cuenta y selector de roles (v1.6.18)
+
+**Estado:** en desarrollo en laboratorio, rama `feat/main-navigation-role-hub-v1618`. PR, CI y despliegue pendientes. Producción y Firebase productivos permanecen intactos.
+
+**Motivo:** tras validar Guía, el usuario pidió acercar la interfaz al mockup original: Cuenta y opciones generales no deben competir con el catálogo ni permanecer al final de la página. También solicitó que «Modo Director» abra una pantalla propia con tres accesos claros para Director, Músico y Proyección.
+
+**Arquitectura de navegación propuesta e implementada en esta iteración:**
+- Mantener «Canciones» y «Guía» como secciones principales; el catálogo conserva protagonismo y acceso directo.
+- Incorporar un menú lateral tipo hamburguesa para Cuenta, apariencia y acceso rápido a Modo Director. Los diagnósticos técnicos de autenticación quedan dentro de un desplegable secundario.
+- Mantener dentro de Guía los recursos musicales y el diccionario/respaldo, e incluir un acceso destacado a Modo Director.
+- Abrir Modo Director como vista independiente con tres tarjetas grandes: Director (crear sala), Músico (unirse a sala) y Proyección (pantalla limpia). El panel existente de conexión, código, roster y alias aparece debajo según el rol elegido.
+- Reutilizar `changeSyncRole`, PeerJS, controles y canales actuales; no crear una segunda implementación de sincronización. Proyección continúa abriendo `projection.html` y no se cuenta como Músico.
+- La Cuenta muestra el nombre de perfil de Google, no el correo electrónico.
+
+**Salvaguardas:** conservar los IDs y manejadores de autenticación, conexión, código de sala, alias, roster y sincronización; no cambiar protocolo PeerJS, roles, datos, canciones, Mi Set, editor, motor de acordes, IndexedDB, respaldos, Firebase, reglas ni producción. Mantener controles táctiles, foco visible, Escape para cerrar el menú y áreas seguras de iPhone. Actualizar caché PWA y pruebas estructurales; validar navegación, apertura/cierre del menú, tres roles y regreso a Guía/Canciones en iPhone antes de cerrar la etapa.
