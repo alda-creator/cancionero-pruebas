@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente por el usuario en laboratorio:** v1.6.13 (PR #189); el usuario confirmó una mejora visual importante del visor y que las funciones existentes continúan funcionando correctamente. **Siguiente versión en desarrollo:** v1.6.14, pulido adaptable del editor; exclusivamente laboratorio. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
+**Última versión validada manualmente por el usuario en laboratorio:** v1.6.15 (PR #191), Mi Set; el usuario confirmó encabezado, contador, incorporación y reordenamiento. El ajuste editorial v1.6.15.1 (PR #192) ya está integrado, desplegado y con CI/Pages exitosos. **Siguiente versión en desarrollo:** v1.6.16, organización de Herramientas del Director; exclusivamente laboratorio. **Producción:** sin cambios; repositorio y Firebase productivos permanecen intactos.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -777,3 +777,20 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - La biblioteca Todas conserva su presentación y filtros actuales.
 
 **Salvaguardas:** conservar el orden persistido, búsqueda dentro de Mi Set, tonos individuales, secuencias de bloques, navegación anterior/siguiente, modo En Vivo y sincronización Director/Músico. No cambiar el formato de almacenamiento local, IDs, canciones ni datos remotos. El contador del encabezado refleja el total guardado, no solo los resultados filtrados. No eliminar preferencias al cambiar de pestaña ni al reordenar resultados filtrados.
+
+
+### 22.6 — Centro de Herramientas del Director (v1.6.16)
+
+**Estado:** en desarrollo en laboratorio, rama `feat/director-tools-hub-v1616`. PR y validación manual pendientes. CI/Pages de v1.6.15.1 (PR #192) completados con éxito; no se requiere ninguna acción del usuario para ese ajuste. Producción permanece intacta.
+
+**Objetivo:** agrupar las herramientas administrativas en un espacio reconocible, sin reconstruir funciones que ya existen ni esconderlas en menús poco claros.
+
+**Primera iteración de organización visual:**
+- Crear una sección «Herramientas del Director» en el panel lateral.
+- Dar acceso claro al diccionario de acordes con descripción de consulta de variantes, fórmulas y notas.
+- Mantener respaldo y restauración dentro del mismo grupo, conservando sus controles, advertencias, permisos y comportamiento no destructivo.
+- Retirar el acceso duplicado al diccionario junto al buscador; el catálogo conserva su espacio para búsqueda y creación de canciones.
+- Mejorar jerarquía, áreas táctiles y semántica accesible del diálogo del diccionario.
+- No presentar todavía como «gestión de acordes» una capacidad que el código actual no ofrece: el diccionario existente es de consulta. Una herramienta de gestión/edición de acordes personalizados requiere auditoría y diseño separado antes de implementarse.
+
+**Salvaguardas:** no cambiar el formato ni contenido de respaldos, permisos Google, restauración, IndexedDB, Firebase, reglas, canciones, Mi Set, editor, motor de acordes, Director/Músico/Proyección ni producción. Actualizar caché PWA y contratos estructurales. Validar en iPhone acceso al diccionario, búsqueda/notación, abrir/cerrar respaldo, exportación y vista previa de restauración sin confirmar cambios sobre datos reales. Android/tablet/desktop solo se declararán validados después de pruebas físicas.

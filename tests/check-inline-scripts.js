@@ -18,6 +18,7 @@ scripts.forEach((match, index) => {
 console.log('✓ sintaxis JavaScript: ' + scripts.length + ' bloque(s) inline');
 
 const serviceWorker = fs.readFileSync('sw.js', 'utf8');
+if (!serviceWorker.includes("cancionero-lab-cache-v116")) throw new Error('La caché PWA debe avanzar a v116');
 new vm.Script(serviceWorker, { filename: 'sw.js' });
 console.log('✓ sintaxis del Service Worker');
 
@@ -69,7 +70,7 @@ for (const required of [
   'grid-template-columns:minmax(0,1fr) 320px',
   `.container:has(> #list-view:not([style*="display: none"])) { max-width:900px; }`,
   '@media (max-width: 639px)',
-  'v1.6.15 · Mi Set · (PRUEBAS)',
+  'v1.6.16 · Herramientas del Director · (PRUEBAS)',
   '#song-editor {',
   '#song-editor .structured-editor-block-card',
   '#song-editor #save-song-button',
@@ -81,7 +82,7 @@ for (const required of [
 for (const id of [
   'connection-status','pending-sync','account-status','google-signin-btn',
   'auth-diagnostic','backup-panel','backup-export-button','backup-file-input',
-  'backup-status','backup-restore-button','director-panel','sync-role-select',
+  'backup-status','backup-restore-button','director-tools-panel','open-chord-library-button','chord-library','chord-library-search','chord-library-list','director-panel','sync-role-select',
   'director-controls','room-code-display','musician-controls','musician-roster',
   'sync-status-msg','tab-all','tab-set','catalog-filters','catalog-filter-all',
   'catalog-filter-hymns','catalog-filter-choruses','search-input','song-container'
@@ -129,6 +130,30 @@ if (!switchTabSource.includes("classList.toggle('is-set-view'")) {
 console.log('✓ Mi Set: encabezado contextual, contador, posición y control de arrastre');
 
 
+// Contrato del centro de Herramientas del Director: accesos agrupados sin duplicar lógica.
+for (const required of [
+  'id="director-tools-panel"',
+  'aria-labelledby="director-tools-heading"',
+  'id="open-chord-library-button"',
+  'Diccionario de acordes',
+  'Consulta acordes, variantes, fórmulas y notas.',
+  'id="backup-panel"',
+  'id="backup-export-button"',
+  'id="backup-file-input"',
+  'id="backup-restore-button"',
+  'role="dialog"',
+  'aria-modal="true"',
+  '.director-tool-card',
+  '.director-tools-intro',
+  'aria-modal="true"'
+]) {
+  if (!html.includes(required)) throw new Error('Falta el contrato de Herramientas del Director: ' + required);
+}
+if (html.includes('onclick="openChordLibrary()"') && (html.match(/onclick="openChordLibrary\(\)"/g)||[]).length !== 1) {
+  throw new Error('El diccionario debe tener un único acceso desde Herramientas del Director');
+}
+console.log('✓ Herramientas del Director: diccionario y respaldo agrupados, accesibles y sin duplicar manejadores');
+
 // El visor y el editor deben quedar fuera de #list-view; ocultar el catálogo no debe ocultarlos también.
 const listOpen = html.indexOf('<div id="list-view">');
 const listClose = html.indexOf('<!-- Cierra #list-view:', listOpen);
@@ -151,7 +176,7 @@ for (const required of [
   'min-height:42px',
   '@media (max-width: 639px)',
   'grid-template-columns:repeat(5,minmax(0,1fr))',
-  'v1.6.15 · Mi Set · (PRUEBAS)'
+  'v1.6.16 · Herramientas del Director · (PRUEBAS)'
 ]) {
   if (!html.includes(required)) throw new Error('Falta el contrato responsive del visor: ' + required);
 }

@@ -159,8 +159,8 @@ assert.deepEqual(readingMessages, [{ channel: 'projection', instanceId: 'chorus-
 
 assert.match(index, /MUSICIAN_INITIAL_RETRY_LIMIT = 5/);
 assert.match(index, /Math\.min\(1000 \* Math\.pow\(2, Math\.min\(attempt, 5\)\), PEER_RECONNECT_MAX_DELAY\)/);
-assert.ok(index.includes('v1.6.15 · Mi Set · (PRUEBAS)'));
-assert.match(sw, /cancionero-lab-cache-v115/);
+assert.ok(index.includes('v1.6.16 · Herramientas del Director · (PRUEBAS)'));
+assert.match(sw, /cancionero-lab-cache-v116/);
 assert.match(sw, /'\.\/projection\.html'/);
 
 console.log('Director–Musician reconnection safeguards passed.');
