@@ -1047,10 +1047,28 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.22 — Reforzar el fondo suave de las tarjetas del catálogo (v1.6.32)
 
-**Estado:** ajuste en laboratorio; pendiente de CI, despliegue y validación visual en iPhone.
+**Estado:** v1.6.32 integrada y publicada en laboratorio; el usuario confirmó que funciona correctamente, aunque el fondo no alcanzó la apariencia esperada.
 
 **Motivo:** el usuario confirmó que el tamaño de títulos y números ahora es mucho más legible, pero no percibe el fondo suave previsto en v1.6.31.
 
 **Ajuste:** aumentar el tinte del color de acento del 8% al 16% en el inicio del degradado, con transiciones intermedias de 7% y 9%. Conservar el tamaño tipográfico de v1.6.31, contraste del texto, controles e interacciones. El cambio se limita a las tarjetas del catálogo en móvil; Mi Set, tablet, escritorio, datos y Firebase no se modifican. Caché PWA incrementada a v132.
 
-**Validación pendiente:** CI, publicación de laboratorio y confirmación visual del usuario. Si el tono resulta demasiado intenso, se ajustará antes de extenderlo a otras vistas.
+**Validación:** CI y publicación de laboratorio completados. El usuario confirmó que la versión funciona muy bien, pero indicó que el resultado visual no era el esperado. Se acordó probar el mismo tratamiento en Mi Set, manteniendo su funcionalidad intacta.
+
+ 
+### 22.23 — Fondo suave de tarjetas en Mi Set (v1.6.33)
+
+**Estado:** en desarrollo en laboratorio; pendiente de CI, integración, despliegue y validación manual.
+
+**Motivo:** tras probar el fondo suave del catálogo, el usuario pidió extender el mismo tratamiento visual a Mi Set para mantener coherencia entre ambas vistas.
+
+**Alcance:**
+- Aplicar a las tarjetas de Mi Set el mismo degradado de acento utilizado en el catálogo: 16%, 7% y 9%.
+- Mantener tipografía, contraste, tonalidades, controles, espaciado y distribución existentes.
+- No cambiar el DOM de las tarjetas ni el identificador de canción.
+- Conservar el control de arrastre de SortableJS, la persistencia de orden en localStorage, el contador y la posición de cada canción.
+- No modificar el comportamiento de agregar/quitar canciones, abrir el visor, búsqueda, sincronización ni almacenamiento.
+
+**Salvaguardas:** cambio exclusivamente visual en CSS, versión, caché y pruebas. No tocar IndexedDB, Firestore, Firebase, autenticación, reglas, PeerJS, Proyección, catálogo/datos ni producción. Incrementar la caché PWA a v133. No borrar cachés ni datos locales.
+
+**Pruebas:** agregar contrato estructural para confirmar el degradado específico de Mi Set y preservar el selector de arrastre y el guardado del orden. Validar el flujo completo con CI antes de integrar.
