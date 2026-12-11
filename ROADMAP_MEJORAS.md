@@ -982,3 +982,20 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - Actualiza versión y caché PWA a v127.
 
 **Salvaguardas:** solo navegación y presentación. Sin cambios a datos, Firebase, Firestore, IndexedDB, autenticación, reglas, sincronización, PeerJS, catálogo, canciones, Mi Set, editor, transposición ni respaldos. No borrar caché ni datos locales. Verificar que visor/editor siguen siendo pantallas hermanas y que las acciones llaman funciones existentes.
+
+
+### 22.18 — Acceso único y contextual a Buscar en teléfonos (v1.6.28)
+
+**Estado:** propuesto para integración en laboratorio; pendiente de CI, despliegue y validación manual.
+
+**Motivo:** la barra inferior ya ofrece el acceso principal «Buscar». Mantener el campo de búsqueda visible de forma permanente en la vista móvil añade ruido visual y compite con la navegación.
+
+**Alcance:**
+- En teléfonos, ocultar el campo de búsqueda del catálogo mientras no se solicite.
+- Al tocar «Buscar» en la barra inferior, abrir la biblioteca, seleccionar «Todas», mostrar el campo y llevar el foco al buscador.
+- Al volver a Inicio o entrar a Mi Set, cerrar el estado visual de búsqueda.
+- En tabletas y escritorio, conservar el buscador visible dentro del catálogo y la navegación lateral existente.
+- Mantener intactos el filtro por número, título, autor y letra, los resultados, Mi Set y el botón de nueva canción.
+- Actualizar la versión a v1.6.28 y la caché del Service Worker a v128.
+
+**Salvaguardas:** solo presentación y navegación. Sin cambios a datos, canciones, catálogo, IndexedDB, Firestore, Firebase, autenticación, reglas, sincronización, editor, transposición, respaldos, PeerJS ni producción. No limpiar cachés ni datos locales.
