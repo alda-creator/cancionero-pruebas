@@ -964,3 +964,21 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - Actualizar etiqueta de versión y caché PWA a v126.
 
 **Salvaguardas:** cambios de presentación y reubicación de elementos DOM existentes. Conservar IDs, actualizaciones de estado, lógica Firebase, cola IndexedDB, Firestore, catálogo, canciones, Mi Set, editor, transposición, PeerJS, autenticación, reglas, respaldos y producción. No borrar caché ni datos locales. Agregar pruebas estructurales para asegurar que los indicadores se mantienen, la barra duplicada desaparece, el estado de conexión permanece en cabecera y el panel usa box-sizing seguro.
+
+
+### 22.17 — Navegación adaptable del mockup maestro (v1.6.27)
+
+**Estado:** en desarrollo en la rama `feature/mockup-navigation-shell-v1627`; pendiente de CI, integración, despliegue y validación manual. Exclusivamente laboratorio.
+
+**Referencia:** mockup maestro aprobado por el usuario, con navegación lateral para escritorio/tableta y barra inferior para teléfono.
+
+**Alcance:**
+- Navegación lateral persistente en tabletas y escritorio: Inicio, Mi Set, Catálogo, Respaldos, Acordes y Configuración.
+- En tabletas, barra lateral compacta con iconos y rótulos breves; en escritorio, navegación lateral ampliada con texto.
+- Navegación inferior fija en teléfonos con Inicio, Mi Set, Buscar y Ajustes, respetando safe area de iOS.
+- Reutiliza acciones existentes: selección de modo, pestaña Mi Set/Todas, foco del buscador, apertura del menú/respaldos y diccionario de acordes. No crea pantallas ficticias ni rutas de datos nuevas.
+- Destino activo con estado visual y atributos accesibles.
+- Corrige el grid del catálogo para que no reserve una columna lateral vacía en escritorio.
+- Actualiza versión y caché PWA a v127.
+
+**Salvaguardas:** solo navegación y presentación. Sin cambios a datos, Firebase, Firestore, IndexedDB, autenticación, reglas, sincronización, PeerJS, catálogo, canciones, Mi Set, editor, transposición ni respaldos. No borrar caché ni datos locales. Verificar que visor/editor siguen siendo pantallas hermanas y que las acciones llaman funciones existentes.

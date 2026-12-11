@@ -1024,12 +1024,16 @@
     }
 
     /* Catálogo adaptable: la biblioteca conserva prioridad visual en cualquier pantalla. */
-    .catalog-layout {
-      display:grid;
-      grid-template-columns:minmax(0,1fr);
-      gap:18px;
-      align-items:start;
-    }
+.workspace-shell { display:grid; grid-template-columns:minmax(0,1fr); gap:0; min-width:0; }
+    .workspace-content { min-width:0; padding-bottom:calc(82px + env(safe-area-inset-bottom,0px)); }
+    .workspace-nav-desktop { display:none; }
+    .workspace-nav-mobile { position:fixed; z-index:950; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px)); border-top:1px solid var(--card-border); background:color-mix(in srgb,var(--card) 94%,transparent); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); box-shadow:0 -8px 24px rgba(15,35,75,.08); }
+    .workspace-mobile-item { display:grid; justify-items:center; align-content:center; gap:2px; min-width:0; min-height:48px; padding:4px 2px; border:0; border-radius:11px; background:transparent; color:var(--text-muted); cursor:pointer; }
+    .workspace-mobile-item > span { font-size:21px; line-height:1; }
+    .workspace-mobile-item > small { font-size:10px; font-weight:700; }
+    .workspace-mobile-item.active { background:var(--badge-bg); color:var(--accent); }
+    .workspace-mobile-item:focus-visible,.workspace-nav-item:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .catalog-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:18px; align-items:start; }
     .catalog-main, .catalog-sidebar { min-width:0; }
     .catalog-main { padding:2px 0; }
     .catalog-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin:2px 0 14px; }
@@ -1082,6 +1086,24 @@
     .catalog-sync-panel #musician-roster { overflow-wrap:anywhere; }
     .catalog-sync-panel #sync-status-msg { margin-top:8px; text-align:left !important; color:var(--text-muted); font-size:11px; line-height:1.4; }
 
+    @media (min-width: 681px) {
+      .workspace-shell { grid-template-columns:62px minmax(0,1fr); gap:14px; align-items:start; }
+      .workspace-nav-desktop { position:sticky; top:14px; display:grid; align-content:start; gap:7px; padding:9px 5px; border:1px solid var(--card-border); border-radius:15px; background:var(--card); }
+      .workspace-nav-item { display:grid; justify-items:center; gap:3px; min-width:0; min-height:54px; padding:7px 3px; border:0; border-radius:10px; background:transparent; color:var(--text-muted); cursor:pointer; }
+      .workspace-nav-item > span { font-size:19px; line-height:1; }
+      .workspace-nav-item > strong { font-size:9px; line-height:1.15; text-align:center; }
+      .workspace-nav-item.active { background:var(--badge-bg); color:var(--accent); }
+      .workspace-nav-mobile { display:none; }
+      .workspace-content { padding-bottom:0; }
+    }
+    @media (min-width: 960px) {
+      .workspace-shell { grid-template-columns:205px minmax(0,1fr); gap:22px; }
+      .workspace-nav-desktop { top:18px; gap:5px; padding:13px 10px; }
+      .workspace-nav-label { display:block; padding:4px 9px 8px; color:var(--text-muted); font-size:9px; font-weight:800; letter-spacing:.1em; }
+      .workspace-nav-item { display:flex; align-items:center; justify-content:flex-start; gap:11px; min-height:43px; padding:9px 11px; }
+      .workspace-nav-item > span { width:20px; text-align:center; font-size:18px; }
+      .workspace-nav-item > strong { font-size:12px; text-align:left; }
+    }
     @media (min-width: 640px) {
       .container:has(> #list-view:not([style*="display: none"])) { max-width:900px; }
       .catalog-layout { gap:22px; }
@@ -1090,7 +1112,7 @@
     @media (min-width: 960px) {
       body { padding:24px; }
       .container { max-width:1320px; }
-      .catalog-layout { grid-template-columns:minmax(0,1fr) 320px; gap:26px; }
+      .catalog-layout { grid-template-columns:minmax(0,1fr); gap:26px; }
       .catalog-sidebar { padding-top:2px; }
       .catalog-heading { margin-bottom:18px; }
     }
@@ -1267,7 +1289,7 @@
         <div class="brand-copy">
           <h1 class="brand-title">Cancionero</h1>
           <div class="brand-subtitle">Canta · Comparte · Adora</div>
-          <div class="app-version">v1.6.26 · Panel compacto y cabecera · (PRUEBAS)</div>
+          <div class="app-version">v1.6.27 · Navegación adaptable · (PRUEBAS)</div>
           <div class="header-live-status" role="status" aria-live="polite"><span id="connection-status"><span class="badge-offline">● Conectando a Firebase…</span></span><span id="pending-sync" style="color:rgba(255,255,255,.76);"></span></div>
         </div>
       </div>
@@ -1330,6 +1352,23 @@
     </div>
 
 
+    <div class="workspace-shell">
+      <nav class="workspace-nav workspace-nav-desktop" aria-label="Navegación principal">
+        <span class="workspace-nav-label">ESPACIO DE TRABAJO</span>
+        <button type="button" class="workspace-nav-item active" data-workspace-nav="home" onclick="switchMainView('mode')"><span aria-hidden="true">⌂</span><strong>Inicio</strong></button>
+        <button type="button" class="workspace-nav-item" data-workspace-nav="set" onclick="switchMainView('songs');switchTab('set')"><span aria-hidden="true">♫</span><strong>Mi Set</strong></button>
+        <button type="button" class="workspace-nav-item" data-workspace-nav="catalog" onclick="switchMainView('songs');switchTab('all');document.getElementById('search-input').focus()"><span aria-hidden="true">▤</span><strong>Catálogo</strong></button>
+        <button type="button" class="workspace-nav-item" data-workspace-nav="backup" onclick="openWorkspaceBackup()"><span aria-hidden="true">☁</span><strong>Respaldos</strong></button>
+        <button type="button" class="workspace-nav-item" data-workspace-nav="chords" onclick="openWorkspaceChords()"><span aria-hidden="true">♬</span><strong>Acordes</strong></button>
+        <button type="button" class="workspace-nav-item" data-workspace-nav="settings" onclick="openWorkspaceSettings()"><span aria-hidden="true">⚙</span><strong>Configuración</strong></button>
+      </nav>
+      <nav class="workspace-nav-mobile" aria-label="Navegación inferior">
+        <button type="button" class="workspace-mobile-item active" data-workspace-nav="home" onclick="switchMainView('mode')"><span aria-hidden="true">⌂</span><small>Inicio</small></button>
+        <button type="button" class="workspace-mobile-item" data-workspace-nav="set" onclick="switchMainView('songs');switchTab('set')"><span aria-hidden="true">♫</span><small>Mi Set</small></button>
+        <button type="button" class="workspace-mobile-item" data-workspace-nav="catalog" onclick="switchMainView('songs');switchTab('all');document.getElementById('search-input').focus()"><span aria-hidden="true">⌕</span><small>Buscar</small></button>
+        <button type="button" class="workspace-mobile-item" data-workspace-nav="settings" onclick="openAppMenu()"><span aria-hidden="true">⚙</span><small>Ajustes</small></button>
+      </nav>
+      <div class="workspace-content">
     <div class="catalog-layout" id="catalog-layout" role="tabpanel" aria-labelledby="main-tab-songs">
       <main class="catalog-main" aria-label="Catálogo de canciones">
         <div class="catalog-heading">
@@ -1404,6 +1443,8 @@
         </div>
       </section>
     </section>
+      </div>
+    </div>
   </div> <!-- Cierra #list-view: visor y editor deben ser pantallas hermanas, no descendientes del catálogo. -->
 
   <div id="chord-library" role="dialog" aria-modal="true" aria-labelledby="chord-library-title" style="display:none;position:fixed;inset:0;z-index:10000;background:var(--bg);color:var(--text);padding:16px;overflow-y:auto;">
@@ -2335,8 +2376,32 @@
     if (event.key === 'Escape' && !document.getElementById('app-menu-overlay')?.hidden) closeAppMenu();
   });
 
+  function setWorkspaceNavActive(key) {
+    document.querySelectorAll('[data-workspace-nav]').forEach(item => {
+      const active = item.dataset.workspaceNav === key;
+      item.classList.toggle('active', active);
+      item.setAttribute('aria-current', active ? 'page' : 'false');
+    });
+  }
+  function openWorkspaceSettings() {
+    setWorkspaceNavActive('settings');
+    openAppMenu();
+  }
+  function openWorkspaceChords() {
+    setWorkspaceNavActive('chords');
+    openChordLibrary();
+  }
+  function openWorkspaceBackup() {
+    openAppMenu();
+    const resources = document.querySelector('.menu-resources');
+    const backup = document.getElementById('backup-panel');
+    if (resources) resources.open = true;
+    if (backup) backup.open = true;
+    setWorkspaceNavActive('backup');
+  }
   function switchMainView(view) {
     const showMode = view === 'mode';
+    setWorkspaceNavActive(showMode ? 'home' : (currentTab === 'set' ? 'set' : 'catalog'));
     const catalogLayout = document.getElementById('catalog-layout');
     const modeView = document.getElementById('mode-view');
     if (!catalogLayout || !modeView) return;
@@ -2348,7 +2413,8 @@
   }
 
   function switchTab(tab) {  
-    currentTab = tab;  
+    currentTab = tab;
+    setWorkspaceNavActive(tab === 'set' ? 'set' : 'catalog');  
     const allTab = document.getElementById('tab-all');
     const setTab = document.getElementById('tab-set');
     allTab.classList.toggle('active', tab === 'all');
