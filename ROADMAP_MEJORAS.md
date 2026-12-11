@@ -948,3 +948,19 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - Pruebas de contrato para comprobar ambos rangos y reglas responsive.
 
 **Salvaguardas:** cambios de presentación exclusivamente. Sin cambios a Firebase, Firestore, IndexedDB, catálogo, canciones, Mi Set, editor, transposición, PeerJS, autenticación, reglas ni producción. Actualizar caché PWA a v125. No borrar caché ni datos locales. La validación real en iPhone, Android, iPad y escritorio queda pendiente después del despliegue.
+
+
+### 22.16 — Cabecera compacta, estados resumidos y ajuste de ancho en iPhone SE (v1.6.26)
+
+**Estado:** en desarrollo en la rama `feature/compact-dashboard-header-v1626`; pendiente de CI, integración, despliegue y validación manual. Exclusivamente laboratorio.
+
+**Motivo:** tras probar v1.6.25, el usuario confirmó una mejora visual general, pero observó que el panel de los tres modos se desplaza hacia la derecha en la vista vertical del iPhone SE. También identificó redundancia entre los tres estados del panel superior y la barra independiente «En línea».
+
+**Alcance:**
+- Corregir el modelo de caja del panel de participación, las tarjetas y su rejilla para que respeten el ancho disponible y no desborden en iPhone SE.
+- Conservar los tres indicadores de nube, sincronización y sala en la pantalla principal, pero resumirlos visualmente en teléfonos: títulos cortos, puntos de estado y ocultación visual de la explicación secundaria. La explicación completa permanece disponible mediante etiquetas accesibles y atributo title.
+- Mover los elementos existentes `connection-status` y `pending-sync` a la cabecera azul, debajo de la versión, sin duplicar su lógica ni crear un estado nuevo.
+- Eliminar la barra independiente redundante; el estado «En línea/Offline/Firebase sin sesión» y los cambios pendientes se muestran ahora dentro de la cabecera.
+- Actualizar etiqueta de versión y caché PWA a v126.
+
+**Salvaguardas:** cambios de presentación y reubicación de elementos DOM existentes. Conservar IDs, actualizaciones de estado, lógica Firebase, cola IndexedDB, Firestore, catálogo, canciones, Mi Set, editor, transposición, PeerJS, autenticación, reglas, respaldos y producción. No borrar caché ni datos locales. Agregar pruebas estructurales para asegurar que los indicadores se mantienen, la barra duplicada desaparece, el estado de conexión permanece en cabecera y el panel usa box-sizing seguro.
