@@ -37,4 +37,24 @@ assert.match(gestures, /const isModeViewVisible = modeView && !modeView\.hidden/
 assert.match(gestures, /if \(isModeViewVisible && edgeBackSwipe\) \{\s*switchMainView\('songs'\);\s*return;/);
 assert.ok(gestures.indexOf('if (isModeViewVisible && edgeBackSwipe)') < gestures.indexOf('if (isEditorVisible && edgeBackSwipe)'), 'El gesto de la pantalla de roles debe resolverse antes de los gestos de edición.');
 
-console.log('Director role-card visual contract tests passed.');
+
+/* v1.6.45 — panel musical del Director: jerarquía, controles y navegación existentes. */
+assert.ok(html.includes('class="song-header director-song-panel"'), 'El título y los controles musicales deben compartir el panel del Director.');
+assert.ok(html.includes('class="director-transpose-control controls-bar song-control-group song-transpose-group"'), 'La transposición debe conservar su grupo funcional dentro del panel musical.');
+for (const action of ['transpose(-2)', 'transpose(-1)', 'resetKey()', 'transpose(1)', 'transpose(2)']) {
+  assert.ok(html.includes('onclick="' + action + '"'), 'Debe conservarse la acción de transposición ' + action + '.');
+}
+assert.ok(html.includes('id="current-key-display"'), 'Debe conservarse el indicador dinámico de tonalidad.');
+assert.ok(html.includes('id="song-title"'), 'Debe conservarse el título dinámico de la canción.');
+assert.ok(html.includes('id="song-author"'), 'Debe conservarse el autor dinámico.');
+assert.ok(html.includes('id="set-sequence-tools"'), 'Debe conservarse el acceso a la secuencia de Mi Set.');
+assert.ok(html.includes('onclick="toggleSequenceEditor()"'), 'Debe conservarse la apertura del editor de secuencia.');
+assert.ok(html.includes('id="admin-actions"'), 'Debe conservarse el panel de opciones de edición.');
+assert.ok(html.includes('onclick="editCurrentSong()"'), 'Debe conservarse la acción de editar canción.');
+assert.ok(html.includes('onclick="deleteCurrentSong()"'), 'Debe conservarse la acción de eliminar canción.');
+assert.ok(html.includes('.director-song-heading {'), 'El panel debe contar con jerarquía visual adaptable.');
+assert.ok(html.includes('@media (max-width:680px) {\n      #song-viewer .director-song-panel'), 'El panel debe adaptarse a pantallas móviles.');
+assert.ok(html.includes('v1.6.45 · Panel del Director · (PRUEBAS)'));
+assert.match(sw, /cancionero-lab-cache-v144/);
+
+console.log('Director role-card and panel visual contract tests passed.');
