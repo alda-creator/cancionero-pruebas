@@ -1197,7 +1197,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.30 — Buscador y acceso de creación más claros en el catálogo (v1.6.39)
 
-**Estado:** integrada en laboratorio; CI y GitHub Pages aprobados. Pendiente de prueba manual en iPhone. No promovida a producción.
+**Estado:** completada en laboratorio; CI, GitHub Pages y prueba manual en iPhone aprobados. El usuario confirmó que buscador, búsqueda por número y texto, botón Nueva canción y editor funcionan correctamente. No promovida a producción.
 
 **Motivo:** mejorar la identificación visual del buscador para que se reconozca rápidamente como el punto de entrada para localizar cantos por número, título, autor o letra.
 
@@ -1211,3 +1211,30 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Salvaguardas:** ajuste de presentación del buscador y del botón de creación; se conserva el mismo evento `openEditor()` y la función `filterSongs()`, el ID `search-input`, los criterios de búsqueda, el catálogo, los filtros, el orden, Mi Set, canciones, almacenamiento, Firestore, autenticación, reglas, PeerJS, Proyección ni producción. Caché exclusiva de laboratorio incrementada a `cancionero-lab-cache-v138`; producción permanece en v1.6.34 y `cancionero-cache-v17`. No borrar cachés ni datos locales.
 
 **Validación:** pendiente de CI, despliegue y prueba en iPhone; comprobar búsqueda por número, título, autor y letra, apertura desde la navegación inferior y botón Nueva canción.
+
+
+### 22.31 — Identidad visual del encabezado (v1.6.40)
+
+**Estado:** en desarrollo en laboratorio; pendiente de CI, despliegue y prueba manual. No promovida a producción.
+
+**Motivo:** acercar la cabecera de la PWA al mockup maestro, reforzando la identidad de Cancionero sin cambiar la navegación ni los controles de cuenta.
+
+**Alcance:**
+- Refinar el bloque de marca con un tratamiento más cuidado del símbolo musical, el nombre y el lema.
+- Mejorar profundidad, contraste y respuesta táctil de los controles de cuenta y menú.
+- Mantener la etiqueta de versión y el estado breve de conexión existentes.
+- Conservar la adaptación del encabezado a teléfonos y pantallas amplias.
+
+### 22.32 — Panel de estado general más claro (v1.6.40)
+
+**Estado:** en desarrollo en laboratorio; pendiente de CI, despliegue y prueba manual. No promovida a producción.
+
+**Motivo:** hacer más fácil distinguir el estado de conexión a la nube, sincronización y sala, como en el mockup maestro.
+
+**Alcance:**
+- Dar una superficie visual diferenciada a cada indicador según sus estados reales: correcto, advertencia o desconectado.
+- Mejorar jerarquía, legibilidad y separación de los tres indicadores.
+- Mantener la actualización automática y los textos/detalles que produce la lógica actual.
+- Adaptar el panel a móvil y modo oscuro, respetando movimiento reducido.
+
+**Salvaguardas v1.6.40:** presentación CSS y pruebas de contrato; no modificar funciones de conexión, autenticación, Firestore, sincronización, sala, canciones, Mi Set, editor, Proyección, PeerJS, Wake Lock ni reglas. Caché exclusiva de laboratorio incrementada a `cancionero-lab-cache-v139`; producción permanece en v1.6.34 y `cancionero-cache-v17`. No borrar cachés ni datos locales.
