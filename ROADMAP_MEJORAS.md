@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente en laboratorio:** v1.6.51 (PR #237; el usuario confirmó que los diagramas abren al tocar acordes en canciones). **Versión de trabajo:** v1.6.52, ampliación de digitaciones para acordes extendidos y selector de posiciones.  **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta, confirmada por el usuario. Las reglas Firestore restrictivas para `liveRooms/livePresence` fueron publicadas manualmente por el usuario. No se modificó el catálogo ni se migraron/escribieron datos en producción. La caché PWA productiva es `cancionero-cache-v17`.
+**Última versión validada manualmente en laboratorio:** v1.6.51 (PR #237; el usuario confirmó que los diagramas abren al tocar acordes en canciones). **Última versión integrada y publicada en laboratorio:** v1.6.52 (PR #238; CI y Pages exitosos; validación manual pendiente). **Versión de trabajo:** v1.6.53, navegación por deslizamiento entre digitaciones.  **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta, confirmada por el usuario. Las reglas Firestore restrictivas para `liveRooms/livePresence` fueron publicadas manualmente por el usuario. No se modificó el catálogo ni se migraron/escribieron datos en producción. La caché PWA productiva es `cancionero-cache-v17`.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -1445,3 +1445,24 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 **Validación manual pendiente:** probar G9 y Dadd9 desde una canción y desde el diccionario; recorrer las tres posiciones de cada uno; confirmar que el diagrama, los botones de posición y las indicaciones de traste/dedos se leen bien en iPhone; cerrar con X y tocando fuera, y confirmar que se conserva la pantalla/posición de lectura. Revisar también un acorde no cubierto para verificar que siga apareciendo el aviso en vez de una digitación aproximada. Producción permanece intacta.
 
+
+## 22.48 — v1.6.53: deslizar para cambiar entre posiciones del diagrama
+
+**Estado:** implementada en rama de laboratorio; pendiente CI, integración, publicación y validación manual en iPhone.
+
+**Motivo:** el usuario solicitó que el cambio entre posiciones alternativas de un acorde también pueda hacerse deslizando el dedo, además de tocar los botones de posición.
+
+**Alcance:**
+- Deslizar a la izquierda avanza a la siguiente digitación; deslizar a la derecha vuelve a la anterior.
+- Se conserva el selector visible de botones como alternativa accesible y precisa.
+- El gesto requiere un desplazamiento horizontal mínimo de 45 px y una dirección claramente horizontal; los movimientos verticales no cambian la digitación.
+- El gesto solo se reconoce dentro del área del diagrama y en interacción táctil/lápiz; no interfiere con los botones ni con el ratón.
+- No hay ciclo automático: la primera y última posición son límites.
+- touch-action: pan-y conserva el desplazamiento vertical nativo mientras se interpreta el gesto horizontal.
+- Los cambios de posición actualizan el mismo SVG, la descripción accesible y el estado aria-pressed, sin cerrar el modal.
+
+**Salvaguardas:** conservar X, toque fuera, Escape, foco, posición de lectura y selección por botones. Sin cambios al modelo musical, digitaciones, canciones, transposición, Firebase, reglas ni producción. Auditar versión/caché y pruebas antes del PR; no pedir limpieza de caché o almacenamiento.
+
+**Versión/caché:** v1.6.53; cancionero-lab-cache-v152.
+
+**Validación manual pendiente:** en iPhone, abrir G9 o Dadd9, deslizar izquierda/derecha dentro del diagrama y comprobar que cambia una posición por gesto, que no se pasa de los extremos, que el movimiento vertical no cambia la posición, y que los botones siguen funcionando. Repetir desde canción y diccionario; comprobar cierre del visor y conservación de la posición de lectura. Producción permanece intacta.
