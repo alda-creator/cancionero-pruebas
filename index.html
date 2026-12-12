@@ -1781,6 +1781,19 @@
       #song-viewer .song-viewer-topbar, #song-viewer .director-song-panel, #song-viewer .song-reading-group, #song-viewer #set-sequence-tools, #song-viewer .admin-menu { transition:none !important; }
     }
 
+
+#chord-diagram-overlay{position:fixed;inset:0;z-index:10001;display:none;align-items:center;justify-content:center;padding:18px;padding-bottom:calc(18px + env(safe-area-inset-bottom));background:rgba(3,8,20,.68);backdrop-filter:blur(5px)}
+#chord-diagram-dialog{width:min(100%,430px);max-height:min(86dvh,720px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--card-border);border-radius:22px;background:var(--bg);color:var(--text);box-shadow:0 24px 80px rgba(0,0,0,.36);padding:18px}
+.chord-diagram-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}.chord-diagram-heading h2{margin:0;font-size:clamp(25px,7vw,32px);line-height:1.1;color:var(--chord)}
+.chord-diagram-close{flex:none;width:42px;height:42px;border:1px solid var(--card-border);border-radius:12px;background:var(--card);color:var(--text);font-size:22px;cursor:pointer}
+.chord-diagram-caption{margin:0 0 10px;color:var(--text-muted);font-size:13px}.chord-diagram-visual{display:grid;place-items:center;min-height:230px;border:1px solid var(--card-border);border-radius:16px;background:var(--card);padding:10px}
+.chord-diagram-svg{display:block;width:min(100%,300px);height:auto;overflow:visible}.chord-diagram-string{stroke:var(--text-muted);stroke-width:1.4}.chord-diagram-fret{stroke:var(--text-muted);stroke-width:1.7}.chord-diagram-nut{stroke:var(--text);stroke-width:4}
+.chord-diagram-dot{fill:var(--accent);stroke:var(--accent)}.chord-diagram-finger{fill:#fff;font-size:10px;font-weight:800}.chord-diagram-open{fill:none;stroke:var(--text);stroke-width:1.7}
+.chord-diagram-muted,.chord-diagram-fret-number,.chord-diagram-string-label{fill:var(--text-muted);font-size:12px;font-weight:700}.chord-diagram-info{margin:12px 2px 0;color:var(--text-muted);font-size:13px;line-height:1.5}
+.structured-chord,.chord-tap{cursor:pointer}.structured-chord:focus-visible,.chord-tap:focus-visible,.chord-library-note-button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.chord-library-note-button{border:1px solid var(--card-border);border-radius:8px;padding:6px 9px;background:var(--bg);color:var(--text);font:inherit;font-size:12px;cursor:pointer}
+@media(max-width:480px){#chord-diagram-overlay{padding:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}#chord-diagram-dialog{padding:15px;border-radius:18px;max-height:88dvh}}
+
 </style>  
 </head>  
 <body>  
@@ -1870,7 +1883,7 @@
           <div class="app-info-heading">Información de la aplicación</div>
           <div class="app-info-row">
             <span>Versión instalada</span>
-            <div id="app-version-label" class="app-version">v1.6.49 · Panel Director refinado · (PRUEBAS)</div>
+            <div id="app-version-label" class="app-version">v1.6.50 · Diccionario visual de acordes · (PRUEBAS)</div>
           </div>
           <small>Confirma este dato para asegurarte de probar la versión correcta.</small>
         </section>
@@ -1977,6 +1990,15 @@
       </div>
     </div>
   </div> <!-- Cierra #list-view: visor y editor deben ser pantallas hermanas, no descendientes del catálogo. -->
+
+
+  <div id="chord-diagram-overlay" aria-hidden="true">
+    <section id="chord-diagram-dialog" role="dialog" aria-modal="true" aria-labelledby="chord-diagram-title" aria-describedby="chord-diagram-caption">
+      <div class="chord-diagram-heading"><div><p class="guide-eyebrow" style="margin:0 0 5px">DIAGRAMA DE GUITARRA</p><h2 id="chord-diagram-title">Acorde</h2></div><button id="chord-diagram-close" class="chord-diagram-close" type="button" aria-label="Cerrar diagrama">×</button></div>
+      <p id="chord-diagram-caption" class="chord-diagram-caption">Afinación estándar · E A D G B E</p>
+      <div id="chord-diagram-visual" class="chord-diagram-visual"></div><p id="chord-diagram-info" class="chord-diagram-info" aria-live="polite"></p>
+    </section>
+  </div>
 
   <div id="chord-library" role="dialog" aria-modal="true" aria-labelledby="chord-library-title" style="display:none;position:fixed;inset:0;z-index:10000;background:var(--bg);color:var(--text);padding:16px;overflow-y:auto;">
     <div style="max-width:650px;margin:0 auto;">
@@ -2183,6 +2205,7 @@
 
 <!-- Modelo y proyección normalizada: deben cargarse antes del código principal. -->
 <script src="./js/chord-model.js"></script>
+<script src="./js/chord-diagrams.js"></script>
 <script src="./js/key-detector.js"></script>
 <script src="./js/song-adapter.js"></script>
 <script src="./js/song-document.js"></script>
@@ -3437,6 +3460,8 @@
       layout.placements.forEach(placement => {
         const chord = document.createElement('span');
         chord.className = 'structured-chord';
+        chord.setAttribute("role","button"); chord.tabIndex=0; chord.dataset.chordSymbol=placement.displaySymbol;
+      chord.setAttribute("role","button"); chord.tabIndex=0; chord.dataset.chordSymbol=placement.displaySymbol;
         chord.textContent = placement.displaySymbol;
         chord.style.left = placement.offset + 'ch';
         chord.dataset.chordId = placement.id || '';
@@ -3546,6 +3571,20 @@
     }));
   }
 
+
+  function appendClickableChordLine(container, sourceLine, transposeSteps) {
+    const parts = transposeChordLine(sourceLine, transposeSteps).split(/(\s+)/);
+    parts.forEach(token => {
+      if (!token) return;
+      if (/^\s+$/.test(token)) { container.appendChild(document.createTextNode(token)); return; }
+      if (window.ChordModel && window.ChordModel.parseChordSymbol(token)) {
+        const trigger=document.createElement("span"); trigger.className="chord-tap"; trigger.textContent=token;
+        trigger.dataset.chordSymbol=token; trigger.setAttribute("role","button"); trigger.tabIndex=0;
+        trigger.setAttribute("aria-label","Ver diagrama del acorde "+token); container.appendChild(trigger);
+      } else container.appendChild(document.createTextNode(token));
+    });
+  }
+
   function buildBlocksHTML(targetContainer) {
     if (!currentSong || !targetContainer) return;
     targetContainer.innerHTML = '';
@@ -3598,7 +3637,7 @@
           if (line.chords) {
             const chord = document.createElement('div');
             chord.className = 'chord-line';
-            chord.innerText = transposeChordLine(line.chords,currentTransposeSteps);
+            appendClickableChordLine(chord, line.chords, currentTransposeSteps);
             pair.appendChild(chord);
           }
           if (line.text) {
@@ -7483,8 +7522,10 @@
       const formula=document.createElement('div');formula.style.cssText='font-size:13px;margin-bottom:10px;';formula.textContent='Fórmula: '+entry.formula;card.appendChild(formula);
       const noteLine=document.createElement('div');noteLine.style.cssText='display:flex;gap:6px;flex-wrap:wrap;';
       chordLibraryRoots.forEach(root=>{
-        const chord= document.createElement('span');chord.style.cssText='border:1px solid var(--card-border);border-radius:7px;padding:5px 8px;font-size:12px;';
+        const chord=document.createElement('button');chord.type='button';chord.className='chord-library-note-button';
         const notes=entry.steps.map(step=>chordLibraryNote(root,step)).join(' · ');
+        const suffix=entry.aliases.find(alias=>alias && window.ChordModel && window.ChordModel.parseChordSymbol(root+alias)) || '';
+        chord.dataset.chordSymbol=root+suffix;chord.setAttribute('aria-label','Ver diagrama de '+root+suffix);
         chord.textContent=(useLatinoNotation?(angloToLatinoMap[root]||root):root)+': '+notes;noteLine.appendChild(chord);
       });
       card.appendChild(noteLine);container.appendChild(card);
