@@ -57,6 +57,7 @@ assert.ok(indexHtml.includes('function openChordDiagram(symbol)'));
 assert.ok(indexHtml.includes('function closeChordDiagram()'));
 assert.ok(indexHtml.includes("event.target.id==='chord-diagram-overlay'"));
 assert.ok(indexHtml.includes("event.key==='Escape'"));
+assert.ok(indexHtml.includes("event.key==='Tab'&&isOpen"), 'keyboard focus should stay inside the modal');
 assert.ok(indexHtml.includes('window.scrollTo(0,chordDiagramPreviousScrollY)'));
 assert.ok(indexHtml.includes('appendClickableChordLine(chord, line.chords, currentTransposeSteps)'));
 assert.ok(indexHtml.includes('chord.dataset.chordSymbol=placement.displaySymbol'));
