@@ -207,7 +207,7 @@ console.log('✓ visor y editor fuera del contenedor del catálogo');
 for (const required of [
   'class="song-viewer-topbar"',
   'class="song-viewer-topbar-actions"',
-  'class="controls-bar song-control-group song-transpose-group"',
+  'class="director-transpose-control controls-bar song-control-group song-transpose-group"',
   'class="controls-bar song-control-group song-reading-group"',
   'class="song-reading-speed"',
   'max-width:1100px',
