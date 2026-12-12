@@ -1428,7 +1428,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ## 22.47 — v1.6.52: digitaciones alternativas para acordes extendidos
 
-**Estado:** en desarrollo en laboratorio; pendiente de auditoría de digitaciones, CI, integración, publicación y validación manual en iPhone.
+**Estado:** implementada, integrada en la rama activa del laboratorio mediante PR #238 y publicada en GitHub Pages. CI post-merge #49023327811 y Pages #49023326024 completados correctamente. Pendiente únicamente la validación manual del usuario en iPhone.
 
 **Motivo:** después de validar el visor desde canciones y diccionario, el usuario observó que acordes extendidos como G9 y Dadd9 no tenían interpretación y solicitó disponer de dos o tres posiciones diferentes por acorde.
 
@@ -1441,5 +1441,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 **Salvaguardas:** no modificar `ChordModel`, canciones, transposición, offsets, sincronización, Firestore, autenticación, reglas ni producción. La actualización del visor debe conservar X, toque fuera, Escape, foco y posición de lectura. Auditar referencias de versión/caché y pruebas antes del PR; no limpiar cachés ni almacenamiento local.
 
-**Versión/caché previstas:** v1.6.52; `cancionero-lab-cache-v151`.
+**Versión/caché:** v1.6.52; `cancionero-lab-cache-v151`. Commit integrado: `828e6a304529015fe2b415c82962a6c0f71c0359`.
+
+**Validación manual pendiente:** probar G9 y Dadd9 desde una canción y desde el diccionario; recorrer las tres posiciones de cada uno; confirmar que el diagrama, los botones de posición y las indicaciones de traste/dedos se leen bien en iPhone; cerrar con X y tocando fuera, y confirmar que se conserva la pantalla/posición de lectura. Revisar también un acorde no cubierto para verificar que siga apareciendo el aviso en vez de una digitación aproximada. Producción permanece intacta.
 
