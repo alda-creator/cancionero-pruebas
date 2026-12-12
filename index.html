@@ -7523,7 +7523,7 @@
       chordLibraryRoots.forEach(root=>{
         const chord=document.createElement('button');chord.type='button';chord.className='chord-library-note-button';
         const notes=entry.steps.map(step=>chordLibraryNote(root,step)).join(' · ');
-        const suffix=entry.aliases.find(alias=>alias && window.ChordModel && window.ChordModel.parseChordSymbol(root+alias)) || '';
+        const suffix=entry.aliases.find(alias=>window.ChordModel && window.ChordModel.parseChordSymbol(root+alias)) ?? entry.aliases[0] ?? '';
         chord.dataset.chordSymbol=root+suffix;chord.setAttribute('aria-label','Ver diagrama de '+root+suffix);
         chord.textContent=(useLatinoNotation?(angloToLatinoMap[root]||root):root)+': '+notes;noteLine.appendChild(chord);
       });
