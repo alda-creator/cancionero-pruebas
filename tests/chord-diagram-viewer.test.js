@@ -37,6 +37,7 @@ assert.deepEqual(slash.frets, [2,-1,0,2,3,2]);
 verify('G/B', 1, 'inversión B en quinta cuerda');
 assert.ok(ChordDiagrams.renderSvg('C').includes('6ª'));
 assert.ok(ChordDiagrams.renderSvg('C').includes('1ª'));
+assert.equal(ChordDiagrams.getVoicing('C/E').supported, false, 'unknown slash inversions must not show a guessed fingering');
 const unsupported = ChordDiagrams.getVoicing('Bdim');
 assert.equal(unsupported.supported, false);
 assert.match(unsupported.reason, /digitación verificada/);
