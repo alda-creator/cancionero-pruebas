@@ -1448,7 +1448,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ## 22.48 — v1.6.53: deslizar para cambiar entre posiciones del diagrama
 
-**Estado:** integrada en la rama de laboratorio y publicada en GitHub Pages; CI #49026982541 y Pages #49026981774 finalizaron correctamente. Pendiente únicamente validación manual en iPhone.
+**Estado:** integrada en la rama de laboratorio, publicada en GitHub Pages y validada manualmente por el usuario en iPhone. CI #49026982541 y Pages #49026981774 finalizaron correctamente. El usuario confirmó que el deslizamiento cambia correctamente entre digitaciones; se cierra esta etapa.
 
 **Motivo:** el usuario solicitó que el cambio entre posiciones alternativas de un acorde también pueda hacerse deslizando el dedo, además de tocar los botones de posición.
 
@@ -1465,4 +1465,28 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 **Versión/caché:** v1.6.53; cancionero-lab-cache-v152.
 
-**Validación manual pendiente:** en iPhone, abrir G9 o Dadd9, deslizar izquierda/derecha dentro del diagrama y comprobar que cambia una posición por gesto, que no se pasa de los extremos, que el movimiento vertical no cambia la posición, y que los botones siguen funcionando. Repetir desde canción y diccionario; comprobar cierre del visor y conservación de la posición de lectura. Producción permanece intacta.
+**Validación manual:** completada. El usuario confirmó que la función opera correctamente en iPhone. Producción permanece intacta.
+
+
+## 22.49 — Inventario del repertorio y ampliación progresiva del diccionario visual
+
+**Objetivo:** ampliar la cobertura del diccionario a partir de los símbolos de acordes que realmente aparecen en las canciones del repertorio, priorizando los más frecuentes y manteniendo digitaciones musicales verificadas.
+
+**Auditoría inicial del módulo actual (js/chord-diagrams.js):**
+- Formas móviles implementadas: mayores, menores, 7, maj7, m7, sus2 y sus4.
+- Posiciones abiertas explícitas para C, D, G, Dm, G7, Cmaj7, C7 y D7.
+- Inversiones explícitas: D/F#, C/G, G/B y A/C#.
+- Tres digitaciones para G9 y tres para Dadd9.
+- Las demás calidades, raíces extendidas e inversiones sin forma registrada muestran un aviso; no se debe generar una digitación aproximada por extrapolación.
+- La prueba actual confirma, entre otros casos, que Bdim y C9 permanecen sin soporte hasta contar con digitaciones verificadas.
+
+**Siguiente trabajo:**
+1. Obtener un respaldo JSON del catálogo del laboratorio y extraer los símbolos de acordes de las canciones, sin modificar ni volver a guardar ningún documento.
+2. Normalizar equivalencias de escritura para el análisis (por ejemplo, sostenidos/bemoles, sufijos y espacios), conservando el símbolo original de cada canción.
+3. Generar un inventario por raíz y calidad, con frecuencia de aparición y ejemplos de canciones; separar los acordes ya cubiertos de los que faltan.
+4. Priorizar un primer lote pequeño de acordes faltantes según frecuencia real y facilidad de verificar una digitación útil.
+5. Añadir digitaciones y pruebas específicas solo después de verificar cuerdas, trastes, dedos y notas resultantes; conservar el aviso para todo acorde aún no cubierto.
+
+**Límite de la auditoría:** el manifiesto versionado del repositorio contiene identificadores, números, títulos y hashes de los 686 cantos oficiales, no sus letras ni acordes. Los documentos completos residen en Firestore; por ello, no se inferirá el inventario a partir de títulos ni se afirmará una frecuencia sin analizar el respaldo real.
+
+**Salvaguardas:** no modificar canciones, catálogo, ChordModel, transposición, offsets, editor, Mi Set, sincronización, Firestore, autenticación, reglas ni producción. Mantener la afinación estándar E–A–D–G–B–E, funcionamiento offline y avisos claros para digitaciones no verificadas. Producción permanece intacta.
