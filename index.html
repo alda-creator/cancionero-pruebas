@@ -1573,6 +1573,163 @@
       .catalog-main:not(.is-set-view) .song-card:hover { transform:none; }
     }
 
+
+    /* v1.6.45 — panel musical del Director y acciones agrupadas; sin cambios de lógica. */
+    #song-viewer .director-song-panel {
+      box-sizing:border-box;
+      display:block;
+      margin:0 0 14px;
+      padding:17px 18px;
+      border:1px solid color-mix(in srgb,var(--accent) 22%,var(--card-border));
+      border-radius:16px;
+      background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 7%,var(--card)) 0%,var(--card) 72%);
+      box-shadow:0 5px 16px rgba(24,45,78,.055);
+    }
+    #song-viewer .director-song-heading {
+      display:grid;
+      grid-template-columns:minmax(0,1fr) minmax(250px, .82fr);
+      align-items:center;
+      gap:18px;
+    }
+    #song-viewer .director-panel-eyebrow {
+      display:block;
+      margin:0 0 7px;
+      color:var(--accent);
+      font-size:10px;
+      font-weight:850;
+      letter-spacing:.13em;
+    }
+    #song-viewer .director-song-title-wrap { min-width:0; }
+    #song-viewer .director-song-title-wrap .song-title-large { margin-bottom:8px; }
+    #song-viewer .director-song-title-wrap .song-meta-tags { margin-top:0; }
+    #song-viewer .director-key-tag {
+      gap:6px;
+      color:var(--text-muted);
+      background:color-mix(in srgb,var(--accent) 9%,var(--card));
+    }
+    #song-viewer .director-key-tag strong {
+      color:var(--accent);
+      font-size:16px;
+      font-weight:850;
+    }
+    #song-viewer .director-transpose-control {
+      box-sizing:border-box;
+      display:flex;
+      flex-direction:column;
+      align-items:stretch;
+      gap:9px;
+      margin:0;
+      padding:11px;
+      border:1px solid var(--card-border);
+      border-radius:12px;
+      background:var(--bg);
+    }
+    #song-viewer .director-transpose-control .song-control-label {
+      font-size:11px;
+      letter-spacing:.025em;
+    }
+    #song-viewer .director-transpose-control .song-control-buttons {
+      display:grid;
+      grid-template-columns:repeat(5,minmax(0,1fr));
+      gap:5px;
+    }
+    #song-viewer .director-transpose-control .btn-action {
+      min-width:0;
+      min-height:40px;
+      padding:7px 4px;
+      border-radius:9px;
+      font-size:13px;
+      font-weight:800;
+    }
+    #song-viewer .director-transpose-control .director-reset-key {
+      color:var(--accent);
+      border-color:color-mix(in srgb,var(--accent) 32%,var(--card-border));
+      background:color-mix(in srgb,var(--accent) 8%,var(--card));
+      font-size:11px;
+    }
+    #song-viewer .song-viewer-topbar {
+      align-items:center;
+      margin-bottom:12px;
+    }
+    #song-viewer .song-viewer-topbar > .btn-action,
+    #song-viewer .song-viewer-topbar-actions > .btn-action {
+      min-height:42px;
+      border-radius:10px;
+      font-weight:750;
+    }
+    #song-viewer .nav-setlist-btns {
+      align-items:center;
+      gap:6px !important;
+      padding:3px;
+      border:1px solid var(--card-border);
+      border-radius:12px;
+      background:var(--card);
+    }
+    #song-viewer .nav-setlist-btns .btn-action {
+      min-height:38px;
+      padding:7px 12px;
+      border-radius:9px;
+      font-size:12px;
+      font-weight:800;
+    }
+    #song-viewer .nav-setlist-btns .btn-action:last-child {
+      color:#fff;
+      border-color:transparent;
+      background:var(--accent);
+    }
+    #song-viewer #set-sequence-tools {
+      margin:14px 0;
+      padding:10px;
+      border-radius:13px;
+      background:color-mix(in srgb,var(--accent) 4%,var(--card));
+    }
+    #song-viewer #set-sequence-tools > button,
+    #song-viewer .admin-menu > button {
+      min-height:44px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      border:1px solid var(--card-border) !important;
+      border-radius:10px;
+      background:var(--card) !important;
+      color:var(--text);
+      font-weight:750;
+    }
+    #song-viewer .admin-menu {
+      margin:12px 0 4px;
+      padding:10px;
+      border:1px solid var(--card-border);
+      border-radius:13px;
+      background:var(--card);
+    }
+    #song-viewer .admin-menu > button { width:100%; }
+    #song-viewer .admin-actions {
+      gap:8px;
+      padding-top:9px;
+    }
+    #song-viewer .admin-actions .btn-action {
+      min-height:42px;
+      border-radius:9px;
+    }
+    @media (max-width:680px) {
+      #song-viewer .director-song-panel { padding:14px; }
+      #song-viewer .director-song-heading { grid-template-columns:minmax(0,1fr); gap:12px; }
+      #song-viewer .director-panel-eyebrow { margin-bottom:5px; }
+      #song-viewer .director-transpose-control { padding:9px; gap:7px; }
+      #song-viewer .director-transpose-control .song-control-buttons { grid-template-columns:repeat(5,minmax(0,1fr)); }
+      #song-viewer .director-transpose-control .btn-action { min-height:42px; }
+      #song-viewer .nav-setlist-btns { flex:1 1 100%; }
+      #song-viewer .nav-setlist-btns .btn-action { flex:1 1 0; }
+      #song-viewer .song-viewer-topbar-actions { flex:1 1 auto; justify-content:flex-end; }
+      #song-viewer #set-sequence-tools,
+      #song-viewer .admin-menu { padding:8px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      #song-viewer .director-song-panel,
+      #song-viewer .nav-setlist-btns .btn-action { transition:none; }
+    }
+
 </style>  
 </head>  
 <body>  
@@ -1662,7 +1819,7 @@
           <div class="app-info-heading">Información de la aplicación</div>
           <div class="app-info-row">
             <span>Versión instalada</span>
-            <div id="app-version-label" class="app-version">v1.6.44 · Catálogo y Mi Set · (PRUEBAS)</div>
+            <div id="app-version-label" class="app-version">v1.6.45 · Panel del Director · (PRUEBAS)</div>
           </div>
           <small>Confirma este dato para asegurarte de probar la versión correcta.</small>
         </section>
@@ -1792,24 +1949,28 @@
       </div>  
     </div>  
 
-    <div class="song-header">  
-      <h2 class="song-title-large" id="song-title"></h2>  
-      <div class="song-meta-tags">  
-        <span class="meta-tag">Tono: <strong id="current-key-display" style="color: var(--accent);"></strong></span>  
-        <span class="meta-tag" id="song-author"></span>  
-      </div>  
-    </div>  
-
-    <div class="controls-bar song-control-group song-transpose-group">  
-      <span class="song-control-label">Transponer</span>  
-      <div class="song-control-buttons">  
-        <button class="btn-action" onclick="transpose(-2)">-1</button>  
-        <button class="btn-action" onclick="transpose(-1)">-½</button>  
-        <button class="btn-action" onclick="resetKey()">Orig</button>  
-        <button class="btn-action" onclick="transpose(1)">+½</button>  
-        <button class="btn-action" onclick="transpose(2)">+1</button>  
-      </div>  
-    </div>  
+    <section class="song-header director-song-panel" aria-label="Panel musical del Director">
+      <div class="director-song-heading">
+        <div class="director-song-title-wrap">
+          <span class="director-panel-eyebrow">PANEL DEL DIRECTOR</span>
+          <h2 class="song-title-large" id="song-title"></h2>
+          <div class="song-meta-tags">
+            <span class="meta-tag director-key-tag">Tono actual <strong id="current-key-display"></strong></span>
+            <span class="meta-tag" id="song-author"></span>
+          </div>
+        </div>
+        <div class="director-transpose-control controls-bar song-control-group song-transpose-group">
+          <span class="song-control-label">Ajustar tonalidad</span>
+          <div class="song-control-buttons">
+            <button class="btn-action" aria-label="Bajar un tono" onclick="transpose(-2)">−1</button>
+            <button class="btn-action" aria-label="Bajar medio tono" onclick="transpose(-1)">−½</button>
+            <button class="btn-action director-reset-key" onclick="resetKey()">Original</button>
+            <button class="btn-action" aria-label="Subir medio tono" onclick="transpose(1)">+½</button>
+            <button class="btn-action" aria-label="Subir un tono" onclick="transpose(2)">+1</button>
+          </div>
+        </div>
+      </div>
+    </section>  
 
     <!-- BARRA REORGANIZADA: AUTO-SCROLL, C»Do Y VELOCIDAD -->
     <div class="controls-bar song-control-group song-reading-group">  
