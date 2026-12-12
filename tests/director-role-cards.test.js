@@ -27,14 +27,14 @@ assert.ok(html.includes('@media (prefers-reduced-motion:reduce)'));
 assert.match(sw, /const CACHE_NAME = ['"]cancionero-lab-cache-v[0-9]+['"]/);
 assert.ok(sw.includes("LEGACY_CACHE_NAMES = ['cancionero-cache-v65']"));
 
-assert.ok(html.includes('onclick="switchMainView(\'songs\')">← Volver a Canciones</button>'), 'El botón visible de regreso debe conservarse.');
+assert.ok(html.includes('onclick="switchMainView(\\'songs\\')">← Volver a Canciones</button>'), 'El botón visible de regreso debe conservarse.');
 
 const gestureStart = html.indexOf('// --- GESTOS TÁCTILES ---');
 const gestureEnd = html.indexOf('// Doble toque en el centro', gestureStart);
 assert.ok(gestureStart >= 0 && gestureEnd > gestureStart, 'El manejador global de gestos debe existir.');
 const gestures = html.slice(gestureStart, gestureEnd);
-assert.match(gestures, /const isModeViewVisible = modeView && !modeView\.hidden/);
-assert.match(gestures, /if \(isModeViewVisible && edgeBackSwipe\) \{\s*switchMainView\('songs'\);\s*return;/);
+assert.match(gestures, /const isModeViewVisible = modeView && !modeView\\.hidden/);
+assert.match(gestures, /if \\(isModeViewVisible && edgeBackSwipe\\) \\{\\s*switchMainView\\('songs'\\);\\s*return;/);
 assert.ok(gestures.indexOf('if (isModeViewVisible && edgeBackSwipe)') < gestures.indexOf('if (isEditorVisible && edgeBackSwipe)'), 'El gesto de la pantalla de roles debe resolverse antes de los gestos de edición.');
 
 
@@ -55,7 +55,7 @@ assert.ok(html.includes('onclick="deleteCurrentSong()"'), 'Debe conservarse la a
 assert.ok(html.includes('.director-song-heading {'), 'El panel debe contar con jerarquía visual adaptable.');
 assert.ok(html.includes('@media (max-width:680px) {\n      #song-viewer .director-song-panel'), 'El panel debe adaptarse a pantallas móviles.');
 assert.ok(html.includes('v1.6.47 · Estado general móvil · (PRUEBAS)'));
-assert.match(sw, /cancionero-lab-cache-v145/);
+assert.match(sw, /cancionero-lab-cache-v146/);
 
 console.log('Director role-card and panel visual contract tests passed.');
 
