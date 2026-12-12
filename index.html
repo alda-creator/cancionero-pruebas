@@ -1883,7 +1883,7 @@
           <div class="app-info-heading">Información de la aplicación</div>
           <div class="app-info-row">
             <span>Versión instalada</span>
-            <div id="app-version-label" class="app-version">v1.6.50 · Diccionario visual de acordes · (PRUEBAS)</div>
+            <div id="app-version-label" class="app-version">v1.6.51 · Acordes interactivos en canciones · (PRUEBAS)</div>
           </div>
           <small>Confirma este dato para asegurarte de probar la versión correcta.</small>
         </section>
@@ -3515,6 +3515,10 @@
       const chord = document.createElement('span');
       chord.className = 'structured-chord';
       chord.textContent = placement.displaySymbol;
+      chord.dataset.chordSymbol = placement.displaySymbol;
+      chord.setAttribute('role', 'button');
+      chord.tabIndex = 0;
+      chord.setAttribute('aria-label', 'Ver diagrama del acorde ' + placement.displaySymbol);
       const localOffset = Math.max(0, placement.offset - anchor.start);
       chord.style.left = localOffset + 'ch';
       chord.dataset.chordId = placement.id || '';
