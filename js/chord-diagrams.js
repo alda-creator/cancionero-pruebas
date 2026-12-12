@@ -14,7 +14,7 @@
       openA: { frets:[-1,0,2,2,2,0], fingers:[0,0,2,3,4,0] }
     },
     minor: {
-      E: { frets:[1,3,3,1,1,1], fingers:[1,3,4,1,1,1] },
+      E: { frets:[1,3,3,0,1,1], fingers:[1,3,4,0,1,1] },
       A: { frets:[-1,1,3,3,2,1], fingers:[0,1,3,4,2,1] },
       openE: { frets:[0,2,2,0,0,0], fingers:[0,2,3,0,0,0] },
       openA: { frets:[-1,0,2,2,1,0], fingers:[0,0,2,3,1,0] }
@@ -60,7 +60,7 @@
 
   function qualityKey(suffix) {
     const q = String(suffix || '').replace(/♭/g,'b').replace(/♯/g,'#').toLowerCase();
-    if (!q || q === 'maj' || q === 'm' && false || q === 'm?' ) return 'major';
+    if (!q || q === 'maj') return 'major';
     if (q === 'm' || q === 'min' || q === '-') return 'minor';
     if (q === '7') return '7';
     if (q === 'maj7' || q === 'm7+' ) return 'maj7';
@@ -83,7 +83,9 @@
     else if (aFret === 0) { shape=SHAPES[key].openA; baseFret=1; position='abierta'; }
     else if (aFret <= eFret) { shape=SHAPES[key].A; baseFret=aFret; position='quinta cuerda'; }
     else { shape=SHAPES[key].E; baseFret=eFret; position='sexta cuerda'; }
-    return { parsed, supported:true, frets:shape.frets.slice(), fingers:shape.fingers.slice(), baseFret, position };
+    const shift=baseFret>1?baseFret-1:0;
+    const absoluteFrets=shape.frets.map(fret=>fret>0?fret+shift:fret);
+    return { parsed, supported:true, frets:absoluteFrets, fingers:shape.fingers.slice(), baseFret, position };
   }
 
   function renderSvg(symbol) {
