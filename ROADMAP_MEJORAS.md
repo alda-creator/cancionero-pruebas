@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente en laboratorio:** v1.6.35 (PR #216; el usuario confirmó que búsqueda, filtros, contador, estados vacíos y Mi Set funcionan correctamente). **Versión de trabajo del laboratorio:** v1.6.36 (jerarquía visual de pestañas y filtros del catálogo). **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta, confirmada por el usuario. Las reglas Firestore restrictivas para `liveRooms/livePresence` fueron publicadas manualmente por el usuario. No se modificó el catálogo ni se migraron/escribieron datos en producción. La caché PWA productiva es `cancionero-cache-v17`.
+**Última versión validada manualmente en laboratorio:** v1.6.40 (PR #222; el usuario confirmó que encabezado, cuenta, menú y estados visuales funcionan correctamente). **Versión de trabajo del laboratorio:** v1.6.41 (símbolo de marca y ubicación de información de versión en el menú). **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta, confirmada por el usuario. Las reglas Firestore restrictivas para `liveRooms/livePresence` fueron publicadas manualmente por el usuario. No se modificó el catálogo ni se migraron/escribieron datos en producción. La caché PWA productiva es `cancionero-cache-v17`.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -1215,7 +1215,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.31 — Identidad visual del encabezado (v1.6.40)
 
-**Estado:** en desarrollo en laboratorio; pendiente de CI, despliegue y prueba manual. No promovida a producción.
+**Estado:** completada en laboratorio mediante PR #222 (v1.6.40); el usuario confirmó pruebas satisfactorias en iPhone. No promovida a producción.
 
 **Motivo:** acercar la cabecera de la PWA al mockup maestro, reforzando la identidad de Cancionero sin cambiar la navegación ni los controles de cuenta.
 
@@ -1227,7 +1227,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.32 — Panel de estado general más claro (v1.6.40)
 
-**Estado:** en desarrollo en laboratorio; pendiente de CI, despliegue y prueba manual. No promovida a producción.
+**Estado:** completada en laboratorio mediante PR #222 (v1.6.40); el usuario confirmó pruebas satisfactorias en iPhone. No promovida a producción.
 
 **Motivo:** hacer más fácil distinguir el estado de conexión a la nube, sincronización y sala, como en el mockup maestro.
 
@@ -1238,3 +1238,32 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - Adaptar el panel a móvil y modo oscuro, respetando movimiento reducido.
 
 **Salvaguardas v1.6.40:** presentación CSS y pruebas de contrato; no modificar funciones de conexión, autenticación, Firestore, sincronización, sala, canciones, Mi Set, editor, Proyección, PeerJS, Wake Lock ni reglas. Caché exclusiva de laboratorio incrementada a `cancionero-lab-cache-v139`; producción permanece en v1.6.34 y `cancionero-cache-v17`. No borrar cachés ni datos locales.
+
+
+### 22.33 — Símbolo musical de marca inspirado en el mockup (v1.6.41)
+
+**Estado:** en desarrollo en laboratorio; pendiente de CI, despliegue y validación manual. No promovida a producción.
+
+**Motivo:** sustituir el carácter musical genérico del encabezado por un símbolo propio de Cancionero, fiel al mockup maestro.
+
+**Alcance:**
+- Dibujar un libro abierto mediante dos páginas en forma de V, una azul y otra dorada.
+- Integrar una nota musical azul que nace sobre el libro, manteniendo el símbolo legible en el tamaño compacto del encabezado.
+- Usar SVG inline para conservar nitidez, accesibilidad decorativa y disponibilidad offline, sin añadir imágenes externas ni dependencias.
+- Mantener las dimensiones, alineación y adaptación del encabezado a móvil y escritorio.
+
+### 22.34 — Información de versión dentro del menú principal (v1.6.41)
+
+**Estado:** en desarrollo en laboratorio; pendiente de CI, despliegue y validación manual. No promovida a producción.
+
+**Motivo:** liberar espacio en el encabezado sin perder la referencia de versión que el usuario utiliza para validar las pruebas.
+
+**Alcance:**
+- Retirar la etiqueta de versión del encabezado.
+- Añadir al final del menú hamburguesa una sección «Información de la aplicación» con versión, descripción breve y marca de entorno «PRUEBAS».
+- Dar formato legible a la versión en móvil y modo claro/oscuro.
+- Reservar esta sección para incorporar en una iteración futura la acción «Buscar actualizaciones», sin mostrar un botón inactivo ni simular una comprobación.
+
+**Salvaguardas v1.6.41:** SVG local inline y cambios limitados a presentación, ubicación de información, pruebas de contrato, etiqueta de versión, caché PWA y documentación. No modificar lógica de cuenta, menú, autenticación, Firestore, sincronización, canciones, catálogo, Mi Set, editor, acordes, respaldos, PeerJS, Proyección, Wake Lock ni reglas. Caché exclusiva del laboratorio incrementada a `cancionero-lab-cache-v140`; producción permanece en v1.6.34 y `cancionero-cache-v17`. No borrar cachés ni datos locales.
+
+**Validación pendiente:** revisar en iPhone el símbolo, la lectura de la versión dentro del menú, apertura/cierre del menú, cuenta, tema claro/oscuro y estados de conexión; confirmar que el encabezado conserva su alineación y que la versión permite identificar inequívocamente el entorno de pruebas.

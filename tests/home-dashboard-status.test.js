@@ -15,8 +15,16 @@ for (const id of ['header-account-button', 'header-account-photo', 'header-accou
 assert.ok(html.includes('Canta · Comparte · Adora'));
 assert.ok(html.includes('¡Bienvenido, Director!'));
 assert.ok(html.includes('.dashboard-status-strip'));
-assert.ok(html.includes('v1.6.40 · Identidad visual y estado · (PRUEBAS)'));
+assert.ok(html.includes('id="app-version-label"'));
+assert.ok(html.includes('class="app-info-panel"'));
+assert.ok(html.includes('Información de la aplicación'));
+const headerMarkup = html.match(/<header>[\s\S]*?<\/header>/)?.[0] || '';
+assert.ok(!headerMarkup.includes('class="app-version"'), 'La versión no debe ocupar espacio en el encabezado.');
+assert.ok(html.includes('class="brand-symbol"'));
+assert.ok(html.includes('fill="#2878cf"'));
+assert.ok(html.includes('fill="#f2b84b"'));
 assert.ok(html.includes('/* v1.6.40 — identidad de marca y lectura del estado general. */'));
+assert.ok(html.includes('app-info-row'));
 assert.ok(html.includes('.brand-mark {'));
 assert.ok(html.includes('.dashboard-status-item[data-state="good"]'));
 assert.ok(html.includes('.dashboard-status-item[data-state="warning"]'));
