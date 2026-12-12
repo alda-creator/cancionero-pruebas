@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente en laboratorio:** v1.6.33 (PR #213). **Versión actual del laboratorio:** v1.6.33. **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta. El usuario publicó manualmente las reglas Firestore restrictivas para `liveRooms/livePresence`; se conservaron las protecciones de canciones y el cierre por defecto del resto de colecciones. No se modificó el catálogo ni se migraron/escribieron datos. La caché PWA productiva es `cancionero-cache-v17`.
+**Última versión validada manualmente en laboratorio:** v1.6.33 (PR #213). **Versión de trabajo del laboratorio:** v1.6.35 (refinamiento visual del catálogo; validación manual pendiente). **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta, confirmada por el usuario. Las reglas Firestore restrictivas para `liveRooms/livePresence` fueron publicadas manualmente por el usuario. No se modificó el catálogo ni se migraron/escribieron datos en producción. La caché PWA productiva es `cancionero-cache-v17`.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -1126,3 +1126,18 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - Caché PWA productiva actualizada a v17; no borrar almacenamiento local ni cachés manualmente.
 
 **Validación manual pendiente:** comprobar en la PWA productiva que el Director muestra nombre y foto de músicos Google verificados y que los invitados aparecen con alias/avatar neutro; verificar también conexión y reconexión, privacidad de la sala, Cuenta, catálogo, Mi Set y lectura offline. La publicación está confirmada, pero no declarar la identidad en Director validada por el usuario hasta completar esta prueba en dispositivo.
+
+
+### 22.26 — Refinamiento visual y accesible del catálogo (v1.6.35, 12 de diciembre de 2026)
+
+**Estado:** implementado en rama de trabajo del laboratorio; pendiente de CI, integración y validación manual en iPhone. No promovido a producción.
+
+**Alcance de esta iteración:**
+- Añadir un contador dinámico de canciones/resultados junto al encabezado de la biblioteca; respeta los filtros, la búsqueda y oculta el contador cuando se consulta Mi Set.
+- Reemplazar el mensaje vacío genérico por un estado visual claro que distingue Mi Set vacío, búsqueda sin coincidencias y biblioteca sin canciones.
+- Reforzar el foco visible al abrir una canción con teclado y añadir etiquetas accesibles con estado `aria-pressed` a los controles para agregar/quitar canciones de Mi Set.
+- Mantener intactos búsqueda por número/título/autor/letra, orden numérico oficial, filtros Todos/Himnos/Estribillos, apertura de canciones, tonalidades, Mi Set, arrastre y persistencia.
+
+**Salvaguardas:** solo cambios de interfaz y presentación; no se alteran documentos de canciones, IDs oficiales, Firestore, IndexedDB, localStorage ni reglas. Se incrementa la caché exclusiva del laboratorio a `cancionero-lab-cache-v134`; producción permanece en v1.6.34 y `cancionero-cache-v17`.
+
+**Validación manual pendiente:** revisar en iPhone el contador en Todos/Himnos/Estribillos y al buscar por número y título; comprobar el estado sin resultados, el estado Mi Set vacío y los controles de agregar/quitar. Confirmar que al cambiar de pestaña o filtro no se pierde el contexto de búsqueda ni se altera el repertorio.
