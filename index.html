@@ -7621,6 +7621,7 @@
   }
 
   function closeChordDiagram() {
+    chordDiagramSwipeStart=null;
     const overlay=document.getElementById('chord-diagram-overlay');
     if(!overlay||overlay.style.display==='none')return;
     overlay.style.display='none';overlay.setAttribute('aria-hidden','true');
