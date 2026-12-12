@@ -71,6 +71,17 @@
     return null;
   }
 
+  const OPEN_VOICINGS = {
+    'C|major': { frets:[-1,3,2,0,1,0], fingers:[0,3,2,0,1,0] },
+    'D|major': { frets:[-1,-1,0,2,3,2], fingers:[0,0,0,1,3,2] },
+    'G|major': { frets:[3,2,0,0,0,3], fingers:[2,1,0,0,0,3] },
+    'Dm|minor': { frets:[-1,-1,0,2,3,1], fingers:[0,0,0,2,3,1] },
+    'G|7': { frets:[3,2,0,0,0,1], fingers:[3,2,0,0,0,1] },
+    'C|maj7': { frets:[-1,3,2,0,0,0], fingers:[0,3,2,0,0,0] },
+    'C|7': { frets:[-1,3,2,3,1,0], fingers:[0,3,2,4,1,0] },
+    'D|7': { frets:[-1,-1,0,2,1,2], fingers:[0,0,0,2,1,3] }
+  };
+
   const SLASH_VOICINGS = {
     'D/F#': { frets:[2,-1,0,2,3,2], fingers:[1,0,0,2,3,1], position:'inversión F# en sexta cuerda' },
     'C/G': { frets:[3,3,2,0,1,0], fingers:[3,4,2,0,1,0], position:'inversión G en sexta cuerda' },
@@ -82,11 +93,14 @@
     const parsed = parse(symbol);
     if (!parsed) return null;
     if (parsed.bass && parsed.bass !== parsed.root) {
+      if (parsed.quality && qualityKey(parsed.quality) !== 'major') return { parsed, supported:false, reason:'Todavía no hay una digitación verificada para esta inversión.' };
       const inversion = SLASH_VOICINGS[parsed.root + '/' + parsed.bass];
       if (!inversion) return { parsed, supported:false, reason:'Todavía no hay una digitación verificada para esta inversión.' };
       return { parsed, supported:true, frets:inversion.frets.slice(), fingers:inversion.fingers.slice(), baseFret:1, position:inversion.position };
     }
     const key = qualityKey(parsed.quality);
+    const openShape = OPEN_VOICINGS[parsed.root + '|' + key];
+    if (openShape) return { parsed, supported:true, frets:openShape.frets.slice(), fingers:openShape.fingers.slice(), baseFret:1, position:'abierta' };
     if (!key || !SHAPES[key]) return { parsed, supported:false, reason:'Todavía no hay una digitación verificada para esta variante.' };
     const pc = NOTE_PC[parsed.root];
     const eFret = (pc - 4 + 12) % 12;
