@@ -125,7 +125,7 @@
     });
     const fretLabel=baseFret>1?'<text x="12" y="'+(y0+17)+'" class="chord-diagram-fret-number">'+baseFret+'º</text>':'';
     const stringLabels=['6ª','5ª','4ª','3ª','2ª','1ª'].map((label,index)=>'<text x="'+(x0+index*xGap)+'" y="17" text-anchor="middle" class="chord-diagram-string-label">'+label+'</text>');
-    return '<svg class="chord-diagram-svg" viewBox="0 '+0+' '+width+' '+height+'" role="img" aria-label="Diagrama de '+symbol+' en guitarra">'+stringLabels.join('')+lines.join('')+marks.join('')+fretLabel+'</svg>';
+    return '<svg class="chord-diagram-svg" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Diagrama de '+symbol+' en guitarra">'+stringLabels.join('')+lines.join('')+marks.join('')+fretLabel+'</svg>';
   }
 
   return { parse, getVoicing, renderSvg, qualityKey };
