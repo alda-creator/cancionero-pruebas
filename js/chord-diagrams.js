@@ -94,7 +94,7 @@
       { frets:[-1,-1,5,4,6,5], fingers:[0,0,2,1,4,3], baseFret:4, position:'trastes 4–6 · cuatro cuerdas' }
     ],
     'D|add9': [
-      { frets:[-1,-1,0,2,3,0], fingers:[0,0,0,1,3,0], baseFret:1, position:'abierta' },
+      { frets:[-1,-1,0,2,5,2], fingers:[0,0,0,1,4,2], baseFret:2, position:'posición abierta-ampliada · cuatro cuerdas' },
       { frets:[-1,5,4,2,3,0], fingers:[0,3,2,1,4,0], baseFret:2, position:'posición móvil · quinta cuerda' },
       { frets:[-1,5,4,2,5,5], fingers:[0,3,2,1,4,4], baseFret:2, position:'posición móvil · quinta cuerda (variante)' }
     ]
@@ -154,7 +154,7 @@
   function renderSvg(symbol, voicingIndex) {
     const result = getVoicings(symbol);
     const voicing = result && result.supported ? result.voicings[Math.max(0,Math.min(result.voicings.length-1,Number(voicingIndex)||0))] : null;
-    if (!voicing || !voicing.supported) return '';
+    if (!voicing) return '';
     const { frets, fingers, baseFret } = voicing;
     const x0=44, xGap=34, y0=52, yGap=30, width=260, height=228;
     const maxRelative=Math.max(4,...frets.filter(f=>f>0).map(f=>f-(baseFret>1?baseFret-1:0)));
