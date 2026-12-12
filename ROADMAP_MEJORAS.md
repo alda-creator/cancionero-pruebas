@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente en laboratorio:** v1.6.45 (PR #228; el usuario confirmó que el panel musical, la transposición, Mi Set, secuencia, edición y sincronización funcionan. Observación detectada: los botones Anterior/Siguiente de En Vivo no heredaron el rediseño). **Versión de trabajo:** v1.6.46 (corrección visual de navegación en En Vivo; pendiente de CI, publicación y validación manual). **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta, confirmada por el usuario. Las reglas Firestore restrictivas para `liveRooms/livePresence` fueron publicadas manualmente por el usuario. No se modificó el catálogo ni se migraron/escribieron datos en producción. La caché PWA productiva es `cancionero-cache-v17`.
+**Última versión validada manualmente en laboratorio:** v1.6.46 (PR #229; el usuario confirmó publicación, integración, pruebas y funcionamiento correcto de la navegación Anterior/Siguiente tanto en el panel del Director como en En Vivo). **Versión de trabajo:** ninguna; siguiente iteración pendiente de auditoría visual del mockup maestro.  **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta, confirmada por el usuario. Las reglas Firestore restrictivas para `liveRooms/livePresence` fueron publicadas manualmente por el usuario. No se modificó el catálogo ni se migraron/escribieron datos en producción. La caché PWA productiva es `cancionero-cache-v17`.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -1339,7 +1339,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.39 — Panel musical del Director y jerarquía de herramientas (v1.6.45)
 
-**Estado:** implementado en rama de laboratorio; pendiente de CI, integración, publicación y validación manual del usuario.
+**Estado:** completada, integrada mediante PR #228, CI y GitHub Pages exitosos; validada manualmente por el usuario en iPhone. El usuario confirmó panel musical, transposición, Mi Set, secuencia, edición y sincronización correctos.
 
 **Auditoría previa:** se contrastó el visor actual con el mockup maestro. El título, tonalidad y transposición estaban separados; la navegación de Mi Set y los accesos de secuencia/edición también requerían una jerarquía más clara.
 
@@ -1353,15 +1353,25 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Protecciones y pruebas:**
 - Contrato visual ampliado en `tests/director-role-cards.test.js` para comprobar estructura, IDs dinámicos, controles y acciones preexistentes.
 - Caché PWA incrementada a `cancionero-lab-cache-v144`.
-- La validación CI completa y la revisión del diff quedan pendientes de la ejecución del PR.
-
-**Siguiente paso:** validar visualmente en iPhone el panel musical, la transposición y la navegación desde Mi Set. Producción permanece intacta.
+- PR #228 integrado; CI post-merge #48949128421 y GitHub Pages #48949127031 completados correctamente.
+- Validación manual del usuario completada en iPhone. Producción permanece intacta.
 
 
 ## 22.40 — v1.6.46: navegación Anterior/Siguiente en En Vivo
+
+**Estado:** completada, integrada mediante PR #229, CI y GitHub Pages exitosos; validada manualmente por el usuario el 12 de diciembre de 2026.
 - **Origen:** validación manual de v1.6.45; el usuario confirmó que todo funciona, pero observó que los controles Anterior/Siguiente dentro de la vista En Vivo conservaban el diseño anterior.
 - **Causa:** las reglas CSS de navegación estaban limitadas a `#song-viewer`, aunque la vista En Vivo reutiliza la clase `.nav-setlist-btns`.
 - **Alcance:** extender la jerarquía visual, dimensiones, botón de avance y adaptación móvil a `#live-screen`. Mantener los mismos manejadores `navigateSetlist(-1)` y `navigateSetlist(1)`.
 - **No modificar:** lógica de Mi Set, navegación, Auto-Scroll, velocidad, sincronización Director/Músico/Proyección ni datos.
 - **Versión/caché:** v1.6.46 / `cancionero-lab-cache-v145`.
-- **Estado:** implementación en rama de trabajo; pendiente de pruebas CI, revisión, publicación y validación manual en iPhone.
+- **Validación manual:** el usuario confirmó publicación, integración, pruebas y funcionamiento correcto. Producción permanece intacta.
+
+## 22.41 — Auditoría de ilustraciones de las tarjetas de participación
+
+**Estado:** auditoría de código completada; no requiere reimplementar ni duplicar recursos existentes.
+- **Hallazgo:** las tres tarjetas ya incluyen ilustraciones locales SVG: `assets/role-director.svg`, `assets/role-musician.svg` y `assets/role-projection.svg`.
+- **Renderizado actual:** cada botón usa su imagen SVG dentro de `.role-card-icon`, con carga eager, dimensiones declaradas, `alt` vacío y `aria-hidden="true"` por ser decorativa.
+- **Disponibilidad offline:** los tres SVG ya están incluidos en `ASSETS_TO_CACHE` de `sw.js`.
+- **Acciones preservadas:** las tarjetas conservan `chooseSyncRole('director')`, `chooseSyncRole('musician')` y `chooseSyncRole('projection')`, junto con `aria-pressed`.
+- **Siguiente trabajo:** comparar visualmente estas ilustraciones y su escala/posición con el mockup maestro antes de decidir si hace falta un refinamiento. No sustituirlas por imágenes alternativas ni crear nuevos dibujos sin verificar primero la referencia aprobada.
