@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const html = fs.readFileSync('index.html', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 
-assert.match(html, /class="app-version">v1\\.6\\.40 · Identidad visual y estado · \(PRUEBAS\)<\/div>/);
+assert.match(html, /class="app-version">v1\.6\.40 · Identidad visual y estado · \(PRUEBAS\)<\/div>/);
 assert.match(html, /\.catalog-main:not\(\.is-set-view\) \.song-card-number/);
 assert.match(html, /\.catalog-main:not\(\.is-set-view\) \.song-card-kind[\s\S]*?font-size:12px/);
 assert.match(html, /\.catalog-main:not\(\.is-set-view\) \.song-card-author[\s\S]*?font-size:13px/);
