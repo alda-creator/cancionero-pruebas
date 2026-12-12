@@ -1386,3 +1386,13 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - **No modificar:** lógica de Firebase, cola de sincronización, PeerJS, conexiones de sala, roles, navegación, herramientas del menú ni datos.
 - **Versión/caché:** v1.6.47 / `cancionero-lab-cache-v146`.
 - **Validación manual pendiente:** comprobar en iPhone que los tres estados se lean cómodamente, que cambien correctamente al desconectar/reconectar internet y al crear/unirse/cerrar una sala, y que el diseño siga correcto en tema claro y oscuro. Producción permanece intacta.
+
+
+## 22.43 — Estado general compacto en una fila para teléfonos (v1.6.48)
+
+**Estado:** implementado en rama de trabajo; pendiente de CI, integración en laboratorio y validación manual.
+- **Motivo:** tras probar v1.6.47, el usuario confirmó que el indicador de sala es especialmente útil porque muestra el código activo del Director, pero pidió reducir el espacio vertical ocupado por los tres indicadores.
+- **Cambio acotado:** volver a una sola fila de tres columnas en teléfonos; reducir tamaño del punto de estado, separaciones y rellenos; conservar una tipografía principal legible y el código dinámico de sala.
+- **Salvaguardas:** no cambiar HTML estructural, IDs, textos dinámicos, atributos accesibles ni la función `renderDashboardStatus()`. Se mantienen los detalles secundarios ocultos visualmente en móvil, disponibles en el nombre accesible y tooltip.
+- **Versión/caché:** v1.6.48 / `cancionero-lab-cache-v147`. Producción permanece intacta.
+- **Validación manual pendiente:** comprobar en iPhone que los tres estados caben en una fila, que el código de sala se lee completo, y que los cambios de conexión, sincronización y sala continúan reflejándose en claro/oscuro.
