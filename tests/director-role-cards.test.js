@@ -27,14 +27,14 @@ assert.ok(html.includes('@media (prefers-reduced-motion:reduce)'));
 assert.match(sw, /const CACHE_NAME = ['"]cancionero-lab-cache-v[0-9]+['"]/);
 assert.ok(sw.includes("LEGACY_CACHE_NAMES = ['cancionero-cache-v65']"));
 
-assert.ok(html.includes('onclick="switchMainView(\\'songs\\')">← Volver a Canciones</button>'), 'El botón visible de regreso debe conservarse.');
+assert.ok(html.includes('onclick="switchMainView(\'songs\')">← Volver a Canciones</button>'), 'El botón visible de regreso debe conservarse.');
 
 const gestureStart = html.indexOf('// --- GESTOS TÁCTILES ---');
 const gestureEnd = html.indexOf('// Doble toque en el centro', gestureStart);
 assert.ok(gestureStart >= 0 && gestureEnd > gestureStart, 'El manejador global de gestos debe existir.');
 const gestures = html.slice(gestureStart, gestureEnd);
-assert.match(gestures, /const isModeViewVisible = modeView && !modeView\\.hidden/);
-assert.match(gestures, /if \\(isModeViewVisible && edgeBackSwipe\\) \\{\\s*switchMainView\\('songs'\\);\\s*return;/);
+assert.match(gestures, /const isModeViewVisible = modeView && !modeView\.hidden/);
+assert.match(gestures, /if \(isModeViewVisible && edgeBackSwipe\) \{\s*switchMainView\('songs'\);\s*return;/);
 assert.ok(gestures.indexOf('if (isModeViewVisible && edgeBackSwipe)') < gestures.indexOf('if (isEditorVisible && edgeBackSwipe)'), 'El gesto de la pantalla de roles debe resolverse antes de los gestos de edición.');
 
 
