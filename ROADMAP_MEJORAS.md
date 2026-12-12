@@ -1197,7 +1197,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.30 — Buscador y acceso de creación más claros en el catálogo (v1.6.39)
 
-**Estado:** en desarrollo en laboratorio; pendiente de CI, despliegue y prueba manual. No promovida a producción.
+**Estado:** integrada en laboratorio; CI y GitHub Pages aprobados. Pendiente de prueba manual en iPhone. No promovida a producción.
 
 **Motivo:** mejorar la identificación visual del buscador para que se reconozca rápidamente como el punto de entrada para localizar cantos por número, título, autor o letra.
 
