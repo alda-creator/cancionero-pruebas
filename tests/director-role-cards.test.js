@@ -54,7 +54,7 @@ assert.ok(html.includes('onclick="editCurrentSong()"'), 'Debe conservarse la acc
 assert.ok(html.includes('onclick="deleteCurrentSong()"'), 'Debe conservarse la acción de eliminar canción.');
 assert.ok(html.includes('.director-song-heading {'), 'El panel debe contar con jerarquía visual adaptable.');
 assert.ok(html.includes('@media (max-width:680px) {\n      #song-viewer .director-song-panel'), 'El panel debe adaptarse a pantallas móviles.');
-assert.ok(html.includes('v1.6.46 · Navegación En Vivo · (PRUEBAS)'));
+assert.ok(html.includes('v1.6.47 · Estado general móvil · (PRUEBAS)'));
 assert.match(sw, /cancionero-lab-cache-v145/);
 
 console.log('Director role-card and panel visual contract tests passed.');
