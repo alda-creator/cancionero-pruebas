@@ -1399,7 +1399,35 @@
       .catalog-account-actions #google-signin-btn { flex:1 1 100%; }
     }
 
-  </style>  
+  
+    /* v1.6.38: estados de interacción claros sin ampliar el área de acciones. */
+    @media (hover:hover) and (pointer:fine) {
+      .catalog-main:not(.is-set-view) .song-card:hover {
+        border-color:color-mix(in srgb,var(--accent) 42%,var(--card-border));
+        box-shadow:0 5px 14px rgba(24,45,78,.09);
+        transform:translateY(-1px);
+      }
+      .catalog-main:not(.is-set-view) .song-card-info:hover .song-card-title {
+        color:var(--accent);
+      }
+    }
+    .catalog-main:not(.is-set-view) .song-card-info:focus-visible {
+      outline:2px solid var(--accent); outline-offset:4px; border-radius:9px;
+      background:color-mix(in srgb,var(--accent) 4%,transparent);
+    }
+    .catalog-main:not(.is-set-view) .song-card:has(.song-card-info:focus-visible) {
+      border-color:var(--accent);
+    }
+    .catalog-main:not(.is-set-view) .btn-set:active {
+      transform:scale(.94);
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .catalog-main:not(.is-set-view) .song-card,
+      .catalog-main:not(.is-set-view) .btn-set { transition:none !important; }
+      .catalog-main:not(.is-set-view) .song-card:hover { transform:none; }
+    }
+
+</style>  
 </head>  
 <body>  
 
@@ -1412,7 +1440,7 @@
         <div class="brand-copy">
           <h1 class="brand-title">Cancionero</h1>
           <div class="brand-subtitle">Canta · Comparte · Adora</div>
-          <div class="app-version">v1.6.37 · Tarjetas más legibles · (PRUEBAS)</div>
+          <div class="app-version">v1.6.38 · Interacción de tarjetas · (PRUEBAS)</div>
           <div class="header-live-status" role="status" aria-live="polite"><span id="connection-status"><span class="badge-offline">● Conectando a Firebase…</span></span><span id="pending-sync" style="color:rgba(255,255,255,.76);"></span></div>
         </div>
       </div>
