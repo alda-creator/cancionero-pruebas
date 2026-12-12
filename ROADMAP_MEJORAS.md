@@ -1396,3 +1396,13 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - **Salvaguardas:** no cambiar HTML estructural, IDs, textos dinámicos, atributos accesibles ni la función `renderDashboardStatus()`. Se mantienen los detalles secundarios ocultos visualmente en móvil, disponibles en el nombre accesible y tooltip.
 - **Versión/caché:** v1.6.48 / `cancionero-lab-cache-v147`. Producción permanece intacta.
 - **Validación manual pendiente:** comprobar en iPhone que los tres estados caben en una fila, que el código de sala se lee completo, y que los cambios de conexión, sincronización y sala continúan reflejándose en claro/oscuro.
+
+
+## 22.44 — Panel de controles del Modo Director (v1.6.49)
+
+**Estado:** implementación visual en rama de trabajo; pendiente de CI, integración en laboratorio y validación manual.
+- **Objetivo:** unificar la presentación de la barra superior, panel musical, transposición, controles de lectura, secuencia de Mi Set y opciones de edición.
+- **Cambios:** jerarquía y espaciado coherentes; agrupación visual de Auto-Scroll/nomenclatura/velocidad; controles táctiles consistentes; paneles de secuencia y edición con lectura más clara; adaptación móvil específica.
+- **Salvaguardas:** CSS únicamente para la interfaz; se conservan IDs, HTML funcional, manejadores existentes, navegación, transposición, Auto-Scroll, nomenclatura, velocidad, Mi Set, editor y acciones administrativas. No se modifica el contenido ni la geometría de letra/acordes ni la sincronización Director/Músico/Proyección.
+- **Versión/caché:** v1.6.49 / `cancionero-lab-cache-v148`. Producción permanece intacta.
+- **Validación manual pendiente:** iPhone y pantallas amplias; verificar controles, Mi Set, secuencia, edición, sincronización y tema claro/oscuro.
