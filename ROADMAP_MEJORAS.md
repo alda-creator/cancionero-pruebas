@@ -1375,3 +1375,14 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - **Disponibilidad offline:** los tres SVG ya están incluidos en `ASSETS_TO_CACHE` de `sw.js`.
 - **Acciones preservadas:** las tarjetas conservan `chooseSyncRole('director')`, `chooseSyncRole('musician')` y `chooseSyncRole('projection')`, junto con `aria-pressed`.
 - **Siguiente trabajo:** comparar visualmente estas ilustraciones y su escala/posición con el mockup maestro antes de decidir si hace falta un refinamiento. No sustituirlas por imágenes alternativas ni crear nuevos dibujos sin verificar primero la referencia aprobada.
+
+
+## 22.42 — Estado general adaptable en teléfonos (v1.6.47)
+
+**Estado:** implementado en rama de trabajo; pendiente de CI, integración en laboratorio y validación manual.
+- **Auditoría:** los tres indicadores de nube, sincronización y sala ya muestran estados reales, con semántica accesible, estados visuales y compatibilidad claro/oscuro. No se encontró motivo para reconstruirlos ni modificar sus actualizadores.
+- **Hallazgo visual:** en teléfonos de hasta 680 px los tres indicadores se comprimían en una sola fila de tres columnas, haciendo demasiado estrechos los textos.
+- **Cambio acotado:** presentar nube y sincronización en dos columnas y dar a sala una fila completa. Se conservan los mismos tres indicadores, textos dinámicos, estados, atributos accesibles, actualizadores y ubicación global.
+- **No modificar:** lógica de Firebase, cola de sincronización, PeerJS, conexiones de sala, roles, navegación, herramientas del menú ni datos.
+- **Versión/caché:** v1.6.47 / `cancionero-lab-cache-v146`.
+- **Validación manual pendiente:** comprobar en iPhone que los tres estados se lean cómodamente, que cambien correctamente al desconectar/reconectar internet y al crear/unirse/cerrar una sala, y que el diseño siga correcto en tema claro y oscuro. Producción permanece intacta.
