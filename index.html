@@ -7533,6 +7533,68 @@
     if(!container.children.length){container.textContent='No se encontraron acordes para esa búsqueda.';}
   }
 
+
+  let chordDiagramPreviousScrollY = 0;
+  let chordDiagramPreviousFocus = null;
+  let chordDiagramBodyStyles = null;
+
+  function openChordDiagram(symbol) {
+    const model=window.ChordDiagramModel;
+    if(!model)return;
+    const parsedLocal=parseChordToken(symbol);
+    const normalized=parsedLocal ? parsedLocal.root+parsedLocal.suffix+(parsedLocal.bass?'/'+parsedLocal.bass:'') : symbol;
+    const voicing=model.getVoicing(normalized);
+    if(!voicing)return;
+    const overlay=document.getElementById('chord-diagram-overlay');
+    const title=document.getElementById('chord-diagram-title');
+    const visual=document.getElementById('chord-diagram-visual');
+    const info=document.getElementById('chord-diagram-info');
+    if(!overlay||!title||!visual||!info)return;
+    title.textContent=symbol;
+    if(voicing.supported){
+      visual.innerHTML=model.renderSvg(normalized);
+      info.textContent='Posición '+voicing.position+(voicing.baseFret>1?' · traste '+voicing.baseFret:'')+'. Los números dentro de los puntos indican los dedos de la mano izquierda. × = cuerda apagada · ○ = cuerda al aire.';
+    }else{
+      visual.innerHTML='<div style="padding:24px 12px;text-align:center;color:var(--text-muted);line-height:1.5"></div>';
+      visual.firstElementChild.textContent=voicing.reason;
+      info.textContent='Afinación estándar de guitarra: E · A · D · G · B · E.';
+    }
+    chordDiagramPreviousScrollY=window.scrollY||window.pageYOffset||0;
+    chordDiagramPreviousFocus=document.activeElement;
+    chordDiagramBodyStyles={position:document.body.style.position,top:document.body.style.top,left:document.body.style.left,right:document.body.style.right,width:document.body.style.width,overflow:document.body.style.overflow};
+    document.body.style.position='fixed';document.body.style.top='-'+chordDiagramPreviousScrollY+'px';
+    document.body.style.left='0';document.body.style.right='0';document.body.style.width='100%';document.body.style.overflow='hidden';
+    overlay.style.display='flex';overlay.setAttribute('aria-hidden','false');
+    document.getElementById('chord-diagram-close').focus();
+  }
+
+  function closeChordDiagram() {
+    const overlay=document.getElementById('chord-diagram-overlay');
+    if(!overlay||overlay.style.display==='none')return;
+    overlay.style.display='none';overlay.setAttribute('aria-hidden','true');
+    if(chordDiagramBodyStyles){
+      Object.keys(chordDiagramBodyStyles).forEach(key=>{document.body.style[key]=chordDiagramBodyStyles[key];});
+      chordDiagramBodyStyles=null;
+    }
+    window.scrollTo(0,chordDiagramPreviousScrollY);
+    if(chordDiagramPreviousFocus&&typeof chordDiagramPreviousFocus.focus==='function')chordDiagramPreviousFocus.focus({preventScroll:true});
+    chordDiagramPreviousFocus=null;
+  }
+
+  document.addEventListener('click',event=>{
+    const trigger=event.target.closest&&event.target.closest('[data-chord-symbol]');
+    if(trigger){event.preventDefault();openChordDiagram(trigger.dataset.chordSymbol);return;}
+    if(event.target.id==='chord-diagram-overlay')closeChordDiagram();
+  });
+  document.addEventListener('keydown',event=>{
+    const overlay=document.getElementById('chord-diagram-overlay');
+    if(event.key==='Escape'&&overlay&&overlay.style.display!=='none'){event.preventDefault();closeChordDiagram();return;}
+    if((event.key==='Enter'||event.key===' ')&&event.target.matches&&event.target.matches('.structured-chord[data-chord-symbol],.chord-tap[data-chord-symbol]')){
+      event.preventDefault();openChordDiagram(event.target.dataset.chordSymbol);
+    }
+  });
+  document.getElementById('chord-diagram-close').addEventListener('click',closeChordDiagram);
+
   // --- REGISTRO DEL SERVICE WORKER PARA PWA ---
   if ('serviceWorker' in navigator) {
     let hasExistingController = !!navigator.serviceWorker.controller;
