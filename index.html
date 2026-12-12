@@ -1127,7 +1127,24 @@
     }
     .catalog-results-count[hidden] { display:none; }
     .catalog-search-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:start; margin-bottom:14px; }
-    .catalog-search-row .search-bar { min-width:0; min-height:48px; margin:0; border-radius:13px; }
+    .catalog-search-row .catalog-search-field {
+      display:flex; align-items:center; min-width:0; min-height:48px; gap:9px;
+      padding:0 14px; border:1px solid var(--card-border); border-radius:13px;
+      background:var(--card); box-sizing:border-box;
+    }
+    .catalog-search-row .catalog-search-field:focus-within {
+      border-color:var(--accent);
+      box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent);
+    }
+    .catalog-search-row .catalog-search-icon {
+      display:grid; place-items:center; flex:0 0 22px; width:22px;
+      color:var(--accent); font-size:25px; line-height:1;
+    }
+    .catalog-search-row .search-bar {
+      flex:1 1 auto; min-width:0; min-height:46px; margin:0; padding:11px 0;
+      border:0; border-radius:0; outline:0; background:transparent; box-shadow:none;
+    }
+    .catalog-search-row .search-bar:focus { outline:0; box-shadow:none; }
     .catalog-search-row .btn-action { min-height:48px; white-space:nowrap; border-radius:11px; }
     /* Navegación del catálogo: pestañas principales y filtros de colección con jerarquías distintas. */
     .catalog-main .tabs-bar {
@@ -1391,7 +1408,7 @@
       #song-editor .editor-container { height: min(48vh, 390px); min-height:240px; }
       .catalog-heading { margin-bottom:12px; }
       .catalog-search-row { grid-template-columns:minmax(0,1fr); gap:8px; }
-      .catalog-search-row .search-bar { grid-column:1 / -1; }
+      .catalog-search-row .catalog-search-field { grid-column:1 / -1; }
       .catalog-search-row .btn-action { width:100%; padding-left:8px; padding-right:8px; }
       .catalog-main .tab-btn { padding:11px 8px; }
       .catalog-main .catalog-filter-btn { padding:9px 5px; font-size:12px; }
@@ -1440,7 +1457,7 @@
         <div class="brand-copy">
           <h1 class="brand-title">Cancionero</h1>
           <div class="brand-subtitle">Canta · Comparte · Adora</div>
-          <div class="app-version">v1.6.38 · Interacción de tarjetas · (PRUEBAS)</div>
+          <div class="app-version">v1.6.39 · Búsqueda más clara · (PRUEBAS)</div>
           <div class="header-live-status" role="status" aria-live="polite"><span id="connection-status"><span class="badge-offline">● Conectando a Firebase…</span></span><span id="pending-sync" style="color:rgba(255,255,255,.76);"></span></div>
         </div>
       </div>
@@ -1531,7 +1548,10 @@
         </div>
 
         <div class="catalog-search-row">
-          <input type="text" class="search-bar" id="search-input" aria-label="Buscar canciones por número, título, autor o letra" placeholder="Buscar por número, título, autor o letra..." oninput="filterSongs()">
+          <label class="catalog-search-field" for="search-input">
+            <span class="catalog-search-icon" aria-hidden="true">⌕</span>
+            <input type="text" class="search-bar" id="search-input" aria-label="Buscar canciones por número, título, autor o letra" placeholder="Buscar por número, título, autor o letra..." oninput="filterSongs()">
+          </label>
           <button class="btn-action primary" type="button" onclick="openEditor()">+ Nueva canción</button>
         </div>
 
