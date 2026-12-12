@@ -2,11 +2,11 @@
 
 **Documento vivo y fuente de referencia del proyecto.** Actualizarlo al cerrar cada mejora, prueba o decisión. No volver a proponer como pendiente una función marcada como implementada y validada. No borrar elementos históricos: cambiar su estado y anotar el motivo.
 
-**Última actualización:** 11 de diciembre de 2026  
+**Última actualización:** 12 de diciembre de 2026  
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente en laboratorio:** v1.6.40 (PR #222; el usuario confirmó que encabezado, cuenta, menú y estados visuales funcionan correctamente). **Versión de trabajo del laboratorio:** v1.6.41 (símbolo de marca y ubicación de información de versión en el menú). **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta, confirmada por el usuario. Las reglas Firestore restrictivas para `liveRooms/livePresence` fueron publicadas manualmente por el usuario. No se modificó el catálogo ni se migraron/escribieron datos en producción. La caché PWA productiva es `cancionero-cache-v17`.
+**Última versión validada manualmente en laboratorio:** v1.6.44 (PR #227; el usuario confirmó que el encabezado del catálogo, la búsqueda, los filtros, Nueva canción, Mi Set, el arrastre, el orden persistente y la búsqueda parcial funcionan correctamente). **Siguiente versión de trabajo:** pendiente de definir tras esta validación. **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta, confirmada por el usuario. Las reglas Firestore restrictivas para `liveRooms/livePresence` fueron publicadas manualmente por el usuario. No se modificó el catálogo ni se migraron/escribieron datos en producción. La caché PWA productiva es `cancionero-cache-v17`.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -1305,7 +1305,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.37 — Jerarquía del encabezado del catálogo (v1.6.44)
 
-**Estado:** en desarrollo en laboratorio; pendiente de CI, publicación y validación manual en iPhone. No promovida a producción.
+**Estado:** completada, integrada mediante PR #227, CI y GitHub Pages exitosos; validada manualmente por el usuario en iPhone el 12 de diciembre de 2026. No promovida a producción.
 
 **Motivo:** acercar el inicio de la biblioteca al mockup con una jerarquía más clara, sin volver a implementar ni duplicar el buscador, el contador de resultados, los filtros, las pestañas o las tarjetas que ya fueron trabajados y validados.
 
@@ -1317,12 +1317,12 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 **Salvaguardas:** ajuste visual y dos textos del encabezado únicamente; no duplicar controles ni estados ya existentes. No modificar búsqueda, filtro, orden oficial, IDs, renderizado de canciones, Mi Set, arrastre, persistencia, tonalidades, editor, Firestore, IndexedDB, localStorage, autenticación, reglas, PeerJS, Proyección, Wake Lock ni producción. Caché exclusiva del laboratorio incrementada a `cancionero-lab-cache-v143`; producción permanece sin cambios. No borrar cachés ni datos locales.
 
-**Validación pendiente:** comprobar jerarquía y ajuste del encabezado en iPhone; verificar que el contador siga actualizándose y que búsqueda por número/texto, filtros, pestañas y Nueva canción se comporten igual.
+**Validación manual completada:** el usuario confirmó que el encabezado, el contador, la búsqueda por número/texto, los filtros, las pestañas y Nueva canción funcionan correctamente.
 
 
 ### 22.38 — Lectura del orden y controles de Mi Set (v1.6.44)
 
-**Estado:** en desarrollo en laboratorio; pendiente de CI, publicación y validación manual en iPhone. No promovida a producción.
+**Estado:** completada, integrada mediante PR #227, CI y GitHub Pages exitosos; validada manualmente por el usuario en iPhone el 12 de diciembre de 2026. No promovida a producción.
 
 **Motivo:** reforzar la lectura del orden de las canciones y hacer más reconocible el asa de arrastre dentro de Mi Set, sin reconstruir el encabezado, el contador ni las tarjetas existentes.
 
@@ -1334,4 +1334,4 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 **Salvaguardas:** solo CSS y texto de ayuda; conservar el mismo `songSetIds`, Sortable, selector `.drag-handle`, función `toggleSetItem`, persistencia local, tonos, secuencias y orden parcial durante búsquedas. No introducir un segundo contador, controles nuevos ni lógica de reordenamiento. Sin cambios a canciones, Firestore, IndexedDB, autenticación, reglas, editor, PeerJS, Proyección, Wake Lock ni producción.
 
-**Validación pendiente:** verificar en iPhone agregar/quitar canciones, mantener presionada el asa y reordenar, conservar el orden tras cambiar de pestaña o recargar, y comprobar que la búsqueda parcial no pierda canciones ocultas del repertorio.
+**Validación manual completada:** el usuario confirmó que agregar/quitar canciones, arrastrar y reordenar, conservar el orden y buscar parcialmente dentro de Mi Set funcionan correctamente.
