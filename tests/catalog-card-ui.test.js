@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const html = fs.readFileSync('index.html', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 
-assert.match(html, /class="app-version">v1\.6\.39 · Búsqueda más clara · \(PRUEBAS\)<\/div>/);
+assert.match(html, /class="app-version">v1\.6\.39 · Buscador y acceso de creación · \(PRUEBAS\)<\/div>/);
 assert.match(html, /\.catalog-main:not\(\.is-set-view\) \.song-card-number/);
 assert.match(html, /\.catalog-main:not\(\.is-set-view\) \.song-card-kind[\s\S]*?font-size:12px/);
 assert.match(html, /\.catalog-main:not\(\.is-set-view\) \.song-card-author[\s\S]*?font-size:13px/);
@@ -46,3 +46,8 @@ assert.match(html, /<label class="catalog-search-field" for="search-input">/);
 assert.match(html, /class="catalog-search-icon" aria-hidden="true">⌕/);
 assert.match(html, /\.catalog-search-field:focus-within[\s\S]*?border-color:var\(--accent\)/);
 assert.match(html, /id="search-input"[\s\S]*?oninput="filterSongs\(\)"/);
+
+assert.match(html, /class="btn-action primary catalog-new-song-button" type="button" onclick="openEditor\(\)"/);
+assert.match(html, /class="catalog-new-song-icon" aria-hidden="true">\+/);
+assert.match(html, /\.catalog-new-song-button:focus-visible/);
+assert.match(html, /\.catalog-new-song-button:hover/);
