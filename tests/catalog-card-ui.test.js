@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const html = fs.readFileSync('index.html', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 
-assert.match(html, /id="app-version-label" class="app-version">v1\.6\.43 · Símbolo musical del mockup · \(PRUEBAS\)<\/div>/);
+assert.match(html, /id="app-version-label" class="app-version">v1\.6\.44 · Catálogo y Mi Set · \(PRUEBAS\)<\/div>/);
 assert.match(html, /\.catalog-main:not\(\.is-set-view\) \.song-card-number/);
 assert.match(html, /\.catalog-main:not\(\.is-set-view\) \.song-card-kind[\s\S]*?font-size:12px/);
 assert.match(html, /\.catalog-main:not\(\.is-set-view\) \.song-card-author[\s\S]*?font-size:13px/);
@@ -29,7 +29,7 @@ assert.ok(setCardRule.includes('background:linear-gradient(125deg'));
 assert.ok(setCardRule.includes('color-mix(in srgb,var(--accent) 16%,var(--card))'));
 assert.ok(html.includes("handle: '.drag-handle'"));
 assert.ok(html.includes("localStorage.setItem('cancionero_lab_song_set'"));
-assert.match(sw, /cancionero-lab-cache-v142/);
+assert.match(sw, /cancionero-lab-cache-v143/);
 console.log('Catalog card visual hierarchy and preserved interactions passed.');
 
 assert.match(html, /id="catalog-results-count" role="status" aria-live="polite"/);
@@ -51,3 +51,16 @@ assert.match(html, /class="btn-action primary catalog-new-song-button" type="but
 assert.match(html, /class="catalog-new-song-icon" aria-hidden="true">\+/);
 assert.match(html, /\.catalog-new-song-button:focus-visible/);
 assert.match(html, /\.catalog-new-song-button:hover/);
+
+
+assert.ok(html.includes('class="catalog-heading-eyebrow">BIBLIOTECA ID7</span>'));
+assert.ok(html.includes('<h2>Catálogo de canciones</h2>'));
+assert.ok(html.includes('Encuentra un canto por número, título, autor o una frase de la letra.'));
+assert.ok(html.includes('.catalog-heading-copy { min-width:0; }'));
+assert.ok(html.includes('letter-spacing:.11em'));
+assert.ok(html.includes('Organiza las canciones para el próximo culto. Mantén presionada el asa'));
+assert.ok(html.includes('flex-basis:30px; width:30px; height:30px'));
+assert.ok(html.includes('color:var(--accent); background:color-mix(in srgb,var(--accent) 6%,var(--card))'));
+assert.ok(html.includes('.catalog-main.is-set-view .btn-set.active'));
+assert.ok(html.includes("handle: '.drag-handle'"));
+assert.ok(html.includes("localStorage.setItem('cancionero_lab_song_set'"));

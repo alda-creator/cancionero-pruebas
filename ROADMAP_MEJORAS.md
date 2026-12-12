@@ -1301,3 +1301,37 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Salvaguardas:** cambio visual acotado al SVG, versión, pruebas de contrato, caché y documentación. Sin cambios a lógica, datos, autenticación, Firestore, catálogo, Mi Set, editor, acordes, respaldos, PeerJS, Proyección, Wake Lock, reglas ni producción. Caché exclusiva de laboratorio cancionero-lab-cache-v142; producción permanece en v1.6.34 y cancionero-cache-v17. No borrar cachés ni datos locales.
 
 **Validación pendiente:** CI y Pages; en iPhone revisar que el símbolo ahora corresponda al par de notas enlazadas del mockup, que el libro conserve la V y los acentos azul/dorado, y que encabezado, menú, cuenta y navegación sigan intactos.
+
+
+### 22.37 — Jerarquía del encabezado del catálogo (v1.6.44)
+
+**Estado:** en desarrollo en laboratorio; pendiente de CI, publicación y validación manual en iPhone. No promovida a producción.
+
+**Motivo:** acercar el inicio de la biblioteca al mockup con una jerarquía más clara, sin volver a implementar ni duplicar el buscador, el contador de resultados, los filtros, las pestañas o las tarjetas que ya fueron trabajados y validados.
+
+**Alcance:**
+- Dar al encabezado una etiqueta contextual discreta «BIBLIOTECA ID7» y un título directo «Catálogo de canciones».
+- Ajustar la relación tipográfica entre etiqueta, título y descripción para móvil y pantallas amplias.
+- Conservar el contador dinámico actual en su posición y con su semántica accesible.
+- Mantener el buscador, el botón Nueva canción, las pestañas Todas/Mi Set, filtros y renderizado de tarjetas existentes sin cambios funcionales.
+
+**Salvaguardas:** ajuste visual y dos textos del encabezado únicamente; no duplicar controles ni estados ya existentes. No modificar búsqueda, filtro, orden oficial, IDs, renderizado de canciones, Mi Set, arrastre, persistencia, tonalidades, editor, Firestore, IndexedDB, localStorage, autenticación, reglas, PeerJS, Proyección, Wake Lock ni producción. Caché exclusiva del laboratorio incrementada a `cancionero-lab-cache-v143`; producción permanece sin cambios. No borrar cachés ni datos locales.
+
+**Validación pendiente:** comprobar jerarquía y ajuste del encabezado en iPhone; verificar que el contador siga actualizándose y que búsqueda por número/texto, filtros, pestañas y Nueva canción se comporten igual.
+
+
+### 22.38 — Lectura del orden y controles de Mi Set (v1.6.44)
+
+**Estado:** en desarrollo en laboratorio; pendiente de CI, publicación y validación manual en iPhone. No promovida a producción.
+
+**Motivo:** reforzar la lectura del orden de las canciones y hacer más reconocible el asa de arrastre dentro de Mi Set, sin reconstruir el encabezado, el contador ni las tarjetas existentes.
+
+**Alcance:**
+- Dar mayor presencia visual al número de posición de cada canción, manteniéndolo separado del asa de arrastre.
+- Mejorar el contraste del asa para que se identifique como control de reordenamiento.
+- Diferenciar discretamente el botón de quitar de Mi Set, conservando su acción y estado accesible.
+- Ajustar las proporciones de estos elementos en móvil sin reducir el área táctil.
+
+**Salvaguardas:** solo CSS y texto de ayuda; conservar el mismo `songSetIds`, Sortable, selector `.drag-handle`, función `toggleSetItem`, persistencia local, tonos, secuencias y orden parcial durante búsquedas. No introducir un segundo contador, controles nuevos ni lógica de reordenamiento. Sin cambios a canciones, Firestore, IndexedDB, autenticación, reglas, editor, PeerJS, Proyección, Wake Lock ni producción.
+
+**Validación pendiente:** verificar en iPhone agregar/quitar canciones, mantener presionada el asa y reordenar, conservar el orden tras cambiar de pestaña o recargar, y comprobar que la búsqueda parcial no pierda canciones ocultas del repertorio.

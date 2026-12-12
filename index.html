@@ -251,6 +251,33 @@
       border-radius:8px; background:var(--badge-bg); color:var(--accent);
       font-size:11px; font-weight:800; font-variant-numeric:tabular-nums;
     }
+    /* v1.6.44: Mi Set enfatiza el orden del repertorio sin alterar Sortable ni su persistencia. */
+    .catalog-main.is-set-view .song-card {
+      position:relative; border-color:color-mix(in srgb,var(--accent) 22%,var(--card-border));
+      box-shadow:0 2px 8px rgba(24,45,78,.045);
+    }
+    .catalog-main.is-set-view .song-card-position {
+      flex-basis:30px; width:30px; height:30px; margin-right:7px;
+      border:1px solid color-mix(in srgb,var(--accent) 24%,var(--card-border));
+      background:var(--card); font-size:12px;
+    }
+    .catalog-main.is-set-view .drag-handle {
+      border-color:color-mix(in srgb,var(--accent) 18%,var(--card-border));
+      color:var(--accent); background:color-mix(in srgb,var(--accent) 6%,var(--card));
+    }
+    .catalog-main.is-set-view .btn-set.active {
+      border-color:color-mix(in srgb,#d97706 42%,var(--card-border));
+      background:color-mix(in srgb,#f59e0b 10%,var(--card));
+      color:#b7791f;
+    }
+    @media (max-width:520px) {
+      .catalog-main.is-set-view .song-card-position {
+        flex-basis:27px; width:27px; height:27px; margin-right:5px;
+      }
+      .catalog-main.is-set-view .drag-handle {
+        flex-basis:30px; width:30px; height:36px; margin-right:7px;
+      }
+    }
     @media (max-width:520px) {
       .set-view-context { align-items:flex-start; padding:13px 14px; }
       .set-view-context p { font-size:11px; }
@@ -1193,6 +1220,20 @@
       font-variant-numeric:tabular-nums;
     }
     .catalog-results-count[hidden] { display:none; }
+    /* v1.6.44: jerarquía del encabezado del catálogo; reutiliza el contador y buscador existentes. */
+    .catalog-heading-copy { min-width:0; }
+    .catalog-heading-eyebrow {
+      display:block; margin:0 0 5px; color:var(--accent);
+      font-size:10px; font-weight:850; letter-spacing:.11em; line-height:1.2;
+    }
+    .catalog-heading h2 { font-size:clamp(21px,2.5vw,26px); }
+    .catalog-heading p { max-width:560px; }
+    @media (max-width:520px) {
+      .catalog-heading { gap:8px; }
+      .catalog-heading-eyebrow { margin-bottom:4px; font-size:9px; }
+      .catalog-heading h2 { font-size:21px; }
+      .catalog-heading p { max-width:290px; font-size:12px; line-height:1.4; }
+    }
     .catalog-search-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:start; margin-bottom:14px; }
     .catalog-search-row .catalog-search-field {
       display:flex; align-items:center; min-width:0; min-height:48px; gap:9px;
@@ -1621,7 +1662,7 @@
           <div class="app-info-heading">Información de la aplicación</div>
           <div class="app-info-row">
             <span>Versión instalada</span>
-            <div id="app-version-label" class="app-version">v1.6.43 · Símbolo musical del mockup · (PRUEBAS)</div>
+            <div id="app-version-label" class="app-version">v1.6.44 · Catálogo y Mi Set · (PRUEBAS)</div>
           </div>
           <small>Confirma este dato para asegurarte de probar la versión correcta.</small>
         </section>
@@ -1649,9 +1690,10 @@
     <div class="catalog-layout" id="catalog-layout" role="tabpanel" aria-labelledby="main-tab-songs">
       <main class="catalog-main" aria-label="Catálogo de canciones">
         <div class="catalog-heading">
-          <div>
-            <h2>Biblioteca de canciones</h2>
-            <p>Busca por número, título, autor o una frase de la letra.</p>
+          <div class="catalog-heading-copy">
+            <span class="catalog-heading-eyebrow">BIBLIOTECA ID7</span>
+            <h2>Catálogo de canciones</h2>
+            <p>Encuentra un canto por número, título, autor o una frase de la letra.</p>
           </div>
           <span class="catalog-results-count" id="catalog-results-count" role="status" aria-live="polite">Cargando canciones…</span>
         </div>
@@ -1673,7 +1715,7 @@
           <div class="set-view-context-copy">
             <span class="set-view-eyebrow">REPERTORIO PERSONAL</span>
             <h3 id="set-view-title">Mi Set</h3>
-            <p>Prepara el repertorio de alabanzas para el próximo culto. Mantén presionado el control de arrastre para cambiar el orden.</p>
+            <p>Organiza las canciones para el próximo culto. Mantén presionada el asa de cada canción para cambiar el orden del repertorio.</p>
           </div>
           <div class="set-view-count" aria-live="polite"><strong id="set-view-count">0</strong><span>canciones</span></div>
         </section>
