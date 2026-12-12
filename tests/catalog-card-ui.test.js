@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const html = fs.readFileSync('index.html', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 
-assert.match(html, /v1\.6\.33 · Fondo suave en Mi Set · \(PRUEBAS\)/);
+assert.match(html, /v1\.6\.35 · Catálogo más claro · \(PRUEBAS\)/);
 assert.match(html, /\.catalog-main:not\(\.is-set-view\) \.song-card-number/);
 assert.match(html, /\.catalog-main:not\(\.is-set-view\) \.song-card-kind/);
 assert.match(html, /\.catalog-main:not\(\.is-set-view\) \.catalog-filter-btn\.active/);
@@ -26,5 +26,15 @@ assert.ok(setCardRule.includes('background:linear-gradient(125deg'));
 assert.ok(setCardRule.includes('color-mix(in srgb,var(--accent) 16%,var(--card))'));
 assert.ok(html.includes("handle: '.drag-handle'"));
 assert.ok(html.includes("localStorage.setItem('cancionero_lab_song_set'"));
-assert.match(sw, /cancionero-lab-cache-v133/);
+assert.match(sw, /cancionero-lab-cache-v134/);
 console.log('Catalog card visual hierarchy and preserved interactions passed.');
+
+assert.match(html, /id="catalog-results-count" role="status" aria-live="polite"/);
+assert.match(html, /const resultCount = document\.getElementById\('catalog-results-count'\)/);
+assert.match(html, /resultCount\.textContent = count \+ ' ' \+ noun/);
+assert.match(html, /function renderSongList\(items, query = ''\)/);
+assert.match(html, /className = 'catalog-empty-state'/);
+assert.match(html, /No encontramos coincidencias/);
+assert.match(html, /setButton\.setAttribute\('aria-pressed', String\(inSet\)\)/);
+assert.match(html, /setButton\.setAttribute\('aria-label'/);
+assert.match(html, /\.catalog-main \.song-card-info:focus-visible/);
