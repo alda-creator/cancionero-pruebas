@@ -1406,3 +1406,12 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - **Salvaguardas:** CSS únicamente para la interfaz; se conservan IDs, HTML funcional, manejadores existentes, navegación, transposición, Auto-Scroll, nomenclatura, velocidad, Mi Set, editor y acciones administrativas. No se modifica el contenido ni la geometría de letra/acordes ni la sincronización Director/Músico/Proyección.
 - **Versión/caché:** v1.6.49 / `cancionero-lab-cache-v148`. Producción permanece intacta.
 - **Validación manual:** el usuario confirmó que la actualización quedó muy bien tras probarla en laboratorio. Se da por validada esta etapa visual del panel y sus controles.
+
+
+## 22.45 — v1.6.50: diccionario visual y visor flotante de acordes
+
+- **Alcance:** módulo independiente de diagramas de guitarra y visor compartido al tocar acordes en la lectura de canciones o las notas del diccionario.
+- **Experiencia:** visor superpuesto a la pantalla actual; cierre con X, toque en el fondo exterior o Escape. Se conserva la posición de lectura y el foco previo. El diccionario permanece abierto detrás cuando el visor se invoca desde allí.
+- **Digitaciones iniciales:** afinación estándar E–A–D–G–B–E; posiciones abiertas y formas móviles para acordes mayores, menores, séptima, maj7, m7, sus2 y sus4. Las variantes sin digitación validada se identifican explícitamente, sin mostrar posiciones inventadas.
+- **Salvaguardas:** módulo separado; no se modifica ChordModel, transposición, contenido de canciones, offsets, secuencias, sincronización Director/Músico/Proyección, Firebase ni producción. Caché PWA del laboratorio incrementada y pruebas específicas añadidas.
+- **Estado:** implementación en rama feature/chord-diagram-viewer-1650; pendiente de CI, despliegue y validación manual en iPhone.
