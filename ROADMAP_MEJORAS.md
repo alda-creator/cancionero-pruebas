@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente en laboratorio:** v1.6.44 (PR #227; el usuario confirmó que el encabezado del catálogo, la búsqueda, los filtros, Nueva canción, Mi Set, el arrastre, el orden persistente y la búsqueda parcial funcionan correctamente). **Siguiente versión de trabajo:** pendiente de definir tras esta validación. **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta, confirmada por el usuario. Las reglas Firestore restrictivas para `liveRooms/livePresence` fueron publicadas manualmente por el usuario. No se modificó el catálogo ni se migraron/escribieron datos en producción. La caché PWA productiva es `cancionero-cache-v17`.
+**Última versión validada manualmente en laboratorio:** v1.6.44 (PR #227; el usuario confirmó que el encabezado del catálogo, la búsqueda, los filtros, Nueva canción, Mi Set, el arrastre, el orden persistente y la búsqueda parcial funcionan correctamente). **Versión de trabajo:** v1.6.45 (PR pendiente; panel musical del Director y jerarquía de navegación/herramientas; pendiente de CI, publicación y validación manual del usuario). **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta, confirmada por el usuario. Las reglas Firestore restrictivas para `liveRooms/livePresence` fueron publicadas manualmente por el usuario. No se modificó el catálogo ni se migraron/escribieron datos en producción. La caché PWA productiva es `cancionero-cache-v17`.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -1335,3 +1335,24 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Salvaguardas:** solo CSS y texto de ayuda; conservar el mismo `songSetIds`, Sortable, selector `.drag-handle`, función `toggleSetItem`, persistencia local, tonos, secuencias y orden parcial durante búsquedas. No introducir un segundo contador, controles nuevos ni lógica de reordenamiento. Sin cambios a canciones, Firestore, IndexedDB, autenticación, reglas, editor, PeerJS, Proyección, Wake Lock ni producción.
 
 **Validación manual completada:** el usuario confirmó que agregar/quitar canciones, arrastrar y reordenar, conservar el orden y buscar parcialmente dentro de Mi Set funcionan correctamente.
+
+
+### 22.39 — Panel musical del Director y jerarquía de herramientas (v1.6.45)
+
+**Estado:** implementado en rama de laboratorio; pendiente de CI, integración, publicación y validación manual del usuario.
+
+**Auditoría previa:** se contrastó el visor actual con el mockup maestro. El título, tonalidad y transposición estaban separados; la navegación de Mi Set y los accesos de secuencia/edición también requerían una jerarquía más clara.
+
+**Cambios de presentación:**
+- Se agruparon título, autor, tonalidad dinámica y controles de transposición en un panel musical del Director.
+- Se mejoró la jerarquía del control de tonalidad, manteniendo los cinco comandos existentes y sus funciones.
+- Se dio más claridad a Anterior/Siguiente en el contexto de Mi Set, al acceso a secuencia y a Opciones de Edición.
+- Se adaptó el panel a móvil y escritorio, respetando áreas táctiles y las preferencias de movimiento reducido.
+- No se añadieron acciones nuevas ni se modificaron los flujos de canción, Mi Set, secuencia, editor, sincronización o proyección.
+
+**Protecciones y pruebas:**
+- Contrato visual ampliado en `tests/director-role-cards.test.js` para comprobar estructura, IDs dinámicos, controles y acciones preexistentes.
+- Caché PWA incrementada a `cancionero-lab-cache-v144`.
+- La validación CI completa y la revisión del diff quedan pendientes de la ejecución del PR.
+
+**Siguiente paso:** validar visualmente en iPhone el panel musical, la transposición y la navegación desde Mi Set. Producción permanece intacta.
