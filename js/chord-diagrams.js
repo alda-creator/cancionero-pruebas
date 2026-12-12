@@ -71,9 +71,21 @@
     return null;
   }
 
+  const SLASH_VOICINGS = {
+    'D/F#': { frets:[2,-1,0,2,3,2], fingers:[1,0,0,2,3,1], position:'inversión F# en sexta cuerda' },
+    'C/G': { frets:[3,3,2,0,1,0], fingers:[3,4,2,0,1,0], position:'inversión G en sexta cuerda' },
+    'G/B': { frets:[-1,2,0,0,0,3], fingers:[0,2,0,0,0,3], position:'inversión B en quinta cuerda' },
+    'A/C#': { frets:[-1,4,2,2,2,0], fingers:[0,3,1,1,1,0], position:'inversión C# en quinta cuerda' }
+  };
+
   function getVoicing(symbol) {
     const parsed = parse(symbol);
     if (!parsed) return null;
+    if (parsed.bass && parsed.bass !== parsed.root) {
+      const inversion = SLASH_VOICINGS[parsed.root + '/' + parsed.bass];
+      if (!inversion) return { parsed, supported:false, reason:'Todavía no hay una digitación verificada para esta inversión.' };
+      return { parsed, supported:true, frets:inversion.frets.slice(), fingers:inversion.fingers.slice(), baseFret:1, position:inversion.position };
+    }
     const key = qualityKey(parsed.quality);
     if (!key || !SHAPES[key]) return { parsed, supported:false, reason:'Todavía no hay una digitación verificada para esta variante.' };
     const pc = NOTE_PC[parsed.root];
@@ -112,7 +124,8 @@
       if(fingers[s]) marks.push('<text x="'+x+'" y="'+(y+3.5)+'" text-anchor="middle" class="chord-diagram-finger">'+fingers[s]+'</text>');
     });
     const fretLabel=baseFret>1?'<text x="12" y="'+(y0+17)+'" class="chord-diagram-fret-number">'+baseFret+'º</text>':'';
-    return '<svg class="chord-diagram-svg" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Diagrama de '+symbol+' en guitarra"><text x="129" y="17" text-anchor="middle" class="chord-diagram-string-label">6ª  5ª  4ª  3ª  2ª  1ª</text>'+lines.join('')+marks.join('')+fretLabel+'</svg>';
+    const stringLabels=['6ª','5ª','4ª','3ª','2ª','1ª'].map((label,index)=>'<text x="'+(x0+index*xGap)+'" y="17" text-anchor="middle" class="chord-diagram-string-label">'+label+'</text>');
+    return '<svg class="chord-diagram-svg" viewBox="0 '+0+' '+width+' '+height+'" role="img" aria-label="Diagrama de '+symbol+' en guitarra">'+stringLabels.join('')+lines.join('')+marks.join('')+fretLabel+'</svg>';
   }
 
   return { parse, getVoicing, renderSvg, qualityKey };
