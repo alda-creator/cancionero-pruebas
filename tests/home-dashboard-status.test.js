@@ -15,10 +15,10 @@ for (const id of ['header-account-button', 'header-account-photo', 'header-accou
 assert.ok(html.includes('Canta · Comparte · Adora'));
 assert.ok(html.includes('¡Bienvenido, Director!'));
 assert.ok(html.includes('.dashboard-status-strip'));
-assert.match(html, /@media \(max-width:680px\)[\s\S]*?\.dashboard-status-strip \{ grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-assert.match(html, /\.dashboard-status-item:last-child \{ grid-column:1 \/ -1; \}/);
-assert.ok(html.includes('v1.6.47 · Estado general móvil · (PRUEBAS)'));
-assert.ok(sw.includes('cancionero-lab-cache-v146'));
+assert.match(html, /@media \(max-width:680px\)[\s\S]*?\.dashboard-status-strip \{ grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+assert.match(html, /\.dashboard-status-item \{ min-height:34px; gap:5px; padding:5px 4px; border-radius:8px; \}/);
+assert.ok(html.includes('v1.6.48 · Estado general compacto · (PRUEBAS)'));
+assert.ok(sw.includes('cancionero-lab-cache-v147'));
 assert.ok(html.includes('id="app-version-label"'));
 assert.ok(html.includes('class="app-info-panel"'));
 assert.ok(html.includes('Información de la aplicación'));
@@ -51,6 +51,11 @@ assert.ok(!html.includes('<div class="status-bar" role="status" aria-live="polit
 assert.ok(html.includes('.mode-view { box-sizing:border-box;'));
 assert.ok(html.includes('.role-cards { display:grid; box-sizing:border-box; width:100%; min-width:0;'));
 assert.ok(html.includes('.dashboard-status-copy small { display:none; }'));
+assert.ok(html.includes('.dashboard-status-dot { width:7px; height:7px; box-shadow:0 0 0 2px rgba(148,163,184,.13); }'));
+assert.match(html, /@media \(min-width:681px\) and \(max-width:900px\)[\s\S]*?\.dashboard-status-strip \{ grid-template-columns:repeat\(2,minmax\(0,1fr\)\); \}[\s\S]*?\.dashboard-status-item:last-child \{ grid-column:1 \/ -1; \}/, 'La distribución de dos filas se conserva en tabletas.');
+const mobileStatusBlock = html.match(/@media \(max-width:680px\) \{([\s\S]*?)\n    \}/)?.[1] || '';
+assert.ok(mobileStatusBlock.includes('.dashboard-status-strip { grid-template-columns:repeat(3,minmax(0,1fr))'), 'En móviles los tres indicadores deben permanecer en una sola fila.');
+assert.ok(!mobileStatusBlock.includes('.dashboard-status-item:last-child { grid-column:1 / -1; }'), 'En móviles el indicador de sala no debe ocupar una segunda fila.');
 assert.ok(html.includes("element.setAttribute('aria-label', title + '. ' + detail)"));
 assert.ok(html.includes('@media (min-width:681px) and (max-width:900px)'));
 assert.ok(html.includes('@media (max-width:380px)'));
@@ -99,3 +104,5 @@ assert.match(html, /\.catalog-layout \.catalog-search-row \{ display:none; \}/);
 assert.match(html, /\.catalog-layout\.search-mode \.catalog-search-row \{ display:grid; \}/);
 assert.match(sw, /cancionero-lab-cache-v\d+/);
 console.log('Home dashboard status tests passed.');
+
+assert.ok(html.includes('.dashboard-status-copy strong { font-size:11px; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }'));
