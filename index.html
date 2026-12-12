@@ -945,7 +945,7 @@
     .app-version-panel-heading { color:var(--text); font-size:13px; font-weight:800; }
     .app-version-panel-row { display:grid; gap:4px; min-width:0; }
     .app-version-panel-row > span { color:var(--text-muted); font-size:11px; }
-    .app-version-value { color:var(--accent); font-size:12px; line-height:1.45; overflow-wrap:anywhere; }
+    .app-version-panel .app-version { color:var(--accent); font-size:12px; line-height:1.45; margin:0; opacity:1; overflow-wrap:anywhere; }
     .app-version-panel > small { color:var(--text-muted); font-size:11px; line-height:1.45; }
     .menu-resources { border:1px solid var(--card-border); border-radius:14px; background:var(--card); overflow:hidden; }
     .menu-resources > summary { display:flex; align-items:center; gap:11px; min-height:62px; padding:10px 13px; list-style:none; cursor:pointer; }
@@ -1617,7 +1617,7 @@
           <div class="app-version-panel-heading">Información de la aplicación</div>
           <div class="app-version-panel-row">
             <span>Versión instalada</span>
-            <strong id="app-version-label" class="app-version-value">v1.6.41 · Logo y versión en menú · (PRUEBAS)</strong>
+            <div id="app-version-label" class="app-version">v1.6.41 · Logo y versión en menú · (PRUEBAS)</div>
           </div>
           <small>Confirma este dato para asegurarte de probar la versión correcta.</small>
         </section>
