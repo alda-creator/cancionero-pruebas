@@ -55,7 +55,7 @@ assert.ok(html.includes('onclick="deleteCurrentSong()"'), 'Debe conservarse la a
 assert.ok(html.includes('.director-song-heading {'), 'El panel debe contar con jerarquía visual adaptable.');
 assert.ok(html.includes('@media (max-width:680px) {\n      #song-viewer .director-song-panel'), 'El panel debe adaptarse a pantallas móviles.');
 assert.ok(html.includes('v1.6.48 · Estado general compacto · (PRUEBAS)'));
-assert.match(sw, /cancionero-lab-cache-v146/);
+assert.match(sw, /cancionero-lab-cache-v147/);
 
 console.log('Director role-card and panel visual contract tests passed.');
 
