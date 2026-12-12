@@ -2,11 +2,11 @@
 
 **Documento vivo y fuente de referencia del proyecto.** Actualizarlo al cerrar cada mejora, prueba o decisión. No volver a proponer como pendiente una función marcada como implementada y validada. No borrar elementos históricos: cambiar su estado y anotar el motivo.
 
-**Última actualización:** 11 de diciembre de 2026  
+**Última actualización:** 12 de diciembre de 2026  
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente en laboratorio:** v1.6.33 (PR #213), con el fondo suave aplicado también a las tarjetas de Mi Set; el usuario confirmó que funciona y se ve mucho mejor. **Versión actual del laboratorio:** v1.6.33. **Producción:** v1.6.33 publicada mediante PR #11 (commit `08c88ab8c0f4de8a421a8de3910325cd02f89e8d`); CI post-merge #48898071654 y GitHub Pages #48898069904 completados correctamente. La configuración Firebase productiva y `firestore.rules` permanecieron idénticas; no se migraron ni escribieron datos. Se conserva la base IndexedDB productiva `cancionero_offline` v2 y las claves locales `church_*`. La verificación de identidad Google en vivo por `liveRooms/livePresence` queda desactivada en producción hasta una revisión/autorización independiente de reglas.
+**Última versión validada manualmente en laboratorio:** v1.6.33 (PR #213). **Versión actual del laboratorio:** v1.6.33. **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta. El usuario publicó manualmente las reglas Firestore restrictivas para `liveRooms/livePresence`; se conservaron las protecciones de canciones y el cierre por defecto del resto de colecciones. No se modificó el catálogo ni se migraron/escribieron datos. La caché PWA productiva es `cancionero-cache-v17`.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -1100,3 +1100,29 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Criterio pendiente tras publicación:** prueba de humo en la PWA productiva, sin borrar caché ni almacenamiento: comprobar inicio de sesión, catálogo, Mi Set y orden, apertura de canción/editor, conexión Director/Músico, Proyección y modo offline. La restauración de un respaldo no debe probarse sobre datos reales sin una copia de seguridad verificada.
 
 **Siguiente etapa acordada:** actualizar y priorizar la hoja de ruta y continuar el rediseño por iteraciones pequeñas, usando el mockup maestro aprobado; no abrir una nueva función antes de auditar el código existente y definir sus criterios de aceptación.
+
+
+### 22.25 — Identidad Google verificada en Director para producción (v1.6.34, 12 de diciembre de 2026)
+
+**Estado:** integrada y publicada en producción mediante PR #12. El usuario confirmó que las nuevas reglas Firestore ya están publicadas manualmente en Firebase Console. CI post-merge #48902408643 y GitHub Pages #48902406936 completados con éxito.
+
+**Motivo:** después de promover v1.6.33, el menú de Cuenta ya mostraba correctamente el nombre y la foto de Google, pero el modo Director no mostraba la identidad de los músicos conectados. El flujo de identidad existía en el código productivo, pero estaba desactivado y las reglas no permitían las colecciones privadas necesarias.
+
+**Cambios publicados:**
+- Activar `FIRESTORE_LIVE_IDENTITY_ENABLED` en producción.
+- Publicar versión visible `v1.6.34 · Identidad Google en Director` y actualizar Service Worker a `cancionero-cache-v17`.
+- Habilitar las reglas específicas de `liveRooms` y `livePresence`, con validación de UID, sala, Peer ID, identidad y marca de tiempo.
+- Solo usuarios Google con correo verificado y proveedor Google vinculado pueden publicar identidad Google; visitantes anónimos publican alias sin foto.
+- La lectura de presencias queda limitada al propietario autenticado de la sala o al propio usuario; las consultas de listado están denegadas.
+- Mantener el correo fuera de los documentos de presencia y de la interfaz; la identidad visible usa nombre y foto del perfil.
+- Mantener intactas las reglas de canciones oficiales/comunitarias y el cierre por defecto para colecciones no autorizadas.
+
+**Pruebas y salvaguardas:**
+- CI de PR #12 aprobado antes de integrar; CI post-merge #48902408643 completado correctamente.
+- GitHub Pages #48902406936 completado correctamente.
+- Se añadieron contratos automatizados para el flujo de identidad y las reglas, más pruebas de emulador Firestore para permisos y privacidad.
+- Las reglas fueron publicadas por el usuario en Firebase Console; el asistente no desplegó reglas ni ejecutó migraciones o escrituras de datos.
+- No se modificaron canciones, catálogo, Mi Set, editor, transposición, respaldos ni protocolo PeerJS.
+- Caché PWA productiva actualizada a v17; no borrar almacenamiento local ni cachés manualmente.
+
+**Validación manual pendiente:** comprobar en la PWA productiva que el Director muestra nombre y foto de músicos Google verificados y que los invitados aparecen con alias/avatar neutro; verificar también conexión y reconexión, privacidad de la sala, Cuenta, catálogo, Mi Set y lectura offline. La publicación está confirmada, pero no declarar la identidad en Director validada por el usuario hasta completar esta prueba en dispositivo.
