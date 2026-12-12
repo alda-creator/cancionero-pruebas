@@ -139,10 +139,13 @@
     @media (max-width:680px) {
       #list-view > header { padding:12px 13px; }
       .brand-mark { flex-basis:40px; width:40px; height:40px; font-size:29px; }
-      .dashboard-status-strip { gap:4px; padding:5px; }
-      .dashboard-status-item { min-height:34px; gap:5px; padding:6px 4px; border-radius:9px; }
-      .dashboard-status-copy strong { font-size:9.5px; line-height:1.2; }
-      .dashboard-status-dot { width:7px; height:7px; }
+      /* En teléfonos, dos columnas evitan comprimir los estados y dejan la sala
+         en una fila completa para que su información siga siendo legible. */
+      .dashboard-status-strip { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; padding:6px; }
+      .dashboard-status-item { min-height:38px; gap:7px; padding:6px 7px; border-radius:9px; }
+      .dashboard-status-item:last-child { grid-column:1 / -1; }
+      .dashboard-status-copy strong { font-size:10.5px; line-height:1.2; }
+      .dashboard-status-dot { width:8px; height:8px; }
     }
     @media (prefers-reduced-motion:reduce) {
       .header-account-button,.menu-button,.dashboard-status-item { transition:none !important; }
@@ -1826,7 +1829,7 @@
           <div class="app-info-heading">Información de la aplicación</div>
           <div class="app-info-row">
             <span>Versión instalada</span>
-            <div id="app-version-label" class="app-version">v1.6.46 · Navegación En Vivo · (PRUEBAS)</div>
+            <div id="app-version-label" class="app-version">v1.6.47 · Estado general móvil · (PRUEBAS)</div>
           </div>
           <small>Confirma este dato para asegurarte de probar la versión correcta.</small>
         </section>
