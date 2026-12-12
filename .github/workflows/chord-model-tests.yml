@@ -5,6 +5,7 @@ on:
     branches: [main, seguridad-firestore-catalogo-oficial]
     paths:
       - "js/chord-model.js"
+      - "js/chord-diagrams.js"
       - "js/key-detector.js"
       - "js/song-diagnostics.js"
       - "js/song-adapter.js"
@@ -68,6 +69,8 @@ jobs:
         run: tests/firestore-rules/node_modules/.bin/firebase emulators:exec --only firestore --project demo-cancionero-rules "node tests/firestore-rules/test.cjs"
       - name: Test chord model
         run: node tests/chord-model.test.js
+      - name: Test guitar chord diagrams
+        run: node tests/chord-diagram-viewer.test.js
       - name: Test automatic key detection
         run: node tests/key-detector.test.js
       - name: Test major and minor key UI integration
