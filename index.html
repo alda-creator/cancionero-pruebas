@@ -941,12 +941,12 @@
     .app-menu-link strong { font-size:14px; }
     .app-menu-link small { color:var(--text-muted); font-size:11px; }
     .brand-symbol { display:block; width:100%; height:100%; overflow:visible; }
-    .app-version-panel { display:grid; gap:9px; margin-top:auto; padding:14px; border:1px solid var(--card-border); border-radius:14px; background:var(--card); }
-    .app-version-panel-heading { color:var(--text); font-size:13px; font-weight:800; }
-    .app-version-panel-row { display:grid; gap:4px; min-width:0; }
-    .app-version-panel-row > span { color:var(--text-muted); font-size:11px; }
-    .app-version-panel .app-version { color:var(--accent); font-size:12px; line-height:1.45; margin:0; opacity:1; overflow-wrap:anywhere; }
-    .app-version-panel > small { color:var(--text-muted); font-size:11px; line-height:1.45; }
+    .app-info-panel { display:grid; gap:9px; margin-top:auto; padding:14px; border:1px solid var(--card-border); border-radius:14px; background:var(--card); }
+    .app-info-heading { color:var(--text); font-size:13px; font-weight:800; }
+    .app-info-row { display:grid; gap:4px; min-width:0; }
+    .app-info-row > span { color:var(--text-muted); font-size:11px; }
+    .app-info-panel .app-version { color:var(--accent); font-size:12px; line-height:1.45; margin:0; opacity:1; overflow-wrap:anywhere; }
+    .app-info-panel > small { color:var(--text-muted); font-size:11px; line-height:1.45; }
     .menu-resources { border:1px solid var(--card-border); border-radius:14px; background:var(--card); overflow:hidden; }
     .menu-resources > summary { display:flex; align-items:center; gap:11px; min-height:62px; padding:10px 13px; list-style:none; cursor:pointer; }
     .menu-resources > summary::-webkit-details-marker { display:none; }
@@ -1613,9 +1613,9 @@
           </details>
         </section>
         </details>
-        <section class="app-version-panel" aria-label="Información de la aplicación">
-          <div class="app-version-panel-heading">Información de la aplicación</div>
-          <div class="app-version-panel-row">
+        <section class="app-info-panel" aria-label="Información de la aplicación">
+          <div class="app-info-heading">Información de la aplicación</div>
+          <div class="app-info-row">
             <span>Versión instalada</span>
             <div id="app-version-label" class="app-version">v1.6.41 · Logo y versión en menú · (PRUEBAS)</div>
           </div>
