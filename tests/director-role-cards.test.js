@@ -54,7 +54,13 @@ assert.ok(html.includes('onclick="editCurrentSong()"'), 'Debe conservarse la acc
 assert.ok(html.includes('onclick="deleteCurrentSong()"'), 'Debe conservarse la acción de eliminar canción.');
 assert.ok(html.includes('.director-song-heading {'), 'El panel debe contar con jerarquía visual adaptable.');
 assert.ok(html.includes('@media (max-width:680px) {\n      #song-viewer .director-song-panel'), 'El panel debe adaptarse a pantallas móviles.');
-assert.ok(html.includes('v1.6.45 · Panel del Director · (PRUEBAS)'));
-assert.match(sw, /cancionero-lab-cache-v144/);
+assert.ok(html.includes('v1.6.46 · Navegación En Vivo · (PRUEBAS)'));
+assert.match(sw, /cancionero-lab-cache-v145/);
 
 console.log('Director role-card and panel visual contract tests passed.');
+
+/* v1.6.46 — la navegación en vivo comparte la jerarquía visual del Director. */
+assert.ok(html.includes('#live-screen .nav-setlist-btns'), 'La navegación de En Vivo debe recibir el mismo contenedor visual.');
+assert.ok(html.includes('#live-screen .nav-setlist-btns .btn-action'), 'Los botones de En Vivo deben compartir dimensiones y jerarquía.');
+assert.ok(html.includes('onclick="navigateSetlist(-1)"'), 'Anterior debe conservar su acción.');
+assert.ok(html.includes('onclick="navigateSetlist(1)"'), 'Siguiente debe conservar su acción.');
