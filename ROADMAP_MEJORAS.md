@@ -1145,7 +1145,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.27 — Jerarquía visual de pestañas y filtros del catálogo (v1.6.36)
 
-**Estado:** en desarrollo en laboratorio; validación manual pendiente. No promovida a producción.
+**Estado:** completada, integrada y publicada en laboratorio mediante PR #217; el usuario confirmó que las pruebas en iPhone fueron satisfactorias. No promovida a producción.
 
 **Motivo:** después de validar el contador, los estados vacíos y la accesibilidad del catálogo, el siguiente ajuste pequeño es hacer más clara la diferencia entre el espacio principal (Todas / Mi Set) y los filtros de colección (Todos / Himnos / Estribillos).
 
@@ -1159,3 +1159,20 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Salvaguardas:** cambio limitado a CSS, etiqueta de versión, caché PWA y documentación. No modificar canciones, búsqueda, orden numérico, filtros funcionales, tonalidades, Mi Set, arrastre, persistencia, editor, Firestore, IndexedDB, localStorage, autenticación, reglas ni producción. Caché exclusiva del laboratorio incrementada a `cancionero-lab-cache-v135`; producción permanece en v1.6.34 y `cancionero-cache-v17`. No borrar cachés ni datos locales.
 
 **Validación pendiente:** comprobar en iPhone la selección Todas/Mi Set, los filtros Todos/Himnos/Estribillos, el estado activo, el foco visible y la adaptación del control; verificar que Mi Set, la búsqueda y el orden del repertorio siguen intactos.
+
+### 22.28 — Legibilidad de metadatos y controles de las tarjetas del catálogo (v1.6.37)
+
+**Estado:** en desarrollo en laboratorio; validación manual pendiente. No promovida a producción.
+
+**Motivo:** con la jerarquía de pestañas y filtros validada, el siguiente ajuste fino es facilitar la lectura de los datos secundarios de cada canto y hacer más cómodo el control para agregarlo a Mi Set.
+
+**Alcance:**
+- Aumentar la lectura del autor a 13 px y del distintivo Himno/Estribillo a 12 px, conservando el título de 16 px y el número oficial de 13 px en móvil.
+- Dar un poco más de separación entre autor y distintivo para que no se perciban como una sola cadena.
+- Ampliar el botón de Mi Set a 40 × 40 px en el catálogo y añadir un foco visible al usar teclado.
+- Mejorar ligeramente el tamaño del distintivo de tonalidad en móvil.
+- Mantener intactos Mi Set, el arrastre, el orden, la búsqueda, los filtros, la apertura de canciones y la estructura de datos.
+
+**Salvaguardas:** cambios CSS acotados a las tarjetas de la biblioteca, etiqueta de versión, caché y pruebas de contrato. No modificar el renderizado JavaScript, canciones, IDs, Firestore, IndexedDB, localStorage, autenticación, reglas, PeerJS, Proyección ni producción. Caché exclusiva del laboratorio incrementada a `cancionero-lab-cache-v136`; producción permanece en v1.6.34 y `cancionero-cache-v17`. No borrar cachés ni datos locales.
+
+**Validación:** pendiente de CI, despliegue y prueba manual en iPhone.
