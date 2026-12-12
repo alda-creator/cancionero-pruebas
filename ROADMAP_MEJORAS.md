@@ -1267,3 +1267,20 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Salvaguardas v1.6.41:** SVG local inline y cambios limitados a presentación, ubicación de información, pruebas de contrato, etiqueta de versión, caché PWA y documentación. No modificar lógica de cuenta, menú, autenticación, Firestore, sincronización, canciones, catálogo, Mi Set, editor, acordes, respaldos, PeerJS, Proyección, Wake Lock ni reglas. Caché exclusiva del laboratorio incrementada a `cancionero-lab-cache-v140`; producción permanece en v1.6.34 y `cancionero-cache-v17`. No borrar cachés ni datos locales.
 
 **Validación pendiente:** revisar en iPhone el símbolo, la lectura de la versión dentro del menú, apertura/cierre del menú, cuenta, tema claro/oscuro y estados de conexión; confirmar que el encabezado conserva su alineación y que la versión permite identificar inequívocamente el entorno de pruebas.
+
+
+### 22.35 — Proporciones de la nota musical del logotipo (v1.6.42)
+
+**Estado:** en desarrollo en laboratorio; ajuste puntual solicitado tras la prueba manual de v1.6.41. El usuario aprobó el resto del encabezado y del menú; la nota musical se percibía comprimida. No promovida a producción.
+
+**Motivo:** mejorar la lectura de la nota musical en el símbolo de marca, especialmente en el encabezado compacto de iPhone, sin rediseñar el libro ni alterar el espacio general de la cabecera.
+
+**Alcance:**
+- Dar más anchura y presencia a la cabeza ovalada de la nota.
+- Reequilibrar el asta y su remate para que la figura musical se perciba natural y no comprimida.
+- Conservar el libro abierto en V, la página azul y la página dorada, el SVG inline y el tamaño exterior del distintivo.
+- Comprobar proporciones en los tamaños móvil y amplio mediante pruebas visuales/estructurales.
+
+**Salvaguardas:** cambio acotado al SVG de marca, versión visible en el panel de información, pruebas de contrato, caché PWA y documentación. No modificar navegación, menú, cuenta, conexión, sincronización, canciones, catálogo, Mi Set, editor, acordes, respaldos, Firestore, autenticación, reglas, PeerJS, Proyección, Wake Lock ni producción. Caché exclusiva del laboratorio incrementada a `cancionero-lab-cache-v141`; producción permanece en v1.6.34 y `cancionero-cache-v17`. No borrar cachés ni datos locales.
+
+**Validación pendiente:** CI, publicación en GitHub Pages y revisión manual en iPhone del equilibrio de la nota y del libro, en tema claro/oscuro; confirmar que encabezado, menú y navegación mantienen su funcionamiento.
