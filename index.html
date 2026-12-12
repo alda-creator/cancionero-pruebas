@@ -237,12 +237,12 @@
       font-size:11px; font-weight:800; line-height:1.45; letter-spacing:.015em;
     }
     .catalog-main:not(.is-set-view) .song-card-author {
-      display:flex; align-items:center; flex-wrap:wrap; gap:4px;
-      margin-top:5px; font-size:12px; line-height:1.4;
+      display:flex; align-items:center; flex-wrap:wrap; gap:5px;
+      margin-top:6px; font-size:13px; line-height:1.4;
     }
     .catalog-main:not(.is-set-view) .song-card-kind {
-      margin:0; padding:2px 7px; border-radius:6px;
-      background:var(--bg); color:var(--accent); font-size:10px;
+      margin:0; padding:3px 8px; border-radius:7px;
+      background:var(--bg); color:var(--accent); font-size:12px;
       font-weight:800; letter-spacing:.015em;
     }
     .catalog-main:not(.is-set-view) .song-card-actions { flex:0 0 auto; gap:7px; }
@@ -251,8 +251,11 @@
       border-radius:8px; text-align:center; font-variant-numeric:tabular-nums;
     }
     .catalog-main:not(.is-set-view) .btn-set {
-      display:grid; place-items:center; width:36px; min-width:36px; height:36px;
-      margin:0; border-radius:10px;
+      display:grid; place-items:center; width:40px; min-width:40px; height:40px;
+      margin:0; border-radius:11px;
+    }
+    .catalog-main:not(.is-set-view) .btn-set:focus-visible {
+      outline:2px solid var(--accent); outline-offset:3px;
     }
     .catalog-main:not(.is-set-view) .catalog-filter-btn {
       min-height:42px; border-radius:11px; font-weight:750;
@@ -275,9 +278,9 @@
       .catalog-main:not(.is-set-view) .song-card-number {
         font-size:13px; padding:3px 8px; line-height:1.4;
       }
-      .catalog-main:not(.is-set-view) .song-card-author { font-size:12px; }
-      .catalog-main:not(.is-set-view) .badge-key { min-width:35px; padding:5px 6px; font-size:11px; }
-      .catalog-main:not(.is-set-view) .btn-set { width:34px; min-width:34px; height:34px; }
+      .catalog-main:not(.is-set-view) .song-card-author { font-size:13px; }
+      .catalog-main:not(.is-set-view) .badge-key { min-width:38px; padding:6px 7px; font-size:12px; }
+      .catalog-main:not(.is-set-view) .btn-set { width:40px; min-width:40px; height:40px; }
     }
 
     .song-list { display: flex; flex-direction: column; gap: 10px; }  
@@ -1409,7 +1412,7 @@
         <div class="brand-copy">
           <h1 class="brand-title">Cancionero</h1>
           <div class="brand-subtitle">Canta · Comparte · Adora</div>
-          <div class="app-version">v1.6.36 · Navegación del catálogo · (PRUEBAS)</div>
+          <div class="app-version">v1.6.37 · Tarjetas más legibles · (PRUEBAS)</div>
           <div class="header-live-status" role="status" aria-live="polite"><span id="connection-status"><span class="badge-offline">● Conectando a Firebase…</span></span><span id="pending-sync" style="color:rgba(255,255,255,.76);"></span></div>
         </div>
       </div>
