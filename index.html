@@ -3460,7 +3460,6 @@
       layout.placements.forEach(placement => {
         const chord = document.createElement('span');
         chord.className = 'structured-chord';
-      chord.setAttribute("role","button"); chord.tabIndex=0; chord.dataset.chordSymbol=placement.displaySymbol;
         chord.setAttribute("role","button"); chord.tabIndex=0; chord.dataset.chordSymbol=placement.displaySymbol;
         chord.textContent = placement.displaySymbol;
         chord.style.left = placement.offset + 'ch';
