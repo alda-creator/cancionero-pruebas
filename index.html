@@ -1529,7 +1529,8 @@
       #song-viewer .song-reading-speed { margin-left:auto; }
       #song-viewer .song-viewer-topbar { margin-bottom:14px; }
       #song-viewer .song-viewer-topbar-actions { gap:6px; }
-      #song-viewer .nav-setlist-btns { flex-wrap:wrap; }
+      #song-viewer .nav-setlist-btns,
+    #live-screen .nav-setlist-btns { flex-wrap:wrap; }
       body { padding:12px; }
       #song-editor { padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px)); }
       #song-editor .structured-editor-panel { padding:10px; }
@@ -1657,7 +1658,8 @@
       border-radius:10px;
       font-weight:750;
     }
-    #song-viewer .nav-setlist-btns {
+    #song-viewer .nav-setlist-btns,
+    #live-screen .nav-setlist-btns {
       align-items:center;
       gap:6px !important;
       padding:3px;
@@ -1665,14 +1667,16 @@
       border-radius:12px;
       background:var(--card);
     }
-    #song-viewer .nav-setlist-btns .btn-action {
+    #song-viewer .nav-setlist-btns .btn-action,
+    #live-screen .nav-setlist-btns .btn-action {
       min-height:38px;
       padding:7px 12px;
       border-radius:9px;
       font-size:12px;
       font-weight:800;
     }
-    #song-viewer .nav-setlist-btns .btn-action:last-child {
+    #song-viewer .nav-setlist-btns .btn-action:last-child,
+    #live-screen .nav-setlist-btns .btn-action:last-child {
       color:#fff;
       border-color:transparent;
       background:var(--accent);
@@ -1719,15 +1723,18 @@
       #song-viewer .director-transpose-control { padding:9px; gap:7px; }
       #song-viewer .director-transpose-control .song-control-buttons { grid-template-columns:repeat(5,minmax(0,1fr)); }
       #song-viewer .director-transpose-control .btn-action { min-height:42px; }
-      #song-viewer .nav-setlist-btns { flex:1 1 100%; }
-      #song-viewer .nav-setlist-btns .btn-action { flex:1 1 0; }
+      #song-viewer .nav-setlist-btns,
+    #live-screen .nav-setlist-btns { flex:1 1 100%; }
+      #song-viewer .nav-setlist-btns .btn-action,
+    #live-screen .nav-setlist-btns .btn-action { flex:1 1 0; }
       #song-viewer .song-viewer-topbar-actions { flex:1 1 auto; justify-content:flex-end; }
       #song-viewer #set-sequence-tools,
       #song-viewer .admin-menu { padding:8px; }
     }
     @media (prefers-reduced-motion:reduce) {
       #song-viewer .director-song-panel,
-      #song-viewer .nav-setlist-btns .btn-action { transition:none; }
+      #song-viewer .nav-setlist-btns .btn-action,
+    #live-screen .nav-setlist-btns .btn-action { transition:none; }
     }
 
 </style>  
@@ -1819,7 +1826,7 @@
           <div class="app-info-heading">Información de la aplicación</div>
           <div class="app-info-row">
             <span>Versión instalada</span>
-            <div id="app-version-label" class="app-version">v1.6.45 · Panel del Director · (PRUEBAS)</div>
+            <div id="app-version-label" class="app-version">v1.6.46 · Navegación En Vivo · (PRUEBAS)</div>
           </div>
           <small>Confirma este dato para asegurarte de probar la versión correcta.</small>
         </section>
