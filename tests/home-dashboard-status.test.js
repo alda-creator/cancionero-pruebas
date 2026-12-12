@@ -15,6 +15,15 @@ for (const id of ['header-account-button', 'header-account-photo', 'header-accou
 assert.ok(html.includes('Canta · Comparte · Adora'));
 assert.ok(html.includes('¡Bienvenido, Director!'));
 assert.ok(html.includes('.dashboard-status-strip'));
+assert.ok(html.includes('v1.6.40 · Identidad visual y estado · (PRUEBAS)'));
+assert.ok(html.includes('/* v1.6.40 — identidad de marca y lectura del estado general. */'));
+assert.ok(html.includes('.brand-mark {'));
+assert.ok(html.includes('.dashboard-status-item[data-state="good"]'));
+assert.ok(html.includes('.dashboard-status-item[data-state="warning"]'));
+assert.ok(html.includes('.dashboard-status-item[data-state="offline"]'));
+assert.ok(html.includes('body:not(.light-mode) .dashboard-status-item[data-state="good"]'));
+assert.ok(html.includes('@media (prefers-reduced-motion:reduce)'));
+
 assert.ok(html.includes('.mode-view::before,.mode-view::after'));
 assert.match(html, /class="app-version">v\d+\.\d+\.\d+(?:\.\d+)? · .+ · \(PRUEBAS\)<\/div>/);
 assert.ok(html.includes('.header-live-status'));
