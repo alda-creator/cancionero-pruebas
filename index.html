@@ -940,6 +940,13 @@
     .app-menu-link > span:nth-child(2) { display:grid; gap:3px; flex:1; min-width:0; }
     .app-menu-link strong { font-size:14px; }
     .app-menu-link small { color:var(--text-muted); font-size:11px; }
+    .brand-symbol { display:block; width:100%; height:100%; overflow:visible; }
+    .app-version-panel { display:grid; gap:9px; margin-top:auto; padding:14px; border:1px solid var(--card-border); border-radius:14px; background:var(--card); }
+    .app-version-panel-heading { color:var(--text); font-size:13px; font-weight:800; }
+    .app-version-panel-row { display:grid; gap:4px; min-width:0; }
+    .app-version-panel-row > span { color:var(--text-muted); font-size:11px; }
+    .app-version-value { color:var(--accent); font-size:12px; line-height:1.45; overflow-wrap:anywhere; }
+    .app-version-panel > small { color:var(--text-muted); font-size:11px; line-height:1.45; }
     .menu-resources { border:1px solid var(--card-border); border-radius:14px; background:var(--card); overflow:hidden; }
     .menu-resources > summary { display:flex; align-items:center; gap:11px; min-height:62px; padding:10px 13px; list-style:none; cursor:pointer; }
     .menu-resources > summary::-webkit-details-marker { display:none; }
@@ -1534,11 +1541,20 @@
   <div id="list-view">  
     <header>
       <div>
-        <span class="brand-mark" aria-hidden="true">♫</span>
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="brand-symbol" viewBox="0 0 64 64" focusable="false">
+            <path d="M7 39.5C15.5 36.5 23.8 40.2 31 48.8V56C22.5 47.5 14.5 44.2 7 46.8Z" fill="#2878cf"/>
+            <path d="M57 39.5C48.5 36.5 40.2 40.2 33 48.8V56C41.5 47.5 49.5 44.2 57 46.8Z" fill="#f2b84b"/>
+            <path d="M8 37.5C16.5 33.8 24.5 37.1 31 44.2M56 37.5C47.5 33.8 39.5 37.1 33 44.2" fill="none" stroke="#f8fbff" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M28.5 31V10.5C28.5 8.8 29.7 7.5 31.4 7.2L43 5V12L35 13.8V31" fill="none" stroke="#2878cf" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="25" cy="34" rx="7" ry="4.8" transform="rotate(-24 25 34)" fill="#2878cf"/>
+            <path d="M31 48.5V56" stroke="#183b72" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
         <div class="brand-copy">
           <h1 class="brand-title">Cancionero</h1>
           <div class="brand-subtitle">Canta · Comparte · Adora</div>
-          <div class="app-version">v1.6.40 · Identidad visual y estado · (PRUEBAS)</div>
+          
           <div class="header-live-status" role="status" aria-live="polite"><span id="connection-status"><span class="badge-offline">● Conectando a Firebase…</span></span><span id="pending-sync" style="color:rgba(255,255,255,.76);"></span></div>
         </div>
       </div>
@@ -1597,6 +1613,14 @@
           </details>
         </section>
         </details>
+        <section class="app-version-panel" aria-label="Información de la aplicación">
+          <div class="app-version-panel-heading">Información de la aplicación</div>
+          <div class="app-version-panel-row">
+            <span>Versión instalada</span>
+            <strong id="app-version-label" class="app-version-value">v1.6.41 · Logo y versión en menú · (PRUEBAS)</strong>
+          </div>
+          <small>Confirma este dato para asegurarte de probar la versión correcta.</small>
+        </section>
       </aside>
     </div>
 
