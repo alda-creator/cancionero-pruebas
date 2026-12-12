@@ -1789,7 +1789,7 @@
 .chord-diagram-caption{margin:0 0 10px;color:var(--text-muted);font-size:13px}.chord-diagram-visual{display:grid;place-items:center;min-height:230px;border:1px solid var(--card-border);border-radius:16px;background:var(--card);padding:10px}
 .chord-diagram-svg{display:block;width:min(100%,300px);height:auto;overflow:visible}.chord-diagram-string{stroke:var(--text-muted);stroke-width:1.4}.chord-diagram-fret{stroke:var(--text-muted);stroke-width:1.7}.chord-diagram-nut{stroke:var(--text);stroke-width:4}
 .chord-diagram-dot{fill:var(--accent);stroke:var(--accent)}.chord-diagram-finger{fill:#fff;font-size:10px;font-weight:800}.chord-diagram-open{fill:none;stroke:var(--text);stroke-width:1.7}
-.chord-diagram-muted,.chord-diagram-fret-number,.chord-diagram-string-label{fill:var(--text-muted);font-size:12px;font-weight:700}.chord-diagram-info{margin:12px 2px 0;color:var(--text-muted);font-size:13px;line-height:1.5}
+.chord-diagram-muted,.chord-diagram-fret-number,.chord-diagram-string-label{fill:var(--text-muted);font-size:12px;font-weight:700}.chord-diagram-positions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:4px 0 8px}.chord-diagram-positions[hidden]{display:none}.chord-diagram-position-btn{min-height:38px;padding:8px 13px;border:1px solid var(--card-border);border-radius:10px;background:var(--card);color:var(--text-muted);font-size:13px;font-weight:750;cursor:pointer}.chord-diagram-position-btn[aria-pressed="true"]{border-color:var(--accent);background:var(--badge-bg);color:var(--accent)}.chord-diagram-position-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.chord-diagram-info{margin:12px 2px 0;color:var(--text-muted);font-size:13px;line-height:1.5}
 .structured-chord,.chord-tap{cursor:pointer}.structured-chord:focus-visible,.chord-tap:focus-visible,.chord-library-note-button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .chord-library-note-button{border:1px solid var(--card-border);border-radius:8px;padding:6px 9px;background:var(--bg);color:var(--text);font:inherit;font-size:12px;cursor:pointer}
 @media(max-width:480px){#chord-diagram-overlay{padding:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}#chord-diagram-dialog{padding:15px;border-radius:18px;max-height:88dvh}}
@@ -1883,7 +1883,7 @@
           <div class="app-info-heading">Información de la aplicación</div>
           <div class="app-info-row">
             <span>Versión instalada</span>
-            <div id="app-version-label" class="app-version">v1.6.51 · Acordes interactivos en canciones · (PRUEBAS)</div>
+            <div id="app-version-label" class="app-version">v1.6.52 · Variantes de digitación · (PRUEBAS)</div>
           </div>
           <small>Confirma este dato para asegurarte de probar la versión correcta.</small>
         </section>
@@ -1996,7 +1996,7 @@
     <section id="chord-diagram-dialog" role="dialog" aria-modal="true" aria-labelledby="chord-diagram-title" aria-describedby="chord-diagram-caption">
       <div class="chord-diagram-heading"><div><p class="guide-eyebrow" style="margin:0 0 5px">DIAGRAMA DE GUITARRA</p><h2 id="chord-diagram-title">Acorde</h2></div><button id="chord-diagram-close" class="chord-diagram-close" type="button" aria-label="Cerrar diagrama">×</button></div>
       <p id="chord-diagram-caption" class="chord-diagram-caption">Afinación estándar · E A D G B E</p>
-      <div id="chord-diagram-visual" class="chord-diagram-visual"></div><p id="chord-diagram-info" class="chord-diagram-info" aria-live="polite"></p>
+      <div id="chord-diagram-visual" class="chord-diagram-visual"></div><div id="chord-diagram-positions" class="chord-diagram-positions" role="group" aria-label="Posiciones alternativas del acorde" hidden></div><p id="chord-diagram-info" class="chord-diagram-info" aria-live="polite"></p>
     </section>
   </div>
 
@@ -7540,26 +7540,59 @@
   let chordDiagramPreviousScrollY = 0;
   let chordDiagramPreviousFocus = null;
   let chordDiagramBodyStyles = null;
+  let chordDiagramActiveSymbol = '';
+  let chordDiagramVoicings = [];
+
+  function renderChordDiagramPosition(index) {
+    const model=window.ChordDiagramModel;
+    const visual=document.getElementById('chord-diagram-visual');
+    const info=document.getElementById('chord-diagram-info');
+    const picker=document.getElementById('chord-diagram-positions');
+    if(!model||!visual||!info||!picker||!chordDiagramVoicings.length)return;
+    const selected=Math.max(0,Math.min(chordDiagramVoicings.length-1,Number(index)||0));
+    const voicing=chordDiagramVoicings[selected];
+    visual.innerHTML=model.renderSvg(chordDiagramActiveSymbol,selected);
+    info.textContent='Posición '+voicing.position+(voicing.baseFret>1?' · traste '+voicing.baseFret:'')+'. Los números dentro de los puntos indican los dedos de la mano izquierda. × = cuerda apagada · ○ = cuerda al aire.';
+    picker.querySelectorAll('[data-chord-position]').forEach(button=>{
+      const active=Number(button.dataset.chordPosition)===selected;
+      button.setAttribute('aria-pressed',String(active));
+    });
+  }
 
   function openChordDiagram(symbol) {
     const model=window.ChordDiagramModel;
     if(!model)return;
     const parsedLocal=parseChordToken(symbol);
     const normalized=parsedLocal ? parsedLocal.root+parsedLocal.suffix+(parsedLocal.bass?'/'+parsedLocal.bass:'') : symbol;
-    const voicing=model.getVoicing(normalized);
-    if(!voicing)return;
+    const result=model.getVoicings(normalized);
+    if(!result)return;
     const overlay=document.getElementById('chord-diagram-overlay');
     const title=document.getElementById('chord-diagram-title');
     const visual=document.getElementById('chord-diagram-visual');
     const info=document.getElementById('chord-diagram-info');
-    if(!overlay||!title||!visual||!info)return;
+    const picker=document.getElementById('chord-diagram-positions');
+    if(!overlay||!title||!visual||!info||!picker)return;
     title.textContent=symbol;
-    if(voicing.supported){
-      visual.innerHTML=model.renderSvg(normalized);
-      info.textContent='Posición '+voicing.position+(voicing.baseFret>1?' · traste '+voicing.baseFret:'')+'. Los números dentro de los puntos indican los dedos de la mano izquierda. × = cuerda apagada · ○ = cuerda al aire.';
+    chordDiagramActiveSymbol=normalized;
+    chordDiagramVoicings=result.supported?result.voicings:[];
+    picker.replaceChildren();
+    if(result.supported){
+      chordDiagramVoicings.forEach((voicing,index)=>{
+        const button=document.createElement('button');
+        button.type='button';
+        button.className='chord-diagram-position-btn';
+        button.dataset.chordPosition=String(index);
+        button.textContent='Posición '+(index+1);
+        button.setAttribute('aria-label','Mostrar posición '+(index+1)+' de '+symbol);
+        button.setAttribute('aria-pressed',String(index===0));
+        picker.appendChild(button);
+      });
+      picker.hidden=chordDiagramVoicings.length<2;
+      renderChordDiagramPosition(0);
     }else{
+      picker.hidden=true;
       visual.innerHTML='<div style="padding:24px 12px;text-align:center;color:var(--text-muted);line-height:1.5"></div>';
-      visual.firstElementChild.textContent=voicing.reason;
+      visual.firstElementChild.textContent=result.reason;
       info.textContent='Afinación estándar de guitarra: E · A · D · G · B · E.';
     }
     chordDiagramPreviousScrollY=window.scrollY||window.pageYOffset||0;
@@ -7585,6 +7618,8 @@
   }
 
   document.addEventListener('click',event=>{
+    const positionButton=event.target.closest&&event.target.closest('[data-chord-position]');
+    if(positionButton){renderChordDiagramPosition(positionButton.dataset.chordPosition);return;}
     const trigger=event.target.closest&&event.target.closest('[data-chord-symbol]');
     if(trigger){event.preventDefault();openChordDiagram(trigger.dataset.chordSymbol);return;}
     if(event.target.id==='chord-diagram-overlay')closeChordDiagram();

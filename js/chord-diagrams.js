@@ -68,6 +68,8 @@
     if (q === 'm7' || q === 'min7') return 'm7';
     if (q === 'sus4' || q === 'sus') return 'sus4';
     if (q === 'sus2') return 'sus2';
+    if (q === '9') return '9';
+    if (q === 'add9' || q === 'add 9') return 'add9';
     return null;
   }
 
@@ -80,6 +82,22 @@
     'C|maj7': { frets:[-1,3,2,0,0,0], fingers:[0,3,2,0,0,0] },
     'C|7': { frets:[-1,3,2,3,1,0], fingers:[0,3,2,4,1,0] },
     'D|7': { frets:[-1,-1,0,2,1,2], fingers:[0,0,0,2,1,3] }
+  };
+
+  // Digitaciones extendidas verificadas individualmente. Cada entrada conserva
+  // las seis cuerdas en orden E-A-D-G-B-E; -1 = silenciada y 0 = al aire.
+  // No se extrapolan automáticamente extensiones ni inversiones no documentadas.
+  const EXTENDED_VOICINGS = {
+    'G|9': [
+      { frets:[3,-1,0,2,0,1], fingers:[2,0,0,3,0,1], baseFret:1, position:'abierta · sexta cuerda' },
+      { frets:[-1,10,9,10,10,10], fingers:[0,2,1,3,3,3], baseFret:9, position:'trastes 9–10 · quinta cuerda' },
+      { frets:[-1,-1,5,4,6,5], fingers:[0,0,2,1,4,3], baseFret:4, position:'trastes 4–6 · cuatro cuerdas' }
+    ],
+    'D|add9': [
+      { frets:[-1,-1,0,2,5,2], fingers:[0,0,0,1,4,2], baseFret:2, position:'posición abierta-ampliada · cuatro cuerdas' },
+      { frets:[-1,5,4,2,3,0], fingers:[0,3,2,1,4,0], baseFret:2, position:'posición móvil · quinta cuerda' },
+      { frets:[-1,5,4,2,5,5], fingers:[0,3,2,1,4,4], baseFret:2, position:'posición móvil · quinta cuerda (variante)' }
+    ]
   };
 
   const SLASH_VOICINGS = {
@@ -99,6 +117,11 @@
       return { parsed, supported:true, frets:inversion.frets.slice(), fingers:inversion.fingers.slice(), baseFret:1, position:inversion.position };
     }
     const key = qualityKey(parsed.quality);
+    const extended = !parsed.bass && EXTENDED_VOICINGS[parsed.root + '|' + key];
+    if (extended && extended.length) {
+      const first = extended[0];
+      return { parsed, supported:true, frets:first.frets.slice(), fingers:first.fingers.slice(), baseFret:first.baseFret, position:first.position };
+    }
     const openShape = OPEN_VOICINGS[parsed.root + '|' + key];
     if (openShape) return { parsed, supported:true, frets:openShape.frets.slice(), fingers:openShape.fingers.slice(), baseFret:1, position:'abierta' };
     if (!key || !SHAPES[key]) return { parsed, supported:false, reason:'Todavía no hay una digitación verificada para esta variante.' };
@@ -115,9 +138,23 @@
     return { parsed, supported:true, frets:absoluteFrets, fingers:shape.fingers.slice(), baseFret, position };
   }
 
-  function renderSvg(symbol) {
-    const voicing = getVoicing(symbol);
-    if (!voicing || !voicing.supported) return '';
+  function getVoicings(symbol) {
+    const result = getVoicing(symbol);
+    if (!result) return null;
+    if (!result.supported) return result;
+    const parsed = result.parsed;
+    const variants = !parsed.bass ? EXTENDED_VOICINGS[parsed.root + '|' + qualityKey(parsed.quality)] : null;
+    const voicings = (variants || [result]).map(item => ({
+      frets:item.frets.slice(), fingers:item.fingers.slice(),
+      baseFret:item.baseFret, position:item.position
+    }));
+    return { ...result, voicings };
+  }
+
+  function renderSvg(symbol, voicingIndex) {
+    const result = getVoicings(symbol);
+    const voicing = result && result.supported ? result.voicings[Math.max(0,Math.min(result.voicings.length-1,Number(voicingIndex)||0))] : null;
+    if (!voicing) return '';
     const { frets, fingers, baseFret } = voicing;
     const x0=44, xGap=34, y0=52, yGap=30, width=260, height=228;
     const maxRelative=Math.max(4,...frets.filter(f=>f>0).map(f=>f-(baseFret>1?baseFret-1:0)));
@@ -142,5 +179,5 @@
     return '<svg class="chord-diagram-svg" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Diagrama de '+symbol+' en guitarra">'+stringLabels.join('')+lines.join('')+marks.join('')+fretLabel+'</svg>';
   }
 
-  return { parse, getVoicing, renderSvg, qualityKey };
+  return { parse, getVoicing, getVoicings, renderSvg, qualityKey };
 });

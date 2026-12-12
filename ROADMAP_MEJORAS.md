@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente en laboratorio:** v1.6.46 (PR #229; el usuario confirmó publicación, integración, pruebas y funcionamiento correcto de la navegación Anterior/Siguiente tanto en el panel del Director como en En Vivo). **Versión de trabajo:** ninguna; siguiente iteración pendiente de auditoría visual del mockup maestro.  **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta, confirmada por el usuario. Las reglas Firestore restrictivas para `liveRooms/livePresence` fueron publicadas manualmente por el usuario. No se modificó el catálogo ni se migraron/escribieron datos en producción. La caché PWA productiva es `cancionero-cache-v17`.
+**Última versión validada manualmente en laboratorio:** v1.6.51 (PR #237; el usuario confirmó que los diagramas abren al tocar acordes en canciones). **Versión de trabajo:** v1.6.52, ampliación de digitaciones para acordes extendidos y selector de posiciones.  **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta, confirmada por el usuario. Las reglas Firestore restrictivas para `liveRooms/livePresence` fueron publicadas manualmente por el usuario. No se modificó el catálogo ni se migraron/escribieron datos en producción. La caché PWA productiva es `cancionero-cache-v17`.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -1423,4 +1423,23 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - **Corrección:** cada acorde estructurado ahora publica el símbolo transpuesto, rol de botón, acceso por teclado y etiqueta accesible. El listener delegado existente abre el mismo visor ya probado desde el diccionario.
 - **Alcance:** corrige canciones normalizadas y mantiene la ruta heredada que ya generaba acordes interactivos. No altera modelo, transposición, letras, posiciones, sincronización ni diccionario.
 - **Versión/caché:** v1.6.51; `cancionero-lab-cache-v150`.
-- **Estado:** implementado en rama `fix/song-chord-diagram-tap-1651`; pendiente CI sobre SHA final, integración, Pages y validación manual en iPhone.
+- **Estado:** completada. PR #237 integrado; CI posterior a la integración y GitHub Pages exitosos. El usuario confirmó en iPhone que los diagramas abren correctamente desde acordes de canciones. Producción permanece intacta.
+
+
+## 22.47 — v1.6.52: digitaciones alternativas para acordes extendidos
+
+**Estado:** en desarrollo en laboratorio; pendiente de auditoría de digitaciones, CI, integración, publicación y validación manual en iPhone.
+
+**Motivo:** después de validar el visor desde canciones y diccionario, el usuario observó que acordes extendidos como G9 y Dadd9 no tenían interpretación y solicitó disponer de dos o tres posiciones diferentes por acorde.
+
+**Alcance de esta iteración:**
+- Incorporar tres digitaciones explícitas para G9 y tres para Dadd9, con cuerdas al aire/silenciadas, trastes y dedos definidos.
+- Añadir selector accesible de posición dentro del mismo visor flotante, sin cerrar ni abandonar la canción o el diccionario.
+- Mantener `getVoicing()` compatible con las llamadas actuales y agregar `getVoicings()` para consultar variantes; el renderizador recibe el índice de posición.
+- Reconocer las calidades `9` y `add9`, pero no extrapolar digitaciones a otras raíces ni inversiones sin verificar. Los acordes no cubiertos seguirán mostrando el aviso de variante sin digitación verificada.
+- Conservar afinación estándar E–A–D–G–B–E y funcionamiento offline.
+
+**Salvaguardas:** no modificar `ChordModel`, canciones, transposición, offsets, sincronización, Firestore, autenticación, reglas ni producción. La actualización del visor debe conservar X, toque fuera, Escape, foco y posición de lectura. Auditar referencias de versión/caché y pruebas antes del PR; no limpiar cachés ni almacenamiento local.
+
+**Versión/caché previstas:** v1.6.52; `cancionero-lab-cache-v151`.
+
