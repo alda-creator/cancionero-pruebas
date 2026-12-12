@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const html = fs.readFileSync('index.html', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 
-assert.match(html, /class="app-version">v1\.6\.38 · Interacción de tarjetas · \(PRUEBAS\)<\/div>/);
+assert.match(html, /class="app-version">v1\.6\.39 · Buscador y acceso de creación · \(PRUEBAS\)<\/div>/);
 assert.match(html, /\.catalog-main:not\(\.is-set-view\) \.song-card-number/);
 assert.match(html, /\.catalog-main:not\(\.is-set-view\) \.song-card-kind[\s\S]*?font-size:12px/);
 assert.match(html, /\.catalog-main:not\(\.is-set-view\) \.song-card-author[\s\S]*?font-size:13px/);
@@ -29,7 +29,7 @@ assert.ok(setCardRule.includes('background:linear-gradient(125deg'));
 assert.ok(setCardRule.includes('color-mix(in srgb,var(--accent) 16%,var(--card))'));
 assert.ok(html.includes("handle: '.drag-handle'"));
 assert.ok(html.includes("localStorage.setItem('cancionero_lab_song_set'"));
-assert.match(sw, /cancionero-lab-cache-v137/);
+assert.match(sw, /cancionero-lab-cache-v138/);
 console.log('Catalog card visual hierarchy and preserved interactions passed.');
 
 assert.match(html, /id="catalog-results-count" role="status" aria-live="polite"/);
@@ -41,3 +41,13 @@ assert.match(html, /No encontramos coincidencias/);
 assert.match(html, /setButton\.setAttribute\('aria-pressed', String\(inSet\)\)/);
 assert.match(html, /setButton\.setAttribute\('aria-label'/);
 assert.match(html, /\.catalog-main \.song-card-info:focus-visible/);
+
+assert.match(html, /<label class="catalog-search-field" for="search-input">/);
+assert.match(html, /class="catalog-search-icon" aria-hidden="true">⌕/);
+assert.match(html, /\.catalog-search-field:focus-within[\s\S]*?border-color:var\(--accent\)/);
+assert.match(html, /id="search-input"[\s\S]*?oninput="filterSongs\(\)"/);
+
+assert.match(html, /class="btn-action primary catalog-new-song-button" type="button" onclick="openEditor\(\)"/);
+assert.match(html, /class="catalog-new-song-icon" aria-hidden="true">\+/);
+assert.match(html, /\.catalog-new-song-button:focus-visible/);
+assert.match(html, /\.catalog-new-song-button:hover/);

@@ -1180,7 +1180,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.29 — Estados de interacción y foco en tarjetas del catálogo (v1.6.38)
 
-**Estado:** en desarrollo en laboratorio; validación manual pendiente. No promovida a producción.
+**Estado:** integrada y publicada en laboratorio; usuario confirmó pruebas satisfactorias en iPhone. Pendiente únicamente la comprobación de hover y foco de teclado en computadora. No promovida a producción.
 
 **Motivo:** después de mejorar la lectura de los metadatos, hacer más evidente qué tarjeta y qué control están bajo interacción, especialmente al navegar con teclado o usar un equipo con puntero.
 
@@ -1193,4 +1193,21 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 **Salvaguardas:** CSS únicamente; no cambiar eventos, renderizado JavaScript, accesibilidad semántica existente, canciones, IDs, búsqueda, filtros, orden, Mi Set, arrastre, almacenamiento, Firestore, autenticación, reglas, PeerJS, Proyección ni producción. Caché exclusiva de laboratorio incrementada a `cancionero-lab-cache-v137`; producción permanece en v1.6.34 y `cancionero-cache-v17`. No borrar cachés ni datos locales.
 
-**Validación:** pendiente de CI, despliegue y prueba manual en iPhone; verificar también el foco con teclado y el estado hover en escritorio.
+**Validación:** CI y despliegue aprobados; prueba manual móvil satisfactoria. La comprobación de foco de teclado y hover en escritorio queda pendiente hasta disponer de una computadora.
+
+### 22.30 — Buscador y acceso de creación más claros en el catálogo (v1.6.39)
+
+**Estado:** en desarrollo en laboratorio; pendiente de CI, despliegue y prueba manual. No promovida a producción.
+
+**Motivo:** mejorar la identificación visual del buscador para que se reconozca rápidamente como el punto de entrada para localizar cantos por número, título, autor o letra.
+
+**Alcance:**
+- Incorporar un icono de búsqueda decorativo dentro del campo, sin alterar su etiqueta accesible.
+- Unificar visualmente el icono y el campo en una sola superficie, con mejor alineación y espacio interior.
+- Mostrar un contorno y realce sutil cuando el campo recibe el foco, tanto al tocarlo como al navegar con teclado.
+- Dar al botón Nueva canción una jerarquía propia, con símbolo + integrado, mejor alineación y estados hover/foco visibles.
+- Conservar el acceso móvil desde Buscar y la disposición adaptable del botón Nueva canción.
+
+**Salvaguardas:** ajuste de presentación del buscador y del botón de creación; se conserva el mismo evento `openEditor()` y la función `filterSongs()`, el ID `search-input`, los criterios de búsqueda, el catálogo, los filtros, el orden, Mi Set, canciones, almacenamiento, Firestore, autenticación, reglas, PeerJS, Proyección ni producción. Caché exclusiva de laboratorio incrementada a `cancionero-lab-cache-v138`; producción permanece en v1.6.34 y `cancionero-cache-v17`. No borrar cachés ni datos locales.
+
+**Validación:** pendiente de CI, despliegue y prueba en iPhone; comprobar búsqueda por número, título, autor y letra, apertura desde la navegación inferior y botón Nueva canción.
