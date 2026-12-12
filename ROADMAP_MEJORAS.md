@@ -1415,3 +1415,12 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - **Digitaciones iniciales:** afinación estándar E–A–D–G–B–E; posiciones abiertas y formas móviles para acordes mayores, menores, séptima, maj7, m7, sus2 y sus4. Las variantes sin digitación validada se identifican explícitamente, sin mostrar posiciones inventadas.
 - **Salvaguardas:** módulo separado; no se modifica ChordModel, transposición, contenido de canciones, offsets, secuencias, sincronización Director/Músico/Proyección, Firebase ni producción. Caché PWA del laboratorio incrementada y pruebas específicas añadidas.
 - **Estado:** PR #235 integrado en la rama de laboratorio (commit 15905aa99daee5227b6e0ba35d5769450d2f023e); CI del PR y CI posterior a la integración completados correctamente; GitHub Pages desplegado correctamente. Pendiente únicamente la validación manual del usuario en iPhone.
+
+
+## 22.46 — v1.6.51: activar diagramas desde acordes de canciones
+
+- **Incidencia reproducida:** el visor abría correctamente desde el diccionario, pero los acordes renderizados por el documento estructurado de una canción no tenían el atributo `data-chord-symbol`; el listener compartido no podía identificarlos.
+- **Corrección:** cada acorde estructurado ahora publica el símbolo transpuesto, rol de botón, acceso por teclado y etiqueta accesible. El listener delegado existente abre el mismo visor ya probado desde el diccionario.
+- **Alcance:** corrige canciones normalizadas y mantiene la ruta heredada que ya generaba acordes interactivos. No altera modelo, transposición, letras, posiciones, sincronización ni diccionario.
+- **Versión/caché:** v1.6.51; `cancionero-lab-cache-v150`.
+- **Estado:** implementado en rama `fix/song-chord-diagram-tap-1651`; pendiente CI sobre SHA final, integración, Pages y validación manual en iPhone.
