@@ -59,11 +59,12 @@
   }
 
   function qualityKey(suffix) {
-    const q = String(suffix || '').replace(/♭/g,'b').replace(/♯/g,'#').toLowerCase();
-    if (!q || q === 'maj') return 'major';
+    const raw = String(suffix || '').replace(/♭/g,'b').replace(/♯/g,'#');
+    const q = raw.toLowerCase();
+    if (!q || q === 'maj' || raw === 'M') return 'major';
     if (q === 'm' || q === 'min' || q === '-') return 'minor';
     if (q === '7') return '7';
-    if (q === 'maj7' || q === 'm7+' ) return 'maj7';
+    if (q === 'maj7' || raw === 'M7') return 'maj7';
     if (q === 'm7' || q === 'min7') return 'm7';
     if (q === 'sus4' || q === 'sus') return 'sus4';
     if (q === 'sus2') return 'sus2';
