@@ -1146,6 +1146,27 @@
     }
     .catalog-search-row .search-bar:focus { outline:0; box-shadow:none; }
     .catalog-search-row .btn-action { min-height:48px; white-space:nowrap; border-radius:11px; }
+    .catalog-search-row .catalog-new-song-button {
+      display:inline-flex; align-items:center; justify-content:center; gap:9px;
+      padding:8px 15px; font-weight:750; letter-spacing:.01em;
+      box-shadow:0 3px 9px color-mix(in srgb,var(--accent) 20%,transparent);
+      transition:filter .16s ease,transform .16s ease,box-shadow .16s ease;
+    }
+    .catalog-search-row .catalog-new-song-icon {
+      display:grid; place-items:center; flex:0 0 24px; width:24px; height:24px;
+      border-radius:50%; background:rgba(255,255,255,.2);
+      color:#fff; font-size:19px; font-weight:500; line-height:1;
+    }
+    .catalog-search-row .catalog-new-song-button:focus-visible {
+      outline:3px solid color-mix(in srgb,var(--accent) 45%,white);
+      outline-offset:3px;
+    }
+    @media (hover:hover) and (pointer:fine) {
+      .catalog-search-row .catalog-new-song-button:hover {
+        filter:brightness(1.06); transform:translateY(-1px);
+        box-shadow:0 5px 13px color-mix(in srgb,var(--accent) 25%,transparent);
+      }
+    }
     /* Navegación del catálogo: pestañas principales y filtros de colección con jerarquías distintas. */
     .catalog-main .tabs-bar {
       display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px;
@@ -1457,7 +1478,7 @@
         <div class="brand-copy">
           <h1 class="brand-title">Cancionero</h1>
           <div class="brand-subtitle">Canta · Comparte · Adora</div>
-          <div class="app-version">v1.6.39 · Búsqueda más clara · (PRUEBAS)</div>
+          <div class="app-version">v1.6.39 · Buscador y acceso de creación · (PRUEBAS)</div>
           <div class="header-live-status" role="status" aria-live="polite"><span id="connection-status"><span class="badge-offline">● Conectando a Firebase…</span></span><span id="pending-sync" style="color:rgba(255,255,255,.76);"></span></div>
         </div>
       </div>
@@ -1552,7 +1573,7 @@
             <span class="catalog-search-icon" aria-hidden="true">⌕</span>
             <input type="text" class="search-bar" id="search-input" aria-label="Buscar canciones por número, título, autor o letra" placeholder="Buscar por número, título, autor o letra..." oninput="filterSongs()">
           </label>
-          <button class="btn-action primary" type="button" onclick="openEditor()">+ Nueva canción</button>
+          <button class="btn-action primary catalog-new-song-button" type="button" onclick="openEditor()"><span class="catalog-new-song-icon" aria-hidden="true">+</span><span>Nueva canción</span></button>
         </div>
 
         <div class="tabs-bar" role="tablist" aria-label="Biblioteca y Mi Set">
