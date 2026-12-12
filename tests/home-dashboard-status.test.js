@@ -15,6 +15,10 @@ for (const id of ['header-account-button', 'header-account-photo', 'header-accou
 assert.ok(html.includes('Canta · Comparte · Adora'));
 assert.ok(html.includes('¡Bienvenido, Director!'));
 assert.ok(html.includes('.dashboard-status-strip'));
+assert.match(html, /@media \(max-width:680px\)[\s\S]*?\.dashboard-status-strip \{ grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+assert.match(html, /\.dashboard-status-item:last-child \{ grid-column:1 \/ -1; \}/);
+assert.ok(html.includes('v1.6.47 · Estado general móvil · (PRUEBAS)'));
+assert.ok(sw.includes('cancionero-lab-cache-v146'));
 assert.ok(html.includes('id="app-version-label"'));
 assert.ok(html.includes('class="app-info-panel"'));
 assert.ok(html.includes('Información de la aplicación'));
