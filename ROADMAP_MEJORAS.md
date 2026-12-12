@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente en laboratorio:** v1.6.51 (PR #237; el usuario confirmó que los diagramas abren al tocar acordes en canciones). **Última versión integrada y publicada en laboratorio:** v1.6.52 (PR #238; CI y Pages exitosos; validación manual pendiente). **Versión de trabajo:** v1.6.53, navegación por deslizamiento entre digitaciones.  **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta, confirmada por el usuario. Las reglas Firestore restrictivas para `liveRooms/livePresence` fueron publicadas manualmente por el usuario. No se modificó el catálogo ni se migraron/escribieron datos en producción. La caché PWA productiva es `cancionero-cache-v17`.
+**Última versión validada manualmente en laboratorio:** v1.6.51 (PR #237; el usuario confirmó que los diagramas abren al tocar acordes en canciones). **Última versión integrada y publicada en laboratorio:** v1.6.53 (PR #240; commit `eb6275585e12c185f33c399394350f985db9de0b`; CI #49026982541 y GitHub Pages #49026981774 completados correctamente; validación manual en iPhone pendiente). **Versión de trabajo:** siguiente mejora por definir tras la validación de v1.6.53.  **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta, confirmada por el usuario. Las reglas Firestore restrictivas para `liveRooms/livePresence` fueron publicadas manualmente por el usuario. No se modificó el catálogo ni se migraron/escribieron datos en producción. La caché PWA productiva es `cancionero-cache-v17`.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -1448,7 +1448,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ## 22.48 — v1.6.53: deslizar para cambiar entre posiciones del diagrama
 
-**Estado:** implementada en rama de laboratorio; pendiente CI, integración, publicación y validación manual en iPhone.
+**Estado:** integrada en la rama de laboratorio y publicada en GitHub Pages; CI #49026982541 y Pages #49026981774 finalizaron correctamente. Pendiente únicamente validación manual en iPhone.
 
 **Motivo:** el usuario solicitó que el cambio entre posiciones alternativas de un acorde también pueda hacerse deslizando el dedo, además de tocar los botones de posición.
 
