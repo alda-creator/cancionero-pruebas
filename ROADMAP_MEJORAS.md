@@ -1162,7 +1162,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.28 — Legibilidad de metadatos y controles de las tarjetas del catálogo (v1.6.37)
 
-**Estado:** en desarrollo en laboratorio; validación manual pendiente. No promovida a producción.
+**Estado:** completada, integrada y publicada en laboratorio mediante PR #218; el usuario confirmó que las pruebas en iPhone fueron satisfactorias. No promovida a producción.
 
 **Motivo:** con la jerarquía de pestañas y filtros validada, el siguiente ajuste fino es facilitar la lectura de los datos secundarios de cada canto y hacer más cómodo el control para agregarlo a Mi Set.
 
@@ -1176,3 +1176,21 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Salvaguardas:** cambios CSS acotados a las tarjetas de la biblioteca, etiqueta de versión, caché y pruebas de contrato. No modificar el renderizado JavaScript, canciones, IDs, Firestore, IndexedDB, localStorage, autenticación, reglas, PeerJS, Proyección ni producción. Caché exclusiva del laboratorio incrementada a `cancionero-lab-cache-v136`; producción permanece en v1.6.34 y `cancionero-cache-v17`. No borrar cachés ni datos locales.
 
 **Validación:** pendiente de CI, despliegue y prueba manual en iPhone.
+
+
+### 22.29 — Estados de interacción y foco en tarjetas del catálogo (v1.6.38)
+
+**Estado:** en desarrollo en laboratorio; validación manual pendiente. No promovida a producción.
+
+**Motivo:** después de mejorar la lectura de los metadatos, hacer más evidente qué tarjeta y qué control están bajo interacción, especialmente al navegar con teclado o usar un equipo con puntero.
+
+**Alcance:**
+- En equipos con puntero, resaltar suavemente la tarjeta al pasar el cursor, sin cambiar su tamaño ni desplazar el contenido de forma perceptible.
+- Dar realce al título cuando el puntero está sobre el área que abre la canción.
+- Hacer más visible el foco de teclado del área de apertura y resaltar el contorno de la tarjeta que lo contiene.
+- Añadir una respuesta táctil breve al botón Mi Set.
+- Respetar la preferencia del sistema por movimiento reducido.
+
+**Salvaguardas:** CSS únicamente; no cambiar eventos, renderizado JavaScript, accesibilidad semántica existente, canciones, IDs, búsqueda, filtros, orden, Mi Set, arrastre, almacenamiento, Firestore, autenticación, reglas, PeerJS, Proyección ni producción. Caché exclusiva de laboratorio incrementada a `cancionero-lab-cache-v137`; producción permanece en v1.6.34 y `cancionero-cache-v17`. No borrar cachés ni datos locales.
+
+**Validación:** pendiente de CI, despliegue y prueba manual en iPhone; verificar también el foco con teclado y el estado hover en escritorio.
