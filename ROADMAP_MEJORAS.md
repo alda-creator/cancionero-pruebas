@@ -1242,7 +1242,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.33 — Símbolo musical de marca inspirado en el mockup (v1.6.41)
 
-**Estado:** en desarrollo en laboratorio; pendiente de CI, despliegue y validación manual. No promovida a producción.
+**Estado:** integrada y publicada en laboratorio mediante PR #223; el usuario confirmó que libro, colores y resto de la cabecera están bien. Se abrió un refinamiento exclusivo de la nota musical en v1.6.42. No promovida a producción.
 
 **Motivo:** sustituir el carácter musical genérico del encabezado por un símbolo propio de Cancionero, fiel al mockup maestro.
 
@@ -1254,7 +1254,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ### 22.34 — Información de versión dentro del menú principal (v1.6.41)
 
-**Estado:** en desarrollo en laboratorio; pendiente de CI, despliegue y validación manual. No promovida a producción.
+**Estado:** integrada y publicada en laboratorio mediante PR #223. El usuario confirmó que la ubicación de la versión y el resto de la interfaz funcionan correctamente. No promovida a producción.
 
 **Motivo:** liberar espacio en el encabezado sin perder la referencia de versión que el usuario utiliza para validar las pruebas.
 
@@ -1267,3 +1267,20 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Salvaguardas v1.6.41:** SVG local inline y cambios limitados a presentación, ubicación de información, pruebas de contrato, etiqueta de versión, caché PWA y documentación. No modificar lógica de cuenta, menú, autenticación, Firestore, sincronización, canciones, catálogo, Mi Set, editor, acordes, respaldos, PeerJS, Proyección, Wake Lock ni reglas. Caché exclusiva del laboratorio incrementada a `cancionero-lab-cache-v140`; producción permanece en v1.6.34 y `cancionero-cache-v17`. No borrar cachés ni datos locales.
 
 **Validación pendiente:** revisar en iPhone el símbolo, la lectura de la versión dentro del menú, apertura/cierre del menú, cuenta, tema claro/oscuro y estados de conexión; confirmar que el encabezado conserva su alineación y que la versión permite identificar inequívocamente el entorno de pruebas.
+
+
+### 22.35 — Proporciones de la nota musical del logotipo (v1.6.42)
+
+**Estado:** en desarrollo en laboratorio; pendiente de CI, despliegue y validación manual. No promovida a producción.
+
+**Motivo:** el usuario aprobó el libro abierto, los colores y el resto de la identidad de v1.6.41, pero señaló que la nota musical se percibe comprimida. Corregir únicamente su construcción SVG.
+
+**Alcance:**
+- Redibujar la cabeza de la nota con una proporción más amplia y ovalada, evitando que se vea estrecha.
+- Dar al asta una forma vertical clara y a la bandera una curva más natural, con grosor visual equilibrado.
+- Mantener intactos el libro abierto en V, las páginas azul y dorada, el contenedor, las dimensiones y la alineación del encabezado.
+- Comprobar proporciones del SVG en el tamaño móvil y en pantallas amplias; mantener nitidez y disponibilidad offline.
+
+**Salvaguardas:** cambio limitado al SVG de la nota, etiqueta de versión, pruebas de contrato, caché y documentación. No modificar menú, cuenta, navegación, estados, autenticación, Firestore, canciones, catálogo, Mi Set, editor, acordes, respaldos, PeerJS, Proyección, Wake Lock, reglas ni producción. Caché exclusiva del laboratorio incrementada a `cancionero-lab-cache-v141`; producción permanece en v1.6.34 y `cancionero-cache-v17`. No borrar cachés ni datos locales.
+
+**Validación pendiente:** CI, publicación en GitHub Pages y prueba manual en iPhone; comprobar que la nota se vea proporcionada, que el libro y colores no cambien y que el encabezado, menú y cuenta sigan funcionando.
