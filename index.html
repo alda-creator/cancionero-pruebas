@@ -1786,7 +1786,7 @@
 #chord-diagram-dialog{width:min(100%,430px);max-height:min(86dvh,720px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--card-border);border-radius:22px;background:var(--bg);color:var(--text);box-shadow:0 24px 80px rgba(0,0,0,.36);padding:18px}
 .chord-diagram-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}.chord-diagram-heading h2{margin:0;font-size:clamp(25px,7vw,32px);line-height:1.1;color:var(--accent)}
 .chord-diagram-close{flex:none;width:42px;height:42px;border:1px solid var(--card-border);border-radius:12px;background:var(--card);color:var(--text);font-size:22px;cursor:pointer}
-.chord-diagram-caption{margin:0 0 10px;color:var(--text-muted);font-size:13px}.chord-diagram-visual{display:grid;place-items:center;min-height:230px;border:1px solid var(--card-border);border-radius:16px;background:var(--card);padding:10px}
+.chord-diagram-caption{margin:0 0 10px;color:var(--text-muted);font-size:13px}.chord-diagram-visual{display:grid;place-items:center;min-height:230px;border:1px solid var(--card-border);border-radius:16px;background:var(--card);padding:10px;touch-action:pan-y}
 .chord-diagram-svg{display:block;width:min(100%,300px);height:auto;overflow:visible}.chord-diagram-string{stroke:var(--text-muted);stroke-width:1.4}.chord-diagram-fret{stroke:var(--text-muted);stroke-width:1.7}.chord-diagram-nut{stroke:var(--text);stroke-width:4}
 .chord-diagram-dot{fill:var(--accent);stroke:var(--accent)}.chord-diagram-finger{fill:#fff;font-size:10px;font-weight:800}.chord-diagram-open{fill:none;stroke:var(--text);stroke-width:1.7}
 .chord-diagram-muted,.chord-diagram-fret-number,.chord-diagram-string-label{fill:var(--text-muted);font-size:12px;font-weight:700}.chord-diagram-positions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:4px 0 8px}.chord-diagram-positions[hidden]{display:none}.chord-diagram-position-btn{min-height:38px;padding:8px 13px;border:1px solid var(--card-border);border-radius:10px;background:var(--card);color:var(--text-muted);font-size:13px;font-weight:750;cursor:pointer}.chord-diagram-position-btn[aria-pressed="true"]{border-color:var(--accent);background:var(--badge-bg);color:var(--accent)}.chord-diagram-position-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.chord-diagram-info{margin:12px 2px 0;color:var(--text-muted);font-size:13px;line-height:1.5}
@@ -1883,7 +1883,7 @@
           <div class="app-info-heading">Información de la aplicación</div>
           <div class="app-info-row">
             <span>Versión instalada</span>
-            <div id="app-version-label" class="app-version">v1.6.52 · Variantes de digitación · (PRUEBAS)</div>
+            <div id="app-version-label" class="app-version">v1.6.53 · Deslizamiento entre digitaciones · (PRUEBAS)</div>
           </div>
           <small>Confirma este dato para asegurarte de probar la versión correcta.</small>
         </section>
@@ -7542,6 +7542,8 @@
   let chordDiagramBodyStyles = null;
   let chordDiagramActiveSymbol = '';
   let chordDiagramVoicings = [];
+  let chordDiagramSelectedPosition = 0;
+  let chordDiagramSwipeStart = null;
 
   function renderChordDiagramPosition(index) {
     const model=window.ChordDiagramModel;
@@ -7550,6 +7552,7 @@
     const picker=document.getElementById('chord-diagram-positions');
     if(!model||!visual||!info||!picker||!chordDiagramVoicings.length)return;
     const selected=Math.max(0,Math.min(chordDiagramVoicings.length-1,Number(index)||0));
+    chordDiagramSelectedPosition=selected;
     const voicing=chordDiagramVoicings[selected];
     visual.innerHTML=model.renderSvg(chordDiagramActiveSymbol,selected);
     info.textContent='Posición '+voicing.position+(voicing.baseFret>1?' · traste '+voicing.baseFret:'')+'. Los números dentro de los puntos indican los dedos de la mano izquierda. × = cuerda apagada · ○ = cuerda al aire.';
@@ -7557,6 +7560,17 @@
       const active=Number(button.dataset.chordPosition)===selected;
       button.setAttribute('aria-pressed',String(active));
     });
+  }
+
+  function moveChordDiagramPosition(direction) {
+    const next=chordDiagramSelectedPosition+direction;
+    if(next<0||next>=chordDiagramVoicings.length)return;
+    renderChordDiagramPosition(next);
+  }
+
+  function chordDiagramSwipeDirection(deltaX,deltaY) {
+    if(Math.abs(deltaX)<45||Math.abs(deltaX)<Math.abs(deltaY)*1.25)return 0;
+    return deltaX<0?1:-1;
   }
 
   function openChordDiagram(symbol) {
@@ -7575,6 +7589,8 @@
     title.textContent=symbol;
     chordDiagramActiveSymbol=normalized;
     chordDiagramVoicings=result.supported?result.voicings:[];
+    chordDiagramSelectedPosition=0;
+    chordDiagramSwipeStart=null;
     picker.replaceChildren();
     if(result.supported){
       chordDiagramVoicings.forEach((voicing,index)=>{
@@ -7605,6 +7621,7 @@
   }
 
   function closeChordDiagram() {
+    chordDiagramSwipeStart=null;
     const overlay=document.getElementById('chord-diagram-overlay');
     if(!overlay||overlay.style.display==='none')return;
     overlay.style.display='none';overlay.setAttribute('aria-hidden','true');
@@ -7616,6 +7633,22 @@
     if(chordDiagramPreviousFocus&&typeof chordDiagramPreviousFocus.focus==='function')chordDiagramPreviousFocus.focus({preventScroll:true});
     chordDiagramPreviousFocus=null;
   }
+
+  document.addEventListener('pointerdown',event=>{
+    const visual=event.target.closest&&event.target.closest('#chord-diagram-visual');
+    if(!visual||(event.pointerType!=='touch'&&event.pointerType!=='pen'))return;
+    chordDiagramSwipeStart={x:event.clientX,y:event.clientY,pointerId:event.pointerId};
+  });
+  document.addEventListener('pointerup',event=>{
+    if(!chordDiagramSwipeStart||event.pointerId!==chordDiagramSwipeStart.pointerId)return;
+    const start=chordDiagramSwipeStart;
+    chordDiagramSwipeStart=null;
+    const direction=chordDiagramSwipeDirection(event.clientX-start.x,event.clientY-start.y);
+    if(direction)moveChordDiagramPosition(direction);
+  });
+  document.addEventListener('pointercancel',()=>{
+    chordDiagramSwipeStart=null;
+  });
 
   document.addEventListener('click',event=>{
     const positionButton=event.target.closest&&event.target.closest('[data-chord-position]');
