@@ -101,3 +101,5 @@ assert.match(html, /\.catalog-layout \.catalog-search-row \{ display:none; \}/);
 assert.match(html, /\.catalog-layout\.search-mode \.catalog-search-row \{ display:grid; \}/);
 assert.match(sw, /cancionero-lab-cache-v\d+/);
 console.log('Home dashboard status tests passed.');
+
+assert.ok(html.includes('.dashboard-status-copy strong { font-size:11px; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }'));
