@@ -1,0 +1,116 @@
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.ChordDiagramModel = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const NOTE_PC = { C:0, 'C#':1, Db:1, D:2, 'D#':3, Eb:3, E:4, F:5, 'F#':6, Gb:6, G:7, 'G#':8, Ab:8, A:9, 'A#':10, Bb:10, B:11 };
+  const SHAPES = {
+    major: {
+      E: { frets:[1,3,3,2,1,1], fingers:[1,3,4,2,1,1] },
+      A: { frets:[-1,1,3,3,3,1], fingers:[0,1,3,3,3,1] },
+      openE: { frets:[0,2,2,1,0,0], fingers:[0,2,3,1,0,0] },
+      openA: { frets:[-1,0,2,2,2,0], fingers:[0,0,2,3,4,0] }
+    },
+    minor: {
+      E: { frets:[1,3,3,1,1,1], fingers:[1,3,4,1,1,1] },
+      A: { frets:[-1,1,3,3,2,1], fingers:[0,1,3,4,2,1] },
+      openE: { frets:[0,2,2,0,0,0], fingers:[0,2,3,0,0,0] },
+      openA: { frets:[-1,0,2,2,1,0], fingers:[0,0,2,3,1,0] }
+    },
+    '7': {
+      E: { frets:[1,3,1,2,1,1], fingers:[1,3,1,2,1,1] },
+      A: { frets:[-1,1,3,1,3,1], fingers:[0,1,3,1,4,1] },
+      openE: { frets:[0,2,0,1,0,0], fingers:[0,2,0,1,0,0] },
+      openA: { frets:[-1,0,2,0,2,0], fingers:[0,0,2,0,3,0] }
+    },
+    maj7: {
+      E: { frets:[1,3,2,2,1,1], fingers:[1,3,2,2,1,1] },
+      A: { frets:[-1,1,3,2,3,1], fingers:[0,1,3,2,4,1] },
+      openE: { frets:[0,2,1,1,0,0], fingers:[0,2,1,1,0,0] },
+      openA: { frets:[-1,0,2,1,2,0], fingers:[0,0,2,1,3,0] }
+    },
+    m7: {
+      E: { frets:[1,3,1,1,1,1], fingers:[1,3,1,1,1,1] },
+      A: { frets:[-1,1,3,1,2,1], fingers:[0,1,3,1,2,1] },
+      openE: { frets:[0,2,0,0,0,0], fingers:[0,2,0,0,0,0] },
+      openA: { frets:[-1,0,2,0,1,0], fingers:[0,0,2,0,1,0] }
+    },
+    sus4: {
+      E: { frets:[1,3,3,3,1,1], fingers:[1,2,3,4,1,1] },
+      A: { frets:[-1,1,3,3,4,1], fingers:[0,1,2,3,4,1] },
+      openE: { frets:[0,2,2,2,0,0], fingers:[0,1,2,3,0,0] },
+      openA: { frets:[-1,0,2,2,3,0], fingers:[0,0,1,2,3,0] }
+    },
+    sus2: {
+      E: { frets:[1,3,3,1,1,1], fingers:[1,3,4,1,1,1] },
+      A: { frets:[-1,1,3,3,1,1], fingers:[0,1,3,4,1,1] },
+      openE: { frets:[0,2,4,4,0,0], fingers:[0,1,3,4,0,0] },
+      openA: { frets:[-1,0,2,2,0,0], fingers:[0,0,2,3,0,0] }
+    }
+  };
+
+  function parse(symbol) {
+    if (typeof symbol !== 'string') return null;
+    const match = symbol.trim().match(/^([A-G](?:#|b)?)(.*?)(?:\/([A-G](?:#|b)?))?$/i);
+    if (!match || NOTE_PC[match[1]] === undefined) return null;
+    return { root:match[1][0].toUpperCase()+match[1].slice(1), quality:match[2] || '', bass:match[3] || null };
+  }
+
+  function qualityKey(suffix) {
+    const q = String(suffix || '').replace(/♭/g,'b').replace(/♯/g,'#').toLowerCase();
+    if (!q || q === 'maj' || q === 'm' && false || q === 'm?' ) return 'major';
+    if (q === 'm' || q === 'min' || q === '-') return 'minor';
+    if (q === '7') return '7';
+    if (q === 'maj7' || q === 'm7+' ) return 'maj7';
+    if (q === 'm7' || q === 'min7') return 'm7';
+    if (q === 'sus4' || q === 'sus') return 'sus4';
+    if (q === 'sus2') return 'sus2';
+    return null;
+  }
+
+  function getVoicing(symbol) {
+    const parsed = parse(symbol);
+    if (!parsed) return null;
+    const key = qualityKey(parsed.quality);
+    if (!key || !SHAPES[key]) return { parsed, supported:false, reason:'Todavía no hay una digitación verificada para esta variante.' };
+    const pc = NOTE_PC[parsed.root];
+    const eFret = (pc - 4 + 12) % 12;
+    const aFret = (pc - 9 + 12) % 12;
+    let shape, baseFret, position;
+    if (eFret === 0) { shape=SHAPES[key].openE; baseFret=1; position='abierta'; }
+    else if (aFret === 0) { shape=SHAPES[key].openA; baseFret=1; position='abierta'; }
+    else if (aFret <= eFret) { shape=SHAPES[key].A; baseFret=aFret; position='quinta cuerda'; }
+    else { shape=SHAPES[key].E; baseFret=eFret; position='sexta cuerda'; }
+    return { parsed, supported:true, frets:shape.frets.slice(), fingers:shape.fingers.slice(), baseFret, position };
+  }
+
+  function renderSvg(symbol) {
+    const voicing = getVoicing(symbol);
+    if (!voicing || !voicing.supported) return '';
+    const { frets, fingers, baseFret } = voicing;
+    const x0=44, xGap=34, y0=52, yGap=30, width=260, height=228;
+    const maxRelative=Math.max(4,...frets.filter(f=>f>0).map(f=>f-(baseFret>1?baseFret-1:0)));
+    const visible=Math.min(5,Math.max(4,maxRelative));
+    const shift=baseFret>1?baseFret-1:0;
+    const lines=[];
+    for(let s=0;s<6;s++) lines.push('<line x1="'+(x0+s*xGap)+'" y1="'+y0+'" x2="'+(x0+s*xGap)+'" y2="'+(y0+visible*yGap)+'" class="chord-diagram-string"/>');
+    for(let f=0;f<=visible;f++) lines.push('<line x1="'+x0+'" y1="'+(y0+f*yGap)+'" x2="'+(x0+5*xGap)+'" y2="'+(y0+f*yGap)+'" class="chord-diagram-fret'+(f===0&&baseFret===1?' chord-diagram-nut':'')+'"/>');
+    const marks=[];
+    frets.forEach((f,s)=>{
+      const x=x0+s*xGap;
+      if(f<0){marks.push('<text x="'+x+'" y="34" text-anchor="middle" class="chord-diagram-muted">×</text>');return;}
+      if(f===0){marks.push('<circle cx="'+x+'" cy="34" r="6" class="chord-diagram-open"/>');return;}
+      const relative=f-shift;
+      if(relative<1||relative>visible)return;
+      const y=y0+(relative-.5)*yGap;
+      marks.push('<circle cx="'+x+'" cy="'+y+'" r="10" class="chord-diagram-dot"/>');
+      if(fingers[s]) marks.push('<text x="'+x+'" y="'+(y+3.5)+'" text-anchor="middle" class="chord-diagram-finger">'+fingers[s]+'</text>');
+    });
+    const fretLabel=baseFret>1?'<text x="12" y="'+(y0+17)+'" class="chord-diagram-fret-number">'+baseFret+'º</text>':'';
+    return '<svg class="chord-diagram-svg" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Diagrama de '+symbol+' en guitarra"><text x="129" y="17" text-anchor="middle" class="chord-diagram-string-label">6ª  5ª  4ª  3ª  2ª  1ª</text>'+lines.join('')+marks.join('')+fretLabel+'</svg>';
+  }
+
+  return { parse, getVoicing, renderSvg, qualityKey };
+});
