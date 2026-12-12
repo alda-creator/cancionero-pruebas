@@ -7587,7 +7587,18 @@
   });
   document.addEventListener('keydown',event=>{
     const overlay=document.getElementById('chord-diagram-overlay');
-    if(event.key==='Escape'&&overlay&&overlay.style.display!=='none'){event.preventDefault();closeChordDiagram();return;}
+    const isOpen=overlay&&overlay.style.display!=='none';
+    if(event.key==='Escape'&&isOpen){event.preventDefault();closeChordDiagram();return;}
+    if(event.key==='Tab'&&isOpen){
+      const dialog=document.getElementById('chord-diagram-dialog');
+      const focusable=Array.from(dialog.querySelectorAll('button:not([disabled]),[href],input:not([disabled]),[tabindex]:not([tabindex="-1"])'));
+      if(focusable.length){
+        const first=focusable[0],last=focusable[focusable.length-1];
+        if(event.shiftKey&&(document.activeElement===first||!dialog.contains(document.activeElement))){event.preventDefault();last.focus();}
+        else if(!event.shiftKey&&(document.activeElement===last||!dialog.contains(document.activeElement))){event.preventDefault();first.focus();}
+      }
+      return;
+    }
     if((event.key==='Enter'||event.key===' ')&&event.target.matches&&event.target.matches('.structured-chord[data-chord-symbol],.chord-tap[data-chord-symbol]')){
       event.preventDefault();openChordDiagram(event.target.dataset.chordSymbol);
     }
