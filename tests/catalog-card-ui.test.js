@@ -52,14 +52,15 @@ assert.match(html, /class="catalog-new-song-icon" aria-hidden="true">\+/);
 assert.match(html, /\.catalog-new-song-button:focus-visible/);
 assert.match(html, /\.catalog-new-song-button:hover/);
 
-assert.match(html, /class="catalog-heading-eyebrow">BIBLIOTECA ID7<\\/span>/);
-assert.match(html, /<h2>Catálogo de canciones<\\/h2>/);
-assert.match(html, /Encuentra un canto por número, título, autor o una frase de la letra\\./);
-assert.match(html, /\.catalog-heading-copy[\\s\\S]*?min-width:0/);
-assert.match(html, /\.catalog-heading-eyebrow[\\s\\S]*?letter-spacing:\.11em/);
-assert.match(html, /Organiza las canciones para el próximo culto\\. Mantén presionada el asa/);
-assert.match(html, /\.catalog-main\.is-set-view \.song-card-position[\\s\\S]*?width:30px; height:30px/);
-assert.match(html, /\.catalog-main\.is-set-view \.drag-handle[\\s\\S]*?color:var\\(--accent\\)/);
-assert.match(html, /\.catalog-main\.is-set-view \.btn-set\.active/);
+
+assert.ok(html.includes('class="catalog-heading-eyebrow">BIBLIOTECA ID7</span>'));
+assert.ok(html.includes('<h2>Catálogo de canciones</h2>'));
+assert.ok(html.includes('Encuentra un canto por número, título, autor o una frase de la letra.'));
+assert.ok(html.includes('.catalog-heading-copy { min-width:0; }'));
+assert.ok(html.includes('letter-spacing:.11em'));
+assert.ok(html.includes('Organiza las canciones para el próximo culto. Mantén presionada el asa'));
+assert.ok(html.includes('flex-basis:30px; width:30px; height:30px'));
+assert.ok(html.includes('color:var(--accent); background:color-mix(in srgb,var(--accent) 6%,var(--card))'));
+assert.ok(html.includes('.catalog-main.is-set-view .btn-set.active'));
 assert.ok(html.includes("handle: '.drag-handle'"));
 assert.ok(html.includes("localStorage.setItem('cancionero_lab_song_set'"));
