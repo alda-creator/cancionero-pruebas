@@ -1284,3 +1284,20 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Salvaguardas:** cambio limitado al SVG de la nota, etiqueta de versión, pruebas de contrato, caché y documentación. No modificar menú, cuenta, navegación, estados, autenticación, Firestore, canciones, catálogo, Mi Set, editor, acordes, respaldos, PeerJS, Proyección, Wake Lock, reglas ni producción. Caché exclusiva del laboratorio incrementada a `cancionero-lab-cache-v141`; producción permanece en v1.6.34 y `cancionero-cache-v17`. No borrar cachés ni datos locales.
 
 **Validación pendiente:** CI, publicación en GitHub Pages y prueba manual en iPhone; comprobar que la nota se vea proporcionada, que el libro y colores no cambien y que el encabezado, menú y cuenta sigan funcionando.
+
+
+### 22.36 — Símbolo musical fiel al mockup maestro (v1.6.43)
+
+**Estado:** en desarrollo en laboratorio; pendiente de CI, publicación y validación manual en iPhone. No promovida a producción.
+
+**Motivo:** tras probar v1.6.42, el usuario confirmó que la nota mejoró, pero no correspondía a la figura musical elegida en el mockup. Se inspeccionó la referencia visual original y se identificó el símbolo como un par de notas enlazadas mediante una barra superior geométrica, sobre el libro abierto.
+
+**Alcance:**
+- Sustituir la nota convencional por el par de notas enlazadas del mockup: dos cabezas ovaladas azules y dos astas unidas por una barra superior inclinada.
+- Reproducir el libro abierto con la V central, páginas azules y azul marino, y acentos dorados superiores de la referencia.
+- Mantener el SVG inline, nítido y disponible sin conexión.
+- Conservar el tamaño del contenedor, alineación del encabezado, nombre, lema, menú, cuenta y resto de la interfaz.
+
+**Salvaguardas:** cambio visual acotado al SVG, versión, pruebas de contrato, caché y documentación. Sin cambios a lógica, datos, autenticación, Firestore, catálogo, Mi Set, editor, acordes, respaldos, PeerJS, Proyección, Wake Lock, reglas ni producción. Caché exclusiva de laboratorio cancionero-lab-cache-v142; producción permanece en v1.6.34 y cancionero-cache-v17. No borrar cachés ni datos locales.
+
+**Validación pendiente:** CI y Pages; en iPhone revisar que el símbolo ahora corresponda al par de notas enlazadas del mockup, que el libro conserve la V y los acentos azul/dorado, y que encabezado, menú, cuenta y navegación sigan intactos.
