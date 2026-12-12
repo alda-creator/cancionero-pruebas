@@ -29,7 +29,7 @@ assert.ok(setCardRule.includes('background:linear-gradient(125deg'));
 assert.ok(setCardRule.includes('color-mix(in srgb,var(--accent) 16%,var(--card))'));
 assert.ok(html.includes("handle: '.drag-handle'"));
 assert.ok(html.includes("localStorage.setItem('cancionero_lab_song_set'"));
-assert.match(sw, /cancionero-lab-cache-v137/);
+assert.match(sw, /cancionero-lab-cache-v138/);
 console.log('Catalog card visual hierarchy and preserved interactions passed.');
 
 assert.match(html, /id="catalog-results-count" role="status" aria-live="polite"/);
@@ -41,3 +41,8 @@ assert.match(html, /No encontramos coincidencias/);
 assert.match(html, /setButton\.setAttribute\('aria-pressed', String\(inSet\)\)/);
 assert.match(html, /setButton\.setAttribute\('aria-label'/);
 assert.match(html, /\.catalog-main \.song-card-info:focus-visible/);
+
+assert.match(html, /<label class="catalog-search-field" for="search-input">/);
+assert.match(html, /class="catalog-search-icon" aria-hidden="true">⌕/);
+assert.match(html, /\.catalog-search-field:focus-within[\s\S]*?border-color:var\(--accent\)/);
+assert.match(html, /id="search-input"[\s\S]*?oninput="filterSongs\(\)"/);
