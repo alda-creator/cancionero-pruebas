@@ -68,7 +68,7 @@
     .header-actions { display:flex; align-items:center; gap:9px; flex:none; }
     .header-account-button { display:grid; place-items:center; width:42px; height:42px; padding:0; border:1px solid rgba(255,255,255,.25); border-radius:50%; background:rgba(255,255,255,.12); color:#fff; cursor:pointer; overflow:hidden; }
     .header-account-button img { width:100%; height:100%; object-fit:cover; }
-    .header-account-button:focus-visible,.menu-button:focus-visible { outline:3px solid #93c5fd; outline-offset:3px; }
+    .header-account-button:focus-visible { outline:3px solid #93c5fd; outline-offset:3px; }
     .header-account-initials { font-size:13px; font-weight:800; }
     .menu-button { min-width:42px; min-height:42px; border-color:rgba(255,255,255,.25); background:rgba(255,255,255,.12); color:#fff; }
     .dashboard-status-strip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:0 0 18px; padding:9px; border:1px solid rgba(148,163,184,.22); border-radius:15px; background:rgba(255,255,255,.78); box-shadow:0 4px 16px rgba(30,64,120,.06); backdrop-filter:blur(10px); }
@@ -103,13 +103,13 @@
     }
     .brand-title { letter-spacing:-.045em; text-shadow:0 1px 1px rgba(0,0,0,.08); }
     .brand-subtitle { letter-spacing:.025em; }
-    .header-account-button,.menu-button {
+    .header-account-button {
       border-color:rgba(255,255,255,.3);
       background:rgba(255,255,255,.14);
       box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
       transition:background .16s ease,border-color .16s ease,transform .16s ease;
     }
-    .header-account-button:active,.menu-button:active { transform:scale(.96); }
+    .header-account-button:active { transform:scale(.96); }
     .dashboard-status-strip {
       gap:7px;
       padding:8px;
@@ -148,8 +148,8 @@
       .dashboard-status-dot { width:7px; height:7px; box-shadow:0 0 0 2px rgba(148,163,184,.13); }
     }
     @media (prefers-reduced-motion:reduce) {
-      .header-account-button,.menu-button,.dashboard-status-item { transition:none !important; }
-      .header-account-button:active,.menu-button:active { transform:none; }
+      .header-account-button,.dashboard-status-item { transition:none !important; }
+      .header-account-button:active { transform:none; }
     }
 
     .status-bar {  
@@ -956,55 +956,36 @@
     }
 
 
-    /* Navegación global y menú lateral del rediseño. */
+    /* Cuenta e información general: se presentan dentro de la pantalla Ajustes. */
     .header-actions { display:flex; align-items:center; gap:8px; }
-    .menu-button { width:44px; height:44px; padding:0; font-size:21px; }
-    .app-menu-overlay { position:fixed; inset:0; z-index:12000; }
-    .app-menu-overlay[hidden] { display:none !important; }
-    .app-menu-backdrop { position:absolute; inset:0; width:100%; height:100%; border:0; background:rgba(2,6,23,.58); }
-    .app-menu { position:absolute; top:0; right:0; display:flex; flex-direction:column; gap:14px; width:min(390px,88vw); height:100%; box-sizing:border-box; overflow-y:auto; padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom)); background:var(--bg); border-left:1px solid var(--card-border); box-shadow:-16px 0 42px rgba(0,0,0,.2); }
-    .app-menu-header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-    .app-menu-header h2 { margin:0; font-size:24px; }
-    .app-menu-link { display:flex; align-items:center; gap:12px; width:100%; min-height:60px; padding:11px 13px; border:1px solid var(--card-border); border-radius:13px; background:var(--card); color:var(--text); text-align:left; cursor:pointer; }
-    .app-menu-link > span:first-child { font-size:22px; }
-    .app-menu-link > span:nth-child(2) { display:grid; gap:3px; flex:1; min-width:0; }
-    .app-menu-link strong { font-size:14px; }
-    .app-menu-link small { color:var(--text-muted); font-size:11px; }
+    .header-account-button {
+      display:grid; place-items:center; width:42px; height:42px; padding:0;
+      border:1px solid rgba(255,255,255,.3); border-radius:50%;
+      background:rgba(255,255,255,.14); color:#fff; cursor:pointer; overflow:hidden;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+      transition:background .16s ease,border-color .16s ease,transform .16s ease;
+    }
+    .header-account-button img { width:100%; height:100%; object-fit:cover; }
+    .header-account-button:focus-visible { outline:3px solid #93c5fd; outline-offset:3px; }
+    .header-account-button:active { transform:scale(.96); }
+    .header-account-initials { font-size:13px; font-weight:800; }
     .brand-symbol { display:block; width:100%; height:100%; overflow:visible; }
-    .app-info-panel { display:grid; gap:9px; margin-top:auto; padding:14px; border:1px solid var(--card-border); border-radius:14px; background:var(--card); }
-    .app-info-heading { color:var(--text); font-size:13px; font-weight:800; }
-    .app-info-row { display:grid; gap:4px; min-width:0; }
-    .app-info-row > span { color:var(--text-muted); font-size:11px; }
-    .app-info-panel .app-version { color:var(--accent); font-size:12px; line-height:1.45; margin:0; opacity:1; overflow-wrap:anywhere; }
-    .app-info-panel > small { color:var(--text-muted); font-size:11px; line-height:1.45; }
-    .menu-resources { border:1px solid var(--card-border); border-radius:14px; background:var(--card); overflow:hidden; }
-    .menu-resources > summary { display:flex; align-items:center; gap:11px; min-height:62px; padding:10px 13px; list-style:none; cursor:pointer; }
-    .menu-resources > summary::-webkit-details-marker { display:none; }
-    .menu-resources > summary > span:first-child { display:grid; place-items:center; width:36px; height:36px; border-radius:10px; background:var(--badge-bg); font-size:20px; }
-    .menu-resources > summary > span:nth-child(2) { display:grid; gap:3px; flex:1; min-width:0; }
-    .menu-resources > summary strong { font-size:14px; }
-    .menu-resources > summary small { color:var(--text-muted); font-size:11px; }
-    .menu-resource-chevron { color:var(--text-muted); transition:transform .18s ease; }
-    .menu-resources[open] .menu-resource-chevron { transform:rotate(180deg); }
-    .menu-resources > #director-tools-panel { display:grid; gap:11px; margin:0; padding:0 13px 14px; border:0; border-top:1px solid var(--card-border); border-radius:0; background:transparent; box-shadow:none; }
-    .menu-resources .director-tools-intro { margin:0; font-size:11px; line-height:1.45; color:var(--text-muted); }
-    .menu-resources .director-tool-card { min-height:66px; padding:10px; }
-    .menu-resources #backup-panel { margin:0; padding:0; }
-    .menu-resources #backup-panel summary { padding:10px 0; font-size:13px; }
-    .menu-resources #backup-panel p { font-size:11px; line-height:1.5; }
-    .menu-resources #backup-panel label { display:block; margin:10px 0 5px; font-size:12px; }
-    .menu-resources #backup-panel input[type="file"] { max-width:100%; font-size:12px; }
-    .catalog-account-panel { display:grid; gap:8px; }
-    .account-status { display:flex; align-items:center; gap:9px; min-width:0; color:var(--text-muted); font-size:12px; }
-    .account-avatar { display:grid; place-items:center; flex:0 0 34px; width:34px; height:34px; overflow:hidden; border-radius:50%; background:var(--badge-bg); font-size:17px; }
+    .account-status { display:flex; align-items:center; gap:10px; min-width:0; color:var(--text-muted); font-size:13px; }
+    .account-avatar { display:grid; place-items:center; flex:0 0 42px; width:42px; height:42px; overflow:hidden; border:1px solid var(--card-border); border-radius:50%; background:var(--badge-bg); font-size:19px; }
     .account-avatar img { width:100%; height:100%; object-fit:cover; }
     .account-status-label { min-width:0; overflow-wrap:anywhere; }
     .account-status-identity { display:grid; gap:2px; }
-    .account-status-identity strong { color:var(--text); font-size:13px; font-weight:750; line-height:1.3; }
+    .account-status-identity strong { color:var(--text); font-size:14px; font-weight:750; line-height:1.3; }
     .account-status-identity small { color:var(--text-muted); font-size:11px; line-height:1.3; }
-    .account-diagnostics { color:var(--text-muted); font-size:12px; }
-    .account-diagnostics summary { cursor:pointer; padding:7px 0; }
-    .account-diagnostics #auth-diagnostic { margin-top:4px !important; }
+    .account-diagnostics { margin-top:12px; padding-top:10px; border-top:1px solid var(--card-border); color:var(--text-muted); font-size:12px; }
+    .account-diagnostics summary { cursor:pointer; padding:5px 0; }
+    .account-diagnostics #auth-diagnostic { margin-top:7px !important; }
+    .app-info-panel { display:grid; gap:10px; margin:0; padding:0; border:0; background:transparent; }
+    .app-info-heading { color:var(--text); font-size:14px; font-weight:800; }
+    .app-info-row { display:grid; gap:4px; min-width:0; }
+    .app-info-row > span { color:var(--text-muted); font-size:11px; }
+    .app-info-panel .app-version { color:var(--accent); font-size:13px; line-height:1.45; margin:0; opacity:1; overflow-wrap:anywhere; }
+    .app-info-panel > small { color:var(--text-muted); font-size:11px; line-height:1.45; }
     #catalog-layout { grid-template-columns:minmax(0,1fr); }
     .mode-entry-card { display:flex; align-items:center; gap:14px; width:100%; min-height:88px; margin:0 0 16px; padding:16px; border:1px solid var(--card-border); border-radius:16px; background:var(--card); color:var(--text); text-align:left; cursor:pointer; }
     .mode-entry-icon { display:grid; place-items:center; flex:0 0 48px; height:48px; border-radius:13px; background:var(--badge-bg); font-size:25px; }
@@ -1042,7 +1023,7 @@
     .role-card::before { content:""; position:absolute; inset:0 0 auto; height:3px; background:rgba(255,255,255,.45); }
     .role-card[aria-pressed="true"] { border-color:rgba(255,255,255,.95); box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 10px 25px rgba(15,23,42,.22); }
     .role-card:active { transform:translateY(1px); }
-    .role-card:focus-visible,.app-menu-link:focus-visible { outline:3px solid var(--role-accent,var(--accent)); outline-offset:3px; }
+    .role-card:focus-visible { outline:3px solid var(--role-accent,var(--accent)); outline-offset:3px; }
     .role-card-icon {
       display:block; flex:0 0 76px; width:76px; height:76px; margin:0 auto;
       object-fit:contain; border:0; border-radius:0; background:transparent;
@@ -1117,7 +1098,6 @@
       .brand-subtitle { font-size:10px; }
       .app-version { font-size:9px; }
       .header-account-button { width:36px; height:36px; }
-      .menu-button { min-width:38px; min-height:38px; padding:7px; }
       .mode-view { min-height:0; padding:17px 13px; border-radius:18px; }
     }
     /* v1.6.25 — refinamiento de tabletas y móviles compactos. */
@@ -1144,7 +1124,6 @@
       .header-live-status #pending-sync { font-size:8px; }
       .header-actions { gap:6px; }
       .header-account-button { width:34px; height:34px; }
-      .menu-button { min-width:36px; min-height:36px; padding:6px; }
       .dashboard-status-strip { padding:5px; border-radius:12px; }
       .dashboard-status-item { gap:7px; padding:5px; }
       .dashboard-status-copy strong { font-size:10px; }
@@ -1192,6 +1171,77 @@
     .guide-tools-grid .director-tool-card { min-height:76px; padding:13px 14px; }
     .guide-tools-grid .director-tool-copy strong { font-size:14px; }
     .guide-tools-grid .director-tool-copy small { font-size:12px; }
+
+    /* Pantalla Ajustes: centro único para cuenta, apariencia, recursos y respaldo. */
+    .settings-view { width:100%; max-width:1160px; margin:0 auto; padding:2px 0 18px; }
+    .settings-view[hidden] { display:none !important; }
+    .settings-heading {
+      position:relative; display:flex; align-items:center; justify-content:space-between; gap:18px;
+      min-height:132px; margin:0 0 16px; padding:22px 24px; overflow:hidden;
+      border:1px solid rgba(120,148,190,.28); border-radius:21px;
+      background:radial-gradient(ellipse at 88% 10%,rgba(96,165,250,.24),transparent 38%),linear-gradient(118deg,color-mix(in srgb,var(--accent) 12%,var(--card)),var(--card) 62%,color-mix(in srgb,var(--accent) 7%,var(--bg)));
+      box-shadow:0 9px 25px rgba(24,55,100,.075),inset 0 1px 0 rgba(255,255,255,.06);
+    }
+    .settings-heading-copy { position:relative; z-index:1; min-width:0; }
+    .settings-eyebrow { display:block; margin-bottom:7px; color:var(--accent); font-size:10px; font-weight:850; letter-spacing:.13em; }
+    .settings-heading h2 { margin:0; color:var(--text); font-size:clamp(27px,3.4vw,35px); line-height:1.12; letter-spacing:-.04em; }
+    .settings-heading p { max-width:620px; margin:8px 0 0; color:var(--text-muted); font-size:13px; line-height:1.5; }
+    .settings-heading-art { display:grid; place-items:center; flex:0 0 82px; width:82px; height:82px; border:1px solid color-mix(in srgb,var(--accent) 24%,var(--card-border)); border-radius:23px; background:color-mix(in srgb,var(--accent) 9%,var(--card)); color:var(--accent); }
+    .settings-heading-art svg { width:54px; height:54px; }
+    .settings-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; align-items:start; }
+    .settings-card {
+      min-width:0; padding:17px; border:1px solid var(--card-border); border-radius:17px;
+      background:linear-gradient(145deg,var(--card),color-mix(in srgb,var(--bg) 28%,var(--card)));
+      box-shadow:0 5px 17px rgba(24,45,78,.045),inset 0 1px 0 rgba(255,255,255,.035);
+    }
+    .settings-card-heading { display:flex; align-items:center; gap:11px; margin:0 0 14px; }
+    .settings-card-icon { display:grid; place-items:center; flex:0 0 40px; width:40px; height:40px; border:1px solid color-mix(in srgb,var(--accent) 18%,var(--card-border)); border-radius:12px; background:color-mix(in srgb,var(--accent) 8%,var(--badge-bg)); color:var(--accent); }
+    .settings-card-icon svg { width:21px; height:21px; }
+    .settings-card-heading-copy { display:grid; gap:3px; min-width:0; }
+    .settings-card-heading h3 { margin:0; color:var(--text); font-size:15px; font-weight:800; letter-spacing:-.015em; }
+    .settings-card-heading p { margin:0; color:var(--text-muted); font-size:11px; line-height:1.4; }
+    .settings-account-card .catalog-account-actions { justify-content:flex-start; align-items:center; }
+    .settings-account-card #google-signin-btn { min-height:40px; }
+    .settings-action-card {
+      display:flex; align-items:center; gap:11px; width:100%; min-height:66px; padding:11px 12px;
+      border:1px solid var(--card-border); border-radius:13px; background:var(--bg); color:var(--text);
+      text-align:left; cursor:pointer; transition:border-color .16s ease,background .16s ease,transform .16s ease;
+    }
+    .settings-action-card:active { transform:scale(.99); border-color:var(--accent); }
+    .settings-action-copy { display:grid; flex:1; gap:3px; min-width:0; }
+    .settings-action-copy strong { font-size:13px; font-weight:750; }
+    .settings-action-copy small { color:var(--text-muted); font-size:11px; line-height:1.4; }
+    .settings-action-state { color:var(--accent); font-size:20px; }
+    .settings-tools-card { grid-column:1 / -1; }
+    .settings-tools-card #director-tools-panel { display:grid; gap:12px; margin:0; padding:0; border:0; background:transparent; }
+    .settings-tools-card .director-tools-intro { margin:-5px 0 0; color:var(--text-muted); font-size:12px; line-height:1.5; }
+    .settings-tools-card .director-tool-card { min-height:72px; padding:12px 13px; background:var(--bg); }
+    .settings-tools-card .director-tool-icon { flex-basis:42px; width:42px; height:42px; border:1px solid var(--card-border); border-radius:12px; color:var(--accent); }
+    .settings-tools-card .director-tool-copy strong { font-size:14px; }
+    .settings-tools-card .director-tool-copy small { font-size:12px; }
+    .settings-tools-card #backup-panel { margin:0; padding:12px 13px; border:1px solid var(--card-border); border-radius:13px; background:var(--bg); }
+    .settings-tools-card #backup-panel > summary { min-height:35px; color:var(--text); font-size:13px; font-weight:800; cursor:pointer; }
+    .settings-tools-card #backup-panel > p { margin:9px 0 12px; color:var(--text-muted); font-size:12px; line-height:1.55; }
+    .settings-tools-card #backup-panel label { margin-top:12px; }
+    .settings-tools-card #backup-panel input[type="file"] { padding:9px; border:1px dashed var(--card-border); border-radius:10px; background:var(--card); }
+    .settings-tools-card #backup-status { padding:10px 11px; border-radius:10px; background:var(--card); }
+    .settings-info-card .app-info-panel { gap:9px; }
+    .settings-info-card .app-info-row { padding:10px 12px; border:1px solid var(--card-border); border-radius:11px; background:var(--bg); }
+    .settings-info-card .app-version { font-size:13px; }
+    .settings-connection-note { margin:12px 0 0; padding:11px 12px; border:1px solid var(--card-border); border-radius:11px; background:var(--bg); color:var(--text-muted); font-size:11px; line-height:1.45; }
+    @media (max-width:680px) {
+      .settings-heading { min-height:112px; margin-bottom:13px; padding:17px 16px; border-radius:17px; }
+      .settings-heading-art { flex-basis:62px; width:62px; height:62px; border-radius:18px; }
+      .settings-heading-art svg { width:43px; height:43px; }
+      .settings-heading h2 { font-size:27px; }
+      .settings-heading p { max-width:340px; font-size:12px; }
+      .settings-grid { grid-template-columns:1fr; gap:11px; }
+      .settings-card { padding:14px; border-radius:15px; }
+      .settings-tools-card { grid-column:auto; }
+      .settings-card-heading { margin-bottom:12px; }
+    }
+    @media (prefers-reduced-motion:reduce) { .settings-action-card { transition:none; } .settings-action-card:active { transform:none; } }
+
     @media (max-width:520px) {
       .main-nav { margin-bottom:13px; }
       .main-nav-btn { min-height:46px; font-size:14px; }
@@ -1825,11 +1875,10 @@
         </div>
       </div>
       <div class="header-actions">
-        <button class="header-account-button" id="header-account-button" type="button" aria-label="Abrir cuenta y perfil" onclick="openAppMenu()">
+        <button class="header-account-button" id="header-account-button" type="button" aria-label="Abrir ajustes y cuenta" title="Ajustes y cuenta" onclick="openWorkspaceSettings()">
           <img id="header-account-photo" alt="" hidden referrerpolicy="no-referrer">
           <span id="header-account-initials" class="header-account-initials" aria-hidden="true">👤</span>
         </button>
-        <button class="btn-action menu-button" id="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="app-menu-overlay" onclick="openAppMenu()">☰</button>
       </div>
     </header>
     <section id="dashboard-status-strip" class="dashboard-status-strip" aria-label="Estado de Cancionero">
@@ -1837,75 +1886,19 @@
       <div class="dashboard-status-item" id="dashboard-sync-state" data-state="warning" role="status"><span class="dashboard-status-dot" aria-hidden="true"></span><span class="dashboard-status-copy"><strong>Sincronización</strong><small>Consultando cambios pendientes</small></span></div>
       <div class="dashboard-status-item" id="dashboard-room-state" data-state="warning" role="status"><span class="dashboard-status-dot" aria-hidden="true"></span><span class="dashboard-status-copy"><strong>Sala no activa</strong><small>Sin participantes conectados</small></span></div>
     </section>
-    <div id="app-menu-overlay" class="app-menu-overlay" hidden>
-      <button class="app-menu-backdrop" type="button" aria-label="Cerrar menú" onclick="closeAppMenu()"></button>
-      <aside id="app-menu" class="app-menu" role="dialog" aria-modal="true" aria-labelledby="app-menu-title">
-        <div class="app-menu-header">
-          <div><span class="guide-eyebrow">CANCIONERO ID7</span><h2 id="app-menu-title">Menú</h2></div>
-          <button class="btn-action" type="button" aria-label="Cerrar menú" onclick="closeAppMenu()">✕</button>
-        </div>
-        <button class="app-menu-link" type="button" onclick="closeAppMenu(); switchMainView('mode')"><span aria-hidden="true">⌂</span><span><strong>Inicio</strong><small>Director, Músico y Proyección</small></span><span aria-hidden="true">›</span></button>
-        <section class="catalog-side-panel catalog-account-panel" aria-label="Cuenta">
-          <div class="catalog-side-heading">Cuenta</div>
-          <div class="catalog-account-actions">
-            <div id="account-status" class="account-status"><span class="account-avatar" aria-hidden="true">👤</span><span class="account-status-label">Modo visitante</span></div>
-            <button class="btn-action" id="google-signin-btn" type="button" onclick="toggleGoogleSignIn()">Iniciar sesión con Google</button>
-          </div>
-          <details class="account-diagnostics"><summary>Detalles de acceso</summary><div id="auth-diagnostic">Diagnóstico de acceso: esperando Firebase…</div></details>
-        </section>
-        <button class="app-menu-link" id="theme-btn" type="button" onclick="toggleDarkMode()"><span id="theme-icon" aria-hidden="true">◐</span><span><strong>Apariencia</strong><small>Cambiar entre tema claro y oscuro</small></span><span aria-hidden="true">↔</span></button>
-        <details class="menu-resources">
-          <summary><span aria-hidden="true">♫</span><span><strong>Recursos y herramientas</strong><small>Diccionario de acordes y respaldos</small></span><span class="menu-resource-chevron" aria-hidden="true">⌄</span></summary>
-          <section id="director-tools-panel" class="catalog-side-panel director-tools-panel" aria-labelledby="director-tools-heading">
-          <div class="catalog-side-heading" id="director-tools-heading">Herramientas del Director</div>
-          <p class="director-tools-intro">Recursos para preparar el servicio y mantener a salvo tu repertorio.</p>
-          <button class="director-tool-card" id="open-chord-library-button" type="button" onclick="openChordLibrary()" aria-haspopup="dialog">
-            <span class="director-tool-icon" aria-hidden="true">♬</span>
-            <span class="director-tool-copy"><strong>Diccionario de acordes</strong><small>Consulta acordes, variantes, fórmulas y notas.</small></span>
-            <span class="director-tool-arrow" aria-hidden="true">›</span>
-          </button>
-          <div class="director-tool-divider"></div>
-          <details id="backup-panel" class="catalog-side-panel">
-            <summary>💾 Respaldo y restauración</summary>
-            <p>Exporta canciones guardadas, cambios pendientes y preferencias de Mi Set. La restauración solo agrega registros que no existen; nunca reemplaza canciones ni operaciones locales. Las canciones oficiales se recuperan desde el catálogo del servidor.</p>
-            <div class="catalog-backup-actions">
-              <button class="btn-action primary" id="backup-export-button" type="button" onclick="exportCancioneroBackup()">Crear respaldo</button>
-              <a id="backup-download-link" class="btn-action" hidden style="text-decoration:none;display:none;" download>Descargar archivo JSON</a>
-            </div>
-            <label for="backup-file-input">Seleccionar archivo para restaurar</label>
-            <input id="backup-file-input" type="file" accept="application/json,.json" onchange="previewCancioneroBackup(this.files && this.files[0])">
-            <div id="backup-status" role="status" aria-live="polite">Aún no se ha seleccionado un respaldo.</div>
-            <button class="btn-action primary" id="backup-restore-button" type="button" onclick="restoreCancioneroBackup()" disabled>Restaurar elementos faltantes</button>
-          </details>
-        </section>
-        </details>
-        <section class="app-info-panel" aria-label="Información de la aplicación">
-          <div class="app-info-heading">Información de la aplicación</div>
-          <div class="app-info-row">
-            <span>Versión instalada</span>
-            <div id="app-version-label" class="app-version">v1.6.53 · Deslizamiento entre digitaciones · (PRUEBAS)</div>
-          </div>
-          <small>Confirma este dato para asegurarte de probar la versión correcta.</small>
-        </section>
-      </aside>
-    </div>
-
-
     <div class="workspace-shell">
       <nav class="workspace-nav workspace-nav-desktop" aria-label="Navegación principal">
         <span class="workspace-nav-label">ESPACIO DE TRABAJO</span>
         <button type="button" class="workspace-nav-item active" data-workspace-nav="home" onclick="switchMainView('mode')"><span aria-hidden="true">⌂</span><strong>Inicio</strong></button>
         <button type="button" class="workspace-nav-item" data-workspace-nav="set" onclick="switchMainView('songs');switchTab('set')"><span aria-hidden="true">♫</span><strong>Mi Set</strong></button>
         <button type="button" class="workspace-nav-item" data-workspace-nav="catalog" onclick="switchMainView('songs');switchTab('all');document.getElementById('search-input').focus()"><span aria-hidden="true">▤</span><strong>Catálogo</strong></button>
-        <button type="button" class="workspace-nav-item" data-workspace-nav="backup" onclick="openWorkspaceBackup()"><span aria-hidden="true">☁</span><strong>Respaldos</strong></button>
-        <button type="button" class="workspace-nav-item" data-workspace-nav="chords" onclick="openWorkspaceChords()"><span aria-hidden="true">♬</span><strong>Acordes</strong></button>
-        <button type="button" class="workspace-nav-item" data-workspace-nav="settings" onclick="openWorkspaceSettings()"><span aria-hidden="true">⚙</span><strong>Configuración</strong></button>
+        <button type="button" class="workspace-nav-item" data-workspace-nav="settings" onclick="openWorkspaceSettings()"><span aria-hidden="true">⚙</span><strong>Ajustes</strong></button>
       </nav>
       <nav class="workspace-nav-mobile" aria-label="Navegación inferior">
         <button type="button" class="workspace-mobile-item active" data-workspace-nav="home" onclick="switchMainView('mode')"><span aria-hidden="true">⌂</span><small>Inicio</small></button>
         <button type="button" class="workspace-mobile-item" data-workspace-nav="set" onclick="switchMainView('songs');switchTab('set')"><span aria-hidden="true">♫</span><small>Mi Set</small></button>
         <button type="button" class="workspace-mobile-item" data-workspace-nav="catalog" onclick="openWorkspaceSearch()"><span aria-hidden="true">⌕</span><small>Buscar</small></button>
-        <button type="button" class="workspace-mobile-item" data-workspace-nav="settings" onclick="openAppMenu()"><span aria-hidden="true">⚙</span><small>Ajustes</small></button>
+        <button type="button" class="workspace-mobile-item" data-workspace-nav="settings" onclick="openWorkspaceSettings()"><span aria-hidden="true">⚙</span><small>Ajustes</small></button>
       </nav>
       <div class="workspace-content">
     <div class="catalog-layout" id="catalog-layout" role="tabpanel" aria-labelledby="main-tab-songs">
@@ -1986,6 +1979,100 @@
           <button class="btn-action" id="sync-disconnect-button" type="button" onclick="chooseSyncRole('none')" hidden>Desactivar modo sincronizado</button>
         </div>
       </section>
+    </section>
+
+    <section id="settings-view" class="settings-view" role="tabpanel" hidden aria-labelledby="settings-title">
+      <header class="settings-heading">
+        <div class="settings-heading-copy">
+          <span class="settings-eyebrow">CANCIONERO ID7 · CONFIGURACIÓN</span>
+          <h2 id="settings-title">Ajustes</h2>
+          <p>Administra tu cuenta, personaliza la apariencia y encuentra las herramientas para cuidar y preparar tu repertorio.</p>
+        </div>
+        <div class="settings-heading-art" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M26 7h12l2 7.2a19 19 0 0 1 4.2 2.4l7-2.1 6 10.4-5 5.2c.2 1.6.2 3.2 0 4.8l5 5.2-6 10.4-7-2.1a19 19 0 0 1-4.2 2.4L38 58H26l-2-7.2a19 19 0 0 1-4.2-2.4l-7 2.1-6-10.4 5-5.2a20 20 0 0 1 0-4.8l-5-5.2 6-10.4 7 2.1a19 19 0 0 1 4.2-2.4L26 7Z" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/>
+            <circle cx="32" cy="32" r="9" stroke="currentColor" stroke-width="2.8"/>
+            <path d="m28.5 32 2.3 2.4 4.9-5.1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </header>
+
+      <div class="settings-grid">
+        <section class="settings-card settings-account-card" aria-label="Cuenta">
+          <div class="settings-card-heading">
+            <span class="settings-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.8-3.5 3.4-5.3 7.5-5.3s6.7 1.8 7.5 5.3"/></svg>
+            </span>
+            <span class="settings-card-heading-copy"><h3>Cuenta</h3><p>Perfil y acceso a Cancionero</p></span>
+          </div>
+          <div class="catalog-account-actions">
+            <div id="account-status" class="account-status"><span class="account-avatar" aria-hidden="true">👤</span><span class="account-status-label">Modo visitante</span></div>
+            <button class="btn-action" id="google-signin-btn" type="button" onclick="toggleGoogleSignIn()">Iniciar sesión con Google</button>
+          </div>
+          <details class="account-diagnostics"><summary>Detalles de acceso</summary><div id="auth-diagnostic">Diagnóstico de acceso: esperando Firebase…</div></details>
+        </section>
+
+        <section class="settings-card settings-appearance-card" aria-label="Apariencia">
+          <div class="settings-card-heading">
+            <span class="settings-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+            </span>
+            <span class="settings-card-heading-copy"><h3>Apariencia</h3><p>Adapta la lectura a tu preferencia</p></span>
+          </div>
+          <button class="settings-action-card" id="theme-btn" type="button" onclick="toggleDarkMode()" aria-pressed="false">
+            <span class="settings-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.6 8.6 0 1 0 20.5 14.2Z"/></svg></span>
+            <span class="settings-action-copy"><strong>Tema claro u oscuro</strong><small>Cambia el aspecto de toda la aplicación.</small></span>
+            <span id="theme-icon" class="settings-action-state" aria-hidden="true">◐</span>
+          </button>
+        </section>
+
+        <section class="settings-card settings-tools-card" aria-label="Herramientas y respaldos">
+          <div class="settings-card-heading">
+            <span class="settings-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="M8 7h8M8 11h6"/></svg>
+            </span>
+            <span class="settings-card-heading-copy"><h3>Herramientas y respaldos</h3><p>Recursos para preparar el servicio y proteger tu repertorio</p></span>
+          </div>
+          <section id="director-tools-panel" class="director-tools-panel" aria-labelledby="director-tools-heading">
+            <div class="visually-hidden" id="director-tools-heading">Herramientas del Director</div>
+            <p class="director-tools-intro">Consulta los acordes de guitarra y crea una copia de seguridad de tus canciones, cambios pendientes y preferencias.</p>
+            <button class="director-tool-card" id="open-chord-library-button" type="button" onclick="openChordLibrary()" aria-haspopup="dialog">
+              <span class="director-tool-icon" aria-hidden="true">♬</span>
+              <span class="director-tool-copy"><strong>Diccionario de acordes</strong><small>Consulta acordes, variantes, fórmulas y notas.</small></span>
+              <span class="director-tool-arrow" aria-hidden="true">›</span>
+            </button>
+            <details id="backup-panel">
+              <summary>💾 Respaldo y restauración</summary>
+              <p>Exporta canciones guardadas, cambios pendientes y preferencias de Mi Set. La restauración solo agrega registros que no existen; nunca reemplaza canciones ni operaciones locales. Las canciones oficiales se recuperan desde el catálogo del servidor.</p>
+              <div class="catalog-backup-actions">
+                <button class="btn-action primary" id="backup-export-button" type="button" onclick="exportCancioneroBackup()">Crear respaldo</button>
+                <a id="backup-download-link" class="btn-action" hidden style="text-decoration:none;display:none;" download>Descargar archivo JSON</a>
+              </div>
+              <label for="backup-file-input">Seleccionar archivo para restaurar</label>
+              <input id="backup-file-input" type="file" accept="application/json,.json" onchange="previewCancioneroBackup(this.files && this.files[0])">
+              <div id="backup-status" role="status" aria-live="polite">Aún no se ha seleccionado un respaldo.</div>
+              <button class="btn-action primary" id="backup-restore-button" type="button" onclick="restoreCancioneroBackup()" disabled>Restaurar elementos faltantes</button>
+            </details>
+          </section>
+          <p class="settings-connection-note">El estado de conexión, sincronización y sala permanece visible en los indicadores de la parte superior de Cancionero.</p>
+        </section>
+
+        <section class="settings-card settings-info-card" aria-label="Información de la aplicación">
+          <div class="settings-card-heading">
+            <span class="settings-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+            </span>
+            <span class="settings-card-heading-copy"><h3>Acerca de Cancionero</h3><p>Versión instalada e información del entorno</p></span>
+          </div>
+          <section class="app-info-panel">
+            <div class="app-info-row">
+              <span>Versión instalada</span>
+              <div id="app-version-label" class="app-version">v1.6.55 · Pantalla de ajustes unificada · (PRUEBAS)</div>
+            </div>
+            <small>Confirma este dato para asegurarte de probar la versión correcta del laboratorio.</small>
+          </section>
+        </section>
+      </div>
     </section>
       </div>
     </div>
@@ -2894,25 +2981,6 @@
   window.addEventListener('online', () => { updateSyncStatus(); listenToSongs(); syncPendingFirestoreChanges(); });
   window.addEventListener('offline', updateSyncStatus);  
 
-  function openAppMenu() {
-    const overlay = document.getElementById('app-menu-overlay');
-    const toggle = document.getElementById('menu-toggle');
-    if (!overlay || !toggle) return;
-    overlay.hidden = false;
-    toggle.setAttribute('aria-expanded', 'true');
-    const closeButton = overlay.querySelector('.app-menu-header button');
-    if (closeButton) closeButton.focus();
-  }
-
-  function closeAppMenu() {
-    const overlay = document.getElementById('app-menu-overlay');
-    const toggle = document.getElementById('menu-toggle');
-    if (!overlay || !toggle) return;
-    overlay.hidden = true;
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.focus();
-  }
-
   function updateRoleCardState(role) {
     document.querySelectorAll('.role-card[data-sync-role]').forEach(card => {
       const active = card.dataset.syncRole === role;
@@ -2930,10 +2998,6 @@
     changeSyncRole(role);
   }
 
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !document.getElementById('app-menu-overlay')?.hidden) closeAppMenu();
-  });
-
   function setWorkspaceNavActive(key) {
     document.querySelectorAll('[data-workspace-nav]').forEach(item => {
       const active = item.dataset.workspaceNav === key;
@@ -2950,32 +3014,35 @@
     if (searchInput) searchInput.focus();
   }
   function openWorkspaceSettings() {
-    setWorkspaceNavActive('settings');
-    openAppMenu();
+    switchMainView('settings');
   }
   function openWorkspaceChords() {
-    setWorkspaceNavActive('chords');
+    switchMainView('settings');
     openChordLibrary();
   }
   function openWorkspaceBackup() {
-    openAppMenu();
-    const resources = document.querySelector('.menu-resources');
+    switchMainView('settings');
     const backup = document.getElementById('backup-panel');
-    if (resources) resources.open = true;
-    if (backup) backup.open = true;
-    setWorkspaceNavActive('backup');
+    if (backup) {
+      backup.open = true;
+      backup.scrollIntoView({ behavior:'smooth', block:'center' });
+    }
   }
   function switchMainView(view) {
     const showMode = view === 'mode';
-    setWorkspaceNavActive(showMode ? 'home' : (currentTab === 'set' ? 'set' : 'catalog'));
+    const showSettings = view === 'settings';
+    const showSongs = !showMode && !showSettings;
+    setWorkspaceNavActive(showMode ? 'home' : showSettings ? 'settings' : (currentTab === 'set' ? 'set' : 'catalog'));
     const catalogLayout = document.getElementById('catalog-layout');
     const modeView = document.getElementById('mode-view');
-    if (!catalogLayout || !modeView) return;
+    const settingsView = document.getElementById('settings-view');
+    if (!catalogLayout || !modeView || !settingsView) return;
 
-    catalogLayout.hidden = showMode;
+    catalogLayout.hidden = !showSongs;
     modeView.hidden = !showMode;
+    settingsView.hidden = !showSettings;
     if (showMode) catalogLayout.classList.remove('search-mode');
-    if (!showMode) renderCurrentTab();
+    if (showSongs) renderCurrentTab();
     if (showMode) updateRoleCardState(currentRole);
   }
 
@@ -6602,11 +6669,16 @@
     }
   }
 
-  function toggleDarkMode() {  
+  function toggleDarkMode() {
     document.body.classList.toggle('light-mode');
     const isLight = document.body.classList.contains('light-mode');
     const themeIcon = document.getElementById('theme-icon');
-    if (themeIcon) themeIcon.textContent = isLight ? '☀️' : '🌙';  
+    const themeButton = document.getElementById('theme-btn');
+    if (themeIcon) themeIcon.textContent = isLight ? '☀️' : '🌙';
+    if (themeButton) {
+      themeButton.setAttribute('aria-pressed', String(isLight));
+      themeButton.setAttribute('aria-label', isLight ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro');
+    }
   }  
 
   // --- LÓGICA MODO DIRECTOR (PEERJS) ---

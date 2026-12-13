@@ -1490,3 +1490,36 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Límite de la auditoría:** el manifiesto versionado del repositorio contiene identificadores, números, títulos y hashes de los 686 cantos oficiales, no sus letras ni acordes. Los documentos completos residen en Firestore; por ello, no se inferirá el inventario a partir de títulos ni se afirmará una frecuencia sin analizar el respaldo real.
 
 **Salvaguardas:** no modificar canciones, catálogo, ChordModel, transposición, offsets, editor, Mi Set, sincronización, Firestore, autenticación, reglas ni producción. Mantener la afinación estándar E–A–D–G–B–E, funcionamiento offline y avisos claros para digitaciones no verificadas. Producción permanece intacta.
+
+## 22.50 — v1.6.55: pantalla Ajustes unificada y retiro del menú hamburguesa
+
+**Estado:** implementación en laboratorio; pendiente de CI, publicación y validación manual del usuario.
+
+**Motivo:** el menú hamburguesa duplicaba el acceso inferior Ajustes y ocultaba cuenta, apariencia, herramientas y respaldo detrás de un panel lateral. El usuario pidió consolidar todo en una pantalla completa con el lenguaje visual del nuevo Cancionero.
+
+**Cambios:**
+- Retirar el botón hamburguesa y el panel lateral; el avatar del encabezado conserva un acceso directo a Ajustes.
+- Convertir Ajustes en una pantalla propia dentro del espacio de trabajo, accesible desde la navegación inferior y la navegación de escritorio.
+- Reubicar en una sola instancia los controles existentes de Cuenta, acceso Google y diagnóstico, Apariencia, Diccionario de acordes, Respaldo/Restauración e información de versión.
+- Mantener la lógica existente de autenticación, exportación/importación JSON, validación de proyecto, restauración no destructiva y diccionario; solo cambia su ubicación y presentación.
+- Mantener los indicadores de nube, sincronización y sala visibles en la parte superior; la pantalla Ajustes explica dónde consultar esos estados.
+- Retirar accesos de escritorio independientes a Acordes y Respaldos: ahora viven dentro de Ajustes, sin duplicar IDs ni manejadores.
+- Aplicar tarjetas, iconografía SVG, superficies por capas, jerarquía tipográfica y adaptación móvil; conservar tema claro/oscuro y atributos accesibles.
+- Añadir pruebas estructurales de navegación y conservación de controles.
+
+**Versión/caché:** v1.6.55 / `cancionero-lab-cache-v153`.
+
+**Salvaguardas:** sin cambios a canciones, Mi Set, catálogo oficial, editor, transposición, acordes/modelo musical, sincronización, Firebase, autenticación, reglas, PeerJS, Proyección ni almacenamiento local. No borrar datos ni pedir limpieza de caché. Producción permanece intacta.
+
+**Validación manual pendiente:** abrir Ajustes desde la barra inferior y desde el avatar; comprobar cuenta Google/visitante, alternancia claro/oscuro, apertura del diccionario, creación y descarga del JSON, selección/validación/restauración de respaldo, detalles de acceso y navegación de regreso a Inicio/Catálogo/Mi Set. Revisar especialmente el flujo de respaldo en iPhone y que no exista ningún acceso residual al menú hamburguesa.
+
+## 22.51 — Investigación futura: persistencia de Mi Set bajo presión de almacenamiento en iOS
+
+**Estado:** anotado para investigación separada; no es un defecto atribuido a v1.6.54.
+
+**Antecedente:** el usuario reportó que Mi Set desapareció en iPhone 14 después de quedarse sin espacio, mientras que en iPhone 11 se conservó. Un episodio similar ya había ocurrido en una versión mucho más antigua del laboratorio.
+
+**Trabajo futuro:** auditar qué claves de Mi Set y preferencias residen en localStorage y cuáles se respaldan en otros almacenes; revisar el comportamiento de almacenamiento de Safari/PWA en escenarios de cuota o presión de espacio; evaluar mecanismos de recuperación que no dependan exclusivamente de almacenamiento local evictable. Probar primero en laboratorio y no cambiar producción hasta contar con una solución y pruebas reproducibles.
+
+**Salvaguardas:** no declarar causa definitiva sin evidencia, no atribuir el incidente a v1.6.54, no borrar ni solicitar borrar datos locales del usuario, y mantener intacto el funcionamiento productivo mientras se investiga.
+
