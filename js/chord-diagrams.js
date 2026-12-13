@@ -117,15 +117,24 @@
     'D/F#': { frets:[2,-1,0,2,3,2], fingers:[1,0,0,2,3,1], position:'inversión F# en sexta cuerda' },
     'C/G': { frets:[3,3,2,0,1,0], fingers:[3,4,2,0,1,0], position:'inversión G en sexta cuerda' },
     'G/B': { frets:[-1,2,0,0,0,3], fingers:[0,2,0,0,0,3], position:'inversión B en quinta cuerda' },
-    'A/C#': { frets:[-1,4,2,2,2,0], fingers:[0,3,1,1,1,0], position:'inversión C# en quinta cuerda' }
+    'A/C#': { frets:[-1,4,2,2,2,0], fingers:[0,3,1,1,1,0], position:'inversión C# en quinta cuerda' },
+    // Inversiones añadidas en v1.6.60; cada forma se verifica por notas y bajo real.
+    'Eb/G': { frets:[3,1,1,0,4,3], fingers:[3,1,1,0,4,2], position:'inversión G en sexta cuerda' },
+    'E/G#': { frets:[4,2,2,4,0,0], fingers:[3,1,1,4,0,0], position:'inversión G# en sexta cuerda' },
+    'Am/C': { frets:[-1,3,2,2,1,0], fingers:[0,3,2,4,1,0], position:'inversión C en quinta cuerda' },
+    'Ab/C': { frets:[-1,3,1,1,1,4], fingers:[0,3,1,1,1,4], position:'inversión C en quinta cuerda' }
   };
 
   function getVoicing(symbol) {
     const parsed = parse(symbol);
     if (!parsed) return null;
     if (parsed.bass && parsed.bass !== parsed.root) {
-      if (parsed.quality && qualityKey(parsed.quality) !== 'major') return { parsed, supported:false, reason:'Todavía no hay una digitación verificada para esta inversión.' };
-      const inversion = SLASH_VOICINGS[parsed.root + '/' + parsed.bass];
+      const inversionQuality = qualityKey(parsed.quality);
+      if (parsed.quality && inversionQuality !== 'major' && inversionQuality !== 'minor') {
+        return { parsed, supported:false, reason:'Todavía no hay una digitación verificada para esta inversión.' };
+      }
+      const qualitySuffix = inversionQuality === 'minor' ? 'm' : '';
+      const inversion = SLASH_VOICINGS[parsed.root + qualitySuffix + '/' + parsed.bass];
       if (!inversion) return { parsed, supported:false, reason:'Todavía no hay una digitación verificada para esta inversión.' };
       return { parsed, supported:true, frets:inversion.frets.slice(), fingers:inversion.fingers.slice(), baseFret:1, position:inversion.position };
     }
