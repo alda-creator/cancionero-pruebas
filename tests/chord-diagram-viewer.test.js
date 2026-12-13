@@ -52,6 +52,40 @@ for (const [symbol, expectedNotes] of Object.entries(ADD9_TONES)) {
     assert.ok(ChordDiagrams.renderSvg(symbol,index).includes('<svg'));
   }
 }
+// Inversiones añadidas en v1.6.60: validar notas exactas y que la nota más grave
+// sea la tercera o quinta indicada después de la barra.
+const SLASH_TUNING_MIDI = [40,45,50,55,59,64];
+const VERIFIED_SLASH = {
+  'Eb/G': { frets:[3,1,1,0,4,3], notes:[3,7,10], bass:7 },
+  'E/G#': { frets:[4,2,2,4,0,0], notes:[4,8,11], bass:8 },
+  'Am/C': { frets:[-1,3,2,2,1,0], notes:[0,4,9], bass:0 },
+  'Ab/C': { frets:[-1,3,1,1,1,4], notes:[0,3,8], bass:0 }
+};
+for (const [symbol, expected] of Object.entries(VERIFIED_SLASH)) {
+  const result = ChordDiagrams.getVoicing(symbol);
+  assert.equal(result.supported,true,symbol + ' should have a verified inversion');
+  assert.deepEqual(result.frets,expected.frets,symbol + ' fingering');
+  assert.equal(result.frets.length,6);
+  assert.equal(result.fingers.length,6);
+  const sounding = result.frets.flatMap((fret,string) =>
+    fret < 0 ? [] : [{midi:SLASH_TUNING_MIDI[string]+fret,pc:(SLASH_TUNING_MIDI[string]+fret)%12}]
+  );
+  const actualNotes = [...new Set(sounding.map(note=>note.pc))].sort((a,b)=>a-b);
+  assert.deepEqual(actualNotes,expected.notes,symbol + ' must contain exactly its triad notes');
+  assert.equal(sounding.reduce((lowest,note)=>note.midi<lowest.midi?note:lowest).pc,expected.bass,
+    symbol + ' lowest sounding note must be the requested inversion bass');
+  result.frets.forEach((fret,string)=>{
+    if(fret>0) assert.ok(result.fingers[string]>=1&&result.fingers[string]<=4,
+      symbol + ' needs a valid finger on string ' + (string+1));
+    else assert.equal(result.fingers[string],0,symbol + ' open/muted strings must not show a finger number');
+  });
+  assert.ok(ChordDiagrams.renderSvg(symbol).includes('<svg'),symbol + ' should render');
+}
+assert.equal(ChordDiagrams.getVoicing('Dm/F#').supported,false,
+  'minor inversions without an explicit verified shape must remain unsupported');
+assert.equal(ChordDiagrams.getVoicing('C/E').supported,false,
+  'unregistered major inversions must remain unsupported');
+
 const g9=ChordDiagrams.getVoicings('G9');
 assert.equal(g9.supported,true);
 assert.equal(g9.voicings.length,3,'G9 should offer three verified positions');
