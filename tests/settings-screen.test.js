@@ -37,9 +37,9 @@ assert.ok(!html.includes('function openAppMenu()'));
 assert.ok(!html.includes('class="menu-resources"'));
 assert.ok(!html.includes('data-workspace-nav="backup"'));
 assert.ok(!html.includes('data-workspace-nav="chords"'));
-assert.match(html, /class="settings-tools-card"[\s\S]*Diccionario de acordes[\s\S]*Respaldo y restauración/);
+assert.match(html, /class="settings-card settings-tools-card"[\s\S]*Diccionario de acordes[\s\S]*Respaldo y restauración/);
 assert.match(html, /class="settings-connection-note"[\s\S]*conexión, sincronización y sala/);
-assert.match(html, /class="settings-info-card"[\s\S]*Información de la aplicación/);
+assert.match(html, /class="settings-card settings-info-card"[\s\S]*Información de la aplicación/);
 assert.match(sw, /const CACHE_NAME = ['"]cancionero-lab-cache-v153['"]/);
 
 console.log('Settings screen navigation and control-preservation tests passed.');

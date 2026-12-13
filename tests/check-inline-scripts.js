@@ -147,7 +147,7 @@ for (const required of [
   'data-sync-role="projection"', 'function chooseSyncRole(role)',
   'function openWorkspaceSettings()', 'function openWorkspaceBackup()',
   'function openWorkspaceChords()', 'function switchMainView(view)',
-  'class="settings-grid"', 'class="settings-heading"', 'class="settings-card"',
+  'class="settings-grid"', 'class="settings-heading"', 'class="settings-card settings-account-card"',
   'Cuenta', 'Apariencia', 'Herramientas y respaldos', 'Acerca de Cancionero',
   'googleDisplayName', 'user.photoURL', 'googleProvider.displayName',
   'googleProvider.photoURL', 'account-status-identity', 'Cuenta Google',
