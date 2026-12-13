@@ -173,7 +173,8 @@ const modeStart = html.indexOf('<section id="mode-view"');
 if (settingsStart < 0 || modeStart < 0 || toolsStart < settingsStart) {
   throw new Error('Cuenta, apariencia, herramientas y respaldos deben vivir dentro de Ajustes');
 }
-if (html.indexOf('id="director-tools-panel"', toolsStart + 1) !== -1) {
+const toolsIdEnd = toolsStart + '<section id="director-tools-panel"'.length;
+if (html.indexOf('id="director-tools-panel"', toolsIdEnd) !== -1) {
   throw new Error('Panel de herramientas duplicado');
 }
 if (!/function switchMainView\(view\)[\s\S]*const showSettings = view === 'settings'[\s\S]*settingsView\.hidden = !showSettings/.test(html)) {
