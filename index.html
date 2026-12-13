@@ -3306,12 +3306,12 @@
     clearButton.hidden = searchInput.value.length === 0;
   }
 
-  function clearSongSearch() {
+  function clearSongSearch(restoreFocus = true) {
     const searchInput = document.getElementById('search-input');
     if (!searchInput) return;
     searchInput.value = '';
     renderCurrentTab();
-    searchInput.focus({ preventScroll: true });
+    if (restoreFocus) searchInput.focus({ preventScroll: true });
   }
 
   function closeWorkspaceSearch() {
@@ -7499,7 +7499,7 @@
       const catalogLayout = document.getElementById('catalog-layout');
       const isSearchModeOpen = !!(catalogLayout && catalogLayout.classList.contains('search-mode'));
       if (edgeBackSwipe && hasSearchQuery) {
-        clearSongSearch();
+        clearSongSearch(false);
         return;
       }
       if (edgeBackSwipe && isSearchModeOpen) {
