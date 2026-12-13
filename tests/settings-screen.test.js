@@ -43,7 +43,9 @@ assert.match(html, /class="settings-card settings-info-card"[\s\S]*Información 
 assert.ok(html.includes('let touchStartInSettings = false;'));
 assert.ok(html.includes("const settingsAtTouchStart = document.getElementById('settings-view');"));
 assert.ok(html.includes("touchStartInSettings = !!(settingsAtTouchStart && !settingsAtTouchStart.hidden && touch.clientX <= 80);"));
-assert.ok(html.includes('const edgeBackSwipe = touchStartX <= 80 && deltaX >= 70;'));
+assert.ok(html.includes('const edgeBackSwipe = touchStartX <= 35 && deltaX >= 70;'));
+assert.ok(html.includes('const settingsEdgeBackSwipe = touchStartX <= 80 && deltaX >= 70;'));
+assert.ok(html.includes('startedInSettings && settingsEdgeBackSwipe'));
 assert.ok(html.includes('const startedInSettings = touchStartInSettings;'));
 assert.ok(html.includes('const isSettingsViewVisible = settingsScreen && !settingsScreen.hidden;'));
 const settingsBackGestureIndex = html.indexOf('if (isSettingsViewVisible && startedInSettings && edgeBackSwipe)');
