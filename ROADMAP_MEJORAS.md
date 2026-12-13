@@ -1534,12 +1534,27 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ## 22.52 — v1.6.56: gesto de regreso desde Ajustes
 
-**Estado:** preparado en laboratorio; pendiente de CI, publicación y validación manual.
+**Estado:** publicada en laboratorio como v1.6.56; el usuario confirmó que el gesto no funcionó en iPhone. La validación manual detectó un defecto que no cubrían las pruebas estructurales; se corrige en v1.6.57.
 
-**Cambio:** añadir navegación táctil contextual en la pantalla Ajustes. Un deslizamiento horizontal desde el borde izquierdo hacia la derecha (inicio a 35 px o menos, recorrido mínimo de 70 px, gesto claramente horizontal y de hasta 700 ms) vuelve a la vista anterior de canciones, conservando si el usuario estaba en Mi Set o Catálogo. El gesto debe comenzar dentro de Ajustes para no interferir con otras pantallas.
+**Cambio:** añadir navegación táctil contextual en la pantalla Ajustes. Un deslizamiento horizontal desde el borde izquierdo hacia la derecha (inicio a 35 px o menos, recorrido mínimo de 70 px, gesto claramente horizontal y de hasta 700 ms) vuelve a la vista anterior de canciones, conservando si el usuario estaba en Mi Set o Catálogo. El detector registra el gesto únicamente si Ajustes está visible al iniciar y el toque comienza dentro de una franja de 80 px desde el borde izquierdo; no depende de que el elemento tocado pertenezca al contenido de Ajustes.
 
 **Compatibilidad:** se integra con el manejador de gestos existente; no cambia los gestos de listas, visor de canciones, editor, Modo En Vivo ni selección de participación. Se limpia el seguimiento ante multitáctil y cancelación táctil. El scroll vertical y los controles siguen funcionando.
 
 **Versión/caché:** v1.6.56 / cancionero-lab-cache-v154.
 
 **Salvaguardas:** cambio limitado a navegación visual; sin cambios a canciones, Mi Set, almacenamiento, catálogo, acordes, sincronización, Firebase, autenticación, reglas, PeerJS o Proyección. Producción permanece intacta.
+
+
+## 22.53 — v1.6.57: corrección del gesto de regreso desde Ajustes
+
+**Estado:** corrección implementada en rama de laboratorio; pendiente de CI, publicación y nueva validación manual en iPhone.
+
+**Causa identificada:** el detector anterior exigía simultáneamente iniciar a 35 px o menos del borde y que el elemento inicial perteneciera a `#settings-view`. El documento aplica 16 px de padding al `body` y el contenedor añade otros 14 px; por tanto, el contenido de Ajustes comienza aproximadamente a 30 px del borde y la zona válida para iniciar dentro de Ajustes quedaba reducida a unos 5 px. Los toques que comenzaban en el margen físico izquierdo se descartaban.
+
+**Corrección:** al iniciar el toque, comprobar que Ajustes esté visible y aceptar el inicio dentro de una franja de 80 px desde el borde izquierdo, aunque el primer contacto caiga en el margen exterior del contenido. El final conserva los requisitos de recorrido mínimo de 70 px, dirección horizontal clara y duración máxima de 700 ms. Se usa un umbral independiente para Ajustes; los demás gestos conservan intacto su límite original de 35 px.
+
+**Versión/caché:** v1.6.57 / `cancionero-lab-cache-v155`.
+
+**Pruebas:** ampliar `tests/settings-screen.test.js` para verificar que el estado visible de Ajustes se captura al inicio, que la franja de 80 px se aplica solo al gesto de Ajustes, que los demás gestos conservan 35 px y que el regreso se procesa antes de los demás gestos.
+
+**Salvaguardas:** cambio limitado a navegación táctil y pruebas; no modifica datos, canciones, Mi Set, catálogo, almacenamiento, acordes, sincronización, Firebase, autenticación, reglas, PeerJS ni Proyección. Producción permanece intacta. No solicitar limpieza de caché ni borrado de datos.

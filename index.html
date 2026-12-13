@@ -2066,7 +2066,7 @@
           <section class="app-info-panel">
             <div class="app-info-row">
               <span>Versión instalada</span>
-              <div id="app-version-label" class="app-version">v1.6.56 · Gesto de regreso en Ajustes · (PRUEBAS)</div>
+              <div id="app-version-label" class="app-version">v1.6.57 · Gesto de regreso corregido en Ajustes · (PRUEBAS)</div>
             </div>
             <small>Confirma este dato para asegurarte de probar la versión correcta del laboratorio.</small>
           </section>
@@ -7361,7 +7361,8 @@
     touchTracking = true;
     const startTarget = event.target instanceof Element ? event.target : null;
     touchStartInCatalogFilters = !!(startTarget && startTarget.closest('#catalog-filters'));
-    touchStartInSettings = !!(startTarget && startTarget.closest('#settings-view'));
+    const settingsAtTouchStart = document.getElementById('settings-view');
+    touchStartInSettings = !!(settingsAtTouchStart && !settingsAtTouchStart.hidden && touch.clientX <= 80);
   }, { passive: true });
 
   document.addEventListener('touchcancel', () => {
@@ -7397,12 +7398,13 @@
     const isLiveVisible = liveScreen && liveScreen.style.display !== 'none';
     const isEditorVisible = songEditor && songEditor.style.display === 'block';
     const edgeBackSwipe = touchStartX <= 35 && deltaX >= 70;
+    const settingsEdgeBackSwipe = touchStartX <= 80 && deltaX >= 70;
 
     // En Ajustes, deslizar desde el borde izquierdo hacia la derecha vuelve
     // a la pestaña de trabajo anterior (Mi Set o Catálogo) sin perder contexto.
     const settingsScreen = document.getElementById('settings-view');
     const isSettingsViewVisible = settingsScreen && !settingsScreen.hidden;
-    if (isSettingsViewVisible && startedInSettings && edgeBackSwipe) {
+    if (isSettingsViewVisible && startedInSettings && settingsEdgeBackSwipe) {
       switchMainView('songs');
       return;
     }
