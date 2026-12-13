@@ -1480,20 +1480,27 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - Las demás calidades, raíces extendidas e inversiones sin forma registrada muestran un aviso; no se debe generar una digitación aproximada por extrapolación.
 - La prueba actual confirma, entre otros casos, que Bdim y C9 permanecen sin soporte hasta contar con digitaciones verificadas.
 
-**Siguiente trabajo:**
-1. Obtener un respaldo JSON del catálogo del laboratorio y extraer los símbolos de acordes de las canciones, sin modificar ni volver a guardar ningún documento.
-2. Normalizar equivalencias de escritura para el análisis (por ejemplo, sostenidos/bemoles, sufijos y espacios), conservando el símbolo original de cada canción.
-3. Generar un inventario por raíz y calidad, con frecuencia de aparición y ejemplos de canciones; separar los acordes ya cubiertos de los que faltan.
-4. Priorizar un primer lote pequeño de acordes faltantes según frecuencia real y facilidad de verificar una digitación útil.
-5. Añadir digitaciones y pruebas específicas solo después de verificar cuerdas, trastes, dedos y notas resultantes; conservar el aviso para todo acorde aún no cubierto.
+**Auditoría del respaldo JSON recibido (13 de diciembre de 2026):**
+- El archivo se leyó como respaldo válido del proyecto cancionero-pruebas (formato cancionero-backup, versión 1); no se restauró, importó ni modificó.
+- Incluye 719 canciones: 712 con contenido estructurado y 7 con texto sin estructura; 688 aparecen marcadas como oficiales y 31 como comunitarias.
+- Las 686 entradas oficiales base están presentes. Además hay dos asignaciones manuales (Dulces Alabanzas 322 y Himnario ID7 367); se detectó un registro comunitario con metadatos officialCatalog residuales, pendiente de revisar sin corregirlo automáticamente.
+- Mi Set contiene 6 IDs y los seis existen en el respaldo. También están presentes las claves de transposición y secuencias; no hay operaciones pendientes.
+- En las canciones estructuradas se encontraron 33,677 apariciones de acordes y 170 combinaciones exactas de raíz/calidad/bajo. Las calidades más frecuentes después del acorde mayor sin sufijo son m (5,295), 7 (3,405), m7 (582), maj7 (512), add9 (313), sus2 (150) y sus4 (137).
+- El respaldo contiene canciones de prueba comunitarias; los recuentos son una fotografía del laboratorio y no se deben interpretar como un catálogo limpio ni trasladar a producción.
 
-**Límite de la auditoría:** el manifiesto versionado del repositorio contiene identificadores, números, títulos y hashes de los 686 cantos oficiales, no sus letras ni acordes. Los documentos completos residen en Firestore; por ello, no se inferirá el inventario a partir de títulos ni se afirmará una frecuencia sin analizar el respaldo real.
+**Siguiente trabajo:**
+1. Comparar las 170 combinaciones reales con las digitaciones que ya cubre js/chord-diagrams.js.
+2. Normalizar equivalencias solo para análisis (sostenidos/bemoles, sufijos y espacios), conservando siempre el símbolo original de cada canción.
+3. Priorizar acordes faltantes por frecuencia y verificar cada digitación en afinación estándar E–A–D–G–B–E antes de añadirla.
+4. Mantener avisos claros para todo acorde sin digitación validada; no extrapolar posiciones por semejanza.
+
+**Límite de la auditoría:** los recuentos proceden del respaldo real del laboratorio, no del manifiesto de títulos. No se infiere la frecuencia a partir de nombres ni se modifican documentos de Firestore.
 
 **Salvaguardas:** no modificar canciones, catálogo, ChordModel, transposición, offsets, editor, Mi Set, sincronización, Firestore, autenticación, reglas ni producción. Mantener la afinación estándar E–A–D–G–B–E, funcionamiento offline y avisos claros para digitaciones no verificadas. Producción permanece intacta.
 
 ## 22.50 — v1.6.55: pantalla Ajustes unificada y retiro del menú hamburguesa
 
-**Estado:** implementación en laboratorio; pendiente de CI, publicación y validación manual del usuario.
+**Estado:** publicada en laboratorio como v1.6.55; el usuario confirmó que las pruebas manuales fueron satisfactorias.
 
 **Motivo:** el menú hamburguesa duplicaba el acceso inferior Ajustes y ocultaba cuenta, apariencia, herramientas y respaldo detrás de un panel lateral. El usuario pidió consolidar todo en una pantalla completa con el lenguaje visual del nuevo Cancionero.
 
@@ -1511,7 +1518,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 **Salvaguardas:** sin cambios a canciones, Mi Set, catálogo oficial, editor, transposición, acordes/modelo musical, sincronización, Firebase, autenticación, reglas, PeerJS, Proyección ni almacenamiento local. No borrar datos ni pedir limpieza de caché. Producción permanece intacta.
 
-**Validación manual pendiente:** abrir Ajustes desde la barra inferior y desde el avatar; comprobar cuenta Google/visitante, alternancia claro/oscuro, apertura del diccionario, creación y descarga del JSON, selección/validación/restauración de respaldo, detalles de acceso y navegación de regreso a Inicio/Catálogo/Mi Set. Revisar especialmente el flujo de respaldo en iPhone y que no exista ningún acceso residual al menú hamburguesa.
+**Validación manual:** el usuario confirmó que las pruebas fueron satisfactorias. Se verificaron Ajustes desde navegación y avatar, cuenta, apariencia, herramientas y descarga del respaldo JSON; el acceso directo del avatar a Ajustes se conserva por ser una mejora de navegación apreciada.
 
 ## 22.51 — Investigación futura: persistencia de Mi Set bajo presión de almacenamiento en iOS
 
@@ -1523,3 +1530,15 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 **Salvaguardas:** no declarar causa definitiva sin evidencia, no atribuir el incidente a v1.6.54, no borrar ni solicitar borrar datos locales del usuario, y mantener intacto el funcionamiento productivo mientras se investiga.
 
+
+## 22.52 — v1.6.56: gesto de regreso desde Ajustes
+
+**Estado:** preparado en laboratorio; pendiente de CI, publicación y validación manual.
+
+**Cambio:** añadir navegación táctil contextual en la pantalla Ajustes. Un deslizamiento horizontal desde el borde izquierdo hacia la derecha (inicio a 35 px o menos, recorrido mínimo de 70 px, gesto claramente horizontal y de hasta 700 ms) vuelve a la vista anterior de canciones, conservando si el usuario estaba en Mi Set o Catálogo. El gesto debe comenzar dentro de Ajustes para no interferir con otras pantallas.
+
+**Compatibilidad:** se integra con el manejador de gestos existente; no cambia los gestos de listas, visor de canciones, editor, Modo En Vivo ni selección de participación. Se limpia el seguimiento ante multitáctil y cancelación táctil. El scroll vertical y los controles siguen funcionando.
+
+**Versión/caché:** v1.6.56 / cancionero-lab-cache-v154.
+
+**Salvaguardas:** cambio limitado a navegación visual; sin cambios a canciones, Mi Set, almacenamiento, catálogo, acordes, sincronización, Firebase, autenticación, reglas, PeerJS o Proyección. Producción permanece intacta.

@@ -40,6 +40,11 @@ assert.ok(!html.includes('data-workspace-nav="chords"'));
 assert.match(html, /class="settings-card settings-tools-card"[\s\S]*Diccionario de acordes[\s\S]*Respaldo y restauración/);
 assert.match(html, /class="settings-connection-note"[\s\S]*conexión, sincronización y sala/);
 assert.match(html, /class="settings-card settings-info-card"[\s\S]*Información de la aplicación/);
-assert.match(sw, /const CACHE_NAME = ['"]cancionero-lab-cache-v153['"]/);
+assert.match(html, /let touchStartInSettings = false;/);
+assert.match(html, /touchStartInSettings = !!\\(startTarget && startTarget\\.closest\\('#settings-view'\\)\\)/);
+assert.match(html, /const startedInSettings = touchStartInSettings;[\\s\\S]*touchStartInSettings = false/);
+assert.match(html, /const isSettingsViewVisible = settingsScreen && !settingsScreen\\.hidden;[\\s\\S]*if \\(isSettingsViewVisible && startedInSettings && edgeBackSwipe\\) \\{\\s*switchMainView\\('songs'\\);/);
+assert.match(html, /document\\.addEventListener\\('touchcancel'/);
+assert.match(sw, /const CACHE_NAME = ['"]cancionero-lab-cache-v154['"]/);
 
 console.log('Settings screen navigation and control-preservation tests passed.');
