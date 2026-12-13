@@ -48,6 +48,6 @@ const settingsBackGestureIndex = html.indexOf('if (isSettingsViewVisible && star
 const modeBackGestureIndex = html.indexOf('if (isModeViewVisible && edgeBackSwipe)');
 assert.ok(settingsBackGestureIndex >= 0 && modeBackGestureIndex > settingsBackGestureIndex, 'El regreso desde Ajustes debe resolverse antes de los demás gestos de navegación.');
 assert.ok(html.includes("document.addEventListener('touchcancel'"));
-assert.match(sw, /const CACHE_NAME = ['"]cancionero-lab-cache-v154['"]);
+assert.ok(sw.includes("const CACHE_NAME = 'cancionero-lab-cache-v154'"));
 
 console.log('Settings screen navigation and control-preservation tests passed.');
