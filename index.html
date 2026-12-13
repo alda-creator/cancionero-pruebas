@@ -7397,13 +7397,14 @@
     const isSongViewerVisible = songViewer && songViewer.style.display === 'block';
     const isLiveVisible = liveScreen && liveScreen.style.display !== 'none';
     const isEditorVisible = songEditor && songEditor.style.display === 'block';
-    const edgeBackSwipe = touchStartX <= 80 && deltaX >= 70;
+    const edgeBackSwipe = touchStartX <= 35 && deltaX >= 70;
+    const settingsEdgeBackSwipe = touchStartX <= 80 && deltaX >= 70;
 
     // En Ajustes, deslizar desde el borde izquierdo hacia la derecha vuelve
     // a la pestaña de trabajo anterior (Mi Set o Catálogo) sin perder contexto.
     const settingsScreen = document.getElementById('settings-view');
     const isSettingsViewVisible = settingsScreen && !settingsScreen.hidden;
-    if (isSettingsViewVisible && startedInSettings && edgeBackSwipe) {
+    if (isSettingsViewVisible && startedInSettings && settingsEdgeBackSwipe) {
       switchMainView('songs');
       return;
     }
