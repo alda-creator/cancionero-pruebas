@@ -42,7 +42,9 @@ assert.match(html, /setButton\.setAttribute\('aria-pressed', String\(inSet\)\)/)
 assert.match(html, /setButton\.setAttribute\('aria-label'/);
 assert.match(html, /\.catalog-main \.song-card-info:focus-visible/);
 
-assert.match(html, /<label class="catalog-search-field" for="search-input">/);
+assert.match(html, /<div class="catalog-search-field">/);
+assert.match(html, /id="search-input" aria-label="Buscar canciones por número, título, autor o letra"/);
+assert.match(html, /id="search-clear-button"[^>]*aria-label="Borrar búsqueda"/);
 assert.match(html, /class="catalog-search-icon" aria-hidden="true">⌕/);
 assert.match(html, /\.catalog-search-field:focus-within[\s\S]*?border-color:var\(--accent\)/);
 assert.match(html, /id="search-input"[\s\S]*?oninput="filterSongs\(\)"/);

@@ -1558,3 +1558,18 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Pruebas:** ampliar `tests/settings-screen.test.js` para verificar que el estado visible de Ajustes se captura al inicio, que la franja de 80 px se aplica solo al gesto de Ajustes, que los demás gestos conservan 35 px y que el regreso se procesa antes de los demás gestos.
 
 **Salvaguardas:** cambio limitado a navegación táctil y pruebas; no modifica datos, canciones, Mi Set, catálogo, almacenamiento, acordes, sincronización, Firebase, autenticación, reglas, PeerJS ni Proyección. Producción permanece intacta. No solicitar limpieza de caché ni borrado de datos.
+
+
+## 22.54 — v1.6.58: navegación por gestos y botón para limpiar el buscador
+
+**Estado:** implementado en rama de laboratorio; pendiente de CI, publicación y validación manual en iPhone.
+
+**Comportamiento propuesto e implementado:** en la vista de lista, el primer gesto desde el borde izquierdo hacia la derecha limpia una consulta activa y actualiza los resultados; si la consulta ya está vacía y el modo de búsqueda sigue abierto, un segundo gesto igual cierra el modo de búsqueda y oculta la barra. El cierre no cambia la pestaña ni modifica el catálogo o Mi Set. El botón × dentro del campo aparece solo cuando hay texto; al tocarlo limpia la consulta, actualiza la lista y conserva el buscador abierto con el foco en el campo.
+
+**Protecciones:** el orden de evaluación distingue primero la limpieza y después el cierre; los demás gestos de navegación se conservan. No se cambia la búsqueda en escritorio ni el comportamiento de Ajustes, filtros, Mi Set, canciones o En Vivo.
+
+**Versión/caché:** v1.6.58 / `cancionero-lab-cache-v156`.
+
+**Pruebas:** ampliar las pruebas de navegación para comprobar la presencia y accesibilidad del botón ×, su visibilidad condicionada al texto, el vaciado y actualización de resultados, y la secuencia de dos gestos.
+
+**Salvaguardas:** cambio limitado a interacción del buscador, versión, caché y pruebas. Sin cambios en datos, canciones, Mi Set, catálogo oficial, almacenamiento, diccionario de acordes, sincronización, Firebase, autenticación, reglas, PeerJS o Proyección. Producción permanece intacta. No solicitar limpieza de caché ni borrado de datos.
