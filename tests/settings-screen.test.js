@@ -60,7 +60,7 @@ assert.match(html, /function updateSearchClearButton\(\)[\s\S]*clearButton\.hidd
 assert.match(html, /function clearSongSearch\(restoreFocus = true\)[\s\S]*searchInput\.value = ''[\s\S]*renderCurrentTab\(\)[\s\S]*if \(restoreFocus\) searchInput\.focus/);
 assert.match(html, /if \(edgeBackSwipe && hasSearchQuery\)[\s\S]*clearSongSearch\(false\)/);
 assert.match(html, /function closeWorkspaceSearch\(\)[\s\S]*classList\.remove\('search-mode'\)/);
-assert.match(html, /if \(edgeBackSwipe && hasSearchQuery\)[\s\S]*clearSongSearch\(\)[\s\S]*if \(edgeBackSwipe && isSearchModeOpen\)[\s\S]*closeWorkspaceSearch\(\)/);
+assert.match(html, /if \(edgeBackSwipe && hasSearchQuery\)[\s\S]*clearSongSearch\(false\)[\s\S]*if \(edgeBackSwipe && isSearchModeOpen\)[\s\S]*closeWorkspaceSearch\(\)/);
 assert.match(html, /\.catalog-search-clear\[hidden\] \{ display:none; \}/);
 
 console.log('Settings screen navigation and control-preservation tests passed.');
