@@ -48,7 +48,7 @@ assert.ok(html.includes('const settingsEdgeBackSwipe = touchStartX <= 80 && delt
 assert.ok(html.includes('startedInSettings && settingsEdgeBackSwipe'));
 assert.ok(html.includes('const startedInSettings = touchStartInSettings;'));
 assert.ok(html.includes('const isSettingsViewVisible = settingsScreen && !settingsScreen.hidden;'));
-const settingsBackGestureIndex = html.indexOf('if (isSettingsViewVisible && startedInSettings && edgeBackSwipe)');
+const settingsBackGestureIndex = html.indexOf('if (isSettingsViewVisible && startedInSettings && settingsEdgeBackSwipe)');
 const modeBackGestureIndex = html.indexOf('if (isModeViewVisible && edgeBackSwipe)');
 assert.ok(settingsBackGestureIndex >= 0 && modeBackGestureIndex > settingsBackGestureIndex, 'El regreso desde Ajustes debe resolverse antes de los demás gestos de navegación.');
 assert.ok(html.includes("document.addEventListener('touchcancel'"));
