@@ -1551,10 +1551,10 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 **Causa identificada:** el detector anterior exigía simultáneamente iniciar a 35 px o menos del borde y que el elemento inicial perteneciera a `#settings-view`. El documento aplica 16 px de padding al `body` y el contenedor añade otros 14 px; por tanto, el contenido de Ajustes comienza aproximadamente a 30 px del borde y la zona válida para iniciar dentro de Ajustes quedaba reducida a unos 5 px. Los toques que comenzaban en el margen físico izquierdo se descartaban.
 
-**Corrección:** al iniciar el toque, comprobar que Ajustes esté visible y aceptar el inicio dentro de una franja de 80 px desde el borde izquierdo, aunque el primer contacto caiga en el margen exterior del contenido. El final conserva los requisitos de recorrido mínimo de 70 px, dirección horizontal clara y duración máxima de 700 ms. El gesto sigue siendo exclusivo de Ajustes y no cambia los demás manejadores.
+**Corrección:** al iniciar el toque, comprobar que Ajustes esté visible y aceptar el inicio dentro de una franja de 80 px desde el borde izquierdo, aunque el primer contacto caiga en el margen exterior del contenido. El final conserva los requisitos de recorrido mínimo de 70 px, dirección horizontal clara y duración máxima de 700 ms. Se usa un umbral independiente para Ajustes; los demás gestos conservan intacto su límite original de 35 px.
 
 **Versión/caché:** v1.6.57 / `cancionero-lab-cache-v155`.
 
-**Pruebas:** ampliar `tests/settings-screen.test.js` para verificar que el estado visible de Ajustes se captura al inicio, que la franja de 80 px se aplica tanto al registro como a la evaluación y que el regreso se procesa antes de los demás gestos.
+**Pruebas:** ampliar `tests/settings-screen.test.js` para verificar que el estado visible de Ajustes se captura al inicio, que la franja de 80 px se aplica solo al gesto de Ajustes, que los demás gestos conservan 35 px y que el regreso se procesa antes de los demás gestos.
 
 **Salvaguardas:** cambio limitado a navegación táctil y pruebas; no modifica datos, canciones, Mi Set, catálogo, almacenamiento, acordes, sincronización, Firebase, autenticación, reglas, PeerJS ni Proyección. Producción permanece intacta. No solicitar limpieza de caché ni borrado de datos.
