@@ -79,6 +79,8 @@ jobs:
         run: node tests/director-role-cards.test.js
       - name: Test home dashboard connection status
         run: node tests/home-dashboard-status.test.js
+      - name: Test Settings screen navigation and preserved controls
+        run: node tests/settings-screen.test.js
       - name: Test Director repeated block navigation
         run: node tests/director-navigation.test.js
       - name: Test Director and musician reconnection

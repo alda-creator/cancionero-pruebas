@@ -134,38 +134,65 @@ if (!switchTabSource.includes("classList.toggle('is-set-view'")) {
 console.log('✓ Mi Set: encabezado contextual, contador, posición y control de arrastre');
 
 
-// Contrato de navegación: catálogo protagonista, recursos dentro del menú y roles independientes.
+// Contrato de navegación: Ajustes es una pantalla real y sustituye al menú duplicado.
 for (const required of [
   'id="catalog-layout"', 'id="mode-view"', 'id="mode-title"',
-  'id="menu-toggle"', 'id="app-menu-overlay"', 'id="app-menu"',
-  'id="account-status"', 'id="google-signin-btn"', 'id="auth-diagnostic"',
-  'class="menu-resources"', 'id="director-tools-panel"',
-  'id="open-chord-library-button"', 'id="backup-panel"', 'id="backup-export-button"',
+  'id="settings-view"', 'id="settings-title"',
+  'id="header-account-button"', 'id="account-status"', 'id="google-signin-btn"',
+  'id="auth-diagnostic"', 'id="theme-btn"', 'id="theme-icon"',
+  'id="director-tools-panel"', 'id="open-chord-library-button"',
+  'id="backup-panel"', 'id="backup-export-button"', 'id="backup-file-input"',
+  'id="backup-restore-button"', 'id="app-version-label"',
   'class="role-cards"', 'data-sync-role="director"', 'data-sync-role="musician"',
-  'data-sync-role="projection"', 'function chooseSyncRole(role)', 'function openAppMenu()',
-  'id="theme-icon"', 'class="account-avatar"', "googleDisplayName",
-  'user.photoURL', 'googleProvider.displayName', 'googleProvider.photoURL',
-  'account-status-identity', 'Cuenta Google', 'Modo visitante · solo lectura',
-  '← Volver a Canciones', 'function switchMainView(view)',
+  'data-sync-role="projection"', 'function chooseSyncRole(role)',
+  'function openWorkspaceSettings()', 'function openWorkspaceBackup()',
+  'function openWorkspaceChords()', 'function switchMainView(view)',
+  'class="settings-grid"', 'class="settings-heading"', 'class="settings-card settings-account-card"',
+  'Cuenta', 'Apariencia', 'Herramientas y respaldos', 'Acerca de Cancionero',
+  'googleDisplayName', 'user.photoURL', 'googleProvider.displayName',
+  'googleProvider.photoURL', 'account-status-identity', 'Cuenta Google',
+  'Modo visitante · solo lectura', '← Volver a Canciones',
   'class="role-card-action"', 'Crear sala', 'Unirme a una sala', 'Abrir pantalla'
 ]) {
-  if (!html.includes(required)) throw new Error('Falta el contrato de menú y roles: ' + required);
+  if (!html.includes(required)) throw new Error('Falta el contrato de navegación y Ajustes: ' + required);
+}
+for (const obsolete of [
+  'id="menu-toggle"', 'id="app-menu-overlay"', 'id="app-menu"',
+  'class="menu-resources"', 'function openAppMenu()', 'function closeAppMenu()',
+  'class="menu-button"'
+]) {
+  if (html.includes(obsolete)) throw new Error('La navegación duplicada debe desaparecer: ' + obsolete);
 }
 if (html.includes('id="main-tab-guide"') || html.includes('id="guide-view"') || html.includes('>⌁ Guía</button>')) {
   throw new Error('Guía no debe permanecer como sección de navegación principal');
 }
 if (html.includes('Abrir proyección</a>')) throw new Error('El enlace redundante Abrir proyección debe desaparecer');
-const menuStart = html.indexOf('<aside id="app-menu"');
-const resourcesStart = html.indexOf('<details class="menu-resources">', menuStart);
-const toolsStart = html.indexOf('<section id="director-tools-panel"', resourcesStart);
+const settingsStart = html.indexOf('<section id="settings-view"');
+const toolsStart = html.indexOf('<section id="director-tools-panel"', settingsStart);
 const modeStart = html.indexOf('<section id="mode-view"');
-if (menuStart < 0 || resourcesStart < menuStart || toolsStart < resourcesStart || modeStart < toolsStart) {
-  throw new Error('Los recursos deben estar dentro del menú y antes de Modo Director');
+if (settingsStart < 0 || modeStart < 0 || toolsStart < settingsStart) {
+  throw new Error('Cuenta, apariencia, herramientas y respaldos deben vivir dentro de Ajustes');
 }
 const toolsIdEnd = toolsStart + '<section id="director-tools-panel"'.length;
-if (html.indexOf('id="director-tools-panel"', toolsIdEnd) !== -1) throw new Error('Panel de herramientas duplicado');
-console.log('✓ navegación: Canciones como pantalla principal; recursos en hamburguesa; selector de roles independiente');
-
+if (html.indexOf('id="director-tools-panel"', toolsIdEnd) !== -1) {
+  throw new Error('Panel de herramientas duplicado');
+}
+if (!/function switchMainView\(view\)[\s\S]*const showSettings = view === 'settings'[\s\S]*settingsView\.hidden = !showSettings/.test(html)) {
+  throw new Error('Ajustes debe ser una pantalla controlada por la navegación principal');
+}
+if (!/function openWorkspaceBackup\(\)[\s\S]*switchMainView\('settings'\)[\s\S]*backup\.open = true/.test(html)) {
+  throw new Error('El acceso a respaldos debe abrir Ajustes y desplegar la sección correspondiente');
+}
+if (!/function openWorkspaceChords\(\)[\s\S]*switchMainView\('settings'\)[\s\S]*openChordLibrary\(\)/.test(html)) {
+  throw new Error('El acceso al diccionario debe abrirse desde la pantalla Ajustes');
+}
+if (!/id="header-account-button"[^>]*onclick="openWorkspaceSettings\(\)"/.test(html)) {
+  throw new Error('El acceso de cuenta del encabezado debe abrir la pantalla Ajustes');
+}
+if (!/data-workspace-nav="settings" onclick="openWorkspaceSettings\(\)"/.test(html)) {
+  throw new Error('La navegación inferior debe abrir la pantalla Ajustes');
+}
+console.log('✓ navegación: Inicio, Mi Set, Buscar y Ajustes; cuenta, apariencia, recursos y respaldos integrados');
 // Contrato del centro de Herramientas del Director: accesos agrupados sin duplicar lógica.
 for (const required of [
   'id="director-tools-panel"',
