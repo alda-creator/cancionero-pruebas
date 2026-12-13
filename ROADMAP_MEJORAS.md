@@ -2,11 +2,11 @@
 
 **Documento vivo y fuente de referencia del proyecto.** Actualizarlo al cerrar cada mejora, prueba o decisión. No volver a proponer como pendiente una función marcada como implementada y validada. No borrar elementos históricos: cambiar su estado y anotar el motivo.
 
-**Última actualización:** 12 de diciembre de 2026  
+**Última actualización:** 13 de diciembre de 2026  
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente en laboratorio:** v1.6.51 (PR #237; el usuario confirmó que los diagramas abren al tocar acordes en canciones). **Última versión integrada y publicada en laboratorio:** v1.6.53 (PR #240; commit `eb6275585e12c185f33c399394350f985db9de0b`; CI #49026982541 y GitHub Pages #49026981774 completados correctamente; validación manual en iPhone pendiente). **Versión de trabajo:** siguiente mejora por definir tras la validación de v1.6.53.  **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta, confirmada por el usuario. Las reglas Firestore restrictivas para `liveRooms/livePresence` fueron publicadas manualmente por el usuario. No se modificó el catálogo ni se migraron/escribieron datos en producción. La caché PWA productiva es `cancionero-cache-v17`.
+**Última versión validada manualmente en laboratorio:** v1.6.58 (PR #246; el usuario confirmó que el buscador limpia la consulta con el primer gesto, se cierra con el segundo y la X borra el texto). **Última versión integrada y publicada en laboratorio:** v1.6.58 (merge `9f0585fcfa741897fb0955cb902ba1ec3dc9ed49`; CI post-merge #49142130814 y GitHub Pages #49142129242 completados correctamente). **Versión de trabajo:** v1.6.59 — ampliar el diccionario visual con digitaciones add9 verificadas.  **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta, confirmada por el usuario. Las reglas Firestore restrictivas para `liveRooms/livePresence` fueron publicadas manualmente por el usuario. No se modificó el catálogo ni se migraron/escribieron datos en producción. La caché PWA productiva es `cancionero-cache-v17`.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -1489,11 +1489,9 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - Los faltantes más frecuentes son Cadd9 (152), Aadd9 (67), Eb/G (19), Gadd9 (18), E/G# (17), Am/C (16), Ab/C (15), Emadd9 (12), B/D# (12) y Bbadd9 (11). Esto orienta el siguiente lote: primero revisar add9 frecuentes y después inversiones reales, sin inventar posiciones.
 - El respaldo contiene canciones de prueba comunitarias; los recuentos son una fotografía del laboratorio y no se deben interpretar como un catálogo limpio ni trasladar a producción.
 
-**Siguiente trabajo:**
-1. Comparar las 170 combinaciones reales con las digitaciones que ya cubre js/chord-diagrams.js.
-2. Normalizar equivalencias solo para análisis (sostenidos/bemoles, sufijos y espacios), conservando siempre el símbolo original de cada canción.
-3. Priorizar acordes faltantes por frecuencia y verificar cada digitación en afinación estándar E–A–D–G–B–E antes de añadirla.
-4. Mantener avisos claros para todo acorde sin digitación validada; no extrapolar posiciones por semejanza.
+**Trabajo inicial completado en v1.6.59:** se agregan dos posiciones verificadas para Cadd9, Aadd9 y Gadd9. La cobertura se prueba nota por nota con la afinación E–A–D–G–B–E; el símbolo original de cada canción no se modifica. El resto de las combinaciones faltantes permanece pendiente y sigue mostrando el aviso de digitación no verificada.
+ 
+**Siguiente lote recomendado:** abordar inversiones de bajo más frecuentes (Eb/G, E/G#, Am/C y Ab/C), una por una, solo después de validar sus notas y digitaciones; después continuar con Emadd9, B/D# y Bbadd9.
 
 **Límite de la auditoría:** los recuentos proceden del respaldo real del laboratorio, no del manifiesto de títulos. No se infiere la frecuencia a partir de nombres ni se modifican documentos de Firestore.
 
@@ -1573,3 +1571,19 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Pruebas:** ampliar las pruebas de navegación para comprobar la presencia y accesibilidad del botón ×, su visibilidad condicionada al texto, el vaciado y actualización de resultados, y la secuencia de dos gestos.
 
 **Salvaguardas:** cambio limitado a interacción del buscador, versión, caché y pruebas. Sin cambios en datos, canciones, Mi Set, catálogo oficial, almacenamiento, diccionario de acordes, sincronización, Firebase, autenticación, reglas, PeerJS o Proyección. Producción permanece intacta. No solicitar limpieza de caché ni borrado de datos.
+
+
+## 22.55 — v1.6.59: ampliar el diccionario visual con acordes add9
+
+**Objetivo:** cubrir los tres acordes add9 más frecuentes detectados en el respaldo del laboratorio, sin modificar símbolos ni posiciones musicales almacenadas.
+
+**Cambios:**
+- Cadd9: dos posiciones abiertas (x32033 y x32030).
+- Aadd9: una posición abierta (x02420) y una posición móvil (577600).
+- Gadd9: dos posiciones abiertas (300003 y 320203).
+- El visor existente reutiliza su selector y gesto horizontal para alternar entre ambas posiciones.
+- Se mantiene la respuesta de «digitación todavía no verificada» para acordes no cubiertos.
+
+**Verificación automatizada:** cada digitación comprueba las seis cuerdas en afinación estándar E–A–D–G–B–E; el conjunto de notas debe coincidir exactamente con las notas del acorde, sin notas ajenas. También se comprueban dedos asignados únicamente a cuerdas pisadas y renderizado de cada posición.
+
+**Salvaguardas:** cambio limitado al módulo visual, pruebas, etiqueta de versión, caché y hoja de ruta. No modifica ChordModel, transposición, letras, offsets, canciones, Mi Set, Firestore, autenticación, reglas, sincronización, PeerJS, Proyección ni producción.
