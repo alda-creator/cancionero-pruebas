@@ -40,6 +40,14 @@ assert.ok(!html.includes('data-workspace-nav="chords"'));
 assert.match(html, /class="settings-card settings-tools-card"[\s\S]*Diccionario de acordes[\s\S]*Respaldo y restauración/);
 assert.match(html, /class="settings-connection-note"[\s\S]*conexión, sincronización y sala/);
 assert.match(html, /class="settings-card settings-info-card"[\s\S]*Información de la aplicación/);
-assert.match(sw, /const CACHE_NAME = ['"]cancionero-lab-cache-v153['"]/);
+assert.ok(html.includes('let touchStartInSettings = false;'));
+assert.ok(html.includes("touchStartInSettings = !!(startTarget && startTarget.closest('#settings-view'))"));
+assert.ok(html.includes('const startedInSettings = touchStartInSettings;'));
+assert.ok(html.includes('const isSettingsViewVisible = settingsScreen && !settingsScreen.hidden;'));
+const settingsBackGestureIndex = html.indexOf('if (isSettingsViewVisible && startedInSettings && edgeBackSwipe)');
+const modeBackGestureIndex = html.indexOf('if (isModeViewVisible && edgeBackSwipe)');
+assert.ok(settingsBackGestureIndex >= 0 && modeBackGestureIndex > settingsBackGestureIndex, 'El regreso desde Ajustes debe resolverse antes de los demás gestos de navegación.');
+assert.ok(html.includes("document.addEventListener('touchcancel'"));
+assert.ok(sw.includes("const CACHE_NAME = 'cancionero-lab-cache-v154'"));
 
 console.log('Settings screen navigation and control-preservation tests passed.');
