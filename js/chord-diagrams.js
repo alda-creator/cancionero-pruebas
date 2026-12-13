@@ -88,6 +88,19 @@
   // las seis cuerdas en orden E-A-D-G-B-E; -1 = silenciada y 0 = al aire.
   // No se extrapolan automáticamente extensiones ni inversiones no documentadas.
   const EXTENDED_VOICINGS = {
+    // Add9 verificados en afinación estándar E-A-D-G-B-E.
+    'C|add9': [
+      { frets:[-1,3,2,0,3,3], fingers:[0,2,1,0,3,4], baseFret:1, position:'abierta · quinta cuerda' },
+      { frets:[-1,3,2,0,3,0], fingers:[0,2,1,0,3,0], baseFret:1, position:'abierta · quinta cuerda (variante)' }
+    ],
+    'A|add9': [
+      { frets:[-1,0,2,4,2,0], fingers:[0,0,1,3,2,0], baseFret:1, position:'abierta · quinta cuerda' },
+      { frets:[5,7,7,6,0,0], fingers:[1,3,4,2,0,0], baseFret:5, position:'trastes 5–7 · sexta cuerda' }
+    ],
+    'G|add9': [
+      { frets:[3,0,0,0,0,3], fingers:[2,0,0,0,0,3], baseFret:1, position:'abierta · sexta cuerda' },
+      { frets:[3,2,0,2,0,3], fingers:[2,1,0,3,0,4], baseFret:1, position:'abierta-ampliada · sexta cuerda' }
+    ],
     'G|9': [
       { frets:[3,-1,0,2,0,1], fingers:[2,0,0,3,0,1], baseFret:1, position:'abierta · sexta cuerda' },
       { frets:[-1,10,9,10,10,10], fingers:[0,2,1,3,3,3], baseFret:9, position:'trastes 9–10 · quinta cuerda' },
