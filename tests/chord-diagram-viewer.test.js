@@ -29,6 +29,29 @@ verify('Dm', 1, 'abierta');
 verify('G7', 1, 'abierta');
 assert.equal(ChordDiagrams.qualityKey('9'),'9');
 assert.equal(ChordDiagrams.qualityKey('add9'),'add9');
+// Verifica notas reales por cuerda en afinación estándar E-A-D-G-B-E.
+const STANDARD_TUNING = [4,9,2,7,11,4];
+const ADD9_TONES = { Cadd9:[0,2,4,7], Aadd9:[1,4,9,11], Gadd9:[2,7,9,11] };
+for (const [symbol, expectedNotes] of Object.entries(ADD9_TONES)) {
+  const result = ChordDiagrams.getVoicings(symbol);
+  assert.equal(result.supported,true,symbol + ' should be supported');
+  assert.equal(result.voicings.length,2,symbol + ' should offer two verified positions');
+  for (const [index, voicing] of result.voicings.entries()) {
+    const actualNotes = [...new Set(voicing.frets.flatMap((fret,string) =>
+      fret < 0 ? [] : [(STANDARD_TUNING[string] + fret) % 12]
+    ))].sort((a,b)=>a-b);
+    assert.deepEqual(actualNotes,expectedNotes,symbol + ' voicing ' + (index+1) + ' must contain only its chord tones');
+    assert.equal(voicing.frets.length,6);
+    assert.equal(voicing.fingers.length,6);
+    voicing.frets.forEach((fret,string)=>{
+      if(fret>0) assert.ok(voicing.fingers[string]>=1&&voicing.fingers[string]<=4,
+        symbol + ' voicing ' + (index+1) + ' needs a valid finger on string ' + (string+1));
+      else assert.equal(voicing.fingers[string],0,
+        symbol + ' open/muted strings must not show a finger number');
+    });
+    assert.ok(ChordDiagrams.renderSvg(symbol,index).includes('<svg'));
+  }
+}
 const g9=ChordDiagrams.getVoicings('G9');
 assert.equal(g9.supported,true);
 assert.equal(g9.voicings.length,3,'G9 should offer three verified positions');
