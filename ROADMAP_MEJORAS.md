@@ -1485,7 +1485,8 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - Incluye 719 canciones: 712 con contenido estructurado y 7 con texto sin estructura; 688 aparecen marcadas como oficiales y 31 como comunitarias.
 - Las 686 entradas oficiales base están presentes. Además hay dos asignaciones manuales (Dulces Alabanzas 322 y Himnario ID7 367); se detectó un registro comunitario con metadatos officialCatalog residuales, pendiente de revisar sin corregirlo automáticamente.
 - Mi Set contiene 6 IDs y los seis existen en el respaldo. También están presentes las claves de transposición y secuencias; no hay operaciones pendientes.
-- En las canciones estructuradas se encontraron 33,677 apariciones de acordes y 170 combinaciones exactas de raíz/calidad/bajo. Las calidades más frecuentes después del acorde mayor sin sufijo son m (5,295), 7 (3,405), m7 (582), maj7 (512), add9 (313), sus2 (150) y sus4 (137).
+- En las canciones estructuradas se encontraron 33,677 apariciones de acordes y 170 combinaciones exactas de raíz/calidad/bajo. Al contrastarlas con el módulo actual, 97 combinaciones (33,181 apariciones) ya tienen una digitación admitida y 73 combinaciones (496 apariciones) siguen sin cobertura verificada.
+- Los faltantes más frecuentes son Cadd9 (152), Aadd9 (67), Eb/G (19), Gadd9 (18), E/G# (17), Am/C (16), Ab/C (15), Emadd9 (12), B/D# (12) y Bbadd9 (11). Esto orienta el siguiente lote: primero revisar add9 frecuentes y después inversiones reales, sin inventar posiciones.
 - El respaldo contiene canciones de prueba comunitarias; los recuentos son una fotografía del laboratorio y no se deben interpretar como un catálogo limpio ni trasladar a producción.
 
 **Siguiente trabajo:**
