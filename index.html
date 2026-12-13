@@ -1305,6 +1305,14 @@
       border:0; border-radius:0; outline:0; background:transparent; box-shadow:none;
     }
     .catalog-search-row .search-bar:focus { outline:0; box-shadow:none; }
+    .catalog-search-row .catalog-search-clear {
+      display:grid; place-items:center; flex:0 0 30px; width:30px; height:30px;
+      padding:0; border:0; border-radius:50%; background:var(--bg);
+      color:var(--text-muted); font-size:20px; font-weight:700; line-height:1;
+      cursor:pointer; -webkit-tap-highlight-color:transparent;
+    }
+    .catalog-search-row .catalog-search-clear[hidden] { display:none; }
+    .catalog-search-row .catalog-search-clear:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
     .catalog-search-row .btn-action { min-height:48px; white-space:nowrap; border-radius:11px; }
     .catalog-search-row .catalog-new-song-button {
       display:inline-flex; align-items:center; justify-content:center; gap:9px;
@@ -1915,6 +1923,7 @@
           <label class="catalog-search-field" for="search-input">
             <span class="catalog-search-icon" aria-hidden="true">⌕</span>
             <input type="text" class="search-bar" id="search-input" aria-label="Buscar canciones por número, título, autor o letra" placeholder="Buscar por número, título, autor o letra..." oninput="filterSongs()">
+            <button type="button" class="catalog-search-clear" id="search-clear-button" aria-label="Borrar búsqueda" title="Borrar búsqueda" onclick="clearSongSearch()" hidden>×</button>
           </label>
           <button class="btn-action primary catalog-new-song-button" type="button" onclick="openEditor()"><span class="catalog-new-song-icon" aria-hidden="true">+</span><span>Nueva canción</span></button>
         </div>
@@ -2066,7 +2075,7 @@
           <section class="app-info-panel">
             <div class="app-info-row">
               <span>Versión instalada</span>
-              <div id="app-version-label" class="app-version">v1.6.57 · Gesto de regreso corregido en Ajustes · (PRUEBAS)</div>
+              <div id="app-version-label" class="app-version">v1.6.58 · Gestos y limpieza del buscador · (PRUEBAS)</div>
             </div>
             <small>Confirma este dato para asegurarte de probar la versión correcta del laboratorio.</small>
           </section>
@@ -3109,7 +3118,9 @@
         : [...songs].sort((a,b) => a.title.localeCompare(b.title));
     }
 
-    const query = document.getElementById('search-input').value.trim().toLocaleLowerCase('es');
+    const searchInput = document.getElementById('search-input');
+    const query = searchInput.value.trim().toLocaleLowerCase('es');
+    updateSearchClearButton();
     if (query) {
       listToRender = listToRender.filter(song => {
         const matchesText = String(song.title || '').toLocaleLowerCase('es').includes(query) ||
@@ -3286,6 +3297,27 @@
         }
       });
     }
+  }
+
+  function updateSearchClearButton() {
+    const searchInput = document.getElementById('search-input');
+    const clearButton = document.getElementById('search-clear-button');
+    if (!searchInput || !clearButton) return;
+    clearButton.hidden = searchInput.value.length === 0;
+  }
+
+  function clearSongSearch() {
+    const searchInput = document.getElementById('search-input');
+    if (!searchInput) return;
+    searchInput.value = '';
+    renderCurrentTab();
+    searchInput.focus({ preventScroll: true });
+  }
+
+  function closeWorkspaceSearch() {
+    const layout = document.getElementById('catalog-layout');
+    if (layout) layout.classList.remove('search-mode');
+    updateSearchClearButton();
   }
 
   function filterSongs() { renderCurrentTab(); }  
@@ -7464,9 +7496,14 @@
       const searchInput = document.getElementById('search-input');
       const hasSearchQuery = searchInput && searchInput.value.trim() !== '';
 
-      if (hasSearchQuery && edgeBackSwipe) {
-        searchInput.value = '';
-        renderCurrentTab();
+      const catalogLayout = document.getElementById('catalog-layout');
+      const isSearchModeOpen = !!(catalogLayout && catalogLayout.classList.contains('search-mode'));
+      if (edgeBackSwipe && hasSearchQuery) {
+        clearSongSearch();
+        return;
+      }
+      if (edgeBackSwipe && isSearchModeOpen) {
+        closeWorkspaceSearch();
         return;
       }
     }
