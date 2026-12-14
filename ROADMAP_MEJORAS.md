@@ -1593,3 +1593,26 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Siguiente trabajo recomendado (v1.6.60):** auditar y añadir digitaciones verificadas para las inversiones de bajo más frecuentes detectadas en el respaldo: Eb/G, E/G#, Am/C y Ab/C. Antes de implementar, comprobar las notas reales de cada voicing en afinación estándar E–A–D–G–B–E, revisar ergonomía y dedos, y confirmar que la inversión contiene la tercera o quinta correcta en el bajo. Incorporar pruebas por nota y por inversión; conservar el aviso en toda forma que no haya sido validada. Después de ese lote, evaluar Emadd9, B/D# y Bbadd9.
 
 **Salvaguardas:** mantener el alcance limitado al diccionario visual, sus pruebas, versión/caché y hoja de ruta. No modificar ChordModel, transposición, letras, offsets, canciones, Mi Set, Firestore, autenticación, reglas, sincronización, PeerJS, Proyección ni producción.
+
+## 22.56 — v1.6.61: búsqueda directa y ampliación del diccionario de guitarra
+
+**Estado:** implementación en rama de laboratorio; pendiente de revisión, CI, publicación y validación manual en iPhone.
+
+**Hallazgos que motivan el lote:**
+- En v1.6.60, el buscador del diccionario solo filtraba por nombre de familia, alias y fórmula; no buscaba símbolos concretos como `Eb/G` o `Am/C`.
+- El modelo de inversiones devolvía una sola digitación por símbolo aunque el visor ya soportaba varias posiciones. Por eso el selector no aparecía en las cuatro inversiones nuevas.
+- La auditoría histórica del repertorio ya había mostrado símbolos como `C#m/G#` y `Dadd2`, además de las familias menores y séptimas que el modelo general ya resuelve. La lista se trata como candidatos identificados, no como un conteo exhaustivo de todo el catálogo actual.
+
+**Cambios incluidos:**
+- Búsqueda directa por símbolo exacto, incluyendo inversiones slash; muestra cuántas digitaciones están verificadas o informa claramente que aún no existe una forma verificada.
+- Añadir `Emadd9` y `Bbadd9`, con dos digitaciones cada uno.
+- Reconocer `add2` como alias de la familia add9 para cubrir `Dadd2` con las posiciones ya verificadas de Dadd9.
+- Añadir `B/D#` y `C#m/G#`, con dos posiciones verificadas cada uno.
+- Añadir una segunda posición a `Eb/G`, `E/G#`, `Am/C` y `Ab/C`; el selector del visor existente debe activarse automáticamente.
+- Calcular el traste inicial de las posiciones móviles para que los diagramas no oculten puntos por encima del quinto traste.
+
+**Verificación automatizada:** notas exactas por cuerda en afinación estándar E–A–D–G–B–E; nota más grave igual al bajo solicitado en cada inversión; dedos válidos solo en cuerdas pisadas; renderizado de cada posición; conservación de avisos para inversiones no registradas; y búsqueda directa del símbolo.
+
+**Salvaguardas:** cambio limitado a diccionario visual, pruebas, versión/caché y roadmap. No modifica canciones, Mi Set, editor, offsets, transposición, almacenamiento, Firestore, autenticación, reglas, sincronización, PeerJS, Proyección ni producción. No borrar datos ni pedir limpieza de caché.
+
+**Validación manual pendiente:** comprobar búsqueda directa de `Eb/G`, `Am/C`, `B/D#`, `C#m/G#`, `Emadd9`, `Bbadd9` y `Dadd2`; alternancia entre las dos posiciones de las seis inversiones con alternativas; acceso desde canciones; y regresión de acordes anteriores y transposición.
