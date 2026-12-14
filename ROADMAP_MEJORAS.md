@@ -1746,8 +1746,8 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ## 16. Herramientas de lectura del lector clásico para iPad
 
-**Estado:** en desarrollo en la rama `feat/lector-ipad-tema-oscuro-autoscroll`.
+**Estado:** PR #272 integrado en laboratorio mediante squash (`2e04126a63cd356a8e63ea347685f38dee11cddc`). CI #49310627402 completada correctamente, incluyendo prueba del lector iPad y comprobación de sintaxis. Publicación de GitHub Pages y validación física pendientes.
 
 **Alcance:** tema oscuro con preferencia local persistente; auto-scroll con inicio/pausa y cuatro velocidades; detención automática al cambiar de canción, regresar al catálogo o salir de la página. Implementación ES5 para Safari 10.3. No modifica catálogo, Firebase, PWA principal ni producción. Transposición y conexión en vivo quedan fuera de esta etapa.
 
-**Validación pendiente:** CI, publicación en GitHub Pages y pruebas físicas en iPad iOS 10.3.3 conectado y sin conexión: persistencia del tema, legibilidad de ambos temas, velocidades, pausa y detención al navegar.
+**Validación pendiente:** confirmar publicación en GitHub Pages y realizar pruebas físicas en iPad iOS 10.3.3 conectado y sin conexión: persistencia del tema, legibilidad de ambos temas, velocidades, pausa y detención al navegar.
