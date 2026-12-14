@@ -1,0 +1,353 @@
+/* Lector clásico: JavaScript ES5, sin módulos ni SDK moderno de Firebase. */
+(function (root) {
+  'use strict';
+
+  var PROJECT_ID = 'cancionero-pruebas';
+  var COLLECTION = 'songs';
+  var CACHE_KEY = 'cancionero_ipad_reader_catalog_v1';
+  var activeSongs = [];
+  var visibleSongs = [];
+  var activeFilter = 'all';
+  var currentSongIndex = -1;
+  var fontSize = 19;
+  var requestInProgress = false;
+
+  function decodeValue(value) {
+    if (!value || typeof value !== 'object') return value;
+    if (Object.prototype.hasOwnProperty.call(value, 'stringValue')) return value.stringValue;
+    if (Object.prototype.hasOwnProperty.call(value, 'integerValue')) return Number(value.integerValue);
+    if (Object.prototype.hasOwnProperty.call(value, 'doubleValue')) return Number(value.doubleValue);
+    if (Object.prototype.hasOwnProperty.call(value, 'booleanValue')) return value.booleanValue;
+    if (Object.prototype.hasOwnProperty.call(value, 'nullValue')) return null;
+    if (Object.prototype.hasOwnProperty.call(value, 'timestampValue')) return value.timestampValue;
+    if (Object.prototype.hasOwnProperty.call(value, 'arrayValue')) {
+      var values = value.arrayValue.values || [];
+      return values.map(decodeValue);
+    }
+    if (Object.prototype.hasOwnProperty.call(value, 'mapValue')) {
+      return decodeFields(value.mapValue.fields || {});
+    }
+    return value;
+  }
+
+  function decodeFields(fields) {
+    var result = {};
+    var key;
+    for (key in fields) {
+      if (Object.prototype.hasOwnProperty.call(fields, key)) result[key] = decodeValue(fields[key]);
+    }
+    return result;
+  }
+
+  function normalizeDocument(document) {
+    var song = decodeFields(document.fields || {});
+    var name = String(document.name || '');
+    song.firestoreId = name.substring(name.lastIndexOf('/') + 1);
+    if (!song.id) song.id = song.firestoreId;
+    return song;
+  }
+
+  function getCatalogMeta(song) {
+    if (!song || song.isOfficial !== true) return null;
+    var official = song.officialCatalog || {};
+    var source = song.source || {};
+    var slug = String(official.slug || source.collectionSlug || '');
+    var kind = String(official.kind || '').toLowerCase();
+    if (!kind && slug.indexOf('dulces-alabanzas-2025') !== -1) kind = 'estribillero';
+    if (!kind && slug.indexOf('himnario-id7') !== -1) kind = 'himnario';
+    var number = Number(official.number || source.number);
+    if ((kind !== 'estribillero' && kind !== 'himnario') || !number || number < 1) return null;
+    return { kind: kind, number: number, slug: slug };
+  }
+
+  function compareSongs(a, b) {
+    var ma = getCatalogMeta(a);
+    var mb = getCatalogMeta(b);
+    if (ma && !mb) return -1;
+    if (!ma && mb) return 1;
+    if (ma && mb) {
+      if (ma.kind !== mb.kind) return ma.kind === 'estribillero' ? -1 : 1;
+      if (ma.number !== mb.number) return ma.number - mb.number;
+    }
+    return String(a.title || '').localeCompare(String(b.title || ''));
+  }
+
+  function sortOfficialSongs(songs) {
+    return songs.filter(function (song) { return !!getCatalogMeta(song); }).sort(compareSongs);
+  }
+
+  function requestJson(url) {
+    return new Promise(function (resolve, reject) {
+      if (typeof root.XMLHttpRequest !== 'undefined') {
+        var xhr = new root.XMLHttpRequest();
+        xhr.open('GET', url, true);
+        xhr.timeout = 18000;
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState !== 4) return;
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try { resolve(JSON.parse(xhr.responseText)); }
+            catch (error) { reject(new Error('La respuesta de Firebase no contiene JSON válido.')); }
+          } else {
+            reject(new Error('Firebase respondió con HTTP ' + xhr.status + '.'));
+          }
+        };
+        xhr.onerror = function () { reject(new Error('No se pudo conectar con Firebase.')); };
+        xhr.ontimeout = function () { reject(new Error('La conexión con Firebase tardó demasiado.')); };
+        xhr.send(null);
+        return;
+      }
+      if (typeof root.fetch === 'function') {
+        root.fetch(url).then(function (response) {
+          if (!response.ok) throw new Error('Firebase respondió con HTTP ' + response.status + '.');
+          return response.json();
+        }).then(resolve, reject);
+        return;
+      }
+      reject(new Error('Este navegador no dispone de una conexión HTTP compatible.'));
+    });
+  }
+
+  function fetchOfficialCatalog() {
+    var base = 'https://firestore.googleapis.com/v1/projects/' + PROJECT_ID +
+      '/databases/(default)/documents/' + COLLECTION + '?pageSize=1000';
+    var all = [];
+    function readPage(url) {
+      return requestJson(url).then(function (payload) {
+        var docs = payload.documents || [];
+        docs.forEach(function (doc) { all.push(normalizeDocument(doc)); });
+        if (payload.nextPageToken) {
+          return readPage(base + '&pageToken=' + encodeURIComponent(payload.nextPageToken));
+        }
+        return sortOfficialSongs(all);
+      });
+    }
+    return readPage(base);
+  }
+
+  function saveCache(songs) {
+    try {
+      root.localStorage.setItem(CACHE_KEY, JSON.stringify({
+        savedAt: new Date().toISOString(),
+        songs: songs
+      }));
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function readCache() {
+    try {
+      var raw = root.localStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.songs) || !parsed.songs.length) return null;
+      return sortOfficialSongs(parsed.songs);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function setStatus(message, state) {
+    var el = document.getElementById('connection-status');
+    if (!el) return;
+    el.className = 'connection-status' + (state ? ' ' + state : '');
+    el.textContent = message;
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value).replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function numberLabel(song) {
+    var meta = getCatalogMeta(song);
+    return meta ? String(meta.number) : '';
+  }
+
+  function collectionLabel(song) {
+    var meta = getCatalogMeta(song);
+    if (!meta) return 'Cancionero';
+    return meta.kind === 'estribillero' ? 'Dulces Alabanzas · Estribillero' : 'Himnario ID7';
+  }
+
+  function getSearchText(song) {
+    return [song.title, song.author, song.rawText, numberLabel(song)].join(' ').toLowerCase();
+  }
+
+  function applyFilter() {
+    var query = String(document.getElementById('song-search').value || '').toLowerCase().replace(/^\s+|\s+$/g, '');
+    visibleSongs = activeSongs.filter(function (song) {
+      var meta = getCatalogMeta(song);
+      if (activeFilter !== 'all' && (!meta || meta.kind !== activeFilter)) return false;
+      return !query || getSearchText(song).indexOf(query) !== -1;
+    });
+    renderList();
+  }
+
+  function renderList() {
+    var list = document.getElementById('song-list');
+    var summary = document.getElementById('catalog-summary');
+    var empty = document.getElementById('empty-state');
+    var html = '';
+    visibleSongs.forEach(function (song) {
+      var index = activeSongs.indexOf(song);
+      html += '<button type="button" class="song-card" data-song-index="' + index + '">' +
+        '<span class="song-number">' + escapeHtml(numberLabel(song)) + '</span>' +
+        '<span class="song-card-copy"><span class="song-card-title">' + escapeHtml(song.title || 'Sin título') +
+        '</span><span class="song-card-author">' + escapeHtml(song.author || collectionLabel(song)) + '</span></span></button>';
+    });
+    list.innerHTML = html;
+    summary.textContent = visibleSongs.length + ' canciones · ' + activeSongs.length + ' oficiales disponibles';
+    empty.hidden = visibleSongs.length !== 0;
+  }
+
+  function chordName(chord) {
+    return String(chord.root || '') + String(chord.quality || '') + (chord.bass ? '/' + chord.bass : '');
+  }
+
+  function renderStructured(song) {
+    var structured = song.structuredContent;
+    if (!structured || !Array.isArray(structured.blocks)) return false;
+    var html = '';
+    structured.blocks.forEach(function (block) {
+      html += '<section class="song-block">';
+      if (block.label) html += '<div class="song-block-title">' + escapeHtml(block.label) + '</div>';
+      (block.rows || []).forEach(function (row) {
+        var chords = (row.chords || []).slice().sort(function (a, b) {
+          return Number(a.position && a.position.offset || 0) - Number(b.position && b.position.offset || 0);
+        });
+        var chordHtml = '';
+        chords.forEach(function (chord) {
+          var offset = Number(chord.position && chord.position.offset || 0);
+          if (offset < 0) offset = 0;
+          chordHtml += '<span style="left:' + (offset * 0.61) + 'em">' + escapeHtml(chordName(chord)) + '</span>';
+        });
+        html += '<div class="song-row">';
+        html += '<div class="song-row-chords">' + chordHtml + '</div>';
+        html += '<div class="song-row-lyric">' + escapeHtml(row.lyric || ' ') + '</div>';
+        html += '</div>';
+      });
+      html += '</section>';
+    });
+    document.getElementById('song-content').innerHTML = html;
+    return true;
+  }
+
+  function renderSongContent(song) {
+    var container = document.getElementById('song-content');
+    container.style.fontSize = fontSize + 'px';
+    if (renderStructured(song)) return;
+    if (typeof song.rawText === 'string' && song.rawText) {
+      container.innerHTML = '<pre class="song-raw">' + escapeHtml(song.rawText) + '</pre>';
+      return;
+    }
+    container.innerHTML = '<p>Esta canción no contiene texto legible en el formato disponible.</p>';
+  }
+
+  function openSong(index) {
+    if (index < 0 || index >= activeSongs.length) return;
+    currentSongIndex = index;
+    var song = activeSongs[index];
+    document.getElementById('catalog-screen').hidden = true;
+    document.getElementById('song-screen').hidden = false;
+    document.getElementById('song-collection').textContent = collectionLabel(song) + ' · ' + numberLabel(song);
+    document.getElementById('song-title').textContent = song.title || 'Sin título';
+    document.getElementById('song-meta').textContent = song.author || '';
+    document.getElementById('song-key').textContent = song.originalKey ? 'Tonalidad: ' + song.originalKey : 'Canción con acordes';
+    renderSongContent(song);
+    document.getElementById('previous-song').disabled = index <= 0;
+    document.getElementById('next-song').disabled = index >= activeSongs.length - 1;
+    root.scrollTo(0, 0);
+  }
+
+  function showCatalog() {
+    document.getElementById('song-screen').hidden = true;
+    document.getElementById('catalog-screen').hidden = false;
+    root.scrollTo(0, 0);
+  }
+
+  function refreshCatalog() {
+    if (requestInProgress) return;
+    requestInProgress = true;
+    setStatus('Conectando a Firebase…');
+    document.getElementById('reader-message').hidden = true;
+    fetchOfficialCatalog().then(function (songs) {
+      if (!songs.length) throw new Error('Firebase respondió, pero no se encontraron canciones oficiales.');
+      activeSongs = songs;
+      saveCache(songs);
+      setStatus('Firebase conectado · ' + songs.length + ' cantos', 'online');
+      applyFilter();
+    }).catch(function (error) {
+      var cached = readCache();
+      if (cached && cached.length) {
+        activeSongs = cached;
+        setStatus('Catálogo guardado en este iPad · ' + cached.length, 'offline');
+        applyFilter();
+        var message = document.getElementById('reader-message');
+        message.textContent = 'No fue posible actualizar desde Firebase. Se está mostrando la última copia guardada en este dispositivo. ' + error.message;
+        message.hidden = false;
+      } else {
+        setStatus('Sin conexión al catálogo', 'offline');
+        var messageNoCache = document.getElementById('reader-message');
+        messageNoCache.textContent = 'No se pudo conectar con Firebase y todavía no hay un catálogo guardado en este iPad. ' + error.message;
+        messageNoCache.hidden = false;
+        document.getElementById('catalog-summary').textContent = 'No hay canciones disponibles todavía.';
+      }
+    }).then(function () {
+      requestInProgress = false;
+    }, function () {
+      requestInProgress = false;
+    });
+  }
+
+  function bindEvents() {
+    document.getElementById('song-search').addEventListener('input', applyFilter);
+    document.getElementById('refresh-button').addEventListener('click', refreshCatalog);
+    document.getElementById('song-list').addEventListener('click', function (event) {
+      var target = event.target;
+      while (target && target !== this && !target.getAttribute('data-song-index')) target = target.parentNode;
+      if (target && target.getAttribute('data-song-index') !== null) openSong(Number(target.getAttribute('data-song-index')));
+    });
+    var filters = document.querySelectorAll('.filter-button');
+    for (var i = 0; i < filters.length; i++) {
+      filters[i].addEventListener('click', function () {
+        activeFilter = this.getAttribute('data-filter');
+        for (var j = 0; j < filters.length; j++) filters[j].className = filters[j] === this ? 'filter-button active' : 'filter-button';
+        applyFilter();
+      });
+    }
+    document.getElementById('back-button').addEventListener('click', showCatalog);
+    document.getElementById('previous-song').addEventListener('click', function () { openSong(currentSongIndex - 1); });
+    document.getElementById('next-song').addEventListener('click', function () { openSong(currentSongIndex + 1); });
+    document.getElementById('font-down').addEventListener('click', function () {
+      fontSize = Math.max(14, fontSize - 1);
+      renderSongContent(activeSongs[currentSongIndex]);
+    });
+    document.getElementById('font-up').addEventListener('click', function () {
+      fontSize = Math.min(28, fontSize + 1);
+      renderSongContent(activeSongs[currentSongIndex]);
+    });
+  }
+
+  root.CancioneroIpadReader = {
+    decodeValue: decodeValue,
+    decodeFields: decodeFields,
+    normalizeDocument: normalizeDocument,
+    getCatalogMeta: getCatalogMeta,
+    sortOfficialSongs: sortOfficialSongs,
+    fetchOfficialCatalog: fetchOfficialCatalog
+  };
+
+  if (typeof document !== 'undefined') {
+    bindEvents();
+    var cached = readCache();
+    if (cached && cached.length) {
+      activeSongs = cached;
+      setStatus('Catálogo guardado · ' + cached.length, 'offline');
+      applyFilter();
+    }
+    refreshCatalog();
+  }
+})(typeof window !== 'undefined' ? window : this);
