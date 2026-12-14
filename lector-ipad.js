@@ -124,20 +124,71 @@
     return readPage(base);
   }
 
-  function saveCache(songs) {
-    try {
-      root.localStorage.setItem(CACHE_KEY, JSON.stringify({
-        savedAt: new Date().toISOString(),
-        songs: songs
-      }));
-      return true;
-    } catch (error) {
-      return false;
-    }
+  var CACHE_DB_NAME = 'cancionero-ipad-reader';
+  var CACHE_DB_VERSION = 1;
+  var CACHE_STORE = 'catalog';
+
+  function openCacheDb() {
+    return new Promise(function (resolve, reject) {
+      if (!root.indexedDB || typeof root.indexedDB.open !== 'function') {
+        reject(new Error('IndexedDB no está disponible.'));
+        return;
+      }
+      var request;
+      try { request = root.indexedDB.open(CACHE_DB_NAME, CACHE_DB_VERSION); }
+      catch (error) { reject(error); return; }
+      request.onupgradeneeded = function () {
+        var db = request.result;
+        if (!db.objectStoreNames.contains(CACHE_STORE)) db.createObjectStore(CACHE_STORE, { keyPath: 'id' });
+      };
+      request.onsuccess = function () { resolve(request.result); };
+      request.onerror = function () { reject(request.error || new Error('No se pudo abrir el almacenamiento local.')); };
+      request.onblocked = function () { reject(new Error('El almacenamiento local está bloqueado por otra pestaña.')); };
+    });
   }
 
-  function readCache() {
+  function writeIndexedCache(songs) {
+    return openCacheDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var transaction;
+        try {
+          transaction = db.transaction([CACHE_STORE], 'readwrite');
+          transaction.objectStore(CACHE_STORE).put({
+            id: 'official',
+            savedAt: new Date().toISOString(),
+            songs: songs
+          });
+        } catch (error) {
+          db.close();
+          reject(error);
+          return;
+        }
+        transaction.oncomplete = function () { db.close(); resolve(true); };
+        transaction.onerror = function () { db.close(); reject(transaction.error || new Error('No se pudo guardar el catálogo en IndexedDB.')); };
+        transaction.onabort = function () { db.close(); reject(transaction.error || new Error('Se canceló el guardado del catálogo.')); };
+      });
+    });
+  }
+
+  function readIndexedCache() {
+    return openCacheDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var request;
+        try { request = db.transaction([CACHE_STORE], 'readonly').objectStore(CACHE_STORE).get('official'); }
+        catch (error) { db.close(); reject(error); return; }
+        request.onsuccess = function () {
+          var record = request.result;
+          db.close();
+          resolve(record && Array.isArray(record.songs) && record.songs.length ? sortOfficialSongs(record.songs) : null);
+        };
+        request.onerror = function () { db.close(); reject(request.error || new Error('No se pudo leer el catálogo local.')); };
+      });
+    });
+  }
+
+  function readLegacyCache() {
     try {
+      if (!root.localStorage) return null;
       var raw = root.localStorage.getItem(CACHE_KEY);
       if (!raw) return null;
       var parsed = JSON.parse(raw);
@@ -146,6 +197,31 @@
     } catch (error) {
       return null;
     }
+  }
+
+  function saveCache(songs) {
+    return writeIndexedCache(songs).then(function () {
+      return true;
+    }).catch(function () {
+      try {
+        if (!root.localStorage) return false;
+        root.localStorage.setItem(CACHE_KEY, JSON.stringify({
+          savedAt: new Date().toISOString(),
+          songs: songs
+        }));
+        return true;
+      } catch (error) {
+        return false;
+      }
+    });
+  }
+
+  function readCache() {
+    return readIndexedCache().then(function (songs) {
+      return songs || readLegacyCache();
+    }).catch(function () {
+      return readLegacyCache();
+    });
   }
 
   function setStatus(message, state) {
@@ -276,25 +352,35 @@
     fetchOfficialCatalog().then(function (songs) {
       if (!songs.length) throw new Error('Firebase respondió, pero no se encontraron canciones oficiales.');
       activeSongs = songs;
-      saveCache(songs);
-      setStatus('Firebase conectado · ' + songs.length + ' cantos', 'online');
-      applyFilter();
-    }).catch(function (error) {
-      var cached = readCache();
-      if (cached && cached.length) {
-        activeSongs = cached;
-        setStatus('Catálogo guardado en este iPad · ' + cached.length, 'offline');
+      return saveCache(songs).then(function (saved) {
+        setStatus(saved
+          ? 'Firebase conectado · ' + songs.length + ' cantos · copia offline guardada'
+          : 'Firebase conectado · ' + songs.length + ' cantos · copia offline no guardada',
+          saved ? 'online' : 'warning');
         applyFilter();
-        var message = document.getElementById('reader-message');
-        message.textContent = 'No fue posible actualizar desde Firebase. Se está mostrando la última copia guardada en este dispositivo. ' + error.message;
-        message.hidden = false;
-      } else {
-        setStatus('Sin conexión al catálogo', 'offline');
-        var messageNoCache = document.getElementById('reader-message');
-        messageNoCache.textContent = 'No se pudo conectar con Firebase y todavía no hay un catálogo guardado en este iPad. ' + error.message;
-        messageNoCache.hidden = false;
-        document.getElementById('catalog-summary').textContent = 'No hay canciones disponibles todavía.';
-      }
+        if (!saved) {
+          var cacheWarning = document.getElementById('reader-message');
+          cacheWarning.textContent = 'El catálogo se descargó correctamente, pero Safari no permitió guardar una copia sin conexión. Puedes consultar las canciones mientras tengas Internet.';
+          cacheWarning.hidden = false;
+        }
+      });
+    }).catch(function (error) {
+      return readCache().then(function (cached) {
+        if (cached && cached.length) {
+          activeSongs = cached;
+          setStatus('Catálogo guardado en este iPad · ' + cached.length, 'offline');
+          applyFilter();
+          var message = document.getElementById('reader-message');
+          message.textContent = 'No fue posible actualizar desde Firebase. Se está mostrando la última copia guardada en este dispositivo. ' + error.message;
+          message.hidden = false;
+        } else {
+          setStatus('Sin conexión al catálogo', 'offline');
+          var messageNoCache = document.getElementById('reader-message');
+          messageNoCache.textContent = 'No se pudo conectar con Firebase y todavía no hay un catálogo guardado en este iPad. ' + error.message;
+          messageNoCache.hidden = false;
+          document.getElementById('catalog-summary').textContent = 'No hay canciones disponibles todavía.';
+        }
+      });
     }).then(function () {
       requestInProgress = false;
     }, function () {
@@ -337,17 +423,20 @@
     normalizeDocument: normalizeDocument,
     getCatalogMeta: getCatalogMeta,
     sortOfficialSongs: sortOfficialSongs,
-    fetchOfficialCatalog: fetchOfficialCatalog
+    fetchOfficialCatalog: fetchOfficialCatalog,
+    saveCache: saveCache,
+    readCache: readCache
   };
 
   if (typeof document !== 'undefined') {
     bindEvents();
-    var cached = readCache();
-    if (cached && cached.length) {
-      activeSongs = cached;
-      setStatus('Catálogo guardado · ' + cached.length, 'offline');
-      applyFilter();
-    }
+    readCache().then(function (cached) {
+      if (cached && cached.length && !activeSongs.length) {
+        activeSongs = cached;
+        setStatus('Catálogo guardado · ' + cached.length, 'offline');
+        applyFilter();
+      }
+    });
     refreshCatalog();
   }
 })(typeof window !== 'undefined' ? window : this);
