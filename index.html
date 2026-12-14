@@ -7400,7 +7400,7 @@
     const chordLibraryAtTouchStart = document.getElementById('chord-library');
     const chordDiagramAtTouchStart = document.getElementById('chord-diagram-overlay');
     touchStartInChordLibrary = !!(chordLibraryAtTouchStart && chordLibraryAtTouchStart.style.display === 'block' &&
-      (!chordDiagramAtTouchStart || chordDiagramAtTouchStart.style.display === 'none') && touch.clientX <= 80);
+      (!chordDiagramAtTouchStart || getComputedStyle(chordDiagramAtTouchStart).display === 'none') && touch.clientX <= 80);
   }, { passive: true });
 
   document.addEventListener('touchcancel', () => {
@@ -7447,7 +7447,7 @@
     const chordLibraryScreen = document.getElementById('chord-library');
     const chordDiagramOverlay = document.getElementById('chord-diagram-overlay');
     const isChordLibraryVisible = chordLibraryScreen && chordLibraryScreen.style.display === 'block';
-    const isChordDiagramVisible = chordDiagramOverlay && chordDiagramOverlay.style.display !== 'none';
+    const isChordDiagramVisible = chordDiagramOverlay && getComputedStyle(chordDiagramOverlay).display !== 'none';
     if (isChordLibraryVisible && !isChordDiagramVisible && startedInChordLibrary && settingsEdgeBackSwipe) {
       closeChordLibrary();
       return;
