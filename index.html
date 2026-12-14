@@ -2029,7 +2029,9 @@
       .experience-option-art svg,.experience-option-art img { width:36px; height:36px; }
     }
     @media(prefers-reduced-motion:reduce) {
-      .experience-option,.experience-option-action span { transition:none !important; }
+      #experience-onboarding,.experience-onboarding-card,.experience-option,.experience-option-action span {
+        transition:none !important; filter:none !important; transform:none !important;
+      }
       .experience-option:active { transform:none; }
     }
 
