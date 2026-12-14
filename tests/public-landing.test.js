@@ -59,7 +59,7 @@ assert.ok(sw.includes("'./assets/cancionero-icon.svg'"));
 assert.ok(sw.includes("'./assets/cancionero-icon-production.png'"));
 assert.ok(html.includes('Ejemplo visual: busca esta opción en el menú Compartir.'));
 assert.ok(html.includes('Ejemplo visual: la opción puede variar según el navegador.'));
-assert.ok(css.includes('.public-guide-ios'));
+assert.ok(css.includes('.public-guide-visual'));
 assert.ok(css.includes('.public-guide-android-menu-panel'));
 assert.equal(manifest.start_url, './index.html', 'La entrada instalada de la PWA debe permanecer intacta.');
 assert.equal(manifest.display, 'standalone', 'La PWA debe conservar su apertura independiente.');
