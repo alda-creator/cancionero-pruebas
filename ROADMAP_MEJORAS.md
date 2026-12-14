@@ -1620,7 +1620,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ## 22.57 — v1.6.62: cobertura integral de acordes del repertorio oficial
 
-**Estado:** implementación en rama de laboratorio; pendiente de CI, revisión, publicación y validación manual.
+**Estado:** integrada en laboratorio mediante PR #251; CI post-merge aprobado (run #49220176718); GitHub Pages desplegado correctamente (run #49220175394). Validación manual en iPhone pendiente.
 
 **Auditoría de fuente real:** se analizó el respaldo `respaldo-laboratorio-686-oficiales.json` de 686 documentos. Se encontraron 32,637 apariciones de acordes y 164 símbolos distintos en 678 canciones con acordes estructurados. Ocho documentos no contienen acordes estructurados ni líneas de acordes detectables en `rawText`.
 
