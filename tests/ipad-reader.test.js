@@ -55,4 +55,26 @@ const css = fs.readFileSync(require('node:path').join(__dirname, '../lector-ipad
 assert.match(css, /\.song-content\s*\{[^}]*font-size:\s*19px/);
 assert.doesNotMatch(css, /\.song-row\s*\{[^}]*font-size:\s*15px/);
 assert.doesNotMatch(css, /\.song-raw\s*\{[^}]*font-size:\s*15px/);
-console.log('✓ Lector iPad: decodificación Firestore, estructura de acordes, orden oficial y controles tipográficos');
+assert.match(css, /\.connection-status\.warning/);
+const readerSource = fs.readFileSync(require('node:path').join(__dirname, '../lector-ipad.js'), 'utf8');
+assert.match(readerSource, /indexedDB\.open/);
+assert.match(readerSource, /writeIndexedCache/);
+assert.match(readerSource, /readIndexedCache/);
+assert.match(readerSource, /copia offline no guardada/);
+
+const localValues = {};
+Reader.localStorage = {
+  setItem: function (key, value) { localValues[key] = value; },
+  getItem: function (key) { return Object.prototype.hasOwnProperty.call(localValues, key) ? localValues[key] : null; }
+};
+
+(async function () {
+  assert.equal(await Reader.saveCache([song]), true);
+  const cached = await Reader.readCache();
+  assert.equal(cached.length, 1);
+  assert.equal(cached[0].title, 'Canción de prueba');
+  console.log('✓ Lector iPad: Firestore, acordes, orden, tipografía y respaldo de caché local');
+})().catch(function (error) {
+  console.error(error);
+  process.exitCode = 1;
+});
