@@ -169,7 +169,7 @@ assert.ok(indexHtml.includes('role="dialog" aria-modal="true" aria-labelledby="c
 assert.ok(indexHtml.includes('function openChordDiagram(symbol)'));
 assert.ok(indexHtml.includes('const directChord=window.ChordModel && query ? window.ChordModel.parseChordSymbol(query) : null;'),
   'dictionary search should parse exact chord symbols and slash inversions');
-assert.ok(indexHtml.includes('Búsqueda directa: '+symbol),'dictionary should expose a direct symbol result');
+assert.ok(indexHtml.includes("title.textContent='Búsqueda directa: '+symbol;"),'dictionary should expose a direct symbol result');
 assert.ok(indexHtml.includes('digitación(es) verificadas'),'direct lookup should report verified voicing count');
 assert.ok(indexHtml.includes('Todavía no hay una digitación verificada'),'direct lookup should preserve unsupported-chord warning');
 
