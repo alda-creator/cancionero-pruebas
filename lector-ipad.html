@@ -15,6 +15,7 @@
         <div class="eyebrow">CANCIONERO ID7</div>
         <h1>Lector clásico</h1>
         <p>Consulta canciones y acordes</p>
+        <button id="theme-toggle" type="button" class="theme-toggle" aria-pressed="false">☾ Tema oscuro</button>
       </div>
       <div id="connection-status" class="connection-status">Iniciando…</div>
     </header>
@@ -47,6 +48,11 @@
             <button id="font-down" type="button" aria-label="Reducir tamaño de letra">A−</button>
             <button id="font-up" type="button" aria-label="Aumentar tamaño de letra">A+</button>
           </div>
+        </div>
+        <div class="auto-scroll-controls">
+          <button id="auto-scroll-toggle" type="button">▶ Iniciar auto-scroll</button>
+          <label for="auto-scroll-speed">Velocidad</label>
+          <select id="auto-scroll-speed"><option value="1">Lenta</option><option value="2" selected>Normal</option><option value="3">Rápida</option><option value="4">Muy rápida</option></select>
         </div>
         <article class="song-paper">
           <div id="song-collection" class="song-collection"></div>
