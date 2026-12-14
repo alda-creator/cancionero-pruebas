@@ -69,6 +69,7 @@
     if (q === 'sus4' || q === 'sus') return 'sus4';
     if (q === 'sus2') return 'sus2';
     if (q === '9') return '9';
+    if (q === 'madd9' || q === 'm(add9)') return 'madd9';
     if (q === 'add9' || q === 'add 9' || q === 'add2' || q === 'add 2') return 'add9';
     return null;
   }
@@ -111,7 +112,7 @@
       { frets:[-1,5,4,2,3,0], fingers:[0,3,2,1,4,0], baseFret:2, position:'posición móvil · quinta cuerda' },
       { frets:[-1,5,4,2,5,5], fingers:[0,3,2,1,4,4], baseFret:2, position:'posición móvil · quinta cuerda (variante)' }
     ],
-    'E|add9': [
+    'E|madd9': [
       { frets:[0,2,2,0,0,2], fingers:[0,1,2,0,0,3], baseFret:1, position:'abierta · sexta cuerda' },
       { frets:[0,2,4,0,0,0], fingers:[0,1,3,0,0,0], baseFret:1, position:'abierta-ampliada · sexta cuerda' }
     ],
