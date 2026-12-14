@@ -81,6 +81,44 @@ for (const [symbol, expected] of Object.entries(VERIFIED_SLASH)) {
   });
   assert.ok(ChordDiagrams.renderSvg(symbol).includes('<svg'),symbol + ' should render');
 }
+// v1.6.61: alternativas de inversiones y nuevas familias add9/add2.
+const EXTENDED_NEW = {
+  'Emadd9': { notes:[4,6,7,11], bass:4, frets:[[0,2,2,0,0,2],[0,2,4,0,0,0]] },
+  'Bbadd9': { notes:[0,2,5,10], bass:10, frets:[[6,5,0,5,6,6],[-1,1,0,5,3,1]] },
+  'Dadd2': { notes:[2,4,6,9], bass:2, frets:[[-1,-1,0,2,5,2],[-1,5,4,2,3,0],[-1,5,4,2,5,5]] }
+};
+for (const [symbol, expected] of Object.entries(EXTENDED_NEW)) {
+  const result=ChordDiagrams.getVoicings(symbol);
+  assert.equal(result.supported,true,symbol+' should have a verified voicing');
+  assert.equal(result.voicings.length,expected.frets.length,symbol+' position count');
+  for (const [index,voicing] of result.voicings.entries()) {
+    const sounding=voicing.frets.flatMap((fret,string)=>fret<0?[]:[{midi:SLASH_TUNING_MIDI[string]+fret,pc:(SLASH_TUNING_MIDI[string]+fret)%12}]);
+    assert.deepEqual([...new Set(sounding.map(n=>n.pc))].sort((a,b)=>a-b),expected.notes,symbol+' notes '+(index+1));
+    assert.equal(sounding.reduce((lowest,n)=>n.midi<lowest.midi?n:lowest).pc,expected.bass,symbol+' bass '+(index+1));
+    assert.ok(ChordDiagrams.renderSvg(symbol,index).includes('<svg'));
+  }
+}
+const NEW_SLASH = {
+  'B/D#': {notes:[3,6,11],bass:3,frets:[[-1,-1,1,-1,0,2],[-1,6,4,4,0,-1]]},
+  'C#m/G#': {notes:[1,4,8],bass:8,frets:[[-1,-1,-1,1,2,0],[4,-1,2,1,2,0]]},
+  'Eb/G': {notes:[3,7,10],bass:7,frets:[[3,1,1,0,4,3],[-1,-1,5,0,4,6]]},
+  'E/G#': {notes:[4,8,11],bass:8,frets:[[4,2,2,4,0,0],[4,-1,-1,4,0,0]]},
+  'Am/C': {notes:[0,4,9],bass:0,frets:[[-1,3,2,2,1,0],[-1,3,2,2,-1,0]]},
+  'Ab/C': {notes:[0,3,8],bass:0,frets:[[-1,3,1,1,1,4],[-1,3,1,1,1,-1]]}
+};
+for (const [symbol,expected] of Object.entries(NEW_SLASH)) {
+  const result=ChordDiagrams.getVoicings(symbol);
+  assert.equal(result.supported,true,symbol+' should be supported');
+  assert.equal(result.voicings.length,2,symbol+' should offer two positions');
+  for (const [index,voicing] of result.voicings.entries()) {
+    assert.deepEqual(voicing.frets,expected.frets[index],symbol+' position '+(index+1)+' fingering');
+    const sounding=voicing.frets.flatMap((fret,string)=>fret<0?[]:[{midi:SLASH_TUNING_MIDI[string]+fret,pc:(SLASH_TUNING_MIDI[string]+fret)%12}]);
+    assert.deepEqual([...new Set(sounding.map(n=>n.pc))].sort((a,b)=>a-b),expected.notes,symbol+' exact chord tones '+(index+1));
+    assert.equal(sounding.reduce((lowest,n)=>n.midi<lowest.midi?n:lowest).pc,expected.bass,symbol+' inversion bass '+(index+1));
+    voicing.frets.forEach((fret,string)=>{ if(fret>0) assert.ok(voicing.fingers[string]>=1&&voicing.fingers[string]<=4,symbol+' valid finger'); else assert.equal(voicing.fingers[string],0,symbol+' no finger on open/muted string'); });
+    assert.ok(ChordDiagrams.renderSvg(symbol,index).includes('<svg'));
+  }
+}
 assert.equal(ChordDiagrams.getVoicing('Dm/F#').supported,false,
   'minor inversions without an explicit verified shape must remain unsupported');
 assert.equal(ChordDiagrams.getVoicing('C/E').supported,false,
