@@ -1668,4 +1668,4 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - En experiencia Lectura se ocultan inicialmente los renglones de acordes, la transposición, la notación y el acceso al diccionario; Mi Set y las funciones de Director permanecen disponibles.
 - Las instalaciones con preferencias locales heredadas de Mi Set o notación se migran silenciosamente a Músico para no interrumpir a usuarios existentes al actualizar.
 - La primera pantalla no sustituye aún la futura página pública de presentación e instalación PWA ni el paso opcional de autenticación. Esas etapas siguen pendientes.
-- Estado: implementación inicial en rama; pendiente ejecutar CI, revisar accesibilidad/responsive y validar en iPhone/Android/escritorio. No integrado ni publicado.
+- Estado: PR #259 integrado en `seguridad-firestore-catalogo-oficial` mediante el commit `0bba76c` el 14-dic-2026. CI del PR completada correctamente. Versión de interfaz `v1.6.64`, caché `v162`. La publicación de GitHub Pages y la validación manual multidispositivo aún deben confirmarse. Producción no modificada.
