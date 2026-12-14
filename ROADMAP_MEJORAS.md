@@ -1657,3 +1657,15 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Rectificación importante:** la propuesta anterior de volver a trabajar la pantalla de selección de roles fue incorrecta y queda anulada. Esa pantalla, los tres modos y sus ilustraciones ya están implementados, probados y registrados en las secciones 22.8–22.13, PR #195–#201, y forman parte de la promoción a producción v1.6.33 (sección 22.24). No se deben planificar como trabajo nuevo ni duplicar sus recursos.
 
 **Criterio para continuar:** no se asigna una nueva tarea de interfaz hasta revisar los pendientes reales de las secciones 3, 5, 6 y 8, contrastarlos con el código y los PR posteriores, y descartar los que ya se completaron. Solo se abrirá trabajo cuando exista una necesidad concreta, reproducible y no resuelta.
+
+
+## 11. Experiencia inicial Lectura / Músico — en desarrollo (14-dic-2026)
+
+- Rama de trabajo: `feat/experiencia-lectura-musico`.
+- Se añadió una primera pantalla de bienvenida integrada con la identidad visual actual de Cancionero, con dos opciones: **Consultar letras** y **Acompañar con música**.
+- La elección se guarda localmente como preferencia de presentación; no crea cuentas, no cambia roles de sala y no modifica permisos.
+- Se añadió acceso para cambiar la experiencia desde Ajustes.
+- En experiencia Lectura se ocultan inicialmente los renglones de acordes, la transposición, la notación y el acceso al diccionario; Mi Set y las funciones de Director permanecen disponibles.
+- Las instalaciones con preferencias locales heredadas de Mi Set o notación se migran silenciosamente a Músico para no interrumpir a usuarios existentes al actualizar.
+- La primera pantalla no sustituye aún la futura página pública de presentación e instalación PWA ni el paso opcional de autenticación. Esas etapas siguen pendientes.
+- Estado: implementación inicial en rama; pendiente ejecutar CI, revisar accesibilidad/responsive y validar en iPhone/Android/escritorio. No integrado ni publicado.
