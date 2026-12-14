@@ -207,7 +207,7 @@
     }
     const voicings = (variants || [result]).map(item => ({
       frets:item.frets.slice(), fingers:item.fingers.slice(),
-      baseFret:item.baseFret, position:item.position
+      baseFret:item.baseFret || result.baseFret, position:item.position
     }));
     return { ...result, voicings };
   }
