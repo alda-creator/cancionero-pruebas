@@ -2080,6 +2080,13 @@
       </header>
 
       <div class="settings-grid">
+        <section class="settings-card experience-settings-card" aria-label="Experiencia de uso">
+          <div class="settings-card-heading">
+            <span class="settings-card-icon" aria-hidden="true">♫</span>
+            <span class="settings-card-heading-copy"><h3>Experiencia de uso</h3><p id="experience-profile-summary">Elige las herramientas que deseas tener a la vista.</p></span>
+          </div>
+          <button class="btn-action" type="button" onclick="openExperienceProfilePicker()">Cambiar experiencia</button>
+        </section>
         <section class="settings-card settings-account-card" aria-label="Cuenta">
           <div class="settings-card-heading">
             <span class="settings-card-icon" aria-hidden="true">
@@ -3117,6 +3124,15 @@
     document.body.classList.toggle('experience-reader', normalized === 'reader');
     document.body.classList.toggle('experience-musician', normalized === 'musician');
     return normalized;
+  }
+  function openExperienceProfilePicker() {
+    const onboarding = document.getElementById('experience-onboarding');
+    if (!onboarding) return;
+    const current = localStorage.getItem(EXPERIENCE_PROFILE_KEY) || 'musician';
+    onboarding.hidden = false;
+    onboarding.querySelectorAll('[data-experience]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.experience === current));
+    });
   }
   function selectExperienceProfile(profile) {
     if (!['reader','musician'].includes(profile)) return;
