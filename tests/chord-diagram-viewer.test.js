@@ -161,7 +161,7 @@ verify('G/B', 1, 'inversión B en quinta cuerda');
 assert.ok(ChordDiagrams.renderSvg('C').includes('6ª'));
 assert.ok(ChordDiagrams.renderSvg('C').includes('1ª'));
 assert.equal(ChordDiagrams.getVoicing('Dm/F#').supported, false, 'minor slash inversions without a dedicated shape are not guessed');
-assert.equal(ChordDiagrams.getVoicing('C/E').supported, false, 'unknown slash inversions must not show a guessed fingering');
+assert.equal(ChordDiagrams.getVoicing('C/E').supported, true, 'C/E occurs in the official catalog and now has a verified diagram');
 const unsupported = ChordDiagrams.getVoicing('Bdim');
 assert.equal(unsupported.supported, false);
 assert.match(unsupported.reason, /digitación verificada/);
