@@ -1684,9 +1684,22 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ## 12. Transición al entrar al catálogo desde la bienvenida
 
-**Estado:** implementado en rama de trabajo; pendiente CI e integración en laboratorio.
+**Estado:** integrado y publicado en laboratorio v1.6.67; probado por el usuario. Se acepta el efecto actual sin más pulido visual por ahora.
 
 - Al elegir Lectura o Músico, la tarjeta seleccionada recibe un realce breve y la bienvenida se desvanece antes de mostrar el catálogo.
 - La transición es corta, evita dobles selecciones y respeta `prefers-reduced-motion`; en ese caso el acceso es inmediato.
 - No modifica perfiles, preferencias, navegación, roles de sala ni catálogo.
 - Versión propuesta: `v1.6.67`, caché `cancionero-lab-cache-v165`. Producción no modificada.
+
+
+## 13. Página pública de presentación e instalación PWA
+
+**Estado:** implementada en rama de trabajo; pendiente CI, publicación y validación manual en laboratorio.
+
+- Presentación pública para navegadores móviles, con identidad visual coherente con Cancionero y acceso directo a la aplicación.
+- Explica el catálogo oficial de 686 cantos, Mi Set, herramientas musicales y conexión de Director, Músicos y Proyección.
+- Incluye guía de instalación diferenciada para iPhone/iPad y Android, y aprovecha el aviso nativo de instalación cuando el navegador lo ofrece.
+- En escritorio y en instalaciones abiertas en modo independiente, la presentación no aparece: se conserva la entrada directa a la aplicación.
+- La página se integra en el App Shell existente; no cambia el start_url, los perfiles Lectura/Músico, los roles de sala, la autenticación ni los datos.
+- Los archivos visuales y de comportamiento de la presentación se mantienen separados de index.html; se incluyen en la caché del laboratorio para conservar disponibilidad tras la primera carga.
+- Versión propuesta: v1.6.68, caché cancionero-lab-cache-v166. Producción no modificada.

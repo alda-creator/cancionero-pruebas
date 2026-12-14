@@ -2,10 +2,23 @@
 <html lang="es">  
 <head>  
   <meta charset="UTF-8">  
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">  
-  <title>Cancionero Iglesia de Dios 7d</title>  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Cancionero reúne 686 himnos y estribillos, herramientas para músicos y recursos para organizar y compartir cada culto.">
+  <link rel="stylesheet" href="./public-landing.css">
+  <script>
+    (function () {
+      var ua = navigator.userAgent || '';
+      var isMobile = /Android|iPhone|iPad|iPod/i.test(ua) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        navigator.standalone === true;
+      if (isMobile && !isStandalone) document.documentElement.classList.add('public-landing-mode');
+    })();
+  </script>
+  <script src="./public-landing.js" defer></script>  
+  <title>Cancionero | Canta · Comparte · Adora</title>  
   
-  <link rel="apple-touch-icon" href="icon.png">  
+  <link rel="apple-touch-icon" href="assets/cancionero-icon.svg">  
   <meta name="apple-mobile-web-app-capable" content="yes">  
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">  
   <link rel="manifest" href="manifest.json">  
@@ -2037,7 +2050,86 @@
 
   </style>  
 </head>  
-<body>  
+<body>
+<main id="public-landing" aria-label="Presentación de Cancionero" aria-hidden="true">
+  <div class="public-page">
+    <header class="public-header">
+      <a class="public-brand" href="#" aria-label="Cancionero, inicio">
+        <span class="public-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" focusable="false">
+            <path d="M25 29V8.5L51 4V29.5" fill="none" stroke="#1768c8" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M25 8.5L51 4V11L25 15.5Z" fill="#1768c8"/>
+            <ellipse cx="19.5" cy="34.2" rx="8.2" ry="5.8" transform="rotate(-23 19.5 34.2)" fill="#1768c8"/>
+            <ellipse cx="45.5" cy="33.2" rx="8.2" ry="5.8" transform="rotate(-23 45.5 33.2)" fill="#1768c8"/>
+            <path d="M7 40C15.5 36.5 23.8 39.4 31 49V57C22.5 47.5 14.5 44.2 7 47Z" fill="#2878cf"/>
+            <path d="M57 40C48.5 36.5 40.2 39.4 33 49V57C41.5 47.5 49.5 44.2 57 47Z" fill="#183b72"/>
+            <path d="M8 37.5C16.5 33.8 24.5 37.1 31 44.2L33 48.5C25.5 40.8 17 38.3 8 41Z" fill="#f2b84b"/>
+            <path d="M56 37.5C47.5 33.8 39.5 37.1 33 44.2L31 48.5C38.5 40.8 47 38.3 56 41Z" fill="#f2b84b"/>
+            <path d="M7 47C15 44.5 23 47.5 31 56.5C39 47.5 49 44.5 57 47" fill="none" stroke="#183b72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="public-brand-copy"><strong>Cancionero</strong><small>Canta · Comparte · Adora</small></span>
+      </a>
+      <nav class="public-nav" aria-label="Navegación de la presentación">
+        <a href="#public-features">Qué puedes hacer</a>
+        <button type="button" class="public-nav-cta" onclick="openCancioneroFromLanding()">Entrar <span aria-hidden="true">→</span></button>
+      </nav>
+    </header>
+    <section class="public-hero">
+      <div class="public-hero-copy">
+        <span class="public-eyebrow"><span aria-hidden="true">♫</span> UNA HERRAMIENTA PARA LA IGLESIA</span>
+        <h1>Todo tu repertorio,<br><span>en un solo lugar.</span></h1>
+        <p class="public-hero-description">Encuentra himnos y estribillos, prepara el repertorio del culto y acompaña cada canto con herramientas pensadas para servir mejor.</p>
+        <div class="public-actions">
+          <button type="button" class="public-button-primary" onclick="openCancioneroFromLanding()">Entrar a Cancionero <span aria-hidden="true">→</span></button>
+          <button type="button" class="public-button-secondary" onclick="togglePublicInstallGuide()" aria-expanded="false">Cómo instalarlo</button>
+        </div>
+        <div class="public-proof">
+          <span class="public-proof-icon" aria-hidden="true">♪</span>
+          <span><strong>686 cantos oficiales</strong><small>Himnario ID7 y Dulces Alabanzas</small></span>
+        </div>
+      </div>
+      <div class="public-hero-art" aria-label="Vista ilustrativa de las herramientas de Cancionero">
+        <div class="public-glow public-glow-one"></div><div class="public-glow public-glow-two"></div>
+        <div class="public-device">
+          <div class="public-device-top"><span class="public-device-dot"></span><span class="public-device-name">CANCIONERO</span><span class="public-device-menu">•••</span></div>
+          <div class="public-device-welcome"><span class="public-device-kicker">TU BIBLIOTECA</span><strong>Encuentra el canto que buscas</strong><span>Por número, título, autor o letra</span></div>
+          <div class="public-device-search"><span aria-hidden="true">⌕</span> Buscar canciones...</div>
+          <div class="public-device-song"><span class="public-device-tag">HIMNARIO ID7</span><strong>Tu repertorio para cada culto</strong><span>Letra · Acordes · Tonalidad</span></div>
+          <div class="public-device-tools">
+            <div><span class="public-tool-icon">♫</span><strong>Mi Set</strong><small>Organiza tus cantos</small></div>
+            <div><span class="public-tool-icon public-tool-gold">♪</span><strong>Sala en vivo</strong><small>Comparte en equipo</small></div>
+          </div>
+        </div>
+        <div class="public-floating-note public-floating-note-top"><span>♪</span><strong>Prepara tu culto</strong></div>
+        <div class="public-floating-note public-floating-note-bottom"><span>✓</span><strong>Todo en sincronía</strong></div>
+      </div>
+    </section>
+    <section class="public-features" id="public-features">
+      <div class="public-section-heading"><span class="public-eyebrow">MÁS QUE UN CANCIONERO</span><h2>Todo lo que necesitas para cada canto.</h2><p>Herramientas sencillas para consultar, preparar y compartir el repertorio de tu iglesia.</p></div>
+      <div class="public-feature-grid">
+        <article class="public-feature-card"><span class="public-feature-icon public-feature-blue" aria-hidden="true">▤</span><h3>Catálogo para consultar</h3><p>Accede a 686 himnos y estribillos. Encuentra cada canto por número, título, autor o una frase de la letra.</p></article>
+        <article class="public-feature-card"><span class="public-feature-icon public-feature-gold" aria-hidden="true">♫</span><h3>Prepara tu próximo culto</h3><p>Guarda canciones en Mi Set y organiza el orden del repertorio para tenerlo listo cuando lo necesites.</p></article>
+        <article class="public-feature-card"><span class="public-feature-icon public-feature-green" aria-hidden="true">♬</span><h3>Herramientas para músicos</h3><p>Consulta acordes, cambia tonalidades y utiliza recursos que facilitan el acompañamiento musical.</p></article>
+        <article class="public-feature-card"><span class="public-feature-icon public-feature-violet" aria-hidden="true">▣</span><h3>Comparte en tiempo real</h3><p>Conecta Director, Músicos y Proyección para seguir las canciones y mostrar las letras durante el servicio.</p></article>
+      </div>
+    </section>
+    <section class="public-install-section" aria-labelledby="public-install-title">
+      <div class="public-install-copy"><span class="public-eyebrow">SIEMPRE A LA MANO</span><h2 id="public-install-title">Lleva Cancionero contigo.</h2><p>Agrega Cancionero a la pantalla de inicio de tu dispositivo y accede como si fuera una aplicación.</p></div>
+      <button type="button" class="public-button-install" onclick="installCancionero()">Instalar Cancionero <span aria-hidden="true">↓</span></button>
+    </section>
+    <section class="public-install-guide" id="public-install-guide" hidden aria-labelledby="public-install-guide-title">
+      <div class="public-guide-heading"><div><span class="public-eyebrow">GUÍA RÁPIDA</span><h2 id="public-install-guide-title">Cómo agregarlo a tu pantalla de inicio</h2></div><button type="button" class="public-guide-close" onclick="togglePublicInstallGuide(false)" aria-label="Cerrar instrucciones">×</button></div>
+      <div class="public-guide-grid">
+        <div><span class="public-guide-device">iPhone y iPad</span><ol><li>Abre esta página en Safari.</li><li>Toca el botón <strong>Compartir</strong> (el cuadrado con la flecha).</li><li>Selecciona <strong>Agregar a pantalla de inicio</strong> y confirma con <strong>Agregar</strong>.</li></ol><p class="public-guide-tip">En Chrome para iPhone o iPad, abre el menú Compartir y busca la opción para agregar a la pantalla de inicio.</p></div>
+        <div><span class="public-guide-device">Android</span><ol><li>Abre esta página en Chrome.</li><li>Toca el menú de los tres puntos.</li><li>Selecciona <strong>Instalar aplicación</strong> o <strong>Agregar a pantalla de inicio</strong>.</li></ol></div>
+      </div>
+      <p class="public-install-status" id="public-install-status" role="status" aria-live="polite">Después de instalarlo, abre Cancionero desde el icono de tu pantalla de inicio.</p>
+    </section>
+    <footer class="public-footer"><span class="public-footer-brand">Cancionero</span><span>Canta · Comparte · Adora</span><button type="button" onclick="openCancioneroFromLanding()">Entrar a la aplicación <span aria-hidden="true">→</span></button></footer>
+  </div>
+</main>
+  
 
 <div class="container">  
   
@@ -2308,7 +2400,7 @@
           <section class="app-info-panel">
             <div class="app-info-row">
               <span>Versión instalada</span>
-              <div id="app-version-label" class="app-version">v1.6.67 · Transición de bienvenida · (PRUEBAS)</div>
+              <div id="app-version-label" class="app-version">v1.6.68 · Presentación pública · (PRUEBAS)</div>
             </div>
             <small>Confirma este dato para asegurarte de probar la versión correcta del laboratorio.</small>
           </section>
