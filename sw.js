@@ -5,6 +5,7 @@ const ASSETS_TO_CACHE = [
   './index.html',
   './projection.html',
   './manifest.json',
+  './assets/cancionero-icon.svg',
   './public-landing.css',
   './public-landing.js',
   './assets/role-director.svg',
