@@ -425,7 +425,8 @@
     sortOfficialSongs: sortOfficialSongs,
     fetchOfficialCatalog: fetchOfficialCatalog,
     saveCache: saveCache,
-    readCache: readCache
+    readCache: readCache,
+    storageRoot: root
   };
 
   if (typeof document !== 'undefined') {
