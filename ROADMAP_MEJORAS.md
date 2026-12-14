@@ -1651,4 +1651,19 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 **Integración y publicación:** PR #253 integrada en `ef1e3dccfed42d880c5f51c1b0fd11bbef6f3931`. CI post-merge #49221969111: SUCCESS. GitHub Pages build/deploy #49221967525: SUCCESS. Versión `v1.6.63`, caché `cancionero-lab-cache-v161`. Producción intacta.
 
-**Validación manual pendiente en iPhone:** probar regreso desde el diccionario, abrir/cerrar un diagrama individual, scroll vertical y búsqueda; confirmar que los gestos existentes de Ajustes y listas siguen funcionando. No borrar caché ni datos.
+**Validación manual en iPhone:** COMPLETADA por el usuario; confirmó que el gesto funciona correctamente. Se cierra v1.6.63 sin incidencias reportadas. No fue necesario borrar caché ni datos.
+
+
+## 22.59 — Cierre manual de v1.6.63 y siguiente etapa de rediseño visual
+
+**Estado de v1.6.63:** VALIDACIÓN MANUAL COMPLETADA por el usuario. El gesto de regreso desde el diccionario funciona correctamente en iPhone. Se cierra la mejora. La versión continúa publicada en el laboratorio (`v1.6.63`, caché `cancionero-lab-cache-v161`); producción permanece intacta.
+
+**Siguiente etapa recomendada — rediseño de la selección de modo:**
+- Retomar el mockup maestro y las ilustraciones ya preparadas en `assets/role-director.svg`, `assets/role-musician.svg` y `assets/role-projection.svg`.
+- Incorporar las ilustraciones dentro de los botones/tarjetas de selección de **Director**, **Músico** y **Proyección**, respetando el estilo de las imágenes del mockup que el usuario aprobó; no sustituirlas por iconografía genérica ni por nuevas imágenes sin revisar primero los recursos existentes.
+- Auditar el HTML, CSS, assets y flujo de selección actuales antes de implementar. Confirmar si la pantalla de selección es compartida por los tres modos y cómo se presenta en iPhone.
+- Mantener textos, autenticación, identidad de cuenta, permisos, navegación, salas, conexión y lógica de Director/Músico/Proyección sin cambios funcionales salvo que una dependencia real lo exija.
+- Implementar primero en laboratorio, con cambios acotados, pruebas automatizadas, revisión de diff, CI y publicación Pages. Validación manual en iPhone antes de cerrar.
+- No tocar producción, Firebase, reglas, datos de canciones, Mi Set, sincronización, PeerJS ni el Worker de Himnoteca.
+
+**Criterio de aceptación:** las tres opciones muestran sus ilustraciones correspondientes dentro de los botones, se ven equilibradas y legibles en móvil y escritorio, y cada modo conserva exactamente su navegación y comportamiento actual.
