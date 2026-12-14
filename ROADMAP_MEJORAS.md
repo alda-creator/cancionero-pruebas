@@ -1702,4 +1702,5 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - En escritorio y en instalaciones abiertas en modo independiente, la presentación no aparece: se conserva la entrada directa a la aplicación.
 - La página se integra en el App Shell existente; no cambia el start_url, los perfiles Lectura/Músico, los roles de sala, la autenticación ni los datos.
 - Los archivos visuales y de comportamiento de la presentación se mantienen separados de index.html; se incluyen en la caché del laboratorio para conservar disponibilidad tras la primera carga.
-- Versión propuesta: v1.6.68, caché cancionero-lab-cache-v166. Producción no modificada.
+- La instalación conserva el icono SVG del manifiesto y un icono PNG de 180×180 para la pantalla de inicio de iPhone/iPad.
+- Versión propuesta: v1.6.68, caché cancionero-lab-cache-v167. Producción no modificada.

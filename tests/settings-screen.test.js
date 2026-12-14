@@ -59,7 +59,7 @@ const settingsBackGestureIndex = html.indexOf('if (isSettingsViewVisible && star
 const modeBackGestureIndex = html.indexOf('if (isModeViewVisible && edgeBackSwipe)');
 assert.ok(settingsBackGestureIndex >= 0 && modeBackGestureIndex > settingsBackGestureIndex, 'El regreso desde Ajustes debe resolverse antes de los demás gestos de navegación.');
 assert.ok(html.includes("document.addEventListener('touchcancel'"));
-assert.ok(sw.includes("const CACHE_NAME = 'cancionero-lab-cache-v166'"));
+assert.ok(sw.includes("const CACHE_NAME = 'cancionero-lab-cache-v167'"));
 
 // Buscador móvil: primer gesto limpia el texto; segundo gesto cierra el modo búsqueda.
 assert.match(html, /id="search-clear-button"[^>]*aria-label="Borrar búsqueda"[^>]*onclick="clearSongSearch\(\)"[^>]*hidden/);
