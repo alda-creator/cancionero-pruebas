@@ -63,7 +63,7 @@ assert.match(readerSource, /readIndexedCache/);
 assert.match(readerSource, /copia offline no guardada/);
 
 const localValues = {};
-Reader.localStorage = {
+Reader.storageRoot.localStorage = {
   setItem: function (key, value) { localValues[key] = value; },
   getItem: function (key) { return Object.prototype.hasOwnProperty.call(localValues, key) ? localValues[key] : null; }
 };
