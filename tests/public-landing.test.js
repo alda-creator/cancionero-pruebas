@@ -45,7 +45,7 @@ assert.ok(js.includes('window.togglePublicInstallGuide'));
 assert.ok(js.includes("window.addEventListener('beforeinstallprompt'"));
 assert.ok(js.includes("window.addEventListener('appinstalled'"));
 assert.ok(js.includes('promptEvent.userChoice'));
-assert.ok(sw.includes("const CACHE_NAME = 'cancionero-lab-cache-v166'"));
+assert.ok(sw.includes("const CACHE_NAME = 'cancionero-lab-cache-v167'"));
 assert.ok(sw.includes("'./public-landing.css'"));
 assert.ok(sw.includes("'./public-landing.js'"));
 assert.ok(fs.existsSync(appIcon), 'El icono vectorial PWA del proyecto debe existir.');
