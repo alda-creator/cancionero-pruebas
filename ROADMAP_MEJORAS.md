@@ -1673,10 +1673,20 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ## 11. Bienvenida Lectura / Músico — pulido visual final
 
-**Estado:** implementado en rama de trabajo; pendiente CI, integración en laboratorio y validación manual del usuario.
+**Estado:** integrado y publicado en laboratorio v1.6.66; validado manualmente por el usuario.
 
 - Refinamiento de la identidad de marca con el emblema maestro ya presente en la cabecera.
 - Fondo con profundidad, formas suaves y variantes específicas para tema claro y oscuro, inspirado en la identidad visual de Director.
 - Tarjetas Lectura y Músico con jerarquía visual, ilustraciones, estados de selección, superficies y microinteracciones más cuidadas.
 - Diseño móvil compacto y adaptable, con soporte para pantallas de poca altura y respeto a la preferencia de movimiento reducido.
 - No se modifica la lógica de perfiles, el almacenamiento de preferencias, los roles de sala ni los datos del catálogo.
+
+
+## 12. Transición al entrar al catálogo desde la bienvenida
+
+**Estado:** implementado en rama de trabajo; pendiente CI e integración en laboratorio.
+
+- Al elegir Lectura o Músico, la tarjeta seleccionada recibe un realce breve y la bienvenida se desvanece antes de mostrar el catálogo.
+- La transición es corta, evita dobles selecciones y respeta `prefers-reduced-motion`; en ese caso el acceso es inmediato.
+- No modifica perfiles, preferencias, navegación, roles de sala ni catálogo.
+- Versión propuesta: `v1.6.67`, caché `cancionero-lab-cache-v165`. Producción no modificada.
