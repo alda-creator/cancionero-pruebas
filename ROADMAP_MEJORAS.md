@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente en laboratorio:** v1.6.69; el usuario confirmó la página pública, el icono oficial y la guía de instalación en iPhone. **Última versión integrada y publicada en laboratorio:** v1.6.69 (PR #268; CI post-merge #49293978197 y GitHub Pages #49293975416 completados correctamente). Caché: `cancionero-lab-cache-v168`. **Última mejora integrada en laboratorio:** lector clásico independiente para iPad iOS 10.3.3, PR #269, merge `144606743976073d2f63d8f8a60801cd8d5be389`; CI post-merge #49304375979 y GitHub Pages #49304372555 completados correctamente. El lector aún requiere validación física en Safari 10.3.3; no modifica la versión ni las vistas de la PWA principal. **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta, confirmada por el usuario. Las reglas Firestore restrictivas para `liveRooms/livePresence` fueron publicadas manualmente por el usuario. No se modificó el catálogo ni se migraron/escribieron datos en producción. La caché PWA productiva es `cancionero-cache-v17`.
+**Última versión validada manualmente en laboratorio:** v1.6.69; el usuario confirmó la página pública, el icono oficial y la guía de instalación en iPhone. **Última versión integrada y publicada en laboratorio:** v1.6.69 (PR #268; CI post-merge #49293978197 y GitHub Pages #49293975416 completados correctamente). Caché: `cancionero-lab-cache-v168`. **Últimas mejoras integradas en laboratorio:** lector clásico independiente para iPad iOS 10.3.3, PR #269, merge `144606743976073d2f63d8f8a60801cd8d5be389`; CI post-merge #49304375979 y GitHub Pages #49304372555 completados correctamente. Corrección de controles tipográficos del lector, PR #270, merge `dc5f40e0b7d17285410d70f4378714ecdaaf7b5c`; CI #49304670978 completada correctamente. El usuario confirmó conexión real del iPad a Firebase; la prueba offline reveló que la copia local no quedó disponible. Se abrió una corrección para persistencia IndexedDB. El lector no modifica la versión ni las vistas de la PWA principal. **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta, confirmada por el usuario. Las reglas Firestore restrictivas para `liveRooms/livePresence` fueron publicadas manualmente por el usuario. No se modificó el catálogo ni se migraron/escribieron datos en producción. La caché PWA productiva es `cancionero-cache-v17`.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -1720,18 +1720,25 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ## 15. Lector clásico para iPad con iOS 10.3.3
 
-**Estado:** primera implementación aislada en revisión (PR #269); todavía no integrada ni validada en el iPad físico.
+**Estado:** primera implementación integrada y publicada en laboratorio mediante PR #269; conexión real a Firebase confirmada por el usuario en Safari 10.3.3. La validación offline detectó que la copia local no quedó disponible. Corrección de controles A−/A+ integrada mediante PR #270 y CI aprobada. Persistencia reforzada en desarrollo (rama `fix/lector-ipad-indexeddb-cache`); pendiente de CI, PR y publicación.
 
 **Objetivo:** permitir consulta de solo lectura del repertorio oficial con letras y acordes en Safari 10.3.3, sin intentar reproducir toda la experiencia PWA actual.
 
-**Primera implementación:**
+**Implementación integrada:**
 - Página independiente `lector-ipad.html`, con CSS y JavaScript ES5, sin módulos ni SDK Firebase moderno.
 - Consulta de solo lectura a la API REST de Firestore del proyecto de laboratorio `cancionero-pruebas`; no inicia sesión ni escribe documentos.
 - Filtro de documentos oficiales y orden por colección/número.
 - Búsqueda, filtros de Estribillero/Himnario, lectura de letra/acordes, navegación y tamaño de texto.
-- Guarda una copia del catálogo consultado en almacenamiento local del navegador para reutilizarla sin conexión cuando la cuota disponible lo permita.
-- Si Firestore REST no resulta compatible o confiable en Safari 10.3.3, evaluar distribución de un catálogo oficial estático descargable como alternativa.
+- Controles A−/A+ corregidos en PR #270; el contenido hereda el tamaño de letra del contenedor.
+- La primera versión intentaba guardar el catálogo en `localStorage`, pero ocultaba los errores de cuota y podía mostrar Firebase conectado aunque no hubiera copia offline. La prueba física del usuario reprodujo este caso.
+
+**Corrección en desarrollo:**
+- Guardar el catálogo completo primero en IndexedDB, con compatibilidad ES5 para Safari 10.3.
+- Leer primero desde IndexedDB y conservar compatibilidad con copias anteriores en `localStorage`.
+- Usar `localStorage` como respaldo si IndexedDB no está disponible.
+- Mostrar un estado explícito cuando Firebase descargó el catálogo, pero el navegador no pudo guardar la copia offline.
+- Pruebas automatizadas de almacenamiento, recuperación y fallback.
 
 **Salvaguardas:** no modifica `index.html`, `sw.js`, Firebase, reglas, catálogo, vistas Director/Músico/Proyección, datos locales de la aplicación principal ni producción. La página no está enlazada desde la aplicación principal.
 
-**Validación pendiente:** CI completo; publicación únicamente en GitHub Pages de laboratorio; prueba física en Safari 10.3.3 de conexión Firestore, lectura de letras/acordes, búsqueda y reapertura con conexión desactivada. No considerar Firebase ni el almacenamiento offline validados hasta superar esas pruebas.
+**Validación física pendiente tras publicar la corrección:** abrir el lector conectado, confirmar el estado de copia offline guardada, cerrar Safari, activar modo avión y abrir nuevamente la misma URL/ícono; comprobar búsqueda, apertura de canciones, letras y acordes. No considerar el modo offline validado hasta que el catálogo aparezca sin conexión.
