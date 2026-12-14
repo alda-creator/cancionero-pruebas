@@ -52,6 +52,7 @@ assert.deepEqual(Reader.sortOfficialSongs([
 ]).map(item => item.title), ['Estribillo 2', 'Himno 1', 'Himno 12']);
 assert.equal(Reader.getCatalogMeta({ isOfficial: false, officialCatalog: { kind: 'himnario', number: 1 } }), null);
 const css = fs.readFileSync(require('node:path').join(__dirname, '../lector-ipad.css'), 'utf8');
+const html = fs.readFileSync(require('node:path').join(__dirname, '../lector-ipad.html'), 'utf8');
 assert.match(css, /\.song-content\s*\{[^}]*font-size:\s*19px/);
 assert.doesNotMatch(css, /\.song-row\s*\{[^}]*font-size:\s*15px/);
 assert.doesNotMatch(css, /\.song-raw\s*\{[^}]*font-size:\s*15px/);
@@ -61,6 +62,14 @@ assert.match(readerSource, /indexedDB\.open/);
 assert.match(readerSource, /writeIndexedCache/);
 assert.match(readerSource, /readIndexedCache/);
 assert.match(readerSource, /copia offline no guardada/);
+assert.match(readerSource, /auto-scroll-toggle/);
+assert.match(readerSource, /setInterval/);
+assert.match(readerSource, /getSavedTheme/);
+assert.match(html, /id="theme-toggle"/);
+assert.match(html, /id="auto-scroll-toggle"/);
+assert.match(html, /id="auto-scroll-speed"/);
+assert.match(css, /auto-scroll-controls/);
+assert.match(css, /body\.theme-dark/);
 
 const localValues = {};
 Reader.storageRoot.localStorage = {
@@ -69,6 +78,10 @@ Reader.storageRoot.localStorage = {
 };
 
 (async function () {
+  assert.equal(Reader.saveTheme('dark'), true);
+  assert.equal(Reader.getSavedTheme(), 'dark');
+  assert.equal(Reader.saveTheme('light'), true);
+  assert.equal(Reader.getSavedTheme(), 'light');
   assert.equal(await Reader.saveCache([song]), true);
   const cached = await Reader.readCache();
   assert.equal(cached.length, 1);
