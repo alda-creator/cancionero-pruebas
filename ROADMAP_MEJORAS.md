@@ -1742,3 +1742,12 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Salvaguardas:** no modifica `index.html`, `sw.js`, Firebase, reglas, catálogo, vistas Director/Músico/Proyección, datos locales de la aplicación principal ni producción. La página no está enlazada desde la aplicación principal.
 
 **Validación física pendiente tras publicar la corrección:** abrir el lector conectado, confirmar el estado de copia offline guardada, cerrar Safari, activar modo avión y abrir nuevamente la misma URL/ícono; comprobar búsqueda, apertura de canciones, letras y acordes. No considerar el modo offline validado hasta que el catálogo aparezca sin conexión.
+
+
+## 16. Herramientas de lectura del lector clásico para iPad
+
+**Estado:** en desarrollo en la rama `feat/lector-ipad-tema-oscuro-autoscroll`.
+
+**Alcance:** tema oscuro con preferencia local persistente; auto-scroll con inicio/pausa y cuatro velocidades; detención automática al cambiar de canción, regresar al catálogo o salir de la página. Implementación ES5 para Safari 10.3. No modifica catálogo, Firebase, PWA principal ni producción. Transposición y conexión en vivo quedan fuera de esta etapa.
+
+**Validación pendiente:** CI, publicación en GitHub Pages y pruebas físicas en iPad iOS 10.3.3 conectado y sin conexión: persistencia del tema, legibilidad de ambos temas, velocidades, pausa y detención al navegar.

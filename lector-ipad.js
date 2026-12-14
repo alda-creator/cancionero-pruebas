@@ -5,12 +5,53 @@
   var PROJECT_ID = 'cancionero-pruebas';
   var COLLECTION = 'songs';
   var CACHE_KEY = 'cancionero_ipad_reader_catalog_v1';
+  var THEME_KEY = 'cancionero_ipad_reader_theme_v1';
   var activeSongs = [];
   var visibleSongs = [];
   var activeFilter = 'all';
   var currentSongIndex = -1;
   var fontSize = 19;
   var requestInProgress = false;
+  var autoScrollTimer = null;
+  var autoScrollSpeed = 2;
+
+  function getSavedTheme() {
+    try { if (root.localStorage && root.localStorage.getItem(THEME_KEY) === 'dark') return 'dark'; } catch (error) {}
+    return 'light';
+  }
+  function saveTheme(theme) {
+    try { if (!root.localStorage) return false; root.localStorage.setItem(THEME_KEY, theme === 'dark' ? 'dark' : 'light'); return true; } catch (error) { return false; }
+  }
+  function applyTheme(theme) {
+    var dark = theme === 'dark';
+    if (document.documentElement) document.documentElement.className = dark ? 'theme-dark' : '';
+    if (document.body) document.body.className = dark ? 'theme-dark' : '';
+    var button = document.getElementById('theme-toggle');
+    if (button) { button.textContent = dark ? '☀ Tema claro' : '☾ Tema oscuro'; button.setAttribute('aria-pressed', dark ? 'true' : 'false'); }
+  }
+  function toggleTheme() {
+    var next = getSavedTheme() === 'dark' ? 'light' : 'dark';
+    saveTheme(next); applyTheme(next);
+  }
+  function stopAutoScroll() {
+    if (autoScrollTimer !== null) { root.clearInterval(autoScrollTimer); autoScrollTimer = null; }
+    var button = document.getElementById('auto-scroll-toggle');
+    if (button) button.textContent = '▶ Iniciar auto-scroll';
+  }
+  function startAutoScroll() {
+    if (autoScrollTimer !== null) { stopAutoScroll(); return; }
+    var speedControl = document.getElementById('auto-scroll-speed');
+    autoScrollSpeed = speedControl ? Math.max(1, Math.min(4, Number(speedControl.value) || 2)) : 2;
+    var button = document.getElementById('auto-scroll-toggle');
+    if (button) button.textContent = 'Ⅱ Pausar auto-scroll';
+    autoScrollTimer = root.setInterval(function () {
+      var current = root.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+      var viewport = root.innerHeight || document.documentElement.clientHeight || 0;
+      var height = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+      if (current + viewport >= height - 2) { stopAutoScroll(); return; }
+      root.scrollTo(0, current + autoScrollSpeed);
+    }, 50);
+  }
 
   function decodeValue(value) {
     if (!value || typeof value !== 'object') return value;
@@ -324,6 +365,7 @@
 
   function openSong(index) {
     if (index < 0 || index >= activeSongs.length) return;
+    stopAutoScroll();
     currentSongIndex = index;
     var song = activeSongs[index];
     document.getElementById('catalog-screen').hidden = true;
@@ -339,6 +381,7 @@
   }
 
   function showCatalog() {
+    stopAutoScroll();
     document.getElementById('song-screen').hidden = true;
     document.getElementById('catalog-screen').hidden = false;
     root.scrollTo(0, 0);
@@ -415,6 +458,12 @@
       fontSize = Math.min(28, fontSize + 1);
       renderSongContent(activeSongs[currentSongIndex]);
     });
+    document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+    document.getElementById('auto-scroll-toggle').addEventListener('click', startAutoScroll);
+    document.getElementById('auto-scroll-speed').addEventListener('change', function () {
+      autoScrollSpeed = Math.max(1, Math.min(4, Number(this.value) || 2));
+    });
+    root.addEventListener('pagehide', stopAutoScroll);
   }
 
   root.CancioneroIpadReader = {
@@ -426,11 +475,14 @@
     fetchOfficialCatalog: fetchOfficialCatalog,
     saveCache: saveCache,
     readCache: readCache,
+    getSavedTheme: getSavedTheme,
+    saveTheme: saveTheme,
     storageRoot: root
   };
 
   if (typeof document !== 'undefined') {
     bindEvents();
+    applyTheme(getSavedTheme());
     readCache().then(function (cached) {
       if (cached && cached.length && !activeSongs.length) {
         activeSongs = cached;
