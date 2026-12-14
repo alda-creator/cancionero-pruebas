@@ -1,5 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const Reader = require('../lector-ipad.js').CancioneroIpadReader;
 
 const encoded = {
@@ -50,4 +51,8 @@ assert.deepEqual(Reader.sortOfficialSongs([
   { title: 'Himno 1', isOfficial: true, officialCatalog: { kind: 'himnario', number: 1, slug: 'himnario-id7' } }
 ]).map(item => item.title), ['Estribillo 2', 'Himno 1', 'Himno 12']);
 assert.equal(Reader.getCatalogMeta({ isOfficial: false, officialCatalog: { kind: 'himnario', number: 1 } }), null);
-console.log('✓ Lector iPad: decodificación Firestore, estructura de acordes y filtro/orden oficial');
+const css = fs.readFileSync(require('node:path').join(__dirname, '../lector-ipad.css'), 'utf8');
+assert.match(css, /\.song-content\s*\{[^}]*font-size:\s*19px/);
+assert.doesNotMatch(css, /\.song-row\s*\{[^}]*font-size:\s*15px/);
+assert.doesNotMatch(css, /\.song-raw\s*\{[^}]*font-size:\s*15px/);
+console.log('✓ Lector iPad: decodificación Firestore, estructura de acordes, orden oficial y controles tipográficos');
