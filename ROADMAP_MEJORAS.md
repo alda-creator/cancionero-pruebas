@@ -1616,3 +1616,24 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Salvaguardas:** cambio limitado a diccionario visual, pruebas, versión/caché y roadmap. No modifica canciones, Mi Set, editor, offsets, transposición, almacenamiento, Firestore, autenticación, reglas, sincronización, PeerJS, Proyección ni producción. No borrar datos ni pedir limpieza de caché.
 
 **Validación manual pendiente:** comprobar búsqueda directa de `Eb/G`, `Am/C`, `B/D#`, `C#m/G#`, `Emadd9`, `Bbadd9` y `Dadd2`; alternancia entre las dos posiciones de las seis inversiones con alternativas; acceso desde canciones; y regresión de acordes anteriores y transposición.
+
+
+## 22.57 — v1.6.62: cobertura integral de acordes del repertorio oficial
+
+**Estado:** implementación en rama de laboratorio; pendiente de CI, revisión, publicación y validación manual.
+
+**Auditoría de fuente real:** se analizó el respaldo `respaldo-laboratorio-686-oficiales.json` de 686 documentos. Se encontraron 32,637 apariciones de acordes y 164 símbolos distintos en 678 canciones con acordes estructurados. Ocho documentos no contienen acordes estructurados ni líneas de acordes detectables en `rawText`.
+
+**Brecha identificada:** 61 símbolos distintos no tenían diagrama en v1.6.61. Se registran individualmente en `docs/AUDITORIA-DICCIONARIO-686.md`, con apariciones y número de canciones.
+
+**Cambios v1.6.62:**
+- Dos posiciones candidatas para cada uno de los 61 símbolos faltantes.
+- Cobertura de inversiones slash de tríadas, séptimas y extensiones, incluyendo bajos que no son nota de la tríada escrita.
+- Nuevas calidades: 6, m6, 9, m9, disminuido y semidisminuido.
+- Alias `2` como add2/add9; se conservan los símbolos originales en las canciones.
+- Búsqueda directa ya existente en el diccionario ahora puede abrir todos los símbolos auditados.
+- Pruebas para cada posición: notas exactas, bajo real, dedos, seis cuerdas y renderizado.
+
+**Salvaguardas:** solo módulo de diagramas, pruebas, etiqueta/cache y documentación. No se modifica el contenido de las 686 canciones ni datos de Firebase, autenticación, reglas, Mi Set, transposición, sincronización, Director, Músico o Proyección. Producción intacta.
+
+**Validación manual pendiente:** recorrer los símbolos nuevos desde el diccionario y desde canciones, alternar posiciones, comprobar comodidad física de las digitaciones y confirmar regresiones de acordes anteriores.
