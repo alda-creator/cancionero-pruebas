@@ -118,7 +118,7 @@
     ],
     'Bb|add9': [
       { frets:[6,5,0,5,6,6], fingers:[2,1,0,3,4,4], baseFret:5, position:'trastes 5–6 · sexta cuerda' },
-      { frets:[-1,1,0,5,3,1], fingers:[0,1,0,4,3,1], baseFret:1, position:'posición abierta-ampliada · quinta cuerda' }
+      { frets:[-1,1,0,5,3,1], fingers:[0,1,0,4,3,2], baseFret:1, position:'posición abierta-ampliada · quinta cuerda' }
     ]
   };
 
