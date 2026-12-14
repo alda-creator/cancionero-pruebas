@@ -10,6 +10,7 @@ const css = fs.readFileSync(path.join(root, 'public-landing.css'), 'utf8');
 const js = fs.readFileSync(path.join(root, 'public-landing.js'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
+const appIcon = path.join(root, 'assets', 'cancionero-icon.svg');
 
 for (const required of [
   'id="public-landing"',
@@ -46,6 +47,11 @@ assert.ok(js.includes('promptEvent.userChoice'));
 assert.ok(sw.includes("const CACHE_NAME = 'cancionero-lab-cache-v166'"));
 assert.ok(sw.includes("'./public-landing.css'"));
 assert.ok(sw.includes("'./public-landing.js'"));
+assert.ok(fs.existsSync(appIcon), 'El icono PWA del proyecto debe existir.');
+assert.equal(manifest.icons.length, 1);
+assert.equal(manifest.icons[0].src, 'assets/cancionero-icon.svg');
+assert.ok(html.includes('rel="apple-touch-icon" href="assets/cancionero-icon.svg"'));
+assert.ok(sw.includes("'./assets/cancionero-icon.svg'"));
 assert.equal(manifest.start_url, './index.html', 'La entrada instalada de la PWA debe permanecer intacta.');
 assert.equal(manifest.display, 'standalone', 'La PWA debe conservar su apertura independiente.');
 assert.ok(!js.includes('localStorage'), 'La presentación no debe interferir con las preferencias de la aplicación.');
