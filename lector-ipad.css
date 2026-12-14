@@ -70,3 +70,18 @@ main { padding: 20px 0; }
   .song-paper h2 { font-size: 23px; }
   .song-content { font-size: 17px; }
 }
+
+
+/* Tema oscuro y controles de auto-scroll compatibles con Safari 10.3. */
+.theme-toggle { display:inline-block; margin-top:8px; padding:6px 10px; border:1px solid #60708b; border-radius:18px; background:#263957; color:#fff; font-size:12px; }
+.auto-scroll-controls { display:table; width:100%; margin:0 0 12px; padding:9px 11px; border:1px solid #dfe3e9; border-radius:10px; background:#f8fafc; color:#344054; }
+.auto-scroll-controls button, .auto-scroll-controls select { padding:8px 10px; border:1px solid #c8d0dc; border-radius:7px; background:#fff; color:#263957; font-size:13px; }
+.auto-scroll-controls label { padding:0 7px 0 12px; font-size:12px; }
+html.theme-dark, body.theme-dark { background:#111827; color:#e5eaf2; }
+body.theme-dark .intro p, body.theme-dark .catalog-summary, body.theme-dark .song-meta, body.theme-dark .song-collection, body.theme-dark .reader-footer { color:#aab6c8; }
+body.theme-dark .search-row input, body.theme-dark .filter-button, body.theme-dark .song-card, body.theme-dark .song-paper, body.theme-dark .song-navigation button, body.theme-dark .reading-controls button, body.theme-dark .empty-state { background:#1d2939; color:#e5eaf2; border-color:#34445c; }
+body.theme-dark .song-card { border-bottom-color:#34445c; } body.theme-dark .song-card-title, body.theme-dark .song-paper h2, body.theme-dark .song-content { color:#f2f5fa; }
+body.theme-dark .song-card-author, body.theme-dark .song-number { color:#aabbd4; } body.theme-dark .filter-button.active, body.theme-dark .back-button { background:#405779; border-color:#60799e; color:#fff; }
+body.theme-dark .song-key { background:#293b55; color:#dce8f8; } body.theme-dark .song-block-title { color:#b8cbe6; } body.theme-dark .song-row-chords { color:#f0c879; }
+body.theme-dark .auto-scroll-controls { background:#1d2939; border-color:#34445c; color:#e5eaf2; } body.theme-dark .auto-scroll-controls button, body.theme-dark .auto-scroll-controls select { background:#26364d; border-color:#526782; color:#f2f5fa; }
+body.theme-dark .reader-message { background:#3b3020; color:#ffdfa8; }
