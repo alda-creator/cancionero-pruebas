@@ -69,7 +69,7 @@
     if (q === 'sus4' || q === 'sus') return 'sus4';
     if (q === 'sus2') return 'sus2';
     if (q === '9') return '9';
-    if (q === 'add9' || q === 'add 9') return 'add9';
+    if (q === 'add9' || q === 'add 9' || q === 'add2' || q === 'add 2') return 'add9';
     return null;
   }
 
@@ -110,19 +110,47 @@
       { frets:[-1,-1,0,2,5,2], fingers:[0,0,0,1,4,2], baseFret:2, position:'posición abierta-ampliada · cuatro cuerdas' },
       { frets:[-1,5,4,2,3,0], fingers:[0,3,2,1,4,0], baseFret:2, position:'posición móvil · quinta cuerda' },
       { frets:[-1,5,4,2,5,5], fingers:[0,3,2,1,4,4], baseFret:2, position:'posición móvil · quinta cuerda (variante)' }
+    ],
+    'E|add9': [
+      { frets:[0,2,2,0,0,2], fingers:[0,1,2,0,0,3], baseFret:1, position:'abierta · sexta cuerda' },
+      { frets:[0,2,4,0,0,0], fingers:[0,1,3,0,0,0], baseFret:1, position:'abierta-ampliada · sexta cuerda' }
+    ],
+    'Bb|add9': [
+      { frets:[6,5,0,5,6,6], fingers:[2,1,0,3,4,4], baseFret:5, position:'trastes 5–6 · sexta cuerda' },
+      { frets:[-1,1,0,5,3,1], fingers:[0,1,0,4,3,1], baseFret:1, position:'posición abierta-ampliada · quinta cuerda' }
     ]
   };
 
   const SLASH_VOICINGS = {
-    'D/F#': { frets:[2,-1,0,2,3,2], fingers:[1,0,0,2,3,1], position:'inversión F# en sexta cuerda' },
-    'C/G': { frets:[3,3,2,0,1,0], fingers:[3,4,2,0,1,0], position:'inversión G en sexta cuerda' },
-    'G/B': { frets:[-1,2,0,0,0,3], fingers:[0,2,0,0,0,3], position:'inversión B en quinta cuerda' },
-    'A/C#': { frets:[-1,4,2,2,2,0], fingers:[0,3,1,1,1,0], position:'inversión C# en quinta cuerda' },
-    // Inversiones añadidas en v1.6.60; cada forma se verifica por notas y bajo real.
-    'Eb/G': { frets:[3,1,1,0,4,3], fingers:[3,1,1,0,4,2], position:'inversión G en sexta cuerda' },
-    'E/G#': { frets:[4,2,2,4,0,0], fingers:[3,1,1,4,0,0], position:'inversión G# en sexta cuerda' },
-    'Am/C': { frets:[-1,3,2,2,1,0], fingers:[0,3,2,4,1,0], position:'inversión C en quinta cuerda' },
-    'Ab/C': { frets:[-1,3,1,1,1,4], fingers:[0,3,1,1,1,4], position:'inversión C en quinta cuerda' }
+    'D/F#': [{ frets:[2,-1,0,2,3,2], fingers:[1,0,0,2,3,1], position:'inversión F# en sexta cuerda' }],
+    'C/G': [{ frets:[3,3,2,0,1,0], fingers:[3,4,2,0,1,0], position:'inversión G en sexta cuerda' }],
+    'G/B': [{ frets:[-1,2,0,0,0,3], fingers:[0,2,0,0,0,3], position:'inversión B en quinta cuerda' }],
+    'A/C#': [{ frets:[-1,4,2,2,2,0], fingers:[0,3,1,1,1,0], position:'inversión C# en quinta cuerda' }],
+    // Inversiones verificadas: dos posiciones cuando hay una alternativa útil y correcta.
+    'Eb/G': [
+      { frets:[3,1,1,0,4,3], fingers:[3,1,1,0,4,2], position:'inversión G · posición abierta' },
+      { frets:[-1,-1,5,0,4,6], fingers:[0,0,2,0,1,3], baseFret:4, position:'inversión G · trastes 4–6' }
+    ],
+    'E/G#': [
+      { frets:[4,2,2,4,0,0], fingers:[3,1,1,4,0,0], position:'inversión G# · posición abierta-ampliada' },
+      { frets:[4,-1,-1,4,0,0], fingers:[1,0,0,2,0,0], baseFret:4, position:'inversión G# · traste 4' }
+    ],
+    'Am/C': [
+      { frets:[-1,3,2,2,1,0], fingers:[0,3,2,4,1,0], position:'inversión C · posición abierta' },
+      { frets:[-1,3,2,2,-1,0], fingers:[0,3,1,2,0,0], position:'inversión C · cuatro cuerdas' }
+    ],
+    'Ab/C': [
+      { frets:[-1,3,1,1,1,4], fingers:[0,3,1,1,1,4], position:'inversión C · posición abierta-ampliada' },
+      { frets:[-1,3,1,1,1,-1], fingers:[0,3,1,1,1,0], position:'inversión C · cinco cuerdas' }
+    ],
+    'B/D#': [
+      { frets:[-1,-1,1,-1,0,2], fingers:[0,0,1,0,0,2], position:'inversión D# · cuerdas agudas' },
+      { frets:[-1,6,4,4,0,-1], fingers:[0,3,1,2,0,0], baseFret:4, position:'inversión D# · trastes 4–6' }
+    ],
+    'C#m/G#': [
+      { frets:[-1,-1,-1,1,2,0], fingers:[0,0,0,1,2,0], position:'inversión G# · cuerdas agudas' },
+      { frets:[4,-1,2,1,2,0], fingers:[3,0,2,1,4,0], baseFret:1, position:'inversión G# · posición ampliada' }
+    ]
   };
 
   function getVoicing(symbol) {
@@ -134,9 +162,12 @@
         return { parsed, supported:false, reason:'Todavía no hay una digitación verificada para esta inversión.' };
       }
       const qualitySuffix = inversionQuality === 'minor' ? 'm' : '';
-      const inversion = SLASH_VOICINGS[parsed.root + qualitySuffix + '/' + parsed.bass];
-      if (!inversion) return { parsed, supported:false, reason:'Todavía no hay una digitación verificada para esta inversión.' };
-      return { parsed, supported:true, frets:inversion.frets.slice(), fingers:inversion.fingers.slice(), baseFret:1, position:inversion.position };
+      const inversionEntry = SLASH_VOICINGS[parsed.root + qualitySuffix + '/' + parsed.bass];
+      if (!inversionEntry) return { parsed, supported:false, reason:'Todavía no hay una digitación verificada para esta inversión.' };
+      const inversion = Array.isArray(inversionEntry) ? inversionEntry[0] : inversionEntry;
+      const positiveFrets = inversion.frets.filter(fret => fret > 0);
+      const baseFret = inversion.baseFret || (positiveFrets.length ? Math.min(...positiveFrets) : 1);
+      return { parsed, supported:true, frets:inversion.frets.slice(), fingers:inversion.fingers.slice(), baseFret, position:inversion.position };
     }
     const key = qualityKey(parsed.quality);
     const extended = !parsed.bass && EXTENDED_VOICINGS[parsed.root + '|' + key];
@@ -165,7 +196,15 @@
     if (!result) return null;
     if (!result.supported) return result;
     const parsed = result.parsed;
-    const variants = !parsed.bass ? EXTENDED_VOICINGS[parsed.root + '|' + qualityKey(parsed.quality)] : null;
+    let variants = null;
+    if (parsed.bass && parsed.bass !== parsed.root) {
+      const inversionQuality = qualityKey(parsed.quality);
+      const qualitySuffix = inversionQuality === 'minor' ? 'm' : '';
+      const entry = SLASH_VOICINGS[parsed.root + qualitySuffix + '/' + parsed.bass];
+      variants = Array.isArray(entry) ? entry : (entry ? [entry] : null);
+    } else if (!parsed.bass) {
+      variants = EXTENDED_VOICINGS[parsed.root + '|' + qualityKey(parsed.quality)];
+    }
     const voicings = (variants || [result]).map(item => ({
       frets:item.frets.slice(), fingers:item.fingers.slice(),
       baseFret:item.baseFret, position:item.position
