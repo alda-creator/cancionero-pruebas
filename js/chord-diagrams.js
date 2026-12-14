@@ -122,17 +122,17 @@
   };
 
   const SLASH_VOICINGS = {
-    'D/F#': [{ frets:[2,-1,0,2,3,2], fingers:[1,0,0,2,3,1], position:'inversión F# en sexta cuerda' }],
-    'C/G': [{ frets:[3,3,2,0,1,0], fingers:[3,4,2,0,1,0], position:'inversión G en sexta cuerda' }],
-    'G/B': [{ frets:[-1,2,0,0,0,3], fingers:[0,2,0,0,0,3], position:'inversión B en quinta cuerda' }],
-    'A/C#': [{ frets:[-1,4,2,2,2,0], fingers:[0,3,1,1,1,0], position:'inversión C# en quinta cuerda' }],
+    'D/F#': [{ frets:[2,-1,0,2,3,2], fingers:[1,0,0,2,3,1], baseFret:1, position:'inversión F# en sexta cuerda' }],
+    'C/G': [{ frets:[3,3,2,0,1,0], fingers:[3,4,2,0,1,0], baseFret:1, position:'inversión G en sexta cuerda' }],
+    'G/B': [{ frets:[-1,2,0,0,0,3], fingers:[0,2,0,0,0,3], baseFret:1, position:'inversión B en quinta cuerda' }],
+    'A/C#': [{ frets:[-1,4,2,2,2,0], fingers:[0,3,1,1,1,0], baseFret:1, position:'inversión C# en quinta cuerda' }],
     // Inversiones verificadas: dos posiciones cuando hay una alternativa útil y correcta.
     'Eb/G': [
       { frets:[3,1,1,0,4,3], fingers:[3,1,1,0,4,2], position:'inversión G · posición abierta' },
       { frets:[-1,-1,5,0,4,6], fingers:[0,0,2,0,1,3], baseFret:4, position:'inversión G · trastes 4–6' }
     ],
     'E/G#': [
-      { frets:[4,2,2,4,0,0], fingers:[3,1,1,4,0,0], position:'inversión G# · posición abierta-ampliada' },
+      { frets:[4,2,2,4,0,0], fingers:[3,1,1,4,0,0], baseFret:1, position:'inversión G# · posición abierta-ampliada' },
       { frets:[4,-1,-1,4,0,0], fingers:[1,0,0,2,0,0], baseFret:4, position:'inversión G# · traste 4' }
     ],
     'Am/C': [
