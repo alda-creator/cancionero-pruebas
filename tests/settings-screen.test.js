@@ -40,6 +40,13 @@ assert.ok(!html.includes('data-workspace-nav="chords"'));
 assert.match(html, /class="settings-card settings-tools-card"[\s\S]*Diccionario de acordes[\s\S]*Respaldo y restauración/);
 assert.match(html, /class="settings-connection-note"[\s\S]*conexión, sincronización y sala/);
 assert.match(html, /class="settings-card settings-info-card"[\s\S]*Información de la aplicación/);
+assert.ok(html.includes('let touchStartInChordLibrary = false;'));
+assert.ok(html.includes("const chordLibraryAtTouchStart = document.getElementById('chord-library');"));
+assert.ok(html.includes("touchStartInChordLibrary = !!(chordLibraryAtTouchStart && chordLibraryAtTouchStart.style.display === 'block'"));
+assert.ok(html.includes('const startedInChordLibrary = touchStartInChordLibrary;'));
+assert.ok(html.includes('startedInChordLibrary && settingsEdgeBackSwipe'));
+assert.match(html, /if \(isChordLibraryVisible && !isChordDiagramVisible && startedInChordLibrary && settingsEdgeBackSwipe\)\s*\{\s*closeChordLibrary\(\);\s*return;/);
+assert.ok(html.includes('touchStartInChordLibrary = false;'));
 assert.ok(html.includes('let touchStartInSettings = false;'));
 assert.ok(html.includes("const settingsAtTouchStart = document.getElementById('settings-view');"));
 assert.ok(html.includes("touchStartInSettings = !!(settingsAtTouchStart && !settingsAtTouchStart.hidden && touch.clientX <= 80);"));
@@ -52,7 +59,7 @@ const settingsBackGestureIndex = html.indexOf('if (isSettingsViewVisible && star
 const modeBackGestureIndex = html.indexOf('if (isModeViewVisible && edgeBackSwipe)');
 assert.ok(settingsBackGestureIndex >= 0 && modeBackGestureIndex > settingsBackGestureIndex, 'El regreso desde Ajustes debe resolverse antes de los demás gestos de navegación.');
 assert.ok(html.includes("document.addEventListener('touchcancel'"));
-assert.ok(sw.includes("const CACHE_NAME = 'cancionero-lab-cache-v160'"));
+assert.ok(sw.includes("const CACHE_NAME = 'cancionero-lab-cache-v161'"));
 
 // Buscador móvil: primer gesto limpia el texto; segundo gesto cierra el modo búsqueda.
 assert.match(html, /id="search-clear-button"[^>]*aria-label="Borrar búsqueda"[^>]*onclick="clearSongSearch\(\)"[^>]*hidden/);
