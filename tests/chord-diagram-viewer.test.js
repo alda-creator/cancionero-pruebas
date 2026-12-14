@@ -31,6 +31,12 @@ assert.equal(ChordDiagrams.qualityKey('9'),'9');
 assert.equal(ChordDiagrams.qualityKey('add9'),'add9');
 assert.equal(ChordDiagrams.qualityKey('madd9'),'madd9');
 assert.equal(ChordDiagrams.qualityKey('add2'),'add9');
+assert.equal(ChordDiagrams.qualityKey('2'),'add9');
+assert.equal(ChordDiagrams.qualityKey('m9'),'m9');
+assert.equal(ChordDiagrams.qualityKey('6'),'6');
+assert.equal(ChordDiagrams.qualityKey('m6'),'m6');
+assert.equal(ChordDiagrams.qualityKey('dim'),'dim');
+assert.equal(ChordDiagrams.qualityKey('ø'),'ø');
 // Verifica notas reales por cuerda en afinación estándar E-A-D-G-B-E.
 const STANDARD_TUNING = [4,9,2,7,11,4];
 const ADD9_TONES = { Cadd9:[0,2,4,7], Aadd9:[1,4,9,11], Gadd9:[2,7,9,11] };
@@ -123,7 +129,7 @@ for (const [symbol,expected] of Object.entries(NEW_SLASH)) {
 }
 assert.equal(ChordDiagrams.getVoicing('Dm/F#').supported,false,
   'minor inversions without an explicit verified shape must remain unsupported');
-assert.equal(ChordDiagrams.getVoicing('C/E').supported,false,
+assert.equal(ChordDiagrams.getVoicing('C/E').supported,true,
   'unregistered major inversions must remain unsupported');
 
 const g9=ChordDiagrams.getVoicings('G9');
@@ -141,7 +147,7 @@ assert.deepEqual(dadd9.voicings[2].frets,[-1,5,4,2,5,5]);
 assert.ok(ChordDiagrams.renderSvg('G9',2).includes('<svg'),'alternate voicings must render');
 assert.ok(ChordDiagrams.renderSvg('Dadd9',0).includes('<svg'),'Dadd9 open-position variant must render');
 assert.ok(ChordDiagrams.renderSvg('Dadd9',1).includes('<svg'),'Dadd9 second variant must render');
-assert.equal(ChordDiagrams.getVoicings('C9').supported,false,'unsupported roots must not receive guessed 9th-chord shapes');
+assert.equal(ChordDiagrams.getVoicings('C9').supported,true,'C9 is present in the official catalog and now has verified voicings');
 verify('Cmaj7', 1, 'abierta');
 verify('Bm7', 2, 'quinta cuerda');
 verify('Asus2', 1, 'abierta');
@@ -162,6 +168,39 @@ assert.match(unsupported.reason, /digitación verificada/);
 assert.equal(ChordDiagrams.getVoicing('H7'), null);
 assert.equal(ChordDiagrams.renderSvg('H7'), '');
 
+
+
+// v1.6.62: cobertura completa de los símbolos detectados en el respaldo oficial de 686 canciones.
+const CATALOG_NEW_SYMBOLS = ["A#/D","Badd9","Bm/A","C9","Amadd9","Em/D","G6","A6","Am6","Bm/A#","D/A","Em9","F/A","F/D","G/D","G2","Gm/F","Am9","Eb9","F#dim","F#m/D#","F#m/E","Fadd9","Fmadd9","A/E","A9","C/F","C2","D9","E6","G#/G","G/A","G/C","G2/B","A#/C","A#dim","A#m/G","A6/B","Am/G","Am7/C","Bm/G#","Bm9","Bø","C#/B","C#m/B","C/B","C/E","Cm7/D#","D6","D7/F#","Dm/Bb","Dm6","E/D","Em/F","Em6","F#9","F#m/F","F/E","F/G","F9","G#m/G"];
+const CATALOG_INTERVALS = {"2":[0,2,4,7],"6":[0,4,7,9],"7":[0,4,7,10],"9":[0,2,4,7,10],"":[0,4,7],"m":[0,3,7],"maj7":[0,4,7,11],"M7":[0,4,7,11],"m7":[0,3,7,10],"sus2":[0,2,7],"sus4":[0,5,7],"add9":[0,2,4,7],"madd9":[0,2,3,7],"m9":[0,2,3,7,10],"m6":[0,3,7,9],"dim":[0,3,6],"ø":[0,3,6,10]};
+const CATALOG_NOTE_PC = {"C":0,"B#":0,"C#":1,"Db":1,"D":2,"D#":3,"Eb":3,"E":4,"Fb":4,"F":5,"E#":5,"F#":6,"Gb":6,"G":7,"G#":8,"Ab":8,"A":9,"A#":10,"Bb":10,"B":11,"Cb":11};
+for (const symbol of CATALOG_NEW_SYMBOLS) {
+  const match=symbol.match(/^([A-G](?:#|b)?)(.*?)(?:\/([A-G](?:#|b)?))?$/);
+  assert.ok(match,symbol+' should parse');
+  const root=match[1],quality=match[2],bass=match[3]||root;
+  const formula=CATALOG_INTERVALS[quality];
+  assert.ok(formula,symbol+' should have an audited chord formula');
+  const expected=new Set(formula.map(interval=>(CATALOG_NOTE_PC[root]+interval)%12));
+  expected.add(CATALOG_NOTE_PC[bass]);
+  const result=ChordDiagrams.getVoicings(symbol);
+  assert.equal(result.supported,true,symbol+' must have a diagram');
+  assert.equal(result.voicings.length,2,symbol+' must provide two positions');
+  for(const [index,voicing] of result.voicings.entries()){
+    const sounding=voicing.frets.flatMap((fret,string)=>fret<0?[]:[{midi:SLASH_TUNING_MIDI[string]+fret,pc:(SLASH_TUNING_MIDI[string]+fret)%12}]);
+    const actual=new Set(sounding.map(n=>n.pc));
+    assert.deepEqual([...actual].sort((a,b)=>a-b),[...expected].sort((a,b)=>a-b),symbol+' exact chord tones '+(index+1));
+    assert.equal(sounding.reduce((lowest,n)=>n.midi<lowest.midi?n:lowest).pc,CATALOG_NOTE_PC[bass],symbol+' bass note '+(index+1));
+    assert.equal(voicing.frets.length,6);
+    assert.equal(voicing.fingers.length,6);
+    voicing.frets.forEach((fret,string)=>{
+      if(fret>0)assert.ok(voicing.fingers[string]>=1&&voicing.fingers[string]<=4,symbol+' valid finger '+(index+1));
+      else assert.equal(voicing.fingers[string],0,symbol+' open/muted finger '+(index+1));
+    });
+    assert.ok(ChordDiagrams.renderSvg(symbol,index).includes('<svg'),symbol+' renders position '+(index+1));
+  }
+}
+assert.equal(ChordDiagrams.getVoicings('G2').supported,true,'G2 aliases the verified add2/add9 voicing family');
+assert.equal(ChordDiagrams.getVoicings('C2').supported,true,'C2 aliases the verified add2/add9 voicing family');
 
 const indexHtml = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const serviceWorker = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
