@@ -29,6 +29,8 @@ verify('Dm', 1, 'abierta');
 verify('G7', 1, 'abierta');
 assert.equal(ChordDiagrams.qualityKey('9'),'9');
 assert.equal(ChordDiagrams.qualityKey('add9'),'add9');
+assert.equal(ChordDiagrams.qualityKey('madd9'),'madd9');
+assert.equal(ChordDiagrams.qualityKey('add2'),'add9');
 // Verifica notas reales por cuerda en afinación estándar E-A-D-G-B-E.
 const STANDARD_TUNING = [4,9,2,7,11,4];
 const ADD9_TONES = { Cadd9:[0,2,4,7], Aadd9:[1,4,9,11], Gadd9:[2,7,9,11] };
