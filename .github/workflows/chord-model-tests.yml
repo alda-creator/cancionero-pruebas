@@ -17,6 +17,9 @@ on:
       - "auditoria-catalogos.html"
       - "tests/**"
       - "index.html"
+      - "lector-ipad.html"
+      - "lector-ipad.css"
+      - "lector-ipad.js"
       - "sw.js"
       - "firestore.rules"
       - "FIREBASE-PRUEBAS.md"
@@ -130,5 +133,9 @@ jobs:
         working-directory: workers/himnoteca-proxy
       - name: Test read-only migration backup exporter
         run: node tests/backup-exporter.test.js
+      - name: Test classic iPad reader (Safari 10.3 compatibility contract)
+        run: node tests/ipad-reader.test.js
+      - name: Check classic iPad reader JavaScript syntax
+        run: node --check lector-ipad.js
       - name: Check inline JavaScript syntax
         run: node tests/check-inline-scripts.js

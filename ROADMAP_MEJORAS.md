@@ -6,7 +6,7 @@
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente en laboratorio:** v1.6.63. El usuario confirmó que funciona el gesto de regreso desde el Diccionario de acordes. **Última versión integrada y publicada en laboratorio:** v1.6.63 (merge `ef1e3dccfed42d880c5f51c1b0fd11bbef6f3931`; CI post-merge #49221969111 y GitHub Pages #49221967525 completados correctamente). Caché: `cancionero-lab-cache-v161`. **Versión de trabajo:** ninguna iniciada; seleccionar el siguiente pendiente solo después de auditar el backlog y comprobar que no esté implementado. **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta, confirmada por el usuario. Las reglas Firestore restrictivas para `liveRooms/livePresence` fueron publicadas manualmente por el usuario. No se modificó el catálogo ni se migraron/escribieron datos en producción. La caché PWA productiva es `cancionero-cache-v17`.
+**Última versión validada manualmente en laboratorio:** v1.6.69. El usuario confirmó que funciona el gesto de regreso desde el Diccionario de acordes. **Última versión integrada y publicada en laboratorio:** v1.6.63 (merge `ef1e3dccfed42d880c5f51c1b0fd11bbef6f3931`; CI post-merge #49221969111 y GitHub Pages #49221967525 completados correctamente). Caché: `cancionero-lab-cache-v161`. **Versión de trabajo:** ninguna iniciada; seleccionar el siguiente pendiente solo después de auditar el backlog y comprobar que no esté implementado. **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta, confirmada por el usuario. Las reglas Firestore restrictivas para `liveRooms/livePresence` fueron publicadas manualmente por el usuario. No se modificó el catálogo ni se migraron/escribieron datos en producción. La caché PWA productiva es `cancionero-cache-v17`.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -1716,3 +1716,22 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - Conserva el SVG del laboratorio como recurso complementario y lo mantiene precargado por el Service Worker; el PNG original también se precarga para disponibilidad offline.
 - La guía de instalación incorpora ejemplos visuales ilustrativos de Safari/iOS y Chrome/Android, con la acción correcta resaltada y texto que aclara que los menús pueden variar por versión.
 - Versión publicada: v1.6.69, caché cancionero-lab-cache-v168. Producción no modificada.
+
+
+## 15. Lector clásico para iPad con iOS 10.3.3
+
+**Estado:** primera implementación aislada en revisión (PR #269); todavía no integrada ni validada en el iPad físico.
+
+**Objetivo:** permitir consulta de solo lectura del repertorio oficial con letras y acordes en Safari 10.3.3, sin intentar reproducir toda la experiencia PWA actual.
+
+**Primera implementación:**
+- Página independiente `lector-ipad.html`, con CSS y JavaScript ES5, sin módulos ni SDK Firebase moderno.
+- Consulta de solo lectura a la API REST de Firestore del proyecto de laboratorio `cancionero-pruebas`; no inicia sesión ni escribe documentos.
+- Filtro de documentos oficiales y orden por colección/número.
+- Búsqueda, filtros de Estribillero/Himnario, lectura de letra/acordes, navegación y tamaño de texto.
+- Guarda una copia del catálogo consultado en almacenamiento local del navegador para reutilizarla sin conexión cuando la cuota disponible lo permita.
+- Si Firestore REST no resulta compatible o confiable en Safari 10.3.3, evaluar distribución de un catálogo oficial estático descargable como alternativa.
+
+**Salvaguardas:** no modifica `index.html`, `sw.js`, Firebase, reglas, catálogo, vistas Director/Músico/Proyección, datos locales de la aplicación principal ni producción. La página no está enlazada desde la aplicación principal.
+
+**Validación pendiente:** CI completo; publicación únicamente en GitHub Pages de laboratorio; prueba física en Safari 10.3.3 de conexión Firestore, lectura de letras/acordes, búsqueda y reapertura con conexión desactivada. No considerar Firebase ni el almacenamiento offline validados hasta superar esas pruebas.
