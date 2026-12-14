@@ -1852,7 +1852,7 @@
 @media(max-width:480px){#chord-diagram-overlay{padding:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}#chord-diagram-dialog{padding:15px;border-radius:18px;max-height:88dvh}}
 
 
-    /* v1.6.66 — acabado visual de bienvenida: identidad, profundidad y adaptación. */
+    /* v1.6.67 — acabado visual de bienvenida: identidad, profundidad y adaptación. */
     #experience-onboarding[hidden] { display:none !important; }
     #experience-onboarding {
       box-sizing:border-box; position:fixed; inset:0; z-index:12000; isolation:isolate;
@@ -1905,6 +1905,23 @@
       content:""; position:absolute; z-index:-1; inset:0 0 auto; height:4px;
       background:linear-gradient(90deg,#2878cf 0%,#58a6ed 42%,#e9b64c 72%,#079b72 100%);
     }
+    /* Salida breve al elegir perfil: destaca la tarjeta y revela el catálogo suavemente. */
+    #experience-onboarding { opacity:1; transition:opacity .36s ease; }
+    #experience-onboarding.is-leaving { opacity:0; pointer-events:none; }
+    #experience-onboarding .experience-onboarding-card {
+      transform:translateY(0) scale(1);
+      transition:transform .36s cubic-bezier(.2,.75,.25,1),filter .36s ease;
+    }
+    #experience-onboarding.is-leaving .experience-onboarding-card {
+      transform:translateY(-9px) scale(.985); filter:blur(2px);
+    }
+    .experience-option.is-selected {
+      transform:scale(1.025);
+      border-color:var(--experience-accent);
+      box-shadow:0 0 0 3px color-mix(in srgb,var(--experience-accent) 22%,transparent),0 16px 34px rgba(15,23,42,.18);
+    }
+    #experience-onboarding.is-leaving .experience-option { pointer-events:none; }
+
     body:not(.light-mode) .experience-onboarding-card {
       border-color:rgba(148,178,220,.2);
       box-shadow:0 28px 85px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.07);
@@ -2289,7 +2306,7 @@
           <section class="app-info-panel">
             <div class="app-info-row">
               <span>Versión instalada</span>
-              <div id="app-version-label" class="app-version">v1.6.66 · Bienvenida renovada · (PRUEBAS)</div>
+              <div id="app-version-label" class="app-version">v1.6.67 · Transición de bienvenida · (PRUEBAS)</div>
             </div>
             <small>Confirma este dato para asegurarte de probar la versión correcta del laboratorio.</small>
           </section>
@@ -3266,8 +3283,11 @@
     const onboarding = document.getElementById('experience-onboarding');
     if (!onboarding) return;
     const current = localStorage.getItem(EXPERIENCE_PROFILE_KEY) || 'musician';
+    onboarding.classList.remove('is-leaving');
     onboarding.hidden = false;
     onboarding.querySelectorAll('[data-experience]').forEach(button => {
+      button.disabled = false;
+      button.classList.remove('is-selected');
       button.setAttribute('aria-pressed', String(button.dataset.experience === current));
     });
   }
@@ -3276,9 +3296,30 @@
     const normalized = applyExperienceProfile(profile);
     localStorage.setItem(EXPERIENCE_PROFILE_KEY, normalized);
     const onboarding = document.getElementById('experience-onboarding');
-    if (onboarding) onboarding.hidden = true;
-    switchMainView('songs');
-    switchTab('all');
+    const finishSelection = () => {
+      if (onboarding) {
+        onboarding.hidden = true;
+        onboarding.classList.remove('is-leaving');
+        onboarding.querySelectorAll('[data-experience]').forEach(button => {
+          button.disabled = false;
+          button.classList.remove('is-selected');
+        });
+      }
+      switchMainView('songs');
+      switchTab('all');
+    };
+    if (!onboarding || onboarding.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      finishSelection();
+      return;
+    }
+    const selected = onboarding.querySelector('[data-experience="' + normalized + '"]');
+    onboarding.querySelectorAll('[data-experience]').forEach(button => {
+      button.disabled = true;
+      button.classList.toggle('is-selected', button === selected);
+      button.setAttribute('aria-pressed', String(button === selected));
+    });
+    window.requestAnimationFrame(() => onboarding.classList.add('is-leaving'));
+    window.setTimeout(finishSelection, 390);
   }
   function initializeExperienceProfile() {
     const saved = localStorage.getItem(EXPERIENCE_PROFILE_KEY);
