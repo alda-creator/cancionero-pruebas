@@ -1694,7 +1694,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ## 13. Página pública de presentación e instalación PWA
 
-**Estado:** implementada en rama de trabajo; pendiente CI, publicación y validación manual en laboratorio.
+**Estado:** integrada y publicada en laboratorio v1.6.69; validada manualmente por el usuario en iPhone.
 
 - Presentación pública para navegadores móviles, con identidad visual coherente con Cancionero y acceso directo a la aplicación.
 - Explica el catálogo oficial de 686 cantos, Mi Set, herramientas musicales y conexión de Director, Músicos y Proyección.
@@ -1702,13 +1702,14 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - En escritorio y en instalaciones abiertas en modo independiente, la presentación no aparece: se conserva la entrada directa a la aplicación.
 - La página se integra en el App Shell existente; no cambia el start_url, los perfiles Lectura/Músico, los roles de sala, la autenticación ni los datos.
 - Los archivos visuales y de comportamiento de la presentación se mantienen separados de index.html; se incluyen en la caché del laboratorio para conservar disponibilidad tras la primera carga.
-- La instalación conserva el icono SVG del manifiesto y un icono PNG de 180×180 para la pantalla de inicio de iPhone/iPad.
-- Versión propuesta: v1.6.68, caché cancionero-lab-cache-v167. Producción no modificada.
+- La instalación utiliza el PNG oficial de producción como icono principal; el SVG se conserva como recurso complementario y offline.
+- La guía visual para iPhone/iPad y Android muestra ejemplos ilustrativos de los menús de instalación.
+- Versión publicada: v1.6.69, caché cancionero-lab-cache-v168. Producción no modificada.
 
 
 ## 14. Icono oficial de instalación y guía visual de PWA
 
-**Estado:** implementado en rama de trabajo; pendiente CI, integración y validación manual en laboratorio.
+**Estado:** integrado y publicado en laboratorio v1.6.69; CI y GitHub Pages aprobados; validado manualmente por el usuario.
 
 - Recupera el PNG original `icon.png` del repositorio de producción (1024×1024) sin redibujarlo ni sustituirlo por el icono conceptual del mockup.
 - El PNG original pasa a ser el icono principal del manifiesto PWA y el `apple-touch-icon` para iPhone/iPad.
