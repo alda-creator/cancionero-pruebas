@@ -18,7 +18,7 @@
   <script src="./public-landing.js" defer></script>  
   <title>Cancionero | Canta · Comparte · Adora</title>  
   
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/cancionero-icon-180.png">  
+  <link rel="apple-touch-icon" href="assets/cancionero-icon-production.png">  
   <meta name="apple-mobile-web-app-capable" content="yes">  
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">  
   <link rel="manifest" href="manifest.json">  
@@ -2121,8 +2121,29 @@
     <section class="public-install-guide" id="public-install-guide" hidden aria-labelledby="public-install-guide-title">
       <div class="public-guide-heading"><div><span class="public-eyebrow">GUÍA RÁPIDA</span><h2 id="public-install-guide-title">Cómo agregarlo a tu pantalla de inicio</h2></div><button type="button" class="public-guide-close" onclick="togglePublicInstallGuide(false)" aria-label="Cerrar instrucciones">×</button></div>
       <div class="public-guide-grid">
-        <div><span class="public-guide-device">iPhone y iPad</span><ol><li>Abre esta página en Safari.</li><li>Toca el botón <strong>Compartir</strong> (el cuadrado con la flecha).</li><li>Selecciona <strong>Agregar a pantalla de inicio</strong> y confirma con <strong>Agregar</strong>.</li></ol><p class="public-guide-tip">En Chrome para iPhone o iPad, abre el menú Compartir y busca la opción para agregar a la pantalla de inicio.</p></div>
-        <div><span class="public-guide-device">Android</span><ol><li>Abre esta página en Chrome.</li><li>Toca el menú de los tres puntos.</li><li>Selecciona <strong>Instalar aplicación</strong> o <strong>Agregar a pantalla de inicio</strong>.</li></ol></div>
+        <article class="public-guide-card">
+          <div class="public-guide-card-heading"><span class="public-guide-device">iPhone y iPad</span><span class="public-guide-browser">Safari</span></div>
+          <ol><li>Abre Cancionero en <strong>Safari</strong>.</li><li>Toca <strong>Compartir</strong> en la barra inferior.</li><li>Desliza las opciones y elige <strong>Agregar a pantalla de inicio</strong>.</li><li>Confirma con <strong>Agregar</strong>.</li></ol>
+          <div class="public-guide-visual public-guide-ios" role="img" aria-label="Ejemplo ilustrativo del menú Compartir de Safari con la opción Agregar a pantalla de inicio resaltada">
+            <div class="public-guide-visual-top"><span> safari </span><span class="public-guide-dots">•••</span></div>
+            <div class="public-guide-browser-bar"><span>🔒</span> cancionero-iglesia.app</div>
+            <div class="public-guide-share-bar"><span class="public-share-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 13v7h14v-7" /></svg></span><strong>Compartir</strong><span class="public-guide-chevron">↑</span></div>
+            <div class="public-guide-share-sheet"><span class="public-guide-sheet-title">Opciones</span><div class="public-guide-action-row"><span class="public-guide-action-icon">✉</span><span>Mensaje</span><span class="public-guide-action-icon">✚</span><span>Más</span></div><div class="public-guide-home-action"><span class="public-guide-home-icon">＋</span><span><strong>Agregar a pantalla de inicio</strong><small>Agrega un acceso directo a esta aplicación</small></span><span class="public-guide-check">✓</span></div></div>
+          </div>
+          <p class="public-guide-visual-caption">Ejemplo visual: busca esta opción en el menú Compartir.</p>
+          <p class="public-guide-tip">En iPad los controles pueden aparecer en otra posición. En Chrome para iOS, utiliza el menú Compartir.</p>
+        </article>
+        <article class="public-guide-card">
+          <div class="public-guide-card-heading"><span class="public-guide-device">Android</span><span class="public-guide-browser">Google Chrome</span></div>
+          <ol><li>Abre Cancionero en <strong>Chrome</strong>.</li><li>Toca el menú de los <strong>tres puntos</strong>.</li><li>Elige <strong>Instalar aplicación</strong> o <strong>Agregar a pantalla de inicio</strong>.</li><li>Confirma la instalación.</li></ol>
+          <div class="public-guide-visual public-guide-android" role="img" aria-label="Ejemplo ilustrativo del menú de Chrome en Android con Instalar aplicación resaltado">
+            <div class="public-guide-android-top"><span class="public-guide-chrome-mark">◉</span><span class="public-guide-android-url">cancionero-iglesia.app</span><span class="public-guide-android-menu">⋮</span></div>
+            <div class="public-guide-android-page"><span class="public-guide-mini-brand">♫ CANCIONERO</span><strong>Todo tu repertorio,<br>en un solo lugar.</strong><span class="public-guide-mini-lines"></span></div>
+            <div class="public-guide-android-menu-panel"><div>↗ <span>Nueva pestaña</span></div><div>☆ <span>Marcadores</span></div><div class="public-guide-install-action">↓ <strong>Instalar aplicación</strong><span class="public-guide-check">✓</span></div><div>⤴ <span>Compartir…</span></div></div>
+          </div>
+          <p class="public-guide-visual-caption">Ejemplo visual: la opción puede variar según el navegador.</p>
+          <p class="public-guide-tip">Si no aparece «Instalar aplicación», busca «Agregar a pantalla de inicio».</p>
+        </article>
       </div>
       <p class="public-install-status" id="public-install-status" role="status" aria-live="polite">Después de instalarlo, abre Cancionero desde el icono de tu pantalla de inicio.</p>
     </section>
