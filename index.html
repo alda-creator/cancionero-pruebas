@@ -1879,7 +1879,6 @@
     .experience-onboarding-note { margin:19px 0 0; color:var(--text-muted); text-align:center; font-size:11px; line-height:1.5; }
     .experience-onboarding-note strong { color:var(--text); }
     body.experience-reader #song-content .chord-line, body.experience-reader #live-body .chord-line { display:none !important; }
-    body.experience-reader .role-card[data-sync-role="musician"] { display:none !important; }
     body.experience-reader #current-key-display, body.experience-reader .director-transpose-control, body.experience-reader #notation-btn, body.experience-reader #open-chord-library-button { display:none !important; }
     body.experience-reader #chord-diagram-overlay, body.experience-reader #chord-library { display:none !important; }
     .experience-settings-card { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
@@ -3124,6 +3123,10 @@
     const normalized = profile === 'reader' ? 'reader' : 'musician';
     document.body.classList.toggle('experience-reader', normalized === 'reader');
     document.body.classList.toggle('experience-musician', normalized === 'musician');
+    const summary = document.getElementById('experience-profile-summary');
+    if (summary) summary.textContent = normalized === 'reader'
+      ? 'Lectura: catálogo y letras sin herramientas musicales a la vista.'
+      : 'Músico: acordes, tonalidades y herramientas musicales disponibles.';
     return normalized;
   }
   function openExperienceProfilePicker() {
@@ -3152,7 +3155,8 @@
     }
     // Las instalaciones que ya tenían preferencias de la aplicación conservan
     // su experiencia musical y no reciben una bienvenida inesperada al actualizar.
-    const hasLegacyPreferences = localStorage.getItem('cancionero_lab_song_set') !== null ||
+    const hasLegacyPreferences = localStorage.length > 0 ||
+      localStorage.getItem('cancionero_lab_song_set') !== null ||
       localStorage.getItem('cancionero_lab_notation') !== null;
     if (hasLegacyPreferences) {
       localStorage.setItem(EXPERIENCE_PROFILE_KEY, 'musician');
