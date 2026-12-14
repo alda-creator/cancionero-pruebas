@@ -180,17 +180,17 @@ Alcance acordado:
 | P2 | Evitar zoom automático en campos al abrir teclado en iPhone | Completado y validado manualmente en laboratorio (v1.6.9, PR #181) | Los campos de texto auditados ya no provocan ampliación automática; zoom de accesibilidad conservado. Véase sección 3.3. |
 | P0 | Compatibilidad de canciones antiguas y nuevas | Completada y validada manualmente en laboratorio (v1.3.27, sección 3.5) | Formatos antiguos, pegados y nuevos; letra, acordes, offsets, filas instrumentales y guardado/reapertura sin pérdida. Mantener como regresión obligatoria. |
 | P0 | Director/Músico y modo offline | Implementado y probado; mejoras visuales promovidas a producción v1.6.33 | Catálogo offline, canales PeerJS, reconexión, tono/orden/secuencia y seguimiento. La verificación de identidad Google por Firestore permanece desactivada en producción para no cambiar sus reglas. |
-| P1 | Modo proyección/pantalla externa | Implementado y validado en laboratorio; publicado en producción v1.6.33 | Tercer rol independiente, pantalla de letra por bloques, seguimiento del Director y conexión separada de Músico. Pendiente de prueba de humo productiva AirPlay/HDMI. |
-| P1 | Estado de músicos conectados | Contador y conexiones PeerJS implementados; identidad verificada pendiente en producción | No contar Proyección como músico. La identificación Google con nombre/foto requiere autorizar por separado las reglas `liveRooms/livePresence`; no exponer correo. |
+| P1 | Modo proyección/pantalla externa | Implementado y validado en laboratorio; publicado en producción v1.6.33 | Tercer rol independiente, pantalla de letra por bloques, seguimiento del Director y conexión separada de Músico. Único pendiente: prueba de humo en el equipo real de salida (AirPlay o PC/HDMI) antes del evento. |
+| P1 | Estado de músicos conectados | Implementado; identidad Google con nombre/foto habilitada en producción v1.6.34 | El contador usa conexiones PeerJS, Proyección no cuenta como músico y la identidad visible no expone el correo. No reabrir salvo regresión. |
 | P1 | Indicador de conexión/offline | Implementado en el panel de inicio v1.6.24 y promovido en v1.6.33 | Distinguir conectividad, sincronización pendiente y estado de sala; conservar la lectura offline y no mostrar estados engañosos. |
 | P1 | Centro de actualizaciones manual de PWA | Pendiente de diseño e implementación futura | Mostrar versión instalada, buscar una versión publicada, permitir confirmar su descarga/aplicación y proteger borradores y sincronización pendiente. Véase sección 3.6. |
 | P1 | Búsqueda por número y título en el catálogo | Implementada en laboratorio y promovida a producción v1.6.33 | Búsqueda numérica directa y por título; filtros por colección y buscador móvil contextual. Mantener pruebas de regresión. |
 | P1 | Exportación/importación de respaldo | Implementada, validada y promovida a producción v1.6.33 | Respaldo vinculado al proyecto productivo; validación previa y restauración aditiva, sin sobrescribir canciones, cola pendiente ni preferencias existentes. Pruebas CI en Chromium y WebKit. |
 | P1 | Mantener pantalla encendida | Implementado, validado en iPhone 14 y 11 y promovido a producción v1.6.33 | Wake Lock automático durante lectura y En Vivo; liberación al salir y reintentos seguros al recuperar actividad. No reabrir salvo regresión. |
-| P1 | Acción "Iniciar servicio" desde Mi Set | Pendiente de auditoría | Revisar si existe parcialmente y completar el flujo solo si falta. |
+| P1 | Acción «Iniciar servicio» desde Mi Set | Auditoría parcial del código actual; decisión funcional pendiente | Ya existe el flujo de abrir una canción de Mi Set y entrar a «En Vivo» desde el visor. No se encontró una acción directa «Iniciar servicio» en la pantalla/lista de Mi Set. Antes de programar, definir si se desea iniciar En Vivo directamente desde la primera canción o si el flujo actual es suficiente; no duplicar `openLiveView()`. |
 | P1 | Rediseño de inicio, navegación adaptable y tarjetas de roles | Implementado, validado en laboratorio y promovido a producción v1.6.33 | Cabecera, estados, tarjetas Director/Músico/Proyección, ilustraciones originales, navegación lateral y barra inferior; conservar como referencia visual del mockup maestro. |
-| P1 | Editor enriquecido de bloques | Integrar en editor unificado | Intro, Verso, Pre-Coro, Coro, Puente, Interludio, Solo, Instrumental y Final; preservar secuencias existentes. |
-| P1 | Biblioteca/diccionario de acordes | Implementación inicial existente; pruebas/diagramas pendientes | Fórmulas, notas, variantes, equivalencias y diagramas/posiciones de guitarra validados. |
+| P1 | Editor enriquecido de bloques | Implementado dentro del editor unificado y validado en laboratorio; incluido en la promoción v1.6.33 | Creación, edición, renombrado, eliminación y reordenamiento de secciones; conservar secuencias y contenido musical. No planificar una integración duplicada. |
+| P1 | Biblioteca/diccionario de acordes | Cobertura del repertorio oficial completada y validada manualmente en v1.6.62 | 164 símbolos de acordes de los 686 cantos auditados cuentan con diagramas; no quedan símbolos pendientes en ese repertorio. Los cantos nuevos requerirán auditoría incremental. |
 
 ## 6. Mejoras para versiones posteriores
 
@@ -246,7 +246,7 @@ La promoción a producción no implica migrar masivamente canciones ni cambiar r
 
 - [x] GO_TO_BLOCK lleva a la instancia exacta cuando hay bloques repetidos.
 - [x] Cambiar canción en En Vivo reinicia la lectura al inicio, incluso después de desplazarse hasta el final (v1.3.2, PR #71).
-- [ ] Validar en iPhone la corrección del zoom automático al enfocar código de sala, nombre de invitado y búsqueda (v1.6.9).
+- [x] Validar en iPhone la corrección del zoom automático al enfocar código de sala, nombre de invitado y búsqueda (v1.6.9); el usuario confirmó que el teclado abre sin ampliación automática.
 - [x] Director/Músico comparte canción, tono, orden y secuencia personalizados; pruebas recientes de dos dispositivos satisfactorias.
 - [x] Cada dispositivo conserva su notación CDE/Do-Re-Mi.
 - [x] Desplazamiento manual y Auto-Scroll siguen correctamente al Director.
@@ -256,11 +256,11 @@ La promoción a producción no implica migrar masivamente canciones ni cambiar r
 - [x] Pruebas con conexión, offline y reconexión; la pérdida de conexión del Director y la recuperación de canales se validaron en dos iPhone.
 - [x] Cerrar y reabrir la PWA sin perder sesión Google; tonos, secuencias y catálogo offline conservados en las pruebas recientes.
 - [x] Auditoría integral de canciones nuevas y antiguas (sección 3.5), incluyendo formatos mixtos, edición, guardado y reapertura.
-- [ ] Probar transposición con acordes extendidos, inversiones y ambas nomenclaturas.
-- [ ] Probar el editor unificado y las filas instrumentales.
+- [x] Probar transposición con acordes extendidos e inversiones, junto con la regresión del diccionario; validación manual de v1.6.62 confirmada por el usuario.
+- [x] Probar el editor unificado y las filas instrumentales; etapa de compatibilidad y edición validada en laboratorio (v1.3.27 y cierre documentado).
 - [ ] Probar modo proyección en el equipo real que se utilizará.
-- [ ] Crear y restaurar un respaldo de prueba.
-- [ ] Revisar reglas y permisos de Firebase antes de publicar.
+- [x] Crear y restaurar un respaldo de prueba en laboratorio; prueba registrada con respaldo válido de 718 canciones (v1.5.4).
+- [x] Revisar reglas y permisos de Firebase antes de publicar; reglas restrictivas de producción y autorización de identidad Google verificadas en la publicación v1.6.34.
 - [ ] Congelar cambios no esenciales y preparar una versión estable para el evento.
 
 ## 9. Registro de versiones y decisiones
