@@ -28,9 +28,11 @@ for (const required of [
 assert.match(html, /localStorage.getItem('cancionero_lab_song_set')s*!==s*null/);
 assert.match(html, /localStorage.getItem('cancionero_lab_notation')s*!==s*null/);
 assert.match(html, /localStorage.setItem(EXPERIENCE_PROFILE_KEY,s*'musician')/);
-assert.match(html, /id="app-version-label" class="app-version">v1.6.64 · Experiencia Lectura y Músico · (PRUEBAS)</div>/);
+assert.ok(html.includes('id="app-version-label" class="app-version">v1.6.64 · Experiencia Lectura y Músico · (PRUEBAS)</div>'));
 assert.match(sw, /const CACHE_NAME = ['"]cancionero-lab-cache-v162['"]/);
 assert.ok(!html.includes('data-sync-role="reader"'), 'Lectura no debe convertirse en un rol de sincronización.');
+assert.ok(!html.includes('body.experience-reader .role-card[data-sync-role="musician"]'), 'El perfil Lectura no debe ocultar el rol de sala Músico.');
+assert.ok(html.includes("summary.textContent = normalized === 'reader'"), 'El resumen de Ajustes debe reflejar el perfil elegido.');
 assert.ok(!html.includes('data-sync-role="experience-musician"'), 'El perfil Músico no debe duplicar el rol Músico de sala.');
 
 console.log('Experience onboarding and profile contract tests passed.');
