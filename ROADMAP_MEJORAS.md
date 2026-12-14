@@ -2,11 +2,11 @@
 
 **Documento vivo y fuente de referencia del proyecto.** Actualizarlo al cerrar cada mejora, prueba o decisión. No volver a proponer como pendiente una función marcada como implementada y validada. No borrar elementos históricos: cambiar su estado y anotar el motivo.
 
-**Última actualización:** 13 de diciembre de 2026  
+**Última actualización:** 14 de diciembre de 2026  
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente en laboratorio:** v1.6.59 (el usuario confirmó 9/9 comprobaciones en iPhone: Cadd9, Aadd9 y Gadd9, dos posiciones por acorde, acceso desde canciones, digitaciones/cuerdas/dedos, compatibilidad con acordes anteriores, transposición, navegación y avisos para acordes no verificados). **Última versión integrada y publicada en laboratorio:** v1.6.59 (merge `c8bcb8051482db2cb0d5ec69583467d318414f97`; CI post-merge #49148049990 y GitHub Pages #49148048362 completados correctamente). **Versión de trabajo:** definir y auditar el siguiente lote de inversiones verificadas.  **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta, confirmada por el usuario. Las reglas Firestore restrictivas para `liveRooms/livePresence` fueron publicadas manualmente por el usuario. No se modificó el catálogo ni se migraron/escribieron datos en producción. La caché PWA productiva es `cancionero-cache-v17`.
+**Última versión validada manualmente en laboratorio:** v1.6.63. El usuario confirmó que funciona el gesto de regreso desde el Diccionario de acordes. **Última versión integrada y publicada en laboratorio:** v1.6.63 (merge `ef1e3dccfed42d880c5f51c1b0fd11bbef6f3931`; CI post-merge #49221969111 y GitHub Pages #49221967525 completados correctamente). Caché: `cancionero-lab-cache-v161`. **Versión de trabajo:** ninguna iniciada; seleccionar el siguiente pendiente solo después de auditar el backlog y comprobar que no esté implementado. **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta, confirmada por el usuario. Las reglas Firestore restrictivas para `liveRooms/livePresence` fueron publicadas manualmente por el usuario. No se modificó el catálogo ni se migraron/escribieron datos en producción. La caché PWA productiva es `cancionero-cache-v17`.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -134,17 +134,11 @@ Se revisaron canciones antiguas, canciones pegadas desde Internet y canciones cr
 
 **Criterios técnicos:** evitar duplicar la lógica actual del Service Worker; diseñar un mecanismo pequeño y confiable de versionado; conservar cachés aisladas entre laboratorio y producción; no borrar almacenamiento local ni datos de canciones.
 
-### 3.7 — P1: Importador experimental de Himnoteca
+### 3.7 — Importador experimental de Himnoteca (histórico, cerrado)
 
-**Solicitud:** 29 de noviembre de 2026. Investigar e importar himnos y estribillos de Himnoteca para facilitar la carga al Cancionero.
+**Estado:** CERRADO por decisión expresa del usuario. La etapa de importación/migración de Himnoteca se considera terminada; no mantenerla como pendiente ni volver a proponer su implementación o validación.
 
-**Primera etapa desarrollada en laboratorio:** analizador de enlaces individuales `himnoteca.com/himnarios/...`, con extracción tentativa de título, colección, número, categoría, tonalidad, secciones, renglones, acordes y colaborador. Convierte el resultado a una estructura musical v2 validable por `ChordModel`. La lectura se realiza desde el navegador y depende de que Himnoteca permita CORS.
-
-**Límite de esta etapa:** solo vista previa técnica. No guarda canciones, no sincroniza con Firebase, no modifica canciones existentes ni incorpora contenido al catálogo. Si no se identifican con seguridad los nodos/posiciones de los acordes, el analizador debe advertirlo y no inventar posiciones.
-
-**Permisos:** el usuario contactó a Himnoteca para consultar permisos de reutilización. No habilitar transferencia/guardado ni distribución de contenido de terceros hasta aclarar licencias, dominio público o autorizaciones aplicables.
-
-**Validación pendiente:** probar en iPhone los enlaces de «Corazones siempre alegres» y «Venimos ante Ti Señor»; confirmar CORS, estructura real del HTML, número de secciones, letra íntegra y posiciones de acordes. La vista previa debe detectar cualquier pérdida y mostrar advertencias.
+Se conserva el texto histórico de la investigación y sus límites técnicos como referencia. Himnoteca podrá consultarse únicamente como fuente de ideas cuando aporte valor a otra mejora, sin reabrir el importador ni el flujo de migración.
 
 ## 4. Editor unificado — cierre de etapa
 
@@ -1369,12 +1363,14 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ## 22.41 — Auditoría de ilustraciones de las tarjetas de participación
 
-**Estado:** auditoría de código completada; no requiere reimplementar ni duplicar recursos existentes.
-- **Hallazgo:** las tres tarjetas ya incluyen ilustraciones locales SVG: `assets/role-director.svg`, `assets/role-musician.svg` y `assets/role-projection.svg`.
-- **Renderizado actual:** cada botón usa su imagen SVG dentro de `.role-card-icon`, con carga eager, dimensiones declaradas, `alt` vacío y `aria-hidden="true"` por ser decorativa.
-- **Disponibilidad offline:** los tres SVG ya están incluidos en `ASSETS_TO_CACHE` de `sw.js`.
-- **Acciones preservadas:** las tarjetas conservan `chooseSyncRole('director')`, `chooseSyncRole('musician')` y `chooseSyncRole('projection')`, junto con `aria-pressed`.
-- **Siguiente trabajo:** comparar visualmente estas ilustraciones y su escala/posición con el mockup maestro antes de decidir si hace falta un refinamiento. No sustituirlas por imágenes alternativas ni crear nuevos dibujos sin verificar primero la referencia aprobada.
+**Estado:** AUDITORÍA COMPLETADA; funcionalidad implementada y conservada. No existe una tarea abierta para reconstruir la pantalla, reinsertar ilustraciones o rehacer los tres roles.
+
+- **Implementación:** navegación y tres accesos Director/Músico/Proyección en PR #195–#199; diseño de tarjetas en PR #198; ilustraciones originales aprobadas dentro de las tarjetas en PR #201 (v1.6.23); gesto de regreso en PR #199 y refinamientos posteriores.
+- **Código existente:** `assets/role-director.svg`, `assets/role-musician.svg` y `assets/role-projection.svg`; cada tarjeta las muestra mediante `.role-card-icon`.
+- **Offline:** los tres SVG están incluidos en `ASSETS_TO_CACHE` de `sw.js`.
+- **Contrato funcional:** se conservan `chooseSyncRole('director')`, `chooseSyncRole('musician')`, `chooseSyncRole('projection')`, `aria-pressed` y el flujo de conexión existente.
+- **Promoción:** la experiencia de tarjetas/roles forma parte de la versión promovida a producción v1.6.33.
+- **Regla de mantenimiento:** no volver a implementar ni modificar este módulo por rutina. Solo reabrirlo ante un defecto reproducible o una diferencia concreta del mockup que el usuario quiera corregir. La comparación de escala/posición queda como observación condicional, no como tarea activa.
 
 
 ## 22.42 — Estado general adaptable en teléfonos (v1.6.47)
@@ -1654,16 +1650,10 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Validación manual en iPhone:** COMPLETADA por el usuario; confirmó que el gesto funciona correctamente. Se cierra v1.6.63 sin incidencias reportadas. No fue necesario borrar caché ni datos.
 
 
-## 22.59 — Cierre manual de v1.6.63 y siguiente etapa de rediseño visual
+## 22.59 — Cierre manual de v1.6.63 y corrección de alcance del siguiente trabajo
 
-**Estado de v1.6.63:** VALIDACIÓN MANUAL COMPLETADA por el usuario. El gesto de regreso desde el diccionario funciona correctamente en iPhone. Se cierra la mejora. La versión continúa publicada en el laboratorio (`v1.6.63`, caché `cancionero-lab-cache-v161`); producción permanece intacta.
+**Estado de v1.6.63:** VALIDACIÓN MANUAL COMPLETADA por el usuario. El gesto de regreso desde el Diccionario funciona correctamente en iPhone. Se cierra la mejora. La versión continúa publicada en laboratorio (`v1.6.63`, caché `cancionero-lab-cache-v161`); producción permanece intacta.
 
-**Siguiente etapa recomendada — rediseño de la selección de modo:**
-- Retomar el mockup maestro y las ilustraciones ya preparadas en `assets/role-director.svg`, `assets/role-musician.svg` y `assets/role-projection.svg`.
-- Incorporar las ilustraciones dentro de los botones/tarjetas de selección de **Director**, **Músico** y **Proyección**, respetando el estilo de las imágenes del mockup que el usuario aprobó; no sustituirlas por iconografía genérica ni por nuevas imágenes sin revisar primero los recursos existentes.
-- Auditar el HTML, CSS, assets y flujo de selección actuales antes de implementar. Confirmar si la pantalla de selección es compartida por los tres modos y cómo se presenta en iPhone.
-- Mantener textos, autenticación, identidad de cuenta, permisos, navegación, salas, conexión y lógica de Director/Músico/Proyección sin cambios funcionales salvo que una dependencia real lo exija.
-- Implementar primero en laboratorio, con cambios acotados, pruebas automatizadas, revisión de diff, CI y publicación Pages. Validación manual en iPhone antes de cerrar.
-- No tocar producción, Firebase, reglas, datos de canciones, Mi Set, sincronización, PeerJS ni el Worker de Himnoteca.
+**Rectificación importante:** la propuesta anterior de volver a trabajar la pantalla de selección de roles fue incorrecta y queda anulada. Esa pantalla, los tres modos y sus ilustraciones ya están implementados, probados y registrados en las secciones 22.8–22.13, PR #195–#201, y forman parte de la promoción a producción v1.6.33 (sección 22.24). No se deben planificar como trabajo nuevo ni duplicar sus recursos.
 
-**Criterio de aceptación:** las tres opciones muestran sus ilustraciones correspondientes dentro de los botones, se ven equilibradas y legibles en móvil y escritorio, y cada modo conserva exactamente su navegación y comportamiento actual.
+**Criterio para continuar:** no se asigna una nueva tarea de interfaz hasta revisar los pendientes reales de las secciones 3, 5, 6 y 8, contrastarlos con el código y los PR posteriores, y descartar los que ya se completaron. Solo se abrirá trabajo cuando exista una necesidad concreta, reproducible y no resuelta.
