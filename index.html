@@ -2075,7 +2075,7 @@
           <section class="app-info-panel">
             <div class="app-info-row">
               <span>Versión instalada</span>
-              <div id="app-version-label" class="app-version">v1.6.62 · Cobertura del repertorio · (PRUEBAS)</div>
+              <div id="app-version-label" class="app-version">v1.6.63 · Regreso por gesto en diccionario · (PRUEBAS)</div>
             </div>
             <small>Confirma este dato para asegurarte de probar la versión correcta del laboratorio.</small>
           </section>
@@ -7378,12 +7378,14 @@
   let touchTracking = false;
   let touchStartInCatalogFilters = false;
   let touchStartInSettings = false;
+  let touchStartInChordLibrary = false;
 
   document.addEventListener('touchstart', (event) => {
     if (event.touches.length !== 1) {
       touchTracking = false;
       touchStartInCatalogFilters = false;
       touchStartInSettings = false;
+      touchStartInChordLibrary = false;
       return;
     }
     const touch = event.touches[0];
@@ -7395,12 +7397,17 @@
     touchStartInCatalogFilters = !!(startTarget && startTarget.closest('#catalog-filters'));
     const settingsAtTouchStart = document.getElementById('settings-view');
     touchStartInSettings = !!(settingsAtTouchStart && !settingsAtTouchStart.hidden && touch.clientX <= 80);
+    const chordLibraryAtTouchStart = document.getElementById('chord-library');
+    const chordDiagramAtTouchStart = document.getElementById('chord-diagram-overlay');
+    touchStartInChordLibrary = !!(chordLibraryAtTouchStart && chordLibraryAtTouchStart.style.display === 'block' &&
+      (!chordDiagramAtTouchStart || getComputedStyle(chordDiagramAtTouchStart).display === 'none') && touch.clientX <= 80);
   }, { passive: true });
 
   document.addEventListener('touchcancel', () => {
     touchTracking = false;
     touchStartInCatalogFilters = false;
     touchStartInSettings = false;
+    touchStartInChordLibrary = false;
   }, { passive: true });
 
   document.addEventListener('touchend', (event) => {
@@ -7408,8 +7415,10 @@
     touchTracking = false;
     const startedInCatalogFilters = touchStartInCatalogFilters;
     const startedInSettings = touchStartInSettings;
+    const startedInChordLibrary = touchStartInChordLibrary;
     touchStartInCatalogFilters = false;
     touchStartInSettings = false;
+    touchStartInChordLibrary = false;
 
     const touch = event.changedTouches[0];
     const deltaX = touch.clientX - touchStartX;
@@ -7431,6 +7440,18 @@
     const isEditorVisible = songEditor && songEditor.style.display === 'block';
     const edgeBackSwipe = touchStartX <= 35 && deltaX >= 70;
     const settingsEdgeBackSwipe = touchStartX <= 80 && deltaX >= 70;
+
+    // En el diccionario de acordes, el mismo gesto desde el borde izquierdo
+    // cierra el diccionario y devuelve a Ajustes. Si hay un diagrama abierto,
+    // el gesto queda reservado para esa vista y no cierra el diccionario.
+    const chordLibraryScreen = document.getElementById('chord-library');
+    const chordDiagramOverlay = document.getElementById('chord-diagram-overlay');
+    const isChordLibraryVisible = chordLibraryScreen && chordLibraryScreen.style.display === 'block';
+    const isChordDiagramVisible = chordDiagramOverlay && getComputedStyle(chordDiagramOverlay).display !== 'none';
+    if (isChordLibraryVisible && !isChordDiagramVisible && startedInChordLibrary && settingsEdgeBackSwipe) {
+      closeChordLibrary();
+      return;
+    }
 
     // En Ajustes, deslizar desde el borde izquierdo hacia la derecha vuelve
     // a la pestaña de trabajo anterior (Mi Set o Catálogo) sin perder contexto.

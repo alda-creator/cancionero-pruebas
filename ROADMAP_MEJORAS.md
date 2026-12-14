@@ -1637,3 +1637,16 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Salvaguardas:** solo módulo de diagramas, pruebas, etiqueta/cache y documentación. No se modifica el contenido de las 686 canciones ni datos de Firebase, autenticación, reglas, Mi Set, transposición, sincronización, Director, Músico o Proyección. Producción intacta.
 
 **Validación manual pendiente:** recorrer los símbolos nuevos desde el diccionario y desde canciones, alternar posiciones, comprobar comodidad física de las digitaciones y confirmar regresiones de acordes anteriores.
+
+
+## 22.58 — v1.6.62: cierre de cobertura del diccionario de acordes
+
+**Estado:** VALIDACIÓN MANUAL COMPLETADA por el usuario en iPhone; todas las pruebas pasaron. Se cierra la etapa de cobertura del repertorio oficial.
+
+**Resultado:** la auditoría de los 686 cantos oficiales encontró 164 símbolos distintos de acordes; los 164 cuentan ahora con diagramas en el diccionario. Los 61 símbolos que faltaban se añadieron en v1.6.62, con dos posiciones por símbolo. No quedan acordes del catálogo oficial auditado pendientes de diagrama. Las canciones nuevas o símbolos futuros deberán incorporarse mediante una nueva auditoría, sin asumir que esta cobertura es permanente.
+
+**Siguiente mejora acotada:** v1.6.63 añade el gesto de regreso desde el diccionario de acordes: deslizamiento desde el borde izquierdo hacia la derecha (inicio dentro de 80 px, recorrido mínimo 70 px, gesto horizontal y máximo 700 ms). Cierra el diccionario y devuelve a Ajustes. El gesto no se dispara si hay un diagrama individual abierto, y no altera los gestos de Ajustes, listas, canciones, editor ni Modo En Vivo.
+
+**Salvaguardas:** cambio limitado al detector de gesto, pruebas, versión y caché. Sin cambios a digitaciones, canciones, Mi Set, transposición, almacenamiento, Firestore, autenticación, reglas, sincronización, PeerJS, Director, Músico, Proyección ni producción. No borrar datos ni solicitar limpieza de caché.
+
+**Validación de v1.6.63:** pendiente de CI, despliegue de Pages y prueba manual en iPhone. Probar regreso desde el diccionario, abrir/cerrar un diagrama individual, scroll vertical y búsqueda; confirmar que los gestos existentes de Ajustes y listas siguen funcionando.
