@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cancionero-lab-cache-v167';
+const CACHE_NAME = 'cancionero-lab-cache-v168';
 const LEGACY_CACHE_NAMES = ['cancionero-cache-v65'];
 const ASSETS_TO_CACHE = [
   './',
@@ -6,7 +6,8 @@ const ASSETS_TO_CACHE = [
   './projection.html',
   './manifest.json',
   './assets/cancionero-icon.svg',
-  './assets/cancionero-icon-180.png',
+  './assets/cancionero-icon-production.png',
+
   './public-landing.css',
   './public-landing.js',
   './assets/role-director.svg',
