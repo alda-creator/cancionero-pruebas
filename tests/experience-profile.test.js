@@ -21,7 +21,7 @@ for (const required of [
   'body.experience-reader #song-content .chord-line',
   'body.experience-reader #live-body .chord-line',
   'body.experience-reader #open-chord-library-button',
-  'Mi Set y las funciones de Director permanecerán disponibles'
+  'Mi Set y Director estarán disponibles en ambas.'
 ]) {
   assert.ok(html.includes(required), 'Falta el contrato de experiencia: ' + required);
 }
