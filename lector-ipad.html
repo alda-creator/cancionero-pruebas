@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#172033">
+  <title>Cancionero · Lector clásico</title>
+  <link rel="stylesheet" href="./lector-ipad.css">
+</head>
+<body>
+  <div class="reader-shell">
+    <header class="reader-header">
+      <div class="brand-mark" aria-hidden="true">♪</div>
+      <div class="brand-copy">
+        <div class="eyebrow">CANCIONERO ID7</div>
+        <h1>Lector clásico</h1>
+        <p>Consulta canciones y acordes</p>
+      </div>
+      <div id="connection-status" class="connection-status">Iniciando…</div>
+    </header>
+
+    <main>
+      <section id="catalog-screen" class="screen">
+        <div class="intro">
+          <h2>Repertorio</h2>
+          <p>Busca por número, título o autor.</p>
+        </div>
+        <div class="search-row">
+          <input id="song-search" type="search" placeholder="Buscar canción o número…" autocomplete="off">
+          <button id="refresh-button" type="button" class="icon-button" aria-label="Actualizar catálogo" title="Actualizar">↻</button>
+        </div>
+        <div class="filter-row" role="group" aria-label="Filtrar catálogo">
+          <button type="button" class="filter-button active" data-filter="all">Todo</button>
+          <button type="button" class="filter-button" data-filter="estribillero">Estribillero</button>
+          <button type="button" class="filter-button" data-filter="himnario">Himnario ID7</button>
+        </div>
+        <div id="catalog-summary" class="catalog-summary">Preparando el catálogo…</div>
+        <div id="song-list" class="song-list" aria-live="polite"></div>
+        <div id="empty-state" class="empty-state" hidden>No se encontraron canciones.</div>
+        <div id="reader-message" class="reader-message" hidden></div>
+      </section>
+
+      <section id="song-screen" class="screen" hidden>
+        <div class="song-toolbar">
+          <button id="back-button" type="button" class="back-button">← Repertorio</button>
+          <div class="reading-controls">
+            <button id="font-down" type="button" aria-label="Reducir tamaño de letra">A−</button>
+            <button id="font-up" type="button" aria-label="Aumentar tamaño de letra">A+</button>
+          </div>
+        </div>
+        <article class="song-paper">
+          <div id="song-collection" class="song-collection"></div>
+          <h2 id="song-title"></h2>
+          <div id="song-meta" class="song-meta"></div>
+          <div id="song-key" class="song-key"></div>
+          <div id="song-content" class="song-content"></div>
+        </article>
+        <div class="song-navigation">
+          <button id="previous-song" type="button">← Anterior</button>
+          <button id="next-song" type="button">Siguiente →</button>
+        </div>
+      </section>
+    </main>
+    <footer class="reader-footer">Lector auxiliar para iPad · No modifica el repertorio original</footer>
+  </div>
+  <script src="./lector-ipad.js"></script>
+</body>
+</html>
