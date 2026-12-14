@@ -1,0 +1,36 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
+
+for (const required of [
+  'id="experience-onboarding"',
+  'id="experience-onboarding-title"',
+  'data-experience="reader"',
+  'data-experience="musician"',
+  "selectExperienceProfile('reader')",
+  "selectExperienceProfile('musician')",
+  "const EXPERIENCE_PROFILE_KEY = 'cancionero_lab_experience_profile'",
+  'function applyExperienceProfile(profile)',
+  'function initializeExperienceProfile()',
+  'function openExperienceProfilePicker()',
+  'onclick="openExperienceProfilePicker()"',
+  'Cambiar experiencia',
+  'body.experience-reader #song-content .chord-line',
+  'body.experience-reader #live-body .chord-line',
+  'body.experience-reader #open-chord-library-button',
+  'Mi Set y las funciones de Director permanecerán disponibles'
+]) {
+  assert.ok(html.includes(required), 'Falta el contrato de experiencia: ' + required);
+}
+assert.match(html, /localStorage.getItem('cancionero_lab_song_set')s*!==s*null/);
+assert.match(html, /localStorage.getItem('cancionero_lab_notation')s*!==s*null/);
+assert.match(html, /localStorage.setItem(EXPERIENCE_PROFILE_KEY,s*'musician')/);
+assert.match(html, /id="app-version-label" class="app-version">v1.6.64 · Experiencia Lectura y Músico · (PRUEBAS)</div>/);
+assert.match(sw, /const CACHE_NAME = ['"]cancionero-lab-cache-v162['"]/);
+assert.ok(!html.includes('data-sync-role="reader"'), 'Lectura no debe convertirse en un rol de sincronización.');
+assert.ok(!html.includes('data-sync-role="experience-musician"'), 'El perfil Músico no debe duplicar el rol Músico de sala.');
+
+console.log('Experience onboarding and profile contract tests passed.');
