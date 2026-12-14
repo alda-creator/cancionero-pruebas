@@ -5,6 +5,8 @@
   var guide = document.getElementById('public-install-guide');
   var guideToggle = document.querySelector('#public-landing .public-button-secondary');
   var status = document.getElementById('public-install-status');
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  var appThemeColor = themeMeta ? themeMeta.content : '#0b0f19';
 
   function setInstallStatus(message) {
     if (status) status.textContent = message;
@@ -15,6 +17,7 @@
     document.documentElement.classList.remove('public-landing-mode');
     landing.hidden = true;
     landing.setAttribute('aria-hidden', 'true');
+    if (themeMeta) themeMeta.content = appThemeColor;
     window.scrollTo(0, 0);
   };
 
@@ -60,5 +63,6 @@
   document.addEventListener('DOMContentLoaded', function () {
     var isVisible = document.documentElement.classList.contains('public-landing-mode');
     if (landing) landing.setAttribute('aria-hidden', String(!isVisible));
+    if (isVisible && themeMeta) themeMeta.content = '#f5f8fc';
   });
 })();
