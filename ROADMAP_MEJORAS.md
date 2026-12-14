@@ -1715,4 +1715,4 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - El PNG original pasa a ser el icono principal del manifiesto PWA y el `apple-touch-icon` para iPhone/iPad.
 - Conserva el SVG del laboratorio como recurso complementario y lo mantiene precargado por el Service Worker; el PNG original también se precarga para disponibilidad offline.
 - La guía de instalación incorpora ejemplos visuales ilustrativos de Safari/iOS y Chrome/Android, con la acción correcta resaltada y texto que aclara que los menús pueden variar por versión.
-- Versión propuesta: v1.6.69, caché cancionero-lab-cache-v168. Producción no modificada.
+- Versión publicada: v1.6.69, caché cancionero-lab-cache-v168. Producción no modificada.
