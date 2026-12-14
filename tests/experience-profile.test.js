@@ -25,7 +25,7 @@ for (const required of [
   'body.experience-reader #song-content .structured-word-unit',
   'body.experience-reader #live-body .structured-word-unit',
   'body.experience-reader #song-content .structured-lyric.structured-instrumental-track',
-  'body.experience-reader #live-body .structured-lyric.structured-instrumental-track',
+  'body.experience-reader #live-body .structured-lyric.structured-instrumental-track { display:none !important; }',
   'class="experience-brand-symbol"',
   'place-items:center; overflow-x:hidden; overflow-y:auto;',
   'body:not(.light-mode) #experience-onboarding',
