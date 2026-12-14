@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-const Reader = require('../lector-ipad.js');
+const Reader = require('../lector-ipad.js').CancioneroIpadReader;
 
 const encoded = {
   fields: {
