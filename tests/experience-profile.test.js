@@ -29,6 +29,10 @@ for (const required of [
   'class="experience-brand-symbol"',
   'place-items:center; overflow-x:hidden; overflow-y:auto;',
   'body:not(.light-mode) #experience-onboarding',
+  'backdrop-filter:blur(18px)',
+  '@media(prefers-reduced-motion:reduce)',
+  'UNA EXPERIENCIA A TU MANERA',
+  'experience-option[aria-pressed="true"]',
   'body.experience-reader #open-chord-library-button',
   'Mi Set y Director estarán disponibles en ambas.'
 ]) {
@@ -37,8 +41,8 @@ for (const required of [
 assert.ok(html.includes("localStorage.getItem('cancionero_lab_song_set') !== null"));
 assert.ok(html.includes("localStorage.getItem('cancionero_lab_notation') !== null"));
 assert.ok(html.includes("localStorage.setItem(EXPERIENCE_PROFILE_KEY, 'musician')"));
-assert.ok(html.includes('id="app-version-label" class="app-version">v1.6.65 · Lectura sin acordes y bienvenida adaptable · (PRUEBAS)</div>'));
-assert.match(sw, /const CACHE_NAME = ['"]cancionero-lab-cache-v163['"]/);
+assert.ok(html.includes('id="app-version-label" class="app-version">v1.6.66 · Bienvenida renovada · (PRUEBAS)</div>'));
+assert.match(sw, /const CACHE_NAME = ['"]cancionero-lab-cache-v164['"]/);
 assert.ok(!html.includes('data-sync-role="reader"'), 'Lectura no debe convertirse en un rol de sincronización.');
 assert.ok(!html.includes('body.experience-reader .role-card[data-sync-role="musician"]'), 'El perfil Lectura no debe ocultar el rol de sala Músico.');
 assert.ok(html.includes("summary.textContent = normalized === 'reader'"), 'El resumen de Ajustes debe reflejar el perfil elegido.');

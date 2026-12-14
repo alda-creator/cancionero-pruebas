@@ -1669,3 +1669,14 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - Las instalaciones con preferencias locales heredadas de Mi Set o notación se migran silenciosamente a Músico para no interrumpir a usuarios existentes al actualizar.
 - La primera pantalla no sustituye aún la futura página pública de presentación e instalación PWA ni el paso opcional de autenticación. Esas etapas siguen pendientes.
 - Estado: PR #259 integrado en `seguridad-firestore-catalogo-oficial` mediante el commit `0bba76c` el 14-dic-2026. CI del PR completada correctamente. Versión de interfaz `v1.6.64`, caché `v162`. La publicación de GitHub Pages y la validación manual multidispositivo aún deben confirmarse. Producción no modificada.
+
+
+## 11. Bienvenida Lectura / Músico — pulido visual final
+
+**Estado:** implementado en rama de trabajo; pendiente CI, integración en laboratorio y validación manual del usuario.
+
+- Refinamiento de la identidad de marca con el emblema maestro ya presente en la cabecera.
+- Fondo con profundidad, formas suaves y variantes específicas para tema claro y oscuro, inspirado en la identidad visual de Director.
+- Tarjetas Lectura y Músico con jerarquía visual, ilustraciones, estados de selección, superficies y microinteracciones más cuidadas.
+- Diseño móvil compacto y adaptable, con soporte para pantallas de poca altura y respeto a la preferencia de movimiento reducido.
+- No se modifica la lógica de perfiles, el almacenamiento de preferencias, los roles de sala ni los datos del catálogo.
