@@ -27,7 +27,7 @@ for (const required of [
 }
 assert.ok(html.includes("localStorage.getItem('cancionero_lab_song_set') !== null"));
 assert.ok(html.includes("localStorage.getItem('cancionero_lab_notation') !== null"));
-assert.match(html, /localStorage.setItem(EXPERIENCE_PROFILE_KEY,s*'musician')/);
+assert.ok(html.includes("localStorage.setItem(EXPERIENCE_PROFILE_KEY, 'musician')"));
 assert.ok(html.includes('id="app-version-label" class="app-version">v1.6.64 · Experiencia Lectura y Músico · (PRUEBAS)</div>'));
 assert.match(sw, /const CACHE_NAME = ['"]cancionero-lab-cache-v162['"]/);
 assert.ok(!html.includes('data-sync-role="reader"'), 'Lectura no debe convertirse en un rol de sincronización.');
