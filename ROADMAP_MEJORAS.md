@@ -1649,4 +1649,6 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 **Salvaguardas:** cambio limitado al detector de gesto, pruebas, versión y caché. Sin cambios a digitaciones, canciones, Mi Set, transposición, almacenamiento, Firestore, autenticación, reglas, sincronización, PeerJS, Director, Músico, Proyección ni producción. No borrar datos ni solicitar limpieza de caché.
 
-**Validación de v1.6.63:** pendiente de CI, despliegue de Pages y prueba manual en iPhone. Probar regreso desde el diccionario, abrir/cerrar un diagrama individual, scroll vertical y búsqueda; confirmar que los gestos existentes de Ajustes y listas siguen funcionando.
+**Integración y publicación:** PR #253 integrada en `ef1e3dccfed42d880c5f51c1b0fd11bbef6f3931`. CI post-merge #49221969111: SUCCESS. GitHub Pages build/deploy #49221967525: SUCCESS. Versión `v1.6.63`, caché `cancionero-lab-cache-v161`. Producción intacta.
+
+**Validación manual pendiente en iPhone:** probar regreso desde el diccionario, abrir/cerrar un diagrama individual, scroll vertical y búsqueda; confirmar que los gestos existentes de Ajustes y listas siguen funcionando. No borrar caché ni datos.
