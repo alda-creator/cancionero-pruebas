@@ -1851,7 +1851,51 @@
 .chord-library-note-button{border:1px solid var(--card-border);border-radius:8px;padding:6px 9px;background:var(--bg);color:var(--text);font:inherit;font-size:12px;cursor:pointer}
 @media(max-width:480px){#chord-diagram-overlay{padding:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}#chord-diagram-dialog{padding:15px;border-radius:18px;max-height:88dvh}}
 
-</style>  
+
+    /* v1.6.64 — selector inicial de experiencia Lectura / Músico. */
+    #experience-onboarding[hidden] { display:none !important; }
+    #experience-onboarding { position:fixed; inset:0; z-index:12000; display:grid; place-items:center; overflow-y:auto; padding:24px 16px calc(24px + env(safe-area-inset-bottom,0px)); background:radial-gradient(ellipse at 50% 0%,rgba(37,99,235,.22),transparent 55%),var(--bg); }
+    .experience-onboarding-card { width:min(100%,760px); margin:auto; padding:clamp(22px,5vw,42px); border:1px solid var(--card-border); border-radius:26px; background:var(--card); box-shadow:0 24px 70px rgba(0,0,0,.24); }
+    .experience-brand { display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:22px; }
+    .experience-brand-mark { display:grid; place-items:center; width:48px; height:48px; border-radius:15px; background:linear-gradient(145deg,#1768c8,#183b72); color:#fff; font-size:27px; }
+    .experience-brand-copy strong { display:block; font-size:21px; letter-spacing:-.04em; }
+    .experience-brand-copy small { color:var(--text-muted); font-size:11px; }
+    .experience-welcome-copy { max-width:560px; margin:0 auto 24px; text-align:center; }
+    .experience-welcome-copy .guide-eyebrow { color:var(--accent); font-weight:800; letter-spacing:.12em; font-size:10px; }
+    .experience-welcome-copy h2 { margin:8px 0; font-size:clamp(25px,5vw,34px); letter-spacing:-.045em; }
+    .experience-welcome-copy p { margin:0; color:var(--text-muted); font-size:14px; line-height:1.55; }
+    .experience-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .experience-option { display:flex; flex-direction:column; align-items:center; min-width:0; min-height:225px; padding:20px 16px 17px; border:1px solid var(--card-border); border-radius:20px; background:var(--bg); color:var(--text); text-align:center; cursor:pointer; transition:transform .18s,border-color .18s,box-shadow .18s; }
+    .experience-option:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+    .experience-option:active { transform:translateY(1px); }
+    .experience-option[data-experience="reader"] { --experience-accent:#1678e8; }
+    .experience-option[data-experience="musician"] { --experience-accent:#079b72; }
+    .experience-option:hover { border-color:var(--experience-accent); box-shadow:0 10px 26px rgba(15,23,42,.10); }
+    .experience-option-art { display:grid; place-items:center; width:82px; height:82px; margin-bottom:12px; border-radius:22px; background:color-mix(in srgb,var(--experience-accent) 13%,var(--card)); color:var(--experience-accent); }
+    .experience-option-art svg { width:56px; height:56px; }
+    .experience-option strong { font-size:18px; }
+    .experience-option small { max-width:250px; margin-top:7px; color:var(--text-muted); font-size:12px; line-height:1.5; }
+    .experience-option-action { margin-top:auto; padding-top:15px; color:var(--experience-accent); font-size:12px; font-weight:800; }
+    .experience-onboarding-note { margin:19px 0 0; color:var(--text-muted); text-align:center; font-size:11px; line-height:1.5; }
+    .experience-onboarding-note strong { color:var(--text); }
+    body.experience-reader #song-content .chord-line, body.experience-reader #live-body .chord-line { display:none !important; }
+    body.experience-reader #current-key-display, body.experience-reader .director-transpose-control, body.experience-reader #notation-btn, body.experience-reader #open-chord-library-button { display:none !important; }
+    body.experience-reader #chord-diagram-overlay, body.experience-reader #chord-library { display:none !important; }
+    .experience-settings-card { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    @media(max-width:560px) {
+      #experience-onboarding { padding:14px 12px calc(18px + env(safe-area-inset-bottom,0px)); }
+      .experience-onboarding-card { padding:22px 16px; border-radius:22px; }
+      .experience-options { grid-template-columns:1fr; gap:10px; }
+      .experience-option { min-height:0; display:grid; grid-template-columns:64px minmax(0,1fr); grid-template-rows:auto auto auto; column-gap:13px; text-align:left; padding:13px; border-radius:16px; }
+      .experience-option-art { grid-column:1; grid-row:1 / 4; width:64px; height:64px; margin:0; border-radius:17px; }
+      .experience-option-art svg { width:44px; height:44px; }
+      .experience-option strong { grid-column:2; align-self:end; font-size:16px; }
+      .experience-option small { grid-column:2; margin-top:3px; }
+      .experience-option-action { grid-column:2; padding-top:7px; }
+      .experience-brand { margin-bottom:16px; }
+    }
+
+  </style>  
 </head>  
 <body>  
 
@@ -1952,6 +1996,36 @@
       </main>
 
     </div>
+
+
+    <section id="experience-onboarding" hidden aria-labelledby="experience-onboarding-title">
+      <div class="experience-onboarding-card">
+        <div class="experience-brand">
+          <span class="experience-brand-mark" aria-hidden="true">♫</span>
+          <span class="experience-brand-copy"><strong>Cancionero</strong><small>Canta · Comparte · Adora</small></span>
+        </div>
+        <div class="experience-welcome-copy">
+          <span class="guide-eyebrow">TU ESPACIO DE ALABANZA</span>
+          <h2 id="experience-onboarding-title">Bienvenido a Cancionero</h2>
+          <p>Queremos ofrecerte una experiencia sencilla y cómoda. ¿Cómo deseas utilizar Cancionero?</p>
+        </div>
+        <div class="experience-options" role="group" aria-label="Elegir experiencia de Cancionero">
+          <button class="experience-option" type="button" data-experience="reader" onclick="selectExperienceProfile('reader')">
+            <span class="experience-option-art" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M8 15.5c9-3.5 17-2.5 24 4v34c-7-6.5-15-7.5-24-4v-34Z" fill="currentColor" opacity=".18"/><path d="M56 15.5c-9-3.5-17-2.5-24 4v34c7-6.5 15-7.5 24-4v-34Z" fill="currentColor" opacity=".18"/><path d="M32 19.5v34M8 15.5c9-3.5 17-2.5 24 4 7-6.5 15-7.5 24-4v34c-9-3.5-17-2.5-24 4-7-6.5-15-7.5-24-4v-34Z" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 26h10M15 33h10M39 26h10M39 33h10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span>
+            <strong>Consultar letras</strong>
+            <small>Encuentra himnos y estribillos, lee las letras y prepara tu repertorio sin herramientas musicales que no necesitas.</small>
+            <span class="experience-option-action">Elegir Lectura <span aria-hidden="true">→</span></span>
+          </button>
+          <button class="experience-option" type="button" data-experience="musician" onclick="selectExperienceProfile('musician')">
+            <span class="experience-option-art" aria-hidden="true"><img src="assets/role-musician.svg" alt="" width="62" height="62"></span>
+            <strong>Acompañar con música</strong>
+            <small>Accede a acordes, transposición, diagramas y todas las herramientas para músicos.</small>
+            <span class="experience-option-action">Elegir Músico <span aria-hidden="true">→</span></span>
+          </button>
+        </div>
+        <p class="experience-onboarding-note">Podrás cambiar esta experiencia después desde <strong>Ajustes</strong>. Mi Set y Director estarán disponibles en ambas.</p>
+      </div>
+    </section>
 
     <section id="mode-view" class="mode-view" role="tabpanel" hidden aria-labelledby="mode-title">
       <header class="mode-heading">
@@ -2075,7 +2149,7 @@
           <section class="app-info-panel">
             <div class="app-info-row">
               <span>Versión instalada</span>
-              <div id="app-version-label" class="app-version">v1.6.63 · Regreso por gesto en diccionario · (PRUEBAS)</div>
+              <div id="app-version-label" class="app-version">v1.6.64 · Experiencia Lectura y Músico · (PRUEBAS)</div>
             </div>
             <small>Confirma este dato para asegurarte de probar la versión correcta del laboratorio.</small>
           </section>
@@ -3036,6 +3110,42 @@
       backup.scrollIntoView({ behavior:'smooth', block:'center' });
     }
   }
+
+  const EXPERIENCE_PROFILE_KEY = 'cancionero_lab_experience_profile';
+  function applyExperienceProfile(profile) {
+    const normalized = profile === 'reader' ? 'reader' : 'musician';
+    document.body.classList.toggle('experience-reader', normalized === 'reader');
+    document.body.classList.toggle('experience-musician', normalized === 'musician');
+    return normalized;
+  }
+  function selectExperienceProfile(profile) {
+    if (!['reader','musician'].includes(profile)) return;
+    const normalized = applyExperienceProfile(profile);
+    localStorage.setItem(EXPERIENCE_PROFILE_KEY, normalized);
+    const onboarding = document.getElementById('experience-onboarding');
+    if (onboarding) onboarding.hidden = true;
+    switchMainView('songs');
+    switchTab('all');
+  }
+  function initializeExperienceProfile() {
+    const saved = localStorage.getItem(EXPERIENCE_PROFILE_KEY);
+    if (saved === 'reader' || saved === 'musician') {
+      applyExperienceProfile(saved);
+      return;
+    }
+    // Las instalaciones que ya tenían preferencias de la aplicación conservan
+    // su experiencia musical y no reciben una bienvenida inesperada al actualizar.
+    const hasLegacyPreferences = localStorage.getItem('cancionero_lab_song_set') !== null ||
+      localStorage.getItem('cancionero_lab_notation') !== null;
+    if (hasLegacyPreferences) {
+      localStorage.setItem(EXPERIENCE_PROFILE_KEY, 'musician');
+      applyExperienceProfile('musician');
+      return;
+    }
+    const onboarding = document.getElementById('experience-onboarding');
+    if (onboarding) onboarding.hidden = false;
+  }
+
   function switchMainView(view) {
     const showMode = view === 'mode';
     const showSettings = view === 'settings';
@@ -7896,5 +8006,6 @@
     });
   });  
 </script>  
+<script>document.addEventListener("DOMContentLoaded", initializeExperienceProfile);</script>
 </body>  
 </html>
