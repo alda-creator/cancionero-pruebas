@@ -3,6 +3,12 @@
   "name": "Cancionero de la Iglesia",
   "icons": [
     {
+      "src": "assets/cancionero-icon-production.png",
+      "type": "image/png",
+      "sizes": "1024x1024",
+      "purpose": "any"
+    },
+    {
       "src": "assets/cancionero-icon.svg",
       "type": "image/svg+xml",
       "sizes": "any",
