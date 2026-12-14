@@ -1694,7 +1694,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ## 13. Página pública de presentación e instalación PWA
 
-**Estado:** integrada y publicada en laboratorio v1.6.68; CI y despliegue de Pages aprobados. Pendiente validación manual en dispositivos móviles.
+**Estado:** implementada en rama de trabajo; pendiente CI, publicación y validación manual en laboratorio.
 
 - Presentación pública para navegadores móviles, con identidad visual coherente con Cancionero y acceso directo a la aplicación.
 - Explica el catálogo oficial de 686 cantos, Mi Set, herramientas musicales y conexión de Director, Músicos y Proyección.
@@ -1703,4 +1703,15 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 - La página se integra en el App Shell existente; no cambia el start_url, los perfiles Lectura/Músico, los roles de sala, la autenticación ni los datos.
 - Los archivos visuales y de comportamiento de la presentación se mantienen separados de index.html; se incluyen en la caché del laboratorio para conservar disponibilidad tras la primera carga.
 - La instalación conserva el icono SVG del manifiesto y un icono PNG de 180×180 para la pantalla de inicio de iPhone/iPad.
-- Versión publicada: v1.6.68, caché cancionero-lab-cache-v167. Producción no modificada.
+- Versión propuesta: v1.6.68, caché cancionero-lab-cache-v167. Producción no modificada.
+
+
+## 14. Icono oficial de instalación y guía visual de PWA
+
+**Estado:** implementado en rama de trabajo; pendiente CI, integración y validación manual en laboratorio.
+
+- Recupera el PNG original `icon.png` del repositorio de producción (1024×1024) sin redibujarlo ni sustituirlo por el icono conceptual del mockup.
+- El PNG original pasa a ser el icono principal del manifiesto PWA y el `apple-touch-icon` para iPhone/iPad.
+- Conserva el SVG del laboratorio como recurso complementario y lo mantiene precargado por el Service Worker; el PNG original también se precarga para disponibilidad offline.
+- La guía de instalación incorpora ejemplos visuales ilustrativos de Safari/iOS y Chrome/Android, con la acción correcta resaltada y texto que aclara que los menús pueden variar por versión.
+- Versión propuesta: v1.6.69, caché cancionero-lab-cache-v168. Producción no modificada.

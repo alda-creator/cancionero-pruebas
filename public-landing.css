@@ -162,3 +162,48 @@ html.public-landing-mode #public-landing { display:block; }
 @media(prefers-reduced-motion:reduce) {
   #public-landing *, #public-landing *::before, #public-landing *::after { scroll-behavior:auto !important; animation:none !important; transition:none !important; }
 }
+
+/* Ilustraciones de instalación: ejemplos visuales, no capturas literales del sistema. */
+#public-landing .public-guide-grid { align-items:stretch; }
+#public-landing .public-guide-card { min-width:0; padding:16px; border:1px solid #e4ebf4; border-radius:15px; background:#f9fbfe; }
+#public-landing .public-guide-card-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+#public-landing .public-guide-browser { padding:4px 8px; border-radius:999px; color:#61758d; background:#edf2f8; font-size:9px; font-weight:750; }
+#public-landing .public-guide-card ol { min-height:132px; margin:12px 0 15px; padding-left:20px; color:#61738b; font-size:11px; line-height:1.65; }
+#public-landing .public-guide-card li { margin:5px 0; padding-left:3px; }
+#public-landing .public-guide-visual { position:relative; overflow:hidden; min-height:218px; border:1px solid #d9e2ee; border-radius:13px; background:#edf2f8; box-shadow:0 5px 15px rgba(30,54,82,.08); color:#263e5b; }
+#public-landing .public-guide-visual-top { display:flex; justify-content:space-between; padding:8px 12px 5px; color:#78899d; background:#f8fafc; font-size:10px; font-weight:750; }
+#public-landing .public-guide-browser-bar { margin:5px 11px 10px; padding:7px 10px; border:1px solid #dce4ed; border-radius:8px; background:white; color:#718198; font-size:9px; }
+#public-landing .public-guide-share-bar { display:flex; align-items:center; gap:9px; padding:9px 14px; border-top:1px solid #dce4ed; background:#f8fafc; font-size:11px; }
+#public-landing .public-share-symbol { display:grid; place-items:center; width:26px; height:26px; border-radius:8px; color:#1768c8; background:#e5f0ff; }
+#public-landing .public-share-symbol svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+#public-landing .public-guide-chevron { margin-left:auto; color:#8a9aae; }
+#public-landing .public-guide-share-sheet { padding:11px 13px 13px; border-radius:15px 15px 0 0; background:#fff; box-shadow:0 -5px 18px rgba(22,42,68,.09); }
+#public-landing .public-guide-sheet-title { display:block; margin-bottom:8px; color:#7d8da1; font-size:9px; font-weight:750; }
+#public-landing .public-guide-action-row { display:flex; align-items:center; gap:8px; padding-bottom:10px; color:#61738b; font-size:9px; }
+#public-landing .public-guide-action-icon { display:grid; place-items:center; width:24px; height:24px; border-radius:7px; background:#edf3fa; color:#426487; font-size:13px; }
+#public-landing .public-guide-home-action { display:flex; align-items:center; gap:9px; padding:9px; border:1.5px solid #1768c8; border-radius:10px; background:#f0f6ff; }
+#public-landing .public-guide-home-icon { display:grid; place-items:center; flex:0 0 28px; height:28px; border-radius:8px; color:white; background:#1768c8; font-size:18px; }
+#public-landing .public-guide-home-action strong { display:block; color:#25496f; font-size:9px; }
+#public-landing .public-guide-home-action small { display:block; margin-top:3px; color:#78899d; font-size:8px; }
+#public-landing .public-guide-check { display:grid; place-items:center; flex:0 0 17px; height:17px; margin-left:auto; border-radius:50%; color:white; background:#16815e; font-size:10px; font-weight:900; }
+#public-landing .public-guide-android { background:#f2f5f9; }
+#public-landing .public-guide-android-top { display:flex; align-items:center; gap:8px; height:39px; padding:0 11px; background:#fff; border-bottom:1px solid #e0e7ef; }
+#public-landing .public-guide-chrome-mark { color:#2877c7; font-size:17px; }
+#public-landing .public-guide-android-url { flex:1; overflow:hidden; padding:6px 9px; border-radius:999px; background:#f0f3f7; color:#74859a; font-size:8px; white-space:nowrap; }
+#public-landing .public-guide-android-menu { color:#536981; font-size:20px; font-weight:900; }
+#public-landing .public-guide-android-page { display:grid; gap:9px; min-height:164px; padding:16px 14px; background:linear-gradient(145deg,#fff,#f1f6fc); }
+#public-landing .public-guide-mini-brand { color:#1768c8; font-size:8px; font-weight:900; letter-spacing:.1em; }
+#public-landing .public-guide-android-page > strong { color:#1e3d61; font-size:17px; line-height:1.12; letter-spacing:-.04em; }
+#public-landing .public-guide-mini-lines { width:70%; height:26px; border-radius:6px; background:repeating-linear-gradient(to bottom,#dce6f1 0 3px,transparent 3px 9px); }
+#public-landing .public-guide-android-menu-panel { position:absolute; top:37px; right:8px; width:min(205px,75%); padding:8px; border:1px solid #e0e6ee; border-radius:12px; background:white; box-shadow:0 8px 24px rgba(18,39,67,.2); }
+#public-landing .public-guide-android-menu-panel > div { display:flex; align-items:center; gap:10px; min-height:32px; padding:5px 7px; color:#63768d; font-size:10px; }
+#public-landing .public-guide-android-menu-panel > div > span { color:#52677f; }
+#public-landing .public-guide-android-menu-panel .public-guide-install-action { min-height:40px; border:1.5px solid #1768c8; border-radius:8px; color:#1768c8; background:#eff6ff; }
+#public-landing .public-guide-install-action strong { font-size:9px; }
+#public-landing .public-guide-visual-caption { margin:8px 0 0; color:#8a99ab; font-size:9px; line-height:1.4; text-align:center; }
+#public-landing .public-guide-tip { margin:9px 0 0; }
+@media(max-width:480px) {
+  #public-landing .public-guide-card { padding:12px; }
+  #public-landing .public-guide-card ol { min-height:0; font-size:11px; }
+  #public-landing .public-guide-visual { min-height:205px; }
+}
