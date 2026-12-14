@@ -66,6 +66,12 @@
     if (q === '7') return '7';
     if (q === 'maj7' || raw === 'M7') return 'maj7';
     if (q === 'm7' || q === 'min7') return 'm7';
+    if (q === 'm9') return 'm9';
+    if (q === '6') return '6';
+    if (q === 'm6') return 'm6';
+    if (q === 'dim' || q === '°') return 'dim';
+    if (q === 'ø') return 'ø';
+    if (q === '2') return 'add9';
     if (q === 'sus4' || q === 'sus') return 'sus4';
     if (q === 'sus2') return 'sus2';
     if (q === '9') return '9';
@@ -89,6 +95,31 @@
   // las seis cuerdas en orden E-A-D-G-B-E; -1 = silenciada y 0 = al aire.
   // No se extrapolan automáticamente extensiones ni inversiones no documentadas.
   const EXTENDED_VOICINGS = {
+    'B|add9': [{"frets":[7,6,4,6,0,7],"fingers":[3,2,1,2,0,3],"baseFret":4,"position":"posición 1 · trastes 4–7"},{"frets":[7,4,4,4,4,7],"fingers":[2,1,1,1,1,2],"baseFret":4,"position":"posición 2 · trastes 4–7"}],
+    'C|9': [{"frets":[-1,3,2,3,3,3],"fingers":[0,2,1,2,2,2],"baseFret":2,"position":"posición 1 · trastes 2–3"},{"frets":[-1,3,0,0,5,6],"fingers":[0,1,0,0,2,3],"baseFret":3,"position":"posición 2 · trastes 3–6"}],
+    'A|madd9': [{"frets":[5,0,7,5,0,0],"fingers":[1,0,2,1,0,0],"baseFret":5,"position":"posición 1 · trastes 5–7"},{"frets":[7,0,7,5,5,5],"fingers":[2,0,2,1,1,1],"baseFret":5,"position":"posición 2 · trastes 5–7"}],
+    'G|6': [{"frets":[3,2,0,0,0,0],"fingers":[2,1,0,0,0,0],"baseFret":2,"position":"posición 1 · trastes 2–3"},{"frets":[3,2,2,0,3,3],"fingers":[2,1,1,0,2,2],"baseFret":2,"position":"posición 2 · trastes 2–3"}],
+    'A|6': [{"frets":[5,0,4,6,5,0],"fingers":[2,0,1,3,2,0],"baseFret":4,"position":"posición 1 · trastes 4–6"},{"frets":[5,7,7,6,7,0],"fingers":[1,3,3,2,3,0],"baseFret":5,"position":"posición 2 · trastes 5–7"}],
+    'A|m6': [{"frets":[5,0,4,5,5,0],"fingers":[2,0,1,2,2,0],"baseFret":4,"position":"posición 1 · trastes 4–5"},{"frets":[5,7,7,5,7,0],"fingers":[1,2,2,1,2,0],"baseFret":5,"position":"posición 2 · trastes 5–7"}],
+    'E|m9': [{"frets":[0,2,0,0,0,2],"fingers":[0,1,0,0,0,1],"baseFret":2,"position":"posición 1 · trastes 2–2"},{"frets":[0,7,0,0,7,7],"fingers":[0,1,0,0,1,1],"baseFret":7,"position":"posición 2 · trastes 7–7"}],
+    'G|add9': [{"frets":[3,0,0,0,0,3],"fingers":[1,0,0,0,0,1],"baseFret":3,"position":"posición 1 · trastes 3–3"},{"frets":[3,2,0,2,3,3],"fingers":[2,1,0,1,2,2],"baseFret":2,"position":"posición 2 · trastes 2–3"}],
+    'A|m9': [{"frets":[5,0,5,5,0,0],"fingers":[1,0,1,1,0,0],"baseFret":5,"position":"posición 1 · trastes 5–5"},{"frets":[5,3,5,4,5,0],"fingers":[3,1,3,2,3,0],"baseFret":3,"position":"posición 2 · trastes 3–5"}],
+    'Eb|9': [{"frets":[-1,6,5,6,6,6],"fingers":[0,2,1,2,2,2],"baseFret":5,"position":"posición 1 · trastes 5–6"},{"frets":[-1,6,3,0,2,6],"fingers":[0,3,2,0,1,3],"baseFret":2,"position":"posición 2 · trastes 2–6"}],
+    'F#|dim': [{"frets":[2,0,4,2,1,2],"fingers":[2,0,3,2,1,2],"baseFret":1,"position":"posición 1 · abierta"},{"frets":[2,0,4,5,-1,5],"fingers":[1,0,2,3,0,3],"baseFret":2,"position":"posición 2 · trastes 2–5"}],
+    'F|add9': [{"frets":[1,0,3,0,1,1],"fingers":[1,0,2,0,1,1],"baseFret":1,"position":"posición 1 · abierta"},{"frets":[1,3,3,2,1,3],"fingers":[1,3,3,2,1,3],"baseFret":1,"position":"posición 2 · abierta"}],
+    'F|madd9': [{"frets":[1,3,3,1,1,3],"fingers":[1,2,2,1,1,2],"baseFret":1,"position":"posición 1 · abierta"},{"frets":[1,3,5,0,1,4],"fingers":[1,2,4,0,1,3],"baseFret":1,"position":"posición 2 · abierta"}],
+    'A|9': [{"frets":[5,4,5,0,0,0],"fingers":[2,1,2,0,0,0],"baseFret":4,"position":"posición 1 · trastes 4–5"},{"frets":[5,4,5,4,5,5],"fingers":[2,1,2,1,2,2],"baseFret":4,"position":"posición 2 · trastes 4–5"}],
+    'C|add9': [{"frets":[-1,3,0,0,3,0],"fingers":[0,1,0,0,1,0],"baseFret":3,"position":"posición 1 · trastes 3–3"},{"frets":[-1,3,0,5,5,3],"fingers":[0,1,0,2,2,1],"baseFret":3,"position":"posición 2 · trastes 3–5"}],
+    'D|9': [{"frets":[-1,5,4,5,5,5],"fingers":[0,2,1,2,2,2],"baseFret":4,"position":"posición 1 · trastes 4–5"},{"frets":[-1,5,7,5,7,0],"fingers":[0,1,2,1,2,0],"baseFret":5,"position":"posición 2 · trastes 5–7"}],
+    'E|6': [{"frets":[0,2,2,1,2,0],"fingers":[0,2,2,1,2,0],"baseFret":1,"position":"posición 1 · abierta"},{"frets":[0,7,6,6,0,0],"fingers":[0,2,1,1,0,0],"baseFret":6,"position":"posición 2 · trastes 6–7"}],
+    'A#|dim': [{"frets":[6,4,2,3,2,0],"fingers":[4,3,1,2,1,0],"baseFret":2,"position":"posición 1 · trastes 2–6"},{"frets":[6,4,2,6,5,6],"fingers":[4,2,1,4,3,4],"baseFret":2,"position":"posición 2 · trastes 2–6"}],
+    'B|m9': [{"frets":[7,5,0,6,7,5],"fingers":[3,1,0,2,3,1],"baseFret":5,"position":"posición 1 · trastes 5–7"},{"frets":[7,4,4,7,0,5],"fingers":[3,1,1,3,0,2],"baseFret":4,"position":"posición 2 · trastes 4–7"}],
+    'B|ø': [{"frets":[7,5,0,7,6,5],"fingers":[3,1,0,3,2,1],"baseFret":5,"position":"posición 1 · trastes 5–7"},{"frets":[7,5,7,4,6,7],"fingers":[4,2,4,1,3,4],"baseFret":4,"position":"posición 2 · trastes 4–7"}],
+    'D|6': [{"frets":[-1,5,4,4,0,5],"fingers":[0,2,1,1,0,2],"baseFret":4,"position":"posición 1 · trastes 4–5"},{"frets":[-1,5,7,7,7,7],"fingers":[0,1,2,2,2,2],"baseFret":5,"position":"posición 2 · trastes 5–7"}],
+    'D|m6': [{"frets":[-1,5,3,4,0,5],"fingers":[0,3,1,2,0,3],"baseFret":3,"position":"posición 1 · trastes 3–5"},{"frets":[-1,5,7,7,6,7],"fingers":[0,1,3,3,2,3],"baseFret":5,"position":"posición 2 · trastes 5–7"}],
+    'E|m6': [{"frets":[0,2,2,0,2,0],"fingers":[0,1,1,0,1,0],"baseFret":2,"position":"posición 1 · trastes 2–2"},{"frets":[0,4,5,0,0,0],"fingers":[0,1,2,0,0,0],"baseFret":4,"position":"posición 2 · trastes 4–5"}],
+    'F#|9': [{"frets":[2,1,2,1,2,0],"fingers":[2,1,2,1,2,0],"baseFret":1,"position":"posición 1 · abierta"},{"frets":[2,4,2,3,2,4],"fingers":[1,3,1,2,1,3],"baseFret":2,"position":"posición 2 · trastes 2–4"}],
+    'F|9': [{"frets":[1,0,1,0,1,1],"fingers":[1,0,1,0,1,1],"baseFret":1,"position":"posición 1 · abierta"},{"frets":[1,3,1,2,1,3],"fingers":[1,3,1,2,1,3],"baseFret":1,"position":"posición 2 · abierta"}],
     // Add9 verificados en afinación estándar E-A-D-G-B-E.
     'C|add9': [
       { frets:[-1,3,2,0,3,3], fingers:[0,2,1,0,3,4], baseFret:1, position:'abierta · quinta cuerda' },
@@ -123,6 +154,43 @@
   };
 
   const SLASH_VOICINGS = {
+    'A#/D': [{"frets":[-1,5,0,7,6,6],"fingers":[0,1,0,3,2,2],"baseFret":5,"position":"posición 1 · trastes 5–7"},{"frets":[-1,5,3,3,3,6],"fingers":[0,2,1,1,1,3],"baseFret":3,"position":"posición 2 · trastes 3–6"}],
+    'Bm/A': [{"frets":[7,0,0,7,7,7],"fingers":[1,0,0,1,1,1],"baseFret":7,"position":"posición 1 · trastes 7–7"},{"frets":[5,5,4,4,0,5],"fingers":[2,2,1,1,0,2],"baseFret":4,"position":"posición 2 · trastes 4–5"}],
+    'Em/D': [{"frets":[-1,5,0,0,0,0],"fingers":[0,1,0,0,0,0],"baseFret":5,"position":"posición 1 · trastes 5–5"},{"frets":[-1,5,5,4,5,0],"fingers":[0,2,2,1,2,0],"baseFret":4,"position":"posición 2 · trastes 4–5"}],
+    'Bm/A#': [{"frets":[6,5,4,4,0,6],"fingers":[3,2,1,1,0,3],"baseFret":4,"position":"posición 1 · trastes 4–6"},{"frets":[6,5,0,7,7,7],"fingers":[2,1,0,3,3,3],"baseFret":5,"position":"posición 2 · trastes 5–7"}],
+    'D/A': [{"frets":[5,0,0,7,7,5],"fingers":[1,0,0,2,2,1],"baseFret":5,"position":"posición 1 · trastes 5–7"},{"frets":[5,0,0,2,3,2],"fingers":[3,0,0,1,2,1],"baseFret":2,"position":"posición 2 · trastes 2–5"}],
+    'F/A': [{"frets":[5,0,7,5,6,5],"fingers":[1,0,3,1,2,1],"baseFret":5,"position":"posición 1 · trastes 5–7"},{"frets":[5,0,3,2,1,1],"fingers":[4,0,3,2,1,1],"baseFret":1,"position":"posición 2 · abierta"}],
+    'F/D': [{"frets":[-1,5,0,5,6,5],"fingers":[0,1,0,1,2,1],"baseFret":5,"position":"posición 1 · trastes 5–6"},{"frets":[-1,5,0,2,1,1],"fingers":[0,3,0,2,1,1],"baseFret":1,"position":"posición 2 · abierta"}],
+    'G/D': [{"frets":[-1,5,0,0,0,3],"fingers":[0,2,0,0,0,1],"baseFret":3,"position":"posición 1 · trastes 3–5"},{"frets":[-1,5,5,4,3,3],"fingers":[0,3,3,2,1,1],"baseFret":3,"position":"posición 2 · trastes 3–5"}],
+    'Gm/F': [{"frets":[1,1,0,0,3,1],"fingers":[1,1,0,0,2,1],"baseFret":1,"position":"posición 1 · abierta"},{"frets":[1,1,3,3,3,3],"fingers":[1,1,2,2,2,2],"baseFret":1,"position":"posición 2 · abierta"}],
+    'F#m/D#': [{"frets":[-1,6,4,6,4,5],"fingers":[0,3,1,3,1,2],"baseFret":4,"position":"posición 1 · trastes 4–6"},{"frets":[-1,6,4,2,2,2],"fingers":[0,3,2,1,1,1],"baseFret":2,"position":"posición 2 · trastes 2–6"}],
+    'F#m/E': [{"frets":[0,0,2,2,2,2],"fingers":[0,0,1,1,1,1],"baseFret":2,"position":"posición 1 · trastes 2–2"},{"frets":[0,0,7,6,7,0],"fingers":[0,0,2,1,2,0],"baseFret":6,"position":"posición 2 · trastes 6–7"}],
+    'A/E': [{"frets":[0,0,2,2,2,0],"fingers":[0,0,1,1,1,0],"baseFret":2,"position":"posición 1 · trastes 2–2"},{"frets":[0,0,7,6,5,0],"fingers":[0,0,3,2,1,0],"baseFret":5,"position":"posición 2 · trastes 5–7"}],
+    'C/F': [{"frets":[1,3,2,0,1,0],"fingers":[1,3,2,0,1,0],"baseFret":1,"position":"posición 1 · abierta"},{"frets":[1,3,3,0,5,1],"fingers":[1,2,2,0,3,1],"baseFret":1,"position":"posición 2 · abierta"}],
+    'G#/G': [{"frets":[3,3,1,1,1,3],"fingers":[2,2,1,1,1,2],"baseFret":1,"position":"posición 1 · abierta"},{"frets":[3,3,5,0,4,4],"fingers":[1,1,3,0,2,2],"baseFret":3,"position":"posición 2 · trastes 3–5"}],
+    'G/A': [{"frets":[5,0,0,0,0,5],"fingers":[1,0,0,0,0,1],"baseFret":5,"position":"posición 1 · trastes 5–5"},{"frets":[5,5,5,4,0,5],"fingers":[2,2,2,1,0,2],"baseFret":4,"position":"posición 2 · trastes 4–5"}],
+    'G/C': [{"frets":[-1,3,0,0,0,3],"fingers":[0,1,0,0,0,1],"baseFret":3,"position":"posición 1 · trastes 3–3"},{"frets":[-1,3,5,4,3,3],"fingers":[0,1,3,2,1,1],"baseFret":3,"position":"posición 2 · trastes 3–5"}],
+    'G2/B': [{"frets":[7,5,0,0,0,5],"fingers":[2,1,0,0,0,1],"baseFret":5,"position":"posición 1 · trastes 5–7"},{"frets":[7,5,7,0,3,3],"fingers":[3,2,3,0,1,1],"baseFret":3,"position":"posición 2 · trastes 3–7"}],
+    'A#/C': [{"frets":[-1,3,0,3,1,1],"fingers":[0,2,0,2,1,1],"baseFret":1,"position":"posición 1 · abierta"},{"frets":[-1,3,0,5,6,6],"fingers":[0,1,0,2,3,3],"baseFret":3,"position":"posición 2 · trastes 3–6"}],
+    'A#m/G': [{"frets":[3,1,3,0,2,1],"fingers":[3,1,3,0,2,1],"baseFret":1,"position":"posición 1 · abierta"},{"frets":[3,4,3,3,2,3],"fingers":[2,3,2,2,1,2],"baseFret":2,"position":"posición 2 · trastes 2–4"}],
+    'A6/B': [{"frets":[7,7,7,6,7,0],"fingers":[2,2,2,1,2,0],"baseFret":6,"position":"posición 1 · trastes 6–7"},{"frets":[7,7,4,6,0,5],"fingers":[4,4,1,3,0,2],"baseFret":4,"position":"posición 2 · trastes 4–7"}],
+    'Am/G': [{"frets":[3,0,2,0,1,0],"fingers":[3,0,2,0,1,0],"baseFret":1,"position":"posición 1 · abierta"},{"frets":[3,3,2,2,1,3],"fingers":[3,3,2,2,1,3],"baseFret":1,"position":"posición 2 · abierta"}],
+    'Am7/C': [{"frets":[-1,3,2,2,1,3],"fingers":[0,3,2,2,1,3],"baseFret":1,"position":"posición 1 · abierta"},{"frets":[-1,3,5,0,5,5],"fingers":[0,1,2,0,2,2],"baseFret":3,"position":"posición 2 · trastes 3–5"}],
+    'Bm/G#': [{"frets":[4,5,4,4,0,4],"fingers":[1,2,1,1,0,1],"baseFret":4,"position":"posición 1 · trastes 4–5"},{"frets":[4,2,0,4,0,2],"fingers":[2,1,0,2,0,1],"baseFret":2,"position":"posición 2 · trastes 2–4"}],
+    'C#/B': [{"frets":[7,4,6,4,6,4],"fingers":[3,1,2,1,2,1],"baseFret":4,"position":"posición 1 · trastes 4–7"},{"frets":[7,4,3,6,0,4],"fingers":[4,2,1,3,0,2],"baseFret":3,"position":"posición 2 · trastes 3–7"}],
+    'C#m/B': [{"frets":[7,7,6,6,0,0],"fingers":[2,2,1,1,0,0],"baseFret":6,"position":"posición 1 · trastes 6–7"},{"frets":[7,4,6,4,5,0],"fingers":[4,1,3,1,2,0],"baseFret":4,"position":"posición 2 · trastes 4–7"}],
+    'C/B': [{"frets":[7,7,5,5,0,0],"fingers":[2,2,1,1,0,0],"baseFret":5,"position":"posición 1 · trastes 5–7"},{"frets":[7,3,5,0,5,0],"fingers":[3,1,2,0,2,0],"baseFret":3,"position":"posición 2 · trastes 3–7"}],
+    'C/E': [{"frets":[0,3,2,0,1,0],"fingers":[0,3,2,0,1,0],"baseFret":1,"position":"posición 1 · abierta"},{"frets":[0,3,5,0,5,3],"fingers":[0,1,2,0,2,1],"baseFret":3,"position":"posición 2 · trastes 3–5"}],
+    'Cm7/D#': [{"frets":[-1,6,5,5,4,6],"fingers":[0,3,2,2,1,3],"baseFret":4,"position":"posición 1 · trastes 4–6"},{"frets":[-1,-1,1,3,1,3],"fingers":[0,0,1,2,1,2],"baseFret":1,"position":"posición 2 · abierta"}],
+    'D7/F#': [{"frets":[2,0,0,2,1,2],"fingers":[2,0,0,2,1,2],"baseFret":1,"position":"posición 1 · abierta"},{"frets":[2,3,4,2,3,2],"fingers":[1,2,3,1,2,1],"baseFret":2,"position":"posición 2 · trastes 2–4"}],
+    'Dm/Bb': [{"frets":[6,5,0,7,6,5],"fingers":[2,1,0,3,2,1],"baseFret":5,"position":"posición 1 · trastes 5–7"},{"frets":[6,5,3,3,3,5],"fingers":[3,2,1,1,1,2],"baseFret":3,"position":"posición 2 · trastes 3–6"}],
+    'E/D': [{"frets":[-1,5,0,4,5,4],"fingers":[0,2,0,1,2,1],"baseFret":4,"position":"posición 1 · trastes 4–5"},{"frets":[-1,5,6,4,0,0],"fingers":[0,2,3,1,0,0],"baseFret":4,"position":"posición 2 · trastes 4–6"}],
+    'Em/F': [{"frets":[1,2,2,0,0,0],"fingers":[1,2,2,0,0,0],"baseFret":1,"position":"posición 1 · abierta"},{"frets":[1,2,3,0,5,1],"fingers":[1,2,3,0,4,1],"baseFret":1,"position":"posición 2 · abierta"}],
+    'F#m/F': [{"frets":[1,0,3,2,2,2],"fingers":[1,0,3,2,2,2],"baseFret":1,"position":"posición 1 · abierta"},{"frets":[1,4,4,2,2,1],"fingers":[1,3,3,2,2,1],"baseFret":1,"position":"posición 2 · abierta"}],
+    'F/E': [{"frets":[0,0,2,2,1,1],"fingers":[0,0,2,2,1,1],"baseFret":1,"position":"posición 1 · abierta"},{"frets":[0,3,3,2,1,0],"fingers":[0,3,3,2,1,0],"baseFret":1,"position":"posición 2 · abierta"}],
+    'F/G': [{"frets":[3,0,3,0,1,1],"fingers":[2,0,2,0,1,1],"baseFret":1,"position":"posición 1 · abierta"},{"frets":[3,3,3,2,1,3],"fingers":[3,3,3,2,1,3],"baseFret":1,"position":"posición 2 · abierta"}],
+    'G#m/G': [{"frets":[3,2,1,1,0,3],"fingers":[3,2,1,1,0,3],"baseFret":1,"position":"posición 1 · abierta"},{"frets":[3,2,1,0,4,4],"fingers":[3,2,1,0,4,4],"baseFret":1,"position":"posición 2 · abierta"}],
+    // Inversiones previamente verificadas:
     'D/F#': [{ frets:[2,-1,0,2,3,2], fingers:[1,0,0,2,3,1], baseFret:1, position:'inversión F# en sexta cuerda' }],
     'C/G': [{ frets:[3,3,2,0,1,0], fingers:[3,4,2,0,1,0], baseFret:1, position:'inversión G en sexta cuerda' }],
     'G/B': [{ frets:[-1,2,0,0,0,3], fingers:[0,2,0,0,0,3], baseFret:1, position:'inversión B en quinta cuerda' }],
@@ -159,11 +227,8 @@
     if (!parsed) return null;
     if (parsed.bass && parsed.bass !== parsed.root) {
       const inversionQuality = qualityKey(parsed.quality);
-      if (parsed.quality && inversionQuality !== 'major' && inversionQuality !== 'minor') {
-        return { parsed, supported:false, reason:'Todavía no hay una digitación verificada para esta inversión.' };
-      }
-      const qualitySuffix = inversionQuality === 'minor' ? 'm' : '';
-      const inversionEntry = SLASH_VOICINGS[parsed.root + qualitySuffix + '/' + parsed.bass];
+      if (inversionQuality === null) return { parsed, supported:false, reason:'Todavía no hay una digitación verificada para esta inversión.' };
+      const inversionEntry = SLASH_VOICINGS[parsed.root + parsed.quality + '/' + parsed.bass];
       if (!inversionEntry) return { parsed, supported:false, reason:'Todavía no hay una digitación verificada para esta inversión.' };
       const inversion = Array.isArray(inversionEntry) ? inversionEntry[0] : inversionEntry;
       const positiveFrets = inversion.frets.filter(fret => fret > 0);
@@ -199,9 +264,7 @@
     const parsed = result.parsed;
     let variants = null;
     if (parsed.bass && parsed.bass !== parsed.root) {
-      const inversionQuality = qualityKey(parsed.quality);
-      const qualitySuffix = inversionQuality === 'minor' ? 'm' : '';
-      const entry = SLASH_VOICINGS[parsed.root + qualitySuffix + '/' + parsed.bass];
+      const entry = SLASH_VOICINGS[parsed.root + parsed.quality + '/' + parsed.bass];
       variants = Array.isArray(entry) ? entry : (entry ? [entry] : null);
     } else if (!parsed.bass) {
       variants = EXTENDED_VOICINGS[parsed.root + '|' + qualityKey(parsed.quality)];
