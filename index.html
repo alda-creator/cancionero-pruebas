@@ -2075,7 +2075,7 @@
           <section class="app-info-panel">
             <div class="app-info-row">
               <span>Versión instalada</span>
-              <div id="app-version-label" class="app-version">v1.6.60 · Inversiones verificadas · (PRUEBAS)</div>
+              <div id="app-version-label" class="app-version">v1.6.61 · Diccionario ampliado · (PRUEBAS)</div>
             </div>
             <small>Confirma este dato para asegurarte de probar la versión correcta del laboratorio.</small>
           </section>
@@ -2099,7 +2099,7 @@
     <div style="max-width:650px;margin:0 auto;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><h2 id="chord-library-title" style="margin:6px 0 14px;">📚 Diccionario de acordes</h2><button class="btn-action" onclick="closeChordLibrary()">Cerrar</button></div>
       <p style="font-size:13px;color:var(--text-muted);">Consulta fórmulas y notas de acordes comunes. Toca una tonalidad para abrir su diagrama de guitarra. La notación se adapta a tu preferencia anglosajona o latina.</p>
-      <input id="chord-library-search" class="search-bar" placeholder="Buscar (ej. maj7, menor, sus4, Do)..." oninput="renderChordLibrary()" />
+      <input id="chord-library-search" class="search-bar" placeholder="Buscar acorde (ej. Am/C, Emadd9, Dadd2, menor)..." oninput="renderChordLibrary()" />
       <div id="chord-library-list"></div>
     </div>
   </div>
@@ -7632,7 +7632,7 @@
     {name:"Séptima sostenido nueve",aliases:["7#9"],formula:"1 · 3 · 5 · ♭7 · ♯9",steps:[0,4,7,10,3]},
     {name:"Séptima sostenido cinco",aliases:["7#5"],formula:"1 · 3 · ♯5 · ♭7",steps:[0,4,8,10]},
     {name:"Séptima bemol cinco",aliases:["7b5"],formula:"1 · 3 · ♭5 · ♭7",steps:[0,4,6,10]},
-    {name:"Add9",aliases:["add9"],formula:"1 · 3 · 5 · 9",steps:[0,4,7,2]},
+    {name:"Add9 / Add2",aliases:["add9","add2"],formula:"1 · 3 · 5 · 9 (2)",steps:[0,4,7,2]},
     {name:"Menor add9",aliases:["madd9","m(add9)"],formula:"1 · ♭3 · 5 · 9",steps:[0,3,7,2]},
     {name:"6/9",aliases:["6/9"],formula:"1 · 3 · 5 · 6 · 9",steps:[0,4,7,9,2]},
     {name:"Quinta / power chord",aliases:["5"],formula:"1 · 5",steps:[0,7]}
@@ -7646,6 +7646,33 @@
     const container=document.getElementById('chord-library-list');if(!container)return;
     const query=(document.getElementById('chord-library-search').value||'').trim().toLowerCase();
     container.innerHTML='';
+    // Búsqueda directa: permite escribir un símbolo completo (incluidas inversiones)
+    // sin tener que recorrer las tarjetas de fórmulas y tonalidades.
+    const directChord=window.ChordModel && query ? window.ChordModel.parseChordSymbol(query) : null;
+    if(directChord){
+      const symbol=directChord.root+directChord.quality+(directChord.bass?'/'+directChord.bass:'');
+      const card=document.createElement('div');
+      card.style.cssText='border:1px solid var(--accent);background:var(--card);border-radius:12px;padding:12px;margin-bottom:12px;';
+      const title=document.createElement('div');
+      title.style.cssText='font-weight:800;font-size:16px;margin-bottom:5px;';
+      title.textContent='Búsqueda directa: '+symbol;
+      card.appendChild(title);
+      const model=window.ChordDiagramModel;
+      const result=model&&model.getVoicings(symbol);
+      const status=document.createElement('div');
+      status.style.cssText='font-size:12px;color:var(--text-muted);margin-bottom:9px;';
+      status.textContent=result&&result.supported
+        ? result.voicings.length+' digitación(es) verificadas'
+        : 'Todavía no hay una digitación verificada; se mostrará el aviso correspondiente.';
+      card.appendChild(status);
+      const open=document.createElement('button');
+      open.type='button';open.className='chord-library-note-button';
+      open.dataset.chordSymbol=symbol;
+      open.setAttribute('aria-label','Abrir diagrama de '+symbol);
+      open.textContent='Ver diagrama de '+symbol;
+      card.appendChild(open);
+      container.appendChild(card);
+    }
     chordLibraryEntries.forEach(entry=>{
       const searchable=[entry.name,...entry.aliases,entry.formula].join(' ').toLowerCase();
       if(query&&!searchable.includes(query))return;
