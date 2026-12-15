@@ -1750,7 +1750,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ## 17. Transposición de tonos en el lector clásico para iPad
 
-**Estado:** en revisión mediante PR #273 (`feat/lector-ipad-transposicion`). Pendiente de CI final, integración, publicación en GitHub Pages y validación física del usuario.
+**Estado:** PR #273 integrado mediante squash (`6dfc67e2dc54865755ad94bfc3c66cdf2b8f7353`). CI post-merge #49434008937 y GitHub Pages #49434006842 completados correctamente. Pendiente únicamente de validación física del usuario en iPad.
 
 **Objetivo:** permitir que el músico ajuste la tonalidad de lectura en el iPad antiguo sin modificar la canción original ni los datos guardados.
 
