@@ -589,7 +589,6 @@
       conn.on('open', function () {
         if (token !== readerSessionToken || readerConnection !== conn) return;
         readerReconnectAttempt = 0;
-        conn.send({ type: 'IDENTIFY_IPAD_READER', protocolVersion: 1 });
         setReaderRoomStatus('Conectado al Director · sala ' + normalized, 'connected');
       });
       conn.on('data', function (data) {
