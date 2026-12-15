@@ -604,9 +604,9 @@
     }).catch(function () {
       if (token === readerSessionToken) setReaderRoomStatus('Sin conexión temporal con Firebase. Reintentando…', 'warning');
     }).then(function () {
-      readerPollInProgress = false;
+      if (token === readerSessionToken) readerPollInProgress = false;
     }, function () {
-      readerPollInProgress = false;
+      if (token === readerSessionToken) readerPollInProgress = false;
     });
   }
 
