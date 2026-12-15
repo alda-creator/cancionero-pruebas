@@ -95,3 +95,15 @@ body.theme-dark .reader-message { background:#3b3020; color:#ffdfa8; }
 body.theme-dark .transpose-controls { background:#1d2939; border-color:#34445c; }
 body.theme-dark .transpose-controls .transpose-caption { color:#b8cbe6; }
 body.theme-dark .transpose-controls button { background:#26364d; border-color:#526782; color:#f2f5fa; }
+
+
+.reader-room-controls { margin-top: 12px; max-width: 320px; }
+.reader-room-controls label { display: block; margin-bottom: 5px; font-size: 12px; font-weight: 700; color: var(--text-muted); }
+.reader-room-input { display: flex; gap: 6px; align-items: center; }
+.reader-room-input input { min-width: 0; width: 78px; padding: 8px; text-align: center; text-transform: uppercase; letter-spacing: 2px; }
+.reader-room-input button { padding: 8px 10px; }
+.room-status { margin-top: 5px; font-size: 12px; color: var(--text-muted); }
+.room-status.connected { color: #16834a; }
+.room-status.warning { color: #a45b00; }
+body.theme-dark .room-status.connected { color: #79d6a2; }
+body.theme-dark .room-status.warning { color: #f0bd6d; }
