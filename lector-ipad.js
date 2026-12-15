@@ -588,7 +588,12 @@
     fetchReaderSelection(readerRoomCode).then(function (payload) {
       if (token !== readerSessionToken) return;
       if (!payload) {
-        if (!readerLastSelectionVersion) setReaderRoomStatus('Esperando la primera selección del Director · sala ' + readerRoomCode, '');
+        if (readerLastSelectionVersion) {
+          readerLastSelectionVersion = '';
+          setReaderRoomStatus('El Director cerró la sala o no hay una selección activa. Esperando…', 'warning');
+        } else {
+          setReaderRoomStatus('Esperando la primera selección del Director · sala ' + readerRoomCode, '');
+        }
         return;
       }
       var selection = normalizeReaderSelection(payload, readerRoomCode);
