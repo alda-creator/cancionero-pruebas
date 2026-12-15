@@ -1750,7 +1750,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ## 17. Transposición de tonos en el lector clásico para iPad
 
-**Estado:** PR #273 integrado mediante squash (`6dfc67e2dc54865755ad94bfc3c66cdf2b8f7353`). CI post-merge #49434008937 y GitHub Pages #49434006842 completados correctamente. Pendiente únicamente de validación física del usuario en iPad.
+**Estado:** PR #273 integrado mediante squash (`6dfc67e2dc54865755ad94bfc3c66cdf2b8f7353`). CI post-merge #49434008937 y GitHub Pages #49434006842 completados correctamente. Validado físicamente por el usuario en iPad; etapa cerrada.
 
 **Objetivo:** permitir que el músico ajuste la tonalidad de lectura en el iPad antiguo sin modificar la canción original ni los datos guardados.
 
@@ -1764,4 +1764,23 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 **Salvaguardas:** no modificar documentos, biblioteca, acordes originales, offsets, catálogo, Firebase, PWA principal ni producción. No incorporar cambios a la aplicación principal en esta etapa.
 
-**Validación física pendiente:** probar acordes mayores/menores, sostenidos y bemoles, inversiones, extensiones, canciones heredadas, controles de medio tono/tono, restablecimiento y cambio de canción; confirmar que letra, posiciones, auto-scroll, tema oscuro y modo offline siguen funcionando.
+**Validación física:** COMPLETADA. El usuario confirmó que la transposición funciona correctamente en el iPad. Etapa cerrada.
+
+
+## 18. Selección remota de canciones en el lector clásico para iPad — propuesta de laboratorio
+
+**Objetivo:** permitir que el iPhone, desde el modo Director de Cancionero, seleccione una canción y que el iPad conectado abra esa misma canción en el lector clásico, conservando la lectura independiente del dispositivo antiguo.
+
+**Primera entrega — alcance acotado:**
+- Incorporar al lector clásico una conexión como participante de solo lectura de la sala PeerJS del Director, mediante el código de cuatro caracteres ya existente.
+- Recibir únicamente la orden `OPEN_SONG` y resolver el identificador contra el catálogo oficial que el lector ya descargó o conserva en IndexedDB.
+- Si la canción existe localmente, abrirla y mostrar un indicador discreto de seguimiento remoto; si no está disponible, informar el problema sin perder la canción que se estaba leyendo.
+- La conexión debe poder recuperarse ante interrupciones y cerrarse al salir o desconectar explícitamente.
+- El lector conserva sus controles propios de tamaño de letra, tema, auto-scroll y transposición. La orden inicial solo selecciona la canción; no sincroniza tono, bloque ni desplazamiento.
+- No convertir al lector en músico, no contarlo como músico conectado y no interferir con Músico ni Proyección.
+
+**Diseño técnico por verificar antes de implementar:** reutilizar el protocolo PeerJS `id7d-XXXX` y el patrón de reconexión existente; identificar el lector mediante metadata/handshake con rol específico (`ipad-reader`) y mantenerlo fuera de `musicianConns` y `projectionConns`. El Director deberá aceptar esa identidad como canal de lectura separado y enviarle el estado inicial y cada nueva selección sin cambiar el flujo de músicos ni el de proyección.
+
+**Pruebas requeridas:** resolución de canciones por ID oficial; rechazo de mensajes inválidos; no abrir canciones comunitarias o IDs inexistentes; conexión y reconexión; separación de roles y contadores; compatibilidad ES5/Safari 10.3; funcionamiento offline del catálogo; preservación de controles locales y regresión de Director, Músico y Proyección.
+
+**Salvaguardas:** no modificar documentos de canciones, catálogo, reglas Firestore, autenticación, datos locales de la PWA ni producción. La primera entrega no incorpora sincronización en vivo de bloque, tono o desplazamiento. Cualquier cambio al protocolo compartido debe estar cubierto por pruebas y revisión de regresión.
