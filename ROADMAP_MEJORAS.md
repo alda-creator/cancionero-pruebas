@@ -1831,3 +1831,19 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Versión de laboratorio:** v1.7.1; caché PWA cancionero-lab-cache-v169. Se renueva la caché para que la nueva entrega active un Service Worker distinto, sin borrar almacenamiento ni datos locales.
 
 **Validación manual pendiente:** instalación nueva en iPhone/Android para probar ambos caminos (Google y omitir); reinicio de la PWA para confirmar que no reaparece la invitación; prueba de usuario existente para confirmar que no se interrumpe con una pantalla nueva; cambio de experiencia desde Ajustes sin invitación adicional. CI #49625691337 validó Firestore Emulator, autenticación Google, selector de experiencia, pantalla de bienvenida, catálogo, ajustes, aislamiento de almacenamiento y sintaxis de JavaScript.
+
+
+## 14. Sitio público independiente y posicionamiento orgánico
+
+**Estado:** primera versión implementada en la rama `feature/public-site-seo-lab`; pendiente CI, integración y validación visual en laboratorio.
+
+- Se crea `/presentacion/` como sitio público estático independiente de la PWA, servido bajo GitHub Pages gratuito en el laboratorio.
+- Identidad principal: **Cancionero**. Descriptor SEO: **Himnario y Estribillero de la Iglesia de Dios Séptimo Día**.
+- Presenta los 365 himnos del Himnario ID7 y los 321 estribillos de Dulces Alabanzas (686 cantos en total), junto con búsqueda, lectura, acordes, tonos, Mi Set y funciones de Director, Músicos y Proyección.
+- Incluye metadatos SEO en español, canonical, Open Graph, datos estructurados `SoftwareApplication` y sitemap XML.
+- Los CTA conducen exclusivamente a la PWA estable de producción: `https://alda-creator.github.io/cancionero/`.
+- No registra otro Service Worker, no declara un manifest PWA y no cambia archivos de la aplicación, Firebase, Firestore, autenticación, catálogo ni producción.
+- Publicación de laboratorio prevista en: `https://alda-creator.github.io/cancionero-pruebas/presentacion/`.
+- CI dedicada: `tests/public-site-seo.test.js` y `.github/workflows/public-site-seo.yml`.
+- Pendiente: revisión visual móvil/escritorio, verificar rutas de imagen y sitemap publicados, y configurar Google Search Console con propiedad URL-prefix cuando la página esté validada.
+- La presentación móvil ya existente dentro de la PWA (PR #264) se conserva; es distinta de este sitio público SEO.
