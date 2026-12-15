@@ -1769,7 +1769,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ## 18. Selección remota de canciones en el lector clásico para iPad — implementación aislada en laboratorio
 
-**Estado:** implementación en rama `feat/ipad-reader-firestore-follow`; revisión y CI pendientes. No integrada ni publicada todavía. La validación física en iPad queda pendiente después de integrar y desplegar correctamente.
+**Estado:** PR #275 integrado mediante squash en `fcfb3f32097eaad8d2864bd63f0fbab1bd912a5c`. CI post-merge #49443566010 y GitHub Pages #49443563633 completados correctamente. Implementación publicada en laboratorio; validación física en iPhone+iPad pendiente.
 
 **Objetivo:** permitir que el iPhone, desde el modo Director, seleccione una canción y que el iPad clásico abra esa misma canción sin depender de WebRTC/PeerJS, que no es compatible con Safari 10.3.3.
 
