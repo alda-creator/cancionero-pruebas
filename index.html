@@ -7471,9 +7471,7 @@
         return;
       }
       musicianConns = musicianConns.filter(existing => existing.peer !== conn.peer || existing.open);
-      const incomingRole = conn.metadata && conn.metadata.role;
-      conn.cancioneroRole = incomingRole === 'projection' ? 'projection' :
-        (incomingRole === 'ipad-reader' ? 'ipad-reader' : 'musician');
+      conn.cancioneroRole = conn.metadata && conn.metadata.role === 'projection' ? 'projection' : 'musician';
       conn.cancioneroIdentity = { displayName: 'Músico sin identificar', photoURL: null, identityType: 'unknown' };
       if (conn.cancioneroRole === 'projection') projectionConns.push(conn);
       else if (conn.cancioneroRole === 'ipad-reader') ipadReaderConns.push(conn);
@@ -7490,7 +7488,14 @@
           broadcastProjectionState(conn);
           return;
         }
-        if (data.type === 'IDENTIFY_MUSICIAN' && conn.cancioneroRole !== 'projection') {
+        if (data.type === 'IDENTIFY_IPAD_READER' && conn.cancioneroRole !== 'projection') {
+          musicianConns = musicianConns.filter(existing => existing !== conn);
+          conn.cancioneroRole = 'ipad-reader';
+          if (!ipadReaderConns.includes(conn)) ipadReaderConns.push(conn);
+          updateDirectorConnectionCount();
+          return;
+        }
+        if (data.type === 'IDENTIFY_MUSICIAN' && conn.cancioneroRole !== 'projection' && conn.cancioneroRole !== 'ipad-reader') {
           verifyMusicianIdentity(conn, data, token);
         }
       });
