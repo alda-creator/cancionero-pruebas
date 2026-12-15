@@ -67,9 +67,13 @@ assert.match(readerSource, /setInterval/);
 assert.match(readerSource, /getSavedTheme/);
 assert.match(html, /id="theme-toggle"/);
 assert.match(html, /id="auto-scroll-toggle"/);
-assert.match(html, /id="auto-scroll-speed"/);\nassert.match(html, /id="transpose-down-half"/);\nassert.match(html, /id="transpose-up-half"/);\nassert.match(html, /id="transpose-reset"/);
+assert.match(html, /id="auto-scroll-speed"/);
+assert.match(html, /id="transpose-down-half"/);
+assert.match(html, /id="transpose-up-half"/);
+assert.match(html, /id="transpose-reset"/);
 assert.match(css, /auto-scroll-controls/);
 assert.match(css, /body\.theme-dark/);
+assert.match(css, /transpose-controls/);
 
 const localValues = {};
 Reader.storageRoot.localStorage = {
@@ -88,7 +92,7 @@ Reader.storageRoot.localStorage = {
   assert.equal(Reader.transposeChordSymbol('Am7', 2), 'Bm7');
   assert.equal(Reader.transposeChordSymbol('C/E', 2), 'D/F#');
   assert.equal(Reader.transposeChordSymbol('G6/9', -2), 'F6/9');
-  assert.equal(Reader.transposeChordSymbol('Mib/Sol', 2), 'F/G');
+  assert.equal(Reader.transposeChordSymbol('Mib/Sol', 2), 'F/A');
   assert.equal(Reader.transposeRawText('G   D\\nCristo es mi Salvador\\nEm   C', 2), 'A   E\\nCristo es mi Salvador\\nF#m   D');
   assert.equal(await Reader.saveCache([song]), true);
   const cached = await Reader.readCache();
