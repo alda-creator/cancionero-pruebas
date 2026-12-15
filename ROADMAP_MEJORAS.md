@@ -1767,20 +1767,24 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Validación física:** COMPLETADA. El usuario confirmó que la transposición funciona correctamente en el iPad. Etapa cerrada.
 
 
-## 18. Selección remota de canciones en el lector clásico para iPad — propuesta de laboratorio
+## 18. Selección remota de canciones en el lector clásico para iPad — implementación aislada en laboratorio
 
-**Objetivo:** permitir que el iPhone, desde el modo Director de Cancionero, seleccione una canción y que el iPad conectado abra esa misma canción en el lector clásico, conservando la lectura independiente del dispositivo antiguo.
+**Estado:** implementación en rama `feat/ipad-reader-firestore-follow`; revisión y CI pendientes. No integrada ni publicada todavía. La validación física en iPad queda pendiente después de integrar y desplegar correctamente.
 
-**Primera entrega — alcance acotado:**
-- Incorporar al lector clásico una conexión como participante de solo lectura de la sala PeerJS del Director, mediante el código de cuatro caracteres ya existente.
-- Recibir únicamente la orden `OPEN_SONG` y resolver el identificador contra el catálogo oficial que el lector ya descargó o conserva en IndexedDB.
-- Si la canción existe localmente, abrirla y mostrar un indicador discreto de seguimiento remoto; si no está disponible, informar el problema sin perder la canción que se estaba leyendo.
-- La conexión debe poder recuperarse ante interrupciones y cerrarse al salir o desconectar explícitamente.
-- El lector conserva sus controles propios de tamaño de letra, tema, auto-scroll y transposición. La orden inicial solo selecciona la canción; no sincroniza tono, bloque ni desplazamiento.
-- No convertir al lector en músico, no contarlo como músico conectado y no interferir con Músico ni Proyección.
+**Objetivo:** permitir que el iPhone, desde el modo Director, seleccione una canción y que el iPad clásico abra esa misma canción sin depender de WebRTC/PeerJS, que no es compatible con Safari 10.3.3.
 
-**Diseño técnico por verificar antes de implementar:** reutilizar el protocolo PeerJS `id7d-XXXX` y el patrón de reconexión existente; identificar el lector mediante metadata/handshake con rol específico (`ipad-reader`) y mantenerlo fuera de `musicianConns` y `projectionConns`. El Director deberá aceptar esa identidad como canal de lectura separado y enviarle el estado inicial y cada nueva selección sin cambiar el flujo de músicos ni el de proyección.
+**Arquitectura aislada:**
+- El iPhone Director conserva PeerJS y sus conexiones actuales con Músico y Proyección; no se cambia el transporte general.
+- El lector clásico ya no carga PeerJS ni intenta abrir una conexión WebRTC.
+- El Director publica el identificador de la canción en `ipadReaderSelections/{roomCode}`, un documento temporal separado. El lector hace una consulta HTTP puntual cada 3 segundos al documento de su código.
+- Solo el Director autenticado propietario de la sala puede crear, actualizar o borrar ese documento. El lector sin sesión puede leer únicamente el documento exacto del código; no puede listar la colección ni escribir.
+- Al cerrar/cambiar la sala se elimina primero la selección temporal y después el registro de sala.
+- El documento no contiene letras, acordes, perfil ni datos del usuario; solo código, ID de canción y marca de tiempo.
+- El lector resuelve la selección contra el catálogo oficial local. Mantiene independientes transposición, tamaño de letra, tema oscuro y auto-scroll.
 
-**Pruebas requeridas:** resolución de canciones por ID oficial; rechazo de mensajes inválidos; no abrir canciones comunitarias o IDs inexistentes; conexión y reconexión; separación de roles y contadores; compatibilidad ES5/Safari 10.3; funcionamiento offline del catálogo; preservación de controles locales y regresión de Director, Músico y Proyección.
+**Salvaguardas:** no modifica el protocolo PeerJS de músicos ni proyección, la autenticación, los documentos de canciones, el catálogo ni producción. La nueva regla se limita a `ipadReaderSelections`; las reglas de canciones y presencia existente se conservan.
 
-**Salvaguardas:** no modificar documentos de canciones, catálogo, reglas Firestore, autenticación, datos locales de la PWA ni producción. La primera entrega no incorpora sincronización en vivo de bloque, tono o desplazamiento. Cualquier cambio al protocolo compartido debe estar cubierto por pruebas y revisión de regresión.
+**Pruebas:** cobertura unitaria de lectura/validación de selección; reglas Firestore Emulator para lectura puntual pública, escritura exclusiva del propietario, rechazo de listados y datos inválidos; regresión completa de Director, Músico y Proyección; verificación ES5/Safari 10.3.
+
+**Validación física:** pendiente de CI, publicación de laboratorio y prueba del usuario en iPhone+iPad.
+
