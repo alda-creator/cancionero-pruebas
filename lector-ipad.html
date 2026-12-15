@@ -54,6 +54,14 @@
           <label for="auto-scroll-speed">Velocidad</label>
           <select id="auto-scroll-speed"><option value="1">Lenta</option><option value="2" selected>Normal</option><option value="3">Rápida</option><option value="4">Muy rápida</option></select>
         </div>
+        <div class="transpose-controls" role="group" aria-label="Transponer tonalidad">
+          <span class="transpose-caption">Transponer</span>
+          <button id="transpose-down-tone" type="button" aria-label="Bajar un tono">−1</button>
+          <button id="transpose-down-half" type="button" aria-label="Bajar medio tono">−½</button>
+          <button id="transpose-reset" type="button" aria-label="Restablecer tonalidad" disabled>Original</button>
+          <button id="transpose-up-half" type="button" aria-label="Subir medio tono">+½</button>
+          <button id="transpose-up-tone" type="button" aria-label="Subir un tono">+1</button>
+        </div>
         <article class="song-paper">
           <div id="song-collection" class="song-collection"></div>
           <h2 id="song-title"></h2>
