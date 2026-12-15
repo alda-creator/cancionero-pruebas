@@ -573,7 +573,9 @@
           try { resolve(JSON.parse(xhr.responseText)); }
           catch (error) { reject(new Error('La respuesta de seguimiento no contiene JSON válido.')); }
         } else {
-          var detail = '';\n          try { var errorPayload = JSON.parse(xhr.responseText || '{}'); detail = errorPayload.error && errorPayload.error.message ? ' · ' + errorPayload.error.message : ''; } catch (error) {}\n          reject(new Error('HTTP ' + xhr.status + detail));
+          var detail = '';
+          try { var errorPayload = JSON.parse(xhr.responseText || '{}'); detail = errorPayload.error && errorPayload.error.message ? ' · ' + errorPayload.error.message : ''; } catch (error) {}
+          reject(new Error('HTTP ' + xhr.status + detail));
         }
       };
       xhr.onerror = function () { reject(new Error('No se pudo consultar el canal de seguimiento.')); };
