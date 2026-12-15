@@ -1769,14 +1769,14 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ## 18. Selección remota de canciones en el lector clásico para iPad — implementación aislada en laboratorio
 
-**Estado:** PR #275, ajuste PR #276 y actualización de caché PR #277 integrados en laboratorio; último merge `ac9472733f1a20e8bd90acd903f65f06f72413c0`. CI de revisión #49444402332 y GitHub Pages #49444557772 completados correctamente. Código publicado en GitHub Pages. La regla nueva está versionada en `firestore.rules` y documentada en `FIREBASE-PRUEBAS.md`, pero todavía debe publicarse en Firebase Console del proyecto `cancionero-pruebas`; la validación física queda pendiente hasta completar ese paso.
+**Estado:** PR #275, ajustes PR #276 y #277, y diagnóstico/estabilización PR #278 integrados en laboratorio. Último merge: `0ee1466a432511871bf3327b561f1d81444ce0d2`. CI del PR #278 #49447952214 correcto; CI post-merge #49448088023 y build/despliegue de GitHub Pages #49448086478 completados correctamente. El usuario publicó las reglas iniciales y comprobó que el iPad llegó a abrir una canción, pero el sondeo perdió conexión después; por tanto, la validación física completa sigue pendiente. PR #278 agrega diagnóstico visible del HTTP/mensaje de Firestore, amplía el intervalo de sondeo de 3 a 5 segundos, y permite `get` de una sala válida cuyo documento todavía no existe (`resource == null`). La versión actualizada de `firestore.rules` debe publicarse manualmente solo en Firebase Console del proyecto `cancionero-pruebas`; GitHub Pages no publica reglas de Firestore.
 
 **Objetivo:** permitir que el iPhone, desde el modo Director, seleccione una canción y que el iPad clásico abra esa misma canción sin depender de WebRTC/PeerJS, que no es compatible con Safari 10.3.3.
 
 **Arquitectura aislada:**
 - El iPhone Director conserva PeerJS y sus conexiones actuales con Músico y Proyección; no se cambia el transporte general.
 - El lector clásico ya no carga PeerJS ni intenta abrir una conexión WebRTC.
-- El Director publica el identificador de la canción en `ipadReaderSelections/{roomCode}`, un documento temporal separado. El lector hace una consulta HTTP puntual cada 3 segundos al documento de su código.
+- El Director publica el identificador de la canción en `ipadReaderSelections/{roomCode}`, un documento temporal separado. El lector hace una consulta HTTP puntual cada 5 segundos al documento de su código.
 - Solo el Director autenticado propietario de la sala puede crear, actualizar o borrar ese documento. El lector sin sesión puede leer únicamente el documento exacto del código; no puede listar la colección ni escribir.
 - Al cerrar/cambiar la sala se elimina primero la selección temporal y después el registro de sala.
 - El documento no contiene letras, acordes, perfil ni datos del usuario; solo código, ID de canción y marca de tiempo.
