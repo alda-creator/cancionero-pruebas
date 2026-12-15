@@ -15,6 +15,14 @@
   var requestInProgress = false;
   var autoScrollTimer = null;
   var autoScrollSpeed = 2;
+  var readerPeer = null;
+  var readerConnection = null;
+  var readerRoomCode = '';
+  var readerReconnectTimer = null;
+  var readerReconnectAttempt = 0;
+  var readerSessionToken = 0;
+  var pendingRemoteSongId = null;
+  var MAX_READER_RECONNECT_DELAY = 15000;
 
   function getSavedTheme() {
     try { if (root.localStorage && root.localStorage.getItem(THEME_KEY) === 'dark') return 'dark'; } catch (error) {}
@@ -480,6 +488,33 @@
     container.innerHTML = '<p>Esta canción no contiene texto legible en el formato disponible.</p>';
   }
 
+  function openSongById(songId) {
+    var requestedId = String(songId || '');
+    if (!requestedId) return false;
+    if (!activeSongs.length) {
+      pendingRemoteSongId = requestedId;
+      return true;
+    }
+    var index = -1;
+    var i;
+    for (i = 0; i < activeSongs.length; i++) {
+      if (String(activeSongs[i].id || '') === requestedId ||
+          String(activeSongs[i].firestoreId || '') === requestedId) { index = i; break; }
+    }
+    if (index < 0) {
+      setReaderRoomStatus('La canción solicitada no está disponible en el catálogo de este iPad.', 'warning');
+      return false;
+    }
+    pendingRemoteSongId = null;
+    openSong(index);
+    setReaderRoomStatus('Siguiendo al Director · sala ' + readerRoomCode, 'connected');
+    return true;
+  }
+
+  function applyPendingRemoteSong() {
+    if (pendingRemoteSongId && activeSongs.length) openSongById(pendingRemoteSongId);
+  }
+
   function openSong(index) {
     if (index < 0 || index >= activeSongs.length) return;
     stopAutoScroll();
@@ -498,6 +533,75 @@
     root.scrollTo(0, 0);
   }
 
+  function setReaderRoomStatus(message, state) {
+    var status = document.getElementById('room-status');
+    if (!status) return;
+    status.className = 'room-status' + (state ? ' ' + state : '');
+    status.textContent = message;
+  }
+
+  function stopReaderConnection() {
+    root.clearTimeout(readerReconnectTimer);
+    readerReconnectTimer = null;
+    readerSessionToken++;
+    if (readerConnection) { try { readerConnection.close(); } catch (error) {} readerConnection = null; }
+    if (readerPeer) { try { readerPeer.destroy(); } catch (error) {} readerPeer = null; }
+    readerRoomCode = '';
+    setReaderRoomStatus('Lector desconectado.', '');
+  }
+
+  function scheduleReaderReconnect(token) {
+    if (token !== readerSessionToken || readerReconnectTimer || !readerRoomCode) return;
+    var delay = Math.min(1000 * Math.pow(2, Math.min(readerReconnectAttempt++, 4)), MAX_READER_RECONNECT_DELAY);
+    setReaderRoomStatus('Conexión interrumpida. Reintentando…', 'warning');
+    readerReconnectTimer = root.setTimeout(function () {
+      readerReconnectTimer = null;
+      if (token === readerSessionToken) connectReaderToRoom(readerRoomCode, false);
+    }, delay);
+  }
+
+  function connectReaderToRoom(code, resetAttempts) {
+    if (!root.Peer) { setReaderRoomStatus('No se pudo cargar el módulo de conexión.', 'warning'); return; }
+    var normalized = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').substring(0, 4);
+    if (normalized.length !== 4) { setReaderRoomStatus('Escribe el código de 4 caracteres del Director.', 'warning'); return; }
+    if (resetAttempts !== false) readerReconnectAttempt = 0;
+    readerRoomCode = normalized;
+    var token = ++readerSessionToken;
+    root.clearTimeout(readerReconnectTimer);
+    readerReconnectTimer = null;
+    if (readerConnection) { try { readerConnection.close(); } catch (error) {} readerConnection = null; }
+    if (readerPeer) { try { readerPeer.destroy(); } catch (error) {} readerPeer = null; }
+    setReaderRoomStatus('Conectando a la sala ' + normalized + '…', '');
+    var localPeer = new root.Peer();
+    readerPeer = localPeer;
+    localPeer.on('open', function () {
+      if (token !== readerSessionToken || readerPeer !== localPeer) return;
+      var conn = localPeer.connect('id7d-' + normalized, {
+        reliable: true, metadata: { role: 'ipad-reader', protocolVersion: 1 }
+      });
+      readerConnection = conn;
+      conn.on('open', function () {
+        if (token !== readerSessionToken || readerConnection !== conn) return;
+        readerReconnectAttempt = 0;
+        setReaderRoomStatus('Conectado al Director · sala ' + normalized, 'connected');
+      });
+      conn.on('data', function (data) {
+        if (token !== readerSessionToken || readerConnection !== conn || !data || data.type !== 'OPEN_SONG') return;
+        if (typeof data.songId === 'string' && data.songId.length <= 160) openSongById(data.songId);
+      });
+      conn.on('close', function () {
+        if (token !== readerSessionToken || readerConnection !== conn) return;
+        readerConnection = null; scheduleReaderReconnect(token);
+      });
+      conn.on('error', function () {
+        if (token !== readerSessionToken || readerConnection !== conn) return;
+        readerConnection = null; scheduleReaderReconnect(token);
+      });
+    });
+    localPeer.on('disconnected', function () { if (token === readerSessionToken) scheduleReaderReconnect(token); });
+    localPeer.on('error', function () { if (token === readerSessionToken) scheduleReaderReconnect(token); });
+  }
+
   function showCatalog() {
     stopAutoScroll();
     document.getElementById('song-screen').hidden = true;
@@ -513,6 +617,7 @@
     fetchOfficialCatalog().then(function (songs) {
       if (!songs.length) throw new Error('Firebase respondió, pero no se encontraron canciones oficiales.');
       activeSongs = songs;
+      applyPendingRemoteSong();
       return saveCache(songs).then(function (saved) {
         setStatus(saved
           ? 'Firebase conectado · ' + songs.length + ' cantos · copia offline guardada'
@@ -531,6 +636,7 @@
           activeSongs = cached;
           setStatus('Catálogo guardado en este iPad · ' + cached.length, 'offline');
           applyFilter();
+          applyPendingRemoteSong();
           var message = document.getElementById('reader-message');
           message.textContent = 'No fue posible actualizar desde Firebase. Se está mostrando la última copia guardada en este dispositivo. ' + error.message;
           message.hidden = false;
@@ -577,6 +683,16 @@
       renderSongContent(activeSongs[currentSongIndex]);
     });
     document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+    document.getElementById('room-connect').addEventListener('click', function () {
+      connectReaderToRoom(document.getElementById('room-code').value, true);
+    });
+    document.getElementById('room-code').addEventListener('input', function () {
+      this.value = String(this.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').substring(0, 4);
+    });
+    document.getElementById('room-code').addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') connectReaderToRoom(this.value, true);
+    });
+    document.getElementById('room-disconnect').addEventListener('click', stopReaderConnection);
     document.getElementById('transpose-down-tone').addEventListener('click', function () { changeTranspose(-2); });
     document.getElementById('transpose-down-half').addEventListener('click', function () { changeTranspose(-1); });
     document.getElementById('transpose-up-half').addEventListener('click', function () { changeTranspose(1); });
@@ -587,6 +703,7 @@
       autoScrollSpeed = Math.max(1, Math.min(4, Number(this.value) || 2));
     });
     root.addEventListener('pagehide', stopAutoScroll);
+    root.addEventListener('pagehide', stopReaderConnection);
   }
 
   root.CancioneroIpadReader = {
@@ -603,6 +720,7 @@
     transposeNote: transposeNote,
     transposeChordSymbol: transposeChordSymbol,
     transposeRawText: transposeRawText,
+    openSongById: openSongById,
     storageRoot: root
   };
 
@@ -614,6 +732,7 @@
         activeSongs = cached;
         setStatus('Catálogo guardado · ' + cached.length, 'offline');
         applyFilter();
+        applyPendingRemoteSong();
       }
     });
     refreshCatalog();
