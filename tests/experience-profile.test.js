@@ -73,8 +73,8 @@ assert.ok(html.includes('font-size:clamp(22px,5.8vw,32px)'), 'La lectura debe us
 assert.ok(html.includes('line-height:1.42'), 'La lectura debe mantener un interlineado cómodo y aprovechar la pantalla.');
 assert.ok(html.includes('padding:clamp(8px,1.8vw,12px)'), 'Los bloques de En Vivo deben aprovechar mejor el espacio disponible.');
 assert.ok(html.includes('font-size:12px;'), 'Las etiquetas de sección en Lectura deben tener tamaño suficiente para distinguirse.');
-assert.ok(html.includes("if (document.body.classList.contains('experience-reader') && currentRole !== 'musician') {\n      openLiveView();"), 'Consultar letras debe abrir En Vivo directamente al seleccionar una canción.');
-assert.ok(html.includes("if (document.body.classList.contains('experience-reader') && currentRole !== 'musician') {\n      showList();"), 'Salir de la lectura debe regresar al catálogo, no al visor intermedio.');
+assert.ok(/if \(document\.body\.classList\.contains\('experience-reader'\) && currentRole !== 'musician'\) \{\s*openLiveView\(\);/.test(html), 'Consultar letras debe abrir En Vivo directamente al seleccionar una canción.');
+assert.ok(/if \(document\.body\.classList\.contains\('experience-reader'\) && currentRole !== 'musician'\) \{\s*showList\(\);/.test(html), 'Salir de la lectura debe regresar al catálogo, no al visor intermedio.');
 assert.ok(html.includes("liveTitle.textContent = currentSong.title || '';"), 'En Vivo debe mostrar el título de la canción en la experiencia de Lectura.');
 assert.ok(html.includes("exitBtn.textContent = readerMode ? '← Catálogo' : '← Salir de En Vivo';"), 'El control de salida debe indicar el destino correcto según la experiencia.');
 assert.ok(html.includes('margin:0 0 .42em'), 'Los renglones de Lectura deben evitar separación vertical excesiva.');
