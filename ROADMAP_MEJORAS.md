@@ -1720,34 +1720,48 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ## 15. Lector clásico para iPad con iOS 10.3.3
 
-**Estado:** primera implementación integrada y publicada en laboratorio mediante PR #269; conexión real a Firebase confirmada por el usuario en Safari 10.3.3. La validación offline detectó que la copia local no quedó disponible. Corrección de controles A−/A+ integrada mediante PR #270 y CI aprobada. Persistencia reforzada en desarrollo (rama `fix/lector-ipad-indexeddb-cache`); pendiente de CI, PR y publicación.
+**Estado:** integrado y validado físicamente por el usuario en Safari 10.3.3. PR #269 creó el lector independiente; PR #270 corrigió los controles A−/A+; PR #271 reforzó la persistencia offline con IndexedDB y respaldo local. El usuario confirmó conexión a Firebase y, posteriormente, lectura del catálogo sin conexión después de guardarlo en el iPad.
 
 **Objetivo:** permitir consulta de solo lectura del repertorio oficial con letras y acordes en Safari 10.3.3, sin intentar reproducir toda la experiencia PWA actual.
 
-**Implementación integrada:**
+**Implementación:**
 - Página independiente `lector-ipad.html`, con CSS y JavaScript ES5, sin módulos ni SDK Firebase moderno.
 - Consulta de solo lectura a la API REST de Firestore del proyecto de laboratorio `cancionero-pruebas`; no inicia sesión ni escribe documentos.
 - Filtro de documentos oficiales y orden por colección/número.
 - Búsqueda, filtros de Estribillero/Himnario, lectura de letra/acordes, navegación y tamaño de texto.
-- Controles A−/A+ corregidos en PR #270; el contenido hereda el tamaño de letra del contenedor.
-- La primera versión intentaba guardar el catálogo en `localStorage`, pero ocultaba los errores de cuota y podía mostrar Firebase conectado aunque no hubiera copia offline. La prueba física del usuario reprodujo este caso.
+- Catálogo completo guardado primero en IndexedDB; lectura de esa copia para uso offline y compatibilidad con copias previas de `localStorage`.
+- Estado explícito si Firebase descarga el catálogo, pero el navegador no permite guardar la copia offline.
 
-**Corrección en desarrollo:**
-- Guardar el catálogo completo primero en IndexedDB, con compatibilidad ES5 para Safari 10.3.
-- Leer primero desde IndexedDB y conservar compatibilidad con copias anteriores en `localStorage`.
-- Usar `localStorage` como respaldo si IndexedDB no está disponible.
-- Mostrar un estado explícito cuando Firebase descargó el catálogo, pero el navegador no pudo guardar la copia offline.
-- Pruebas automatizadas de almacenamiento, recuperación y fallback.
+**Salvaguardas:** no modifica `index.html`, `sw.js`, Firebase, reglas, catálogo, vistas Director/Músico/Proyección, datos locales de la aplicación principal ni producción. La página permanece independiente y no está enlazada desde la aplicación principal.
 
-**Salvaguardas:** no modifica `index.html`, `sw.js`, Firebase, reglas, catálogo, vistas Director/Músico/Proyección, datos locales de la aplicación principal ni producción. La página no está enlazada desde la aplicación principal.
-
-**Validación física pendiente tras publicar la corrección:** abrir el lector conectado, confirmar el estado de copia offline guardada, cerrar Safari, activar modo avión y abrir nuevamente la misma URL/ícono; comprobar búsqueda, apertura de canciones, letras y acordes. No considerar el modo offline validado hasta que el catálogo aparezca sin conexión.
-
+**Validación física:** conexión a Firebase y lectura offline confirmadas por el usuario en el iPad. Etapa cerrada.
 
 ## 16. Herramientas de lectura del lector clásico para iPad
 
-**Estado:** PR #272 integrado en laboratorio mediante squash (`2e04126a63cd356a8e63ea347685f38dee11cddc`). CI #49310627402 completada correctamente, incluyendo prueba del lector iPad y comprobación de sintaxis. Publicación de GitHub Pages y validación física pendientes.
+**Estado:** PR #272 integrado y publicado en laboratorio; CI #49310627402 y despliegue de GitHub Pages #49310919275 completados correctamente. El usuario probó en el iPad y confirmó que todo funciona correctamente.
 
-**Alcance:** tema oscuro con preferencia local persistente; auto-scroll con inicio/pausa y cuatro velocidades; detención automática al cambiar de canción, regresar al catálogo o salir de la página. Implementación ES5 para Safari 10.3. No modifica catálogo, Firebase, PWA principal ni producción. Transposición y conexión en vivo quedan fuera de esta etapa.
+**Alcance implementado y validado:**
+- Tema oscuro con preferencia local persistente.
+- Auto-scroll con inicio/pausa y cuatro velocidades.
+- Detención automática al cambiar de canción, regresar al catálogo o salir de la página.
+- Compatibilidad ES5 con Safari 10.3.
 
-**Validación pendiente:** confirmar publicación en GitHub Pages y realizar pruebas físicas en iPad iOS 10.3.3 conectado y sin conexión: persistencia del tema, legibilidad de ambos temas, velocidades, pausa y detención al navegar.
+**Salvaguardas:** no modifica catálogo, Firebase, PWA principal ni producción. Etapa cerrada tras validación física del usuario.
+
+## 17. Transposición de tonos en el lector clásico para iPad
+
+**Estado:** en revisión mediante PR #273 (`feat/lector-ipad-transposicion`). Pendiente de CI final, integración, publicación en GitHub Pages y validación física del usuario.
+
+**Objetivo:** permitir que el músico ajuste la tonalidad de lectura en el iPad antiguo sin modificar la canción original ni los datos guardados.
+
+**Alcance propuesto en PR #273:**
+- Bajar o subir medio tono y un tono, con opción para volver a la tonalidad original.
+- Transponer acordes estructurados, conservando calidades, extensiones e inversiones.
+- En canciones heredadas de texto, modificar únicamente líneas cuyos elementos se reconocen íntegramente como acordes; no alterar líneas de letra.
+- Actualizar la tonalidad visible y conservar la posición de lectura al cambiar el tono.
+- Restablecer el tono al abrir otra canción; el ajuste es temporal y no se guarda en Firestore ni en la copia offline.
+- Mantener JavaScript ES5 para Safari 10.3.
+
+**Salvaguardas:** no modificar documentos, biblioteca, acordes originales, offsets, catálogo, Firebase, PWA principal ni producción. No incorporar cambios a la aplicación principal en esta etapa.
+
+**Validación física pendiente:** probar acordes mayores/menores, sostenidos y bemoles, inversiones, extensiones, canciones heredadas, controles de medio tono/tono, restablecimiento y cambio de canción; confirmar que letra, posiciones, auto-scroll, tema oscuro y modo offline siguen funcionando.

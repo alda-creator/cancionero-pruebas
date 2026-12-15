@@ -85,3 +85,13 @@ body.theme-dark .song-card-author, body.theme-dark .song-number { color:#aabbd4;
 body.theme-dark .song-key { background:#293b55; color:#dce8f8; } body.theme-dark .song-block-title { color:#b8cbe6; } body.theme-dark .song-row-chords { color:#f0c879; }
 body.theme-dark .auto-scroll-controls { background:#1d2939; border-color:#34445c; color:#e5eaf2; } body.theme-dark .auto-scroll-controls button, body.theme-dark .auto-scroll-controls select { background:#26364d; border-color:#526782; color:#f2f5fa; }
 body.theme-dark .reader-message { background:#3b3020; color:#ffdfa8; }
+
+
+/* Transposición local de lectura: no modifica canciones ni datos guardados. */
+.transpose-controls { display:table; width:100%; margin:0 0 12px; padding:9px 11px; border:1px solid #dfe3e9; border-radius:10px; background:#f8fafc; text-align:center; }
+.transpose-controls .transpose-caption { display:table-cell; padding-right:8px; color:#526987; font-size:12px; font-weight:bold; text-align:left; vertical-align:middle; }
+.transpose-controls button { min-width:48px; margin:2px; padding:8px 7px; border:1px solid #c8d0dc; border-radius:7px; background:#fff; color:#263957; font-size:13px; font-weight:bold; }
+.transpose-controls button:disabled { opacity:.45; }
+body.theme-dark .transpose-controls { background:#1d2939; border-color:#34445c; }
+body.theme-dark .transpose-controls .transpose-caption { color:#b8cbe6; }
+body.theme-dark .transpose-controls button { background:#26364d; border-color:#526782; color:#f2f5fa; }

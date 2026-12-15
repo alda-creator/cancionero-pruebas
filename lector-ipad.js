@@ -10,6 +10,7 @@
   var visibleSongs = [];
   var activeFilter = 'all';
   var currentSongIndex = -1;
+  var currentTransposeSteps = 0;
   var fontSize = 19;
   var requestInProgress = false;
   var autoScrollTimer = null;
@@ -324,6 +325,122 @@
     return String(chord.root || '') + String(chord.quality || '') + (chord.bass ? '/' + chord.bass : '');
   }
 
+  var CHROMATIC_NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  var ENHARMONIC_NOTES = { Db: 'C#', Eb: 'D#', Gb: 'F#', Ab: 'G#', Bb: 'A#', Cb: 'B', Fb: 'E', 'E#': 'F', 'B#': 'C' };
+  var LATIN_NOTES = { DO: 'C', RE: 'D', MI: 'E', FA: 'F', SOL: 'G', LA: 'A', SI: 'B' };
+  var CHORD_SUFFIX_PATTERN = /^(?:(?:maj|min|m|-|dim|°|ø|aug|\+|sus(?:2|4)?|add|M)?(?:2|4|5|6|7|9|11|13)?(?:sus(?:2|4)?)?(?:add(?:2|4|9|11|13))?(?:b5|#5|b9|#9|#11|b13)?(?:\((?:b|#)?(?:5|9|11|13)(?:,(?:b|#)?(?:5|9|11|13))*\))?)$/i;
+
+  function parseChordNote(value) {
+    if (typeof value !== 'string' || !value) return null;
+    var token = value.replace(/^\s+|\s+$/g, '');
+    var names = ['SOL', 'DO', 'RE', 'MI', 'FA', 'LA', 'SI'];
+    var i;
+    for (i = 0; i < names.length; i++) {
+      if (token.toUpperCase().indexOf(names[i]) !== 0) continue;
+      var rest = token.substring(names[i].length);
+      var accidental = /^[#b]/i.test(rest) ? rest.charAt(0) : '';
+      var suffix = rest.substring(accidental ? 1 : 0);
+      var latinRoot = LATIN_NOTES[names[i]] + accidental;
+      var canonicalLatin = ENHARMONIC_NOTES[latinRoot] || latinRoot;
+      if (!/^[A-G](?:#|b)?$/.test(canonicalLatin) || !CHORD_SUFFIX_PATTERN.test(suffix)) return null;
+      return { root: canonicalLatin, suffix: suffix };
+    }
+    var match = token.match(/^([A-G])([#b]?)(.*)$/i);
+    if (!match) return null;
+    var root = match[1].toUpperCase() + match[2];
+    root = ENHARMONIC_NOTES[root] || root;
+    if (!/^[A-G](?:#|b)?$/.test(root) || !CHORD_SUFFIX_PATTERN.test(match[3] || '')) return null;
+    return { root: root, suffix: match[3] || '' };
+  }
+
+  function transposeNote(note, steps) {
+    var parsed = parseChordNote(note);
+    if (!parsed) return note;
+    var normalized = ENHARMONIC_NOTES[parsed.root] || parsed.root;
+    var index = CHROMATIC_NOTES.indexOf(normalized);
+    if (index < 0) return note;
+    var shift = Number(steps) || 0;
+    index = ((index + shift) % 12 + 12) % 12;
+    return CHROMATIC_NOTES[index] + parsed.suffix;
+  }
+
+  function transposeChordSymbol(symbol, steps) {
+    if (typeof symbol !== 'string' || !Number(steps)) return symbol;
+    var value = symbol.replace(/^\s+|\s+$/g, '');
+    var parts = value.split('/');
+    if (parts.length > 2) return symbol;
+    var main = parseChordNote(parts[0]);
+    if (!main) return symbol;
+    var bass = '';
+    if (parts.length === 2) {
+      if (/^(?:6|7|9)$/.test(main.suffix) && parts[1] === '9') {
+        main.suffix += '/9';
+      } else {
+        var parsedBass = parseChordNote(parts[1]);
+        if (!parsedBass || parsedBass.suffix) return symbol;
+        bass = '/' + transposeNote(parsedBass.root, steps);
+      }
+    }
+    return transposeNote(main.root, steps) + main.suffix + bass;
+  }
+
+  function transposeRawText(rawText, steps) {
+    return String(rawText || '').split('\n').map(function (line) {
+      var tokens = line.split(/(\s+|\|+)/);
+      var found = 0;
+      var valid = true;
+      tokens.forEach(function (token, index) {
+        if (!token || /^\s+$/.test(token) || /^\|+$/.test(token)) return;
+        var translated = transposeChordSymbol(token, steps);
+        if (translated === token) {
+          valid = false;
+          return;
+        }
+        tokens[index] = translated;
+        found++;
+      });
+      return valid && found ? tokens.join('') : line;
+    }).join('\n');
+  }
+
+  function transposeLabel(steps) {
+    if (!steps) return 'Original';
+    var amount = Math.abs(steps);
+    var unit = amount === 1 ? '½ tono' : (amount === 2 ? '1 tono' : amount + ' semitonos');
+    return (steps > 0 ? '+' : '−') + unit;
+  }
+
+  function updateTransposeDisplay(song) {
+    var keyElement = document.getElementById('song-key');
+    if (!keyElement) return;
+    var originalKey = song && song.originalKey ? String(song.originalKey) : '';
+    if (originalKey) {
+      keyElement.textContent = 'Tonalidad: ' + transposeChordSymbol(originalKey, currentTransposeSteps);
+      if (currentTransposeSteps) keyElement.textContent += ' · ' + transposeLabel(currentTransposeSteps);
+    } else {
+      keyElement.textContent = currentTransposeSteps
+        ? 'Transposición: ' + transposeLabel(currentTransposeSteps)
+        : 'Canción con acordes';
+    }
+    var reset = document.getElementById('transpose-reset');
+    if (reset) reset.disabled = currentTransposeSteps === 0;
+  }
+
+  function changeTranspose(steps) {
+    if (currentSongIndex < 0 || !activeSongs[currentSongIndex]) return;
+    currentTransposeSteps += steps;
+    var song = activeSongs[currentSongIndex];
+    var scrollPosition = root.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+    renderSongContent(song);
+    updateTransposeDisplay(song);
+    root.scrollTo(0, scrollPosition);
+  }
+
+  function resetTranspose() {
+    if (!currentTransposeSteps) return;
+    changeTranspose(-currentTransposeSteps);
+  }
+
   function renderStructured(song) {
     var structured = song.structuredContent;
     if (!structured || !Array.isArray(structured.blocks)) return false;
@@ -339,7 +456,7 @@
         chords.forEach(function (chord) {
           var offset = Number(chord.position && chord.position.offset || 0);
           if (offset < 0) offset = 0;
-          chordHtml += '<span style="left:' + (offset * 0.61) + 'em">' + escapeHtml(chordName(chord)) + '</span>';
+          chordHtml += '<span style="left:' + (offset * 0.61) + 'em">' + escapeHtml(transposeChordSymbol(chordName(chord), currentTransposeSteps)) + '</span>';
         });
         html += '<div class="song-row">';
         html += '<div class="song-row-chords">' + chordHtml + '</div>';
@@ -357,7 +474,7 @@
     container.style.fontSize = fontSize + 'px';
     if (renderStructured(song)) return;
     if (typeof song.rawText === 'string' && song.rawText) {
-      container.innerHTML = '<pre class="song-raw">' + escapeHtml(song.rawText) + '</pre>';
+      container.innerHTML = '<pre class="song-raw">' + escapeHtml(transposeRawText(song.rawText, currentTransposeSteps)) + '</pre>';
       return;
     }
     container.innerHTML = '<p>Esta canción no contiene texto legible en el formato disponible.</p>';
@@ -367,13 +484,14 @@
     if (index < 0 || index >= activeSongs.length) return;
     stopAutoScroll();
     currentSongIndex = index;
+    currentTransposeSteps = 0;
     var song = activeSongs[index];
     document.getElementById('catalog-screen').hidden = true;
     document.getElementById('song-screen').hidden = false;
     document.getElementById('song-collection').textContent = collectionLabel(song) + ' · ' + numberLabel(song);
     document.getElementById('song-title').textContent = song.title || 'Sin título';
     document.getElementById('song-meta').textContent = song.author || '';
-    document.getElementById('song-key').textContent = song.originalKey ? 'Tonalidad: ' + song.originalKey : 'Canción con acordes';
+    updateTransposeDisplay(song);
     renderSongContent(song);
     document.getElementById('previous-song').disabled = index <= 0;
     document.getElementById('next-song').disabled = index >= activeSongs.length - 1;
@@ -459,6 +577,11 @@
       renderSongContent(activeSongs[currentSongIndex]);
     });
     document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+    document.getElementById('transpose-down-tone').addEventListener('click', function () { changeTranspose(-2); });
+    document.getElementById('transpose-down-half').addEventListener('click', function () { changeTranspose(-1); });
+    document.getElementById('transpose-up-half').addEventListener('click', function () { changeTranspose(1); });
+    document.getElementById('transpose-up-tone').addEventListener('click', function () { changeTranspose(2); });
+    document.getElementById('transpose-reset').addEventListener('click', resetTranspose);
     document.getElementById('auto-scroll-toggle').addEventListener('click', startAutoScroll);
     document.getElementById('auto-scroll-speed').addEventListener('change', function () {
       autoScrollSpeed = Math.max(1, Math.min(4, Number(this.value) || 2));
@@ -477,6 +600,9 @@
     readCache: readCache,
     getSavedTheme: getSavedTheme,
     saveTheme: saveTheme,
+    transposeNote: transposeNote,
+    transposeChordSymbol: transposeChordSymbol,
+    transposeRawText: transposeRawText,
     storageRoot: root
   };
 
