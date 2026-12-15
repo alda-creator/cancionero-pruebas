@@ -54,6 +54,30 @@ assert.equal(Reader.getCatalogMeta({ isOfficial: false, officialCatalog: { kind:
 assert.equal(Reader.findSongIndexById('official_himnario-id7_12', [song]), 0);
 assert.equal(Reader.findSongIndexById('unknown-song', [song]), -1);
 assert.equal(Reader.openSongById('official_himnario-id7_12'), true);
+assert.deepEqual(Reader.normalizeReaderSelection({
+  updateTime: '2026-12-15T10:00:00Z',
+  fields: {
+    roomCode: { stringValue: 'AB12' },
+    songId: { stringValue: 'official_himnario-id7_12' }
+  }
+}, 'AB12'), {
+  songId: 'official_himnario-id7_12',
+  version: '2026-12-15T10:00:00Z'
+});
+assert.equal(Reader.normalizeReaderSelection({
+  updateTime: '2026-12-15T10:00:00Z',
+  fields: {
+    roomCode: { stringValue: 'CD34' },
+    songId: { stringValue: 'official_himnario-id7_12' }
+  }
+}, 'AB12'), null);
+assert.equal(Reader.normalizeReaderSelection({
+  updateTime: '2026-12-15T10:00:00Z',
+  fields: {
+    roomCode: { stringValue: 'AB12' },
+    songId: { stringValue: '../private-data' }
+  }
+}, 'AB12'), null);
 const css = fs.readFileSync(require('node:path').join(__dirname, '../lector-ipad.css'), 'utf8');
 const html = fs.readFileSync(require('node:path').join(__dirname, '../lector-ipad.html'), 'utf8');
 assert.match(css, /\.song-content\s*\{[^}]*font-size:\s*19px/);
