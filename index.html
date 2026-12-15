@@ -2181,6 +2181,30 @@
     body.experience-reader #song-content .structured-line-pair.has-chords, body.experience-reader #live-body .structured-line-pair.has-chords { padding-top:0 !important; }
     body.experience-reader #current-key-display, body.experience-reader .director-transpose-control, body.experience-reader #notation-btn, body.experience-reader #open-chord-library-button { display:none !important; }
     body.experience-reader #chord-diagram-overlay, body.experience-reader #chord-library { display:none !important; }
+    /* Músico: aumentar la lectura sin cambiar el sistema de coordenadas de acordes.
+       Letra y acordes comparten exactamente la misma fuente monoespaciada y tamaño;
+       los offsets calculados por el renderer permanecen intactos. */
+    body.experience-musician #song-content .line-pair,
+    body.experience-musician #live-body .line-pair,
+    body.experience-musician #song-content .structured-line-pair,
+    body.experience-musician #live-body .structured-line-pair {
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+      font-size:clamp(18px,4.6vw,22px);
+      line-height:1.5;
+      letter-spacing:0;
+    }
+    body.experience-musician #song-content .structured-lyric,
+    body.experience-musician #live-body .structured-lyric,
+    body.experience-musician #song-content .structured-chord,
+    body.experience-musician #live-body .structured-chord,
+    body.experience-musician #song-content .chord-line,
+    body.experience-musician #live-body .chord-line,
+    body.experience-musician #song-content .text-line,
+    body.experience-musician #live-body .text-line {
+      font-family:inherit;
+      font-size:inherit;
+    }
+
     .experience-settings-card { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
     @media(max-width:560px) {
       #experience-onboarding { place-items:center; padding:10px 10px calc(12px + env(safe-area-inset-bottom,0px)); }
