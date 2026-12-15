@@ -66,9 +66,9 @@ for (const selector of [
 ]) {
   assert.ok(html.includes(selector), 'Falta el estilo aislado de Lectura: ' + selector);
 }
-assert.ok(html.includes('font-size:clamp(20px,5.2vw,24px)'), 'La lectura debe usar tipografía más grande y fluida.');
-assert.ok(html.includes('line-height:1.65'), 'La lectura debe mantener un interlineado cómodo sin desperdiciar pantalla.');
-assert.ok(html.includes('padding:clamp(12px,3vw,18px)'), 'Los bloques de Lectura deben aprovechar mejor el espacio disponible.');
+assert.ok(html.includes('font-size:clamp(22px,5.8vw,32px)'), 'La lectura debe usar tipografía de alta legibilidad y tamaño adaptable.');
+assert.ok(html.includes('line-height:1.42'), 'La lectura debe mantener un interlineado cómodo y aprovechar la pantalla.');
+assert.ok(html.includes('padding:clamp(8px,1.8vw,12px)'), 'Los bloques de En Vivo deben aprovechar mejor el espacio disponible.');
 assert.ok(html.includes('margin:0 0 .42em'), 'Los renglones de Lectura deben evitar separación vertical excesiva.');
 const rendererStart = html.indexOf('function appendWrappedStructuredRow');
 const rendererEnd = html.indexOf('function ', rendererStart + 10);
