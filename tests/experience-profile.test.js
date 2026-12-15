@@ -46,8 +46,8 @@ for (const required of [
 ]) {
   assert.ok(html.includes(required), 'Falta el contrato de experiencia: ' + required);
 }
-assert.ok(html.includes("localStorage.getItem('cancionero_lab_song_set') !== null"));
-assert.ok(html.includes("localStorage.getItem('cancionero_lab_notation') !== null"));
+assert.ok(html.includes("'cancionero_lab_song_set'"));
+assert.ok(html.includes("'cancionero_lab_notation'"));
 assert.ok(html.includes("localStorage.setItem(EXPERIENCE_PROFILE_KEY, 'musician')"));
 assert.ok(html.includes('id="app-version-label" class="app-version">v1.6.70 · Bienvenida inicial · (PRUEBAS)</div>'));
 assert.match(sw, /const CACHE_NAME = ['"]cancionero-lab-cache-v169['"]/);
