@@ -122,4 +122,9 @@ assert.ok(/function openExperienceProfilePicker\(\) \{[\s\S]*?onboarding\.hidden
   'Cambiar experiencia desde Ajustes debe seguir abriendo únicamente el selector de experiencia.');
 assert.match(sw, /const CACHE_NAME = ['"]cancionero-lab-cache-v169['"]/);
 
+assert.ok(html.includes("const SET_SEQUENCE_STORAGE_KEY = 'cancionero_lab_song_set_sequences_v1'"), 'Debe conservarse la clave de secuencias de Mi Set.');
+assert.ok(html.includes("const SET_TONE_STORAGE_KEY = 'cancionero_lab_song_set_transpose_v1'"), 'Debe conservarse la clave de tonos de Mi Set.');
+assert.ok(html.includes("'cancionero_lab_firestore_pending_sync_v1'"), 'Debe detectar la cola heredada de sincronización.');
+assert.ok(!html.includes('localStorage.length > 0'), 'Firebase Auth anónimo no debe confundirse con preferencias de una instalación anterior.');
+
 console.log('Experience onboarding and profile contract tests passed.');
