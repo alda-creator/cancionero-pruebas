@@ -7249,11 +7249,11 @@
   function cleanupDirectorRoomPresence(roomCode) {
     if (!roomCode || !db || !activeDirectorRoomUid) return;
     activeDirectorRoomUid = null;
-    db.collection('liveRooms').doc(roomCode).delete().catch(error =>
-      console.warn('No se pudo cerrar el registro de la sala:', error)
-    );
     db.collection('ipadReaderSelections').doc(roomCode).delete().catch(error =>
       console.warn('No se pudo limpiar la selección remota del lector iPad:', error)
+    );
+    db.collection('liveRooms').doc(roomCode).delete().catch(error =>
+      console.warn('No se pudo cerrar el registro de la sala:', error)
     );
   }
 
