@@ -881,6 +881,18 @@
       flex-wrap: wrap;
       gap: 8px;
     }
+    .live-song-heading { flex:1 1 180px; min-width:0; text-align:center; }
+    .live-song-heading[hidden] { display:none !important; }
+    .live-song-heading h1 {
+      margin:0;
+      color:#fff;
+      font-size:clamp(17px,2.6vw,24px);
+      font-weight:750;
+      line-height:1.2;
+      letter-spacing:-.015em;
+      overflow-wrap:anywhere;
+    }
+    body.experience-reader #song-viewer { display:none !important; }
 
     .live-body {
       flex-grow: 1;
@@ -950,7 +962,27 @@
       letter-spacing:.08em;
     }
     body.experience-reader #live-screen #live-body .block-label {
-      margin-bottom:7px;
+      display:inline-flex;
+      align-items:center;
+      min-height:29px;
+      box-sizing:border-box;
+      margin:0 0 8px;
+      padding:5px 11px;
+      border:1px solid rgba(255,255,255,.24);
+      border-radius:8px;
+      background:rgba(255,255,255,.11);
+      color:#fff;
+      font-size:12px;
+      font-weight:850;
+      line-height:1.2;
+      letter-spacing:.07em;
+    }
+    body.experience-reader #live-screen .live-header {
+      align-items:center;
+      gap:10px;
+    }
+    body.experience-reader #live-screen .live-song-heading {
+      display:block;
     }
     @media(max-width:560px) {
       #live-screen { padding-left:10px; padding-right:10px; }
@@ -2764,6 +2796,9 @@
 <div id="live-screen" class="live-screen" style="display:none;">
   <div class="live-header">
     <button class="btn-action" id="live-exit-btn" onclick="closeLiveView()">← Salir de En Vivo</button>
+    <div class="live-song-heading" id="live-song-heading" hidden>
+      <h1 id="live-song-title"></h1>
+    </div>
     
     <!-- CONTROLES DE NAVEGACIÓN EN MODO EN VIVO (SOLO VISIBLES EN MI SET) -->
     <div style="display: flex; gap: 8px; align-items: center;">
@@ -4514,7 +4549,12 @@
       broadcastToMusicians({ type: 'TRANSPOSE', steps: currentTransposeSteps });
     }
     updateSequenceEditorUI();
-    window.scrollTo(0, 0);  
+    window.scrollTo(0, 0);
+    // En la experiencia de solo lectura, En Vivo es la vista principal:
+    // se abre directamente y no se muestra el visor intermedio.
+    if (document.body.classList.contains('experience-reader') && currentRole !== 'musician') {
+      openLiveView();
+    }
   }  
 
   // NAVEGACIÓN EXCLUSIVA PARA CANCIONES DEL SETLIST
@@ -7026,7 +7066,15 @@
     if (!currentSong) return;
     const liveScreen = document.getElementById('live-screen');
     const liveBody = document.getElementById('live-body');
-    
+    const readerMode = document.body.classList.contains('experience-reader');
+    const liveTitle = document.getElementById('live-song-title');
+    const liveHeading = document.getElementById('live-song-heading');
+
+    if (liveTitle) liveTitle.textContent = currentSong.title || '';
+    if (liveHeading) liveHeading.hidden = !readerMode;
+    const exitBtn = document.getElementById('live-exit-btn');
+    if (exitBtn) exitBtn.textContent = readerMode ? '← Catálogo' : '← Salir de En Vivo';
+
     buildBlocksHTML(liveBody);
     liveScreen.style.display = 'flex';
     enableAutomaticScreenWakeLock();
@@ -7035,7 +7083,6 @@
     liveScreen.scrollTop = 0;
     updateSequenceEditorUI();
 
-    const exitBtn = document.getElementById('live-exit-btn');
     if (exitBtn) {
       exitBtn.style.display = (currentRole === 'musician') ? 'none' : 'inline-block';
     }
@@ -7054,6 +7101,11 @@
   function closeLiveView() {
     stopAutoScroll();
     document.getElementById('live-screen').style.display = 'none';
+    // En Lectura no existe un visor intermedio al que regresar:
+    // el botón de salida vuelve directamente al catálogo.
+    if (document.body.classList.contains('experience-reader') && currentRole !== 'musician') {
+      showList();
+    }
   }
 
   function showList() {  
