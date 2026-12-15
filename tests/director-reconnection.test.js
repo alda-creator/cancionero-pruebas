@@ -82,7 +82,7 @@ assert.match(index, /if \(role === 'projection'\) \{[\s\S]*?window\.location\.hr
 assert.match(index, /let projectionConns = \[\]/);
 assert.match(index, /const duplicate = \[\.\.\.musicianConns, \.\.\.projectionConns, \.\.\.ipadReaderConns\]\.find\(existing => existing\.peer === conn\.peer\)/);
 assert.match(index, /conn\.metadata && conn\.metadata\.role === 'projection'/);
-assert.match(index, /data\.type === 'IDENTIFY_IPAD_READER'/);
+assert.match(index, /incomingRole === 'ipad-reader'/);
 assert.match(index, /ipadReaderConns\.push\(conn\)/);
 assert.match(index, /data\.type === 'IDENTIFY_PROJECTION'/);
 assert.match(index, /blockInstanceId: block\?\.dataset\.blockInstanceId \|\| null/);
