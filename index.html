@@ -2986,6 +2986,7 @@
         if (!user) firebaseAuthError = null;
         updateAuthUI();
         updateSyncStatus();
+        maybeCompleteFirstRunWithGoogle();
         if (user) {
           listenToSongs();
           syncPendingFirestoreChanges();
@@ -2997,6 +2998,7 @@
       firebaseAuth.onIdTokenChanged(() => {
         updateAuthUI();
         updateSyncStatus();
+        maybeCompleteFirstRunWithGoogle();
       });
 
       // Esperar a que Firebase restaure la sesión persistida antes de crear
@@ -3687,7 +3689,14 @@
     switchMainView('songs');
     switchTab('all');
   }
-  async function showFirstRunAccountOnboarding() {
+  function maybeCompleteFirstRunWithGoogle() {
+    if (!isInitialExperienceSetup || googleSignInInFlight || !isGoogleUserSession()) return;
+    const accountOnboarding = document.getElementById('account-onboarding');
+    if (!accountOnboarding || accountOnboarding.hidden) return;
+    localStorage.setItem(FIRST_RUN_ACCOUNT_KEY, 'google');
+    finishInitialExperienceSetup();
+  }
+  function showFirstRunAccountOnboarding() {
     if (!isInitialExperienceSetup) {
       switchMainView('songs');
       switchTab('all');
@@ -3697,11 +3706,8 @@
       finishInitialExperienceSetup();
       return;
     }
-    // Espera a que Firebase restaure la sesión antes de decidir si hace falta ofrecer Google.
-    if (firebaseAuthReady) {
-      try { await firebaseAuthReady; } catch (_) {}
-    }
-    if (isGoogleUserSession()) {
+    // Si Google ya está restaurado, se continúa sin mostrar una invitación innecesaria.
+    // No se bloquea el acceso offline esperando a que Firebase termine de iniciar.
       localStorage.setItem(FIRST_RUN_ACCOUNT_KEY, 'google');
       finishInitialExperienceSetup();
       return;
