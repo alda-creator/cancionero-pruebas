@@ -385,11 +385,11 @@
 
   function transposeRawText(rawText, steps) {
     return String(rawText || '').split('\n').map(function (line) {
-      var tokens = line.split(/(\\s+)/);
+      var tokens = line.split(/(\s+|\|+)/);
       var found = 0;
       var valid = true;
       tokens.forEach(function (token, index) {
-        if (!token || /^\\s+$/.test(token)) return;
+        if (!token || /^\s+$/.test(token) || /^\|+$/.test(token)) return;
         var translated = transposeChordSymbol(token, steps);
         if (translated === token) {
           valid = false;
