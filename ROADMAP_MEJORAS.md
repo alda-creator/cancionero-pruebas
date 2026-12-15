@@ -1813,9 +1813,9 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Siguiente pendiente funcional ya registrado:** completar la validación física de la selección remota de canciones del lector clásico iPad (PR #275–#278, sección 18). La primera prueba consiguió abrir una canción desde Director, pero la conexión de sondeo se perdió posteriormente. Antes de cerrarla se debe confirmar la estabilidad de la selección remota y que las reglas actualizadas de `ipadReaderSelections` estén publicadas únicamente en Firebase de laboratorio.
 
 
-## 20. Primer inicio: elegir experiencia y conectar cuenta — v1.7.1 (PR en preparación)
+## 20. Primer inicio: elegir experiencia y conectar cuenta — v1.7.1 (PR #286)
 
-**Estado:** implementación en rama aislada de laboratorio; pendiente de CI y validación manual del usuario. Producción permanece en v1.7.0 y no se modifica.
+**Estado:** PR #286 abierto como borrador en laboratorio; CI #49625691337 SUCCESS (47/47 pasos). Pendiente de validación manual del usuario. Producción permanece en v1.7.0 y no se modifica.
 
 **Flujo acordado:**
 1. En una instalación nueva, la persona elige primero entre **Consultar letras** y **Acompañar con música**.
@@ -1830,4 +1830,4 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 **Versión de laboratorio:** v1.7.1; caché PWA cancionero-lab-cache-v169. Se renueva la caché para que la nueva entrega active un Service Worker distinto, sin borrar almacenamiento ni datos locales.
 
-**Validación pendiente:** CI completa; instalación nueva en iPhone/Android para probar ambos caminos (Google y omitir); reinicio de la PWA para confirmar que no reaparece la invitación; prueba de usuario existente para confirmar que no se interrumpe con una pantalla nueva; cambio de experiencia desde Ajustes sin invitación adicional.
+**Validación manual pendiente:** instalación nueva en iPhone/Android para probar ambos caminos (Google y omitir); reinicio de la PWA para confirmar que no reaparece la invitación; prueba de usuario existente para confirmar que no se interrumpe con una pantalla nueva; cambio de experiencia desde Ajustes sin invitación adicional. CI #49625691337 validó Firestore Emulator, autenticación Google, selector de experiencia, pantalla de bienvenida, catálogo, ajustes, aislamiento de almacenamiento y sintaxis de JavaScript.
