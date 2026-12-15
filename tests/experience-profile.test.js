@@ -75,7 +75,12 @@ assert.ok(html.includes('padding:clamp(8px,1.8vw,12px)'), 'Los bloques de En Viv
 assert.ok(html.includes('font-size:12px;'), 'Las etiquetas de sección en Lectura deben tener tamaño suficiente para distinguirse.');
 assert.ok(/if \(document\.body\.classList\.contains\('experience-reader'\) && currentRole !== 'musician'\) \{\s*openLiveView\(\);/.test(html), 'Consultar letras debe abrir En Vivo directamente al seleccionar una canción.');
 assert.ok(/if \(document\.body\.classList\.contains\('experience-reader'\) && currentRole !== 'musician'\) \{\s*showList\(\);/.test(html), 'Salir de la lectura debe regresar al catálogo, no al visor intermedio.');
-assert.ok(html.includes("liveTitle.textContent = currentSong.title || '';"), 'En Vivo debe mostrar el título de la canción en la experiencia de Lectura.');
+assert.ok(html.includes("liveTitle.textContent = getSongDisplayTitle(currentSong);"), 'En Vivo debe mostrar el título y número oficial del canto en la experiencia de Lectura.');
+assert.ok(html.includes("document.getElementById('song-title').innerText = getSongDisplayTitle(currentSong);"), 'El encabezado principal debe mostrar el número oficial en Director y Músico.');
+assert.ok(html.includes('function getSongDisplayTitle(song)'), 'Debe existir un único formateador del título para todas las experiencias.');
+assert.ok(html.includes("metadata.kind === 'himnario' ? 'Himno' : 'Estribillo'"), 'El encabezado debe distinguir himnos y estribillos.');
+assert.ok(html.includes("String(metadata.number).padStart(3, '0')"), 'El número oficial debe conservar el formato de tres dígitos.');
+assert.ok(html.includes("if (!metadata || !Number.isFinite(Number(metadata.number))) return title;"), 'Los cantos sin número oficial deben conservar su título original.');
 assert.ok(html.includes("exitBtn.textContent = readerMode ? '← Catálogo' : '← Salir de En Vivo';"), 'El control de salida debe indicar el destino correcto según la experiencia.');
 assert.ok(html.includes('margin:0 0 .42em'), 'Los renglones de Lectura deben evitar separación vertical excesiva.');
 const rendererStart = html.indexOf('function appendWrappedStructuredRow');
