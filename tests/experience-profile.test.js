@@ -89,4 +89,26 @@ const structuredRenderer = html.slice(rendererStart, rendererEnd);
 assert.ok(structuredRenderer.includes('window.ChordModel.layoutChordRow(lyric, chords, symbolFor)'), 'Debe conservarse el cálculo original de posiciones musicales.');
 assert.ok(structuredRenderer.includes("chord.style.left = localOffset + 'ch'"), 'Debe conservarse el anclaje original de acordes.');
 
+
+/* La mejora tipográfica de Músico debe mantener letra y acordes en el mismo
+   sistema monoespaciado y no modificar el cálculo horizontal del renderer. */
+for (const selector of [
+  'body.experience-musician #song-content .line-pair',
+  'body.experience-musician #live-body .line-pair',
+  'body.experience-musician #song-content .structured-line-pair',
+  'body.experience-musician #live-body .structured-line-pair',
+  'body.experience-musician #song-content .structured-lyric',
+  'body.experience-musician #live-body .structured-lyric',
+  'body.experience-musician #song-content .structured-chord',
+  'body.experience-musician #live-body .structured-chord'
+]) {
+  assert.ok(html.includes(selector), 'Falta el estilo tipográfico aislado de Músico: ' + selector);
+}
+assert.ok(html.includes('font-size:clamp(18px,4.6vw,22px)'), 'Músico debe usar tamaño de letra adaptable y mayor.');
+assert.ok(html.includes('font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;'), 'Músico debe conservar una fuente monoespaciada.');
+assert.match(html, /font-family:inherit;\s*font-size:inherit;/, 'Los acordes y la letra deben compartir las métricas tipográficas.');
+assert.ok(html.includes('body.experience-reader #song-content .line-pair'), 'La experiencia Lectura debe conservar sus estilos independientes.');
+assert.ok(structuredRenderer.includes('window.ChordModel.layoutChordRow(lyric, chords, symbolFor)'), 'La mejora de Músico no debe reemplazar el cálculo de acordes.');
+assert.ok(structuredRenderer.includes("chord.style.left = localOffset + 'ch'"), 'La mejora de Músico no debe alterar los offsets horizontales.');
+
 console.log('Experience onboarding and profile contract tests passed.');
