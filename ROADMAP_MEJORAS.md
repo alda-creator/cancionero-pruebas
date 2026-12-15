@@ -1788,3 +1788,27 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 **Validación física:** pendiente de CI, publicación de laboratorio y prueba del usuario en iPhone+iPad.
 
+
+
+## 19. Mejoras de lectura y presentación — PR #279–#285 (15-dic-2026)
+
+**Estado:** integradas en `seguridad-firestore-catalogo-oficial` y validadas por el usuario en laboratorio. Producción permanece intacta.
+
+- **PR #279–#282 — Consultar letras:** tipografía grande y de alta legibilidad, mejor aprovechamiento del espacio en En Vivo y presentación directa al abrir una canción. Se conserva la separación entre la experiencia de lectura y el modelo musical con acordes.
+- **PR #283 — Lectura directa:** al seleccionar una canción en Consultar letras se abre la vista legible aprobada, con título y bloques de sección visibles; se elimina el paso intermedio innecesario.
+- **PR #284 — Número junto al título:** Director, Músico y Consultar letras muestran el número oficial y el título al abrir una canción. Catálogo y Mi Set no se modifican; cantos comunitarios sin número oficial no reciben numeración inventada.
+- **PR #285 — Legibilidad en Músico:** tipografía monoespaciada adaptable de 18–22 px compartida por letra y acordes. No se modifican el renderer, los offsets ni el cálculo horizontal de acordes. El usuario confirmó que la lectura mejora y que se conserva el espacio/alineación de acordes.
+- CI del PR #285: SUCCESS (todas las etapas, incluidas pruebas de acordes, diagramas, Firestore Emulator y compatibilidad iPad).
+- Último merge: `64067379c4d70c32ad5089cf36498b596e2704ce`.
+
+**Estado de versión y caché tras PR #285:** la etiqueta visible continúa en `v1.6.69` y `sw.js` conserva `cancionero-lab-cache-v168`. PR #285 modificó `index.html` y pruebas, pero no incrementó la versión visible ni el identificador del Service Worker/caché. Por ello, el cambio está integrado en la rama de laboratorio, pero el versionado no refleja aún esta nueva entrega y algunos dispositivos pueden seguir mostrando contenido previo si la navegación no logra actualizar desde red.
+
+**Siguiente trabajo inmediato — mantenimiento de versión/caché (propuesto v1.6.70):**
+- Incrementar la etiqueta visible de laboratorio a `v1.6.70`.
+- Incrementar el nombre de caché del Service Worker a `cancionero-lab-cache-v169` para forzar una instalación nueva del worker y separar los recursos de esta entrega.
+- Revisar la activación/actualización del Service Worker y la recuperación de la versión nueva sin pedir al usuario borrar datos ni desinstalar la PWA.
+- Mantener intactos el almacenamiento de canciones, Firestore, autenticación, reglas y datos locales.
+- Validar actualización en iPhone y Android antes de dar por cerrada la entrega. No promover a producción sin autorización expresa.
+
+**Siguiente pendiente funcional ya registrado:** completar la validación física de la selección remota de canciones del lector clásico iPad (PR #275–#278, sección 18). La primera prueba consiguió abrir una canción desde Director, pero la conexión de sondeo se perdió posteriormente. Antes de cerrarla se debe confirmar la estabilidad de la selección remota y que las reglas actualizadas de `ipadReaderSelections` estén publicadas únicamente en Firebase de laboratorio.
+
