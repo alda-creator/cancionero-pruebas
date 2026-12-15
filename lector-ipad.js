@@ -365,7 +365,7 @@
   }
 
   function transposeChordSymbol(symbol, steps) {
-    if (typeof symbol !== 'string') return symbol;
+    if (typeof symbol !== 'string' || !Number(steps)) return symbol;
     var value = symbol.replace(/^\s+|\s+$/g, '');
     var parts = value.split('/');
     if (parts.length > 2) return symbol;
