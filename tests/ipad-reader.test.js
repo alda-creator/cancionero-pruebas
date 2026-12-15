@@ -89,6 +89,7 @@ Reader.storageRoot.localStorage = {
   assert.equal(Reader.transposeNote('C', 1), 'C#');
   assert.equal(Reader.transposeNote('Bb', 2), 'C');
   assert.equal(Reader.transposeNote('G', -2), 'F');
+  assert.equal(Reader.transposeChordSymbol('Bb', 0), 'Bb');
   assert.equal(Reader.transposeChordSymbol('Am7', 2), 'Bm7');
   assert.equal(Reader.transposeChordSymbol('C/E', 2), 'D/F#');
   assert.equal(Reader.transposeChordSymbol('G6/9', -2), 'F6/9');
