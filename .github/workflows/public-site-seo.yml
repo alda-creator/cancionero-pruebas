@@ -1,0 +1,31 @@
+name: Public site SEO checks
+
+on:
+  pull_request:
+    paths:
+      - 'presentacion/**'
+      - 'sitemap.xml'
+      - 'tests/public-site-seo.test.js'
+      - '.github/workflows/public-site-seo.yml'
+  push:
+    branches:
+      - seguridad-firestore-catalogo-oficial
+    paths:
+      - 'presentacion/**'
+      - 'sitemap.xml'
+      - 'tests/public-site-seo.test.js'
+      - '.github/workflows/public-site-seo.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  public-site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate public site SEO metadata and sitemap
+        run: node tests/public-site-seo.test.js
