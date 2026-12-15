@@ -7249,11 +7249,12 @@
   function cleanupDirectorRoomPresence(roomCode) {
     if (!roomCode || !db || !activeDirectorRoomUid) return;
     activeDirectorRoomUid = null;
-    const cleanupBatch = db.batch();
-    cleanupBatch.delete(db.collection('ipadReaderSelections').doc(roomCode));
-    cleanupBatch.delete(db.collection('liveRooms').doc(roomCode));
-    cleanupBatch.commit().catch(error =>
-      console.warn('No se pudo limpiar el estado temporal de la sala:', error)
+    // La limpieza del canal auxiliar nunca debe impedir cerrar la sala original.
+    db.collection('ipadReaderSelections').doc(roomCode).delete().catch(error =>
+      console.warn('No se pudo limpiar la selección remota del lector iPad:', error)
+    );
+    db.collection('liveRooms').doc(roomCode).delete().catch(error =>
+      console.warn('No se pudo cerrar el registro de la sala:', error)
     );
   }
 
