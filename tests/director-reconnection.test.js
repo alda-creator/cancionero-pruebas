@@ -21,6 +21,7 @@ assert.ok(closeHelperStart >= 0 && closeHelperEnd > closeHelperStart);
 const closeHelperSource = index.slice(closeHelperStart, closeHelperEnd);
 const mockConnection = { closed: false, close() { this.closed = true; } };
 const mockProjectionConnection = { closed: false, close() { this.closed = true; } };
+const mockIpadReaderConnection = { closed: false, close() { this.closed = true; } };
 let countUpdated = false;
 const mockContext = {
   currentRole: 'director',
@@ -28,6 +29,7 @@ const mockContext = {
   peer: null,
   musicianConns: [mockConnection],
   projectionConns: [mockProjectionConnection],
+  ipadReaderConns: [mockIpadReaderConnection],
   lastProjectionActiveInstanceId: 'verse-instance-2',
   updateDirectorConnectionCount() { countUpdated = true; }
 };
@@ -37,6 +39,8 @@ assert.equal(mockConnection.closed, true, 'Al perder señalización, el Director
 assert.equal(mockContext.musicianConns.length, 0, 'Los canales obsoletos deben retirarse para permitir nuevas conexiones.');
 assert.equal(mockProjectionConnection.closed, true, 'La proyección también debe cerrar su canal obsoleto al perder señalización.');
 assert.equal(mockContext.projectionConns.length, 0, 'La lista de proyección debe limpiarse para permitir su reconexión.');
+assert.equal(mockIpadReaderConnection.closed, true, 'El lector iPad también debe cerrar su canal obsoleto al perder la sala.');
+assert.equal(mockContext.ipadReaderConns.length, 0, 'La lista de lectores iPad debe limpiarse para permitir su reconexión.');
 assert.equal(mockContext.lastProjectionActiveInstanceId, null, 'La selección de diapositiva se restablece al perder la sala.');
 assert.equal(countUpdated, true, 'El contador de músicos debe actualizarse al invalidar los canales.');
 
@@ -76,8 +80,11 @@ assert.match(musicianConnect, /scheduleMusicianReconnect\(token\)/);
 assert.match(index, /<option value="projection">🖥 Ser Proyección \(Pantalla\)<\/option>/);
 assert.match(index, /if \(role === 'projection'\) \{[\s\S]*?window\.location\.href = 'projection\.html'/);
 assert.match(index, /let projectionConns = \[\]/);
-assert.match(index, /const duplicate = \[\.\.\.musicianConns, \.\.\.projectionConns\]\.find\(existing => existing\.peer === conn\.peer\)/);
-assert.match(index, /conn\.metadata && conn\.metadata\.role === 'projection'/);
+assert.match(index, /const duplicate = \[\.\.\.musicianConns, \.\.\.projectionConns, \.\.\.ipadReaderConns\]\.find\(existing => existing\.peer === conn\.peer\)/);
+assert.match(index, /const incomingRole = conn\.metadata && conn\.metadata\.role/);
+assert.match(index, /conn\.cancioneroRole = incomingRole === 'projection' \? 'projection' :/);
+assert.match(index, /incomingRole === 'ipad-reader'/);
+assert.match(index, /ipadReaderConns\.push\(conn\)/);
 assert.match(index, /data\.type === 'IDENTIFY_PROJECTION'/);
 assert.match(index, /blockInstanceId: block\?\.dataset\.blockInstanceId \|\| null/);
 assert.match(index, /broadcastProjectionSelect\(projectionInstanceId\)/);

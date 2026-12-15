@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <meta name="theme-color" content="#172033">
   <title>Cancionero · Lector clásico</title>
-  <link rel="stylesheet" href="./lector-ipad.css">
+  <link rel="stylesheet" href="./lector-ipad.css?v=20261214-remote-reader-1">
 </head>
 <body>
   <div class="reader-shell">
@@ -16,6 +16,15 @@
         <h1>Lector clásico</h1>
         <p>Consulta canciones y acordes</p>
         <button id="theme-toggle" type="button" class="theme-toggle" aria-pressed="false">☾ Tema oscuro</button>
+        <div class="reader-room-controls">
+          <label for="room-code">Seguir al Director</label>
+          <div class="reader-room-input">
+            <input id="room-code" type="text" maxlength="4" placeholder="Código" autocomplete="off" aria-label="Código de sala del Director">
+            <button id="room-connect" type="button">Conectar</button>
+            <button id="room-disconnect" type="button">Salir</button>
+          </div>
+          <div id="room-status" class="room-status" aria-live="polite">Lector desconectado.</div>
+        </div>
       </div>
       <div id="connection-status" class="connection-status">Iniciando…</div>
     </header>
@@ -77,6 +86,7 @@
     </main>
     <footer class="reader-footer">Lector auxiliar para iPad · No modifica el repertorio original</footer>
   </div>
-  <script src="./lector-ipad.js"></script>
+  <script src="./js/peerjs.min.js"></script>
+  <script src="./lector-ipad.js?v=20261214-remote-reader-1"></script>
 </body>
 </html>

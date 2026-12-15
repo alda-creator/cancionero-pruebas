@@ -3173,6 +3173,7 @@
   let directorConn = null;
   let musicianConns = [];
   let projectionConns = [];
+  let ipadReaderConns = [];
   let lastProjectionActiveInstanceId = null;
   let currentRole = 'none';
   let myRoomCode = '';
@@ -4340,7 +4341,9 @@
     // Solo el Director origina órdenes para los demás dispositivos.
     // El músico nunca debe convertir una orden recibida en una nueva orden.
     if (!isRemoteOpen) {
-      broadcastToMusicians({ type: 'OPEN_SONG', songId: id, transpose: 0, sequence: getCurrentSequenceSnapshot() });
+      const selection = { type: 'OPEN_SONG', songId: id, transpose: 0, sequence: getCurrentSequenceSnapshot() };
+      broadcastToMusicians(selection);
+      broadcastToIpadReaders(selection);
     }
 
     // Los botones de Anterior/Siguiente pertenecen exclusivamente al
@@ -7213,7 +7216,10 @@
 
   function updateDirectorConnectionCount() {
     musicianConns = musicianConns.filter(conn => conn && !conn.closeCalled);
-    setSyncStatus('🎸 Músicos conectados: ' + musicianConns.filter(conn => conn.open).length);
+    ipadReaderConns = ipadReaderConns.filter(conn => conn && !conn.closeCalled);
+    const readerCount = ipadReaderConns.filter(conn => conn.open).length;
+    setSyncStatus('🎸 Músicos conectados: ' + musicianConns.filter(conn => conn.open).length +
+      (readerCount ? ' · 📖 Lectores iPad: ' + readerCount : ''));
     renderMusicianRoster();
   }
 
@@ -7359,6 +7365,7 @@
     if (peer) { peer.destroy(); peer = null; }
     musicianConns = [];
     projectionConns = [];
+    ipadReaderConns = [];
     lastProjectionActiveInstanceId = null;
     directorConn = null;
 
@@ -7416,9 +7423,10 @@
   // cada Músico active su propio reintento y vuelva a entrar a la misma sala.
   function closeDirectorConnectionsForReconnect(token, directorPeer) {
     if (currentRole !== 'director' || token !== peerSessionToken || peer !== directorPeer) return;
-    const staleConnections = [...musicianConns, ...projectionConns];
+    const staleConnections = [...musicianConns, ...projectionConns, ...ipadReaderConns];
     musicianConns = [];
     projectionConns = [];
+    ipadReaderConns = [];
     lastProjectionActiveInstanceId = null;
     staleConnections.forEach((conn) => {
       try { conn.close(); } catch (_) {}
@@ -7457,15 +7465,18 @@
         conn.close();
         return;
       }
-      const duplicate = [...musicianConns, ...projectionConns].find(existing => existing.peer === conn.peer);
+      const duplicate = [...musicianConns, ...projectionConns, ...ipadReaderConns].find(existing => existing.peer === conn.peer);
       if (duplicate) {
         conn.close();
         return;
       }
       musicianConns = musicianConns.filter(existing => existing.peer !== conn.peer || existing.open);
-      conn.cancioneroRole = conn.metadata && conn.metadata.role === 'projection' ? 'projection' : 'musician';
+      const incomingRole = conn.metadata && conn.metadata.role;
+      conn.cancioneroRole = incomingRole === 'projection' ? 'projection' :
+        (incomingRole === 'ipad-reader' ? 'ipad-reader' : 'musician');
       conn.cancioneroIdentity = { displayName: 'Músico sin identificar', photoURL: null, identityType: 'unknown' };
       if (conn.cancioneroRole === 'projection') projectionConns.push(conn);
+      else if (conn.cancioneroRole === 'ipad-reader') ipadReaderConns.push(conn);
       else musicianConns.push(conn);
       updateDirectorConnectionCount();
 
@@ -7501,6 +7512,7 @@
         if (token !== peerSessionToken || peer !== directorPeer) return;
         musicianConns = musicianConns.filter(existing => existing !== conn);
         projectionConns = projectionConns.filter(existing => existing !== conn);
+        ipadReaderConns = ipadReaderConns.filter(existing => existing !== conn);
         updateDirectorConnectionCount();
       });
 
@@ -7508,6 +7520,7 @@
         if (token !== peerSessionToken || peer !== directorPeer) return;
         musicianConns = musicianConns.filter(existing => existing !== conn);
         projectionConns = projectionConns.filter(existing => existing !== conn);
+        ipadReaderConns = ipadReaderConns.filter(existing => existing !== conn);
         updateDirectorConnectionCount();
       });
     });
@@ -7736,6 +7749,13 @@
         if (conn.open) conn.send(data);
       });
     }
+  }
+
+  function broadcastToIpadReaders(data) {
+    if (currentRole !== 'director' || !data || data.type !== 'OPEN_SONG') return;
+    ipadReaderConns.forEach(conn => {
+      if (conn && conn.open && !conn.closeCalled) conn.send({ type: 'OPEN_SONG', songId: data.songId });
+    });
   }
 
   function broadcastToProjection(data, targetConn = null) {

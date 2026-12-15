@@ -51,6 +51,9 @@ assert.deepEqual(Reader.sortOfficialSongs([
   { title: 'Himno 1', isOfficial: true, officialCatalog: { kind: 'himnario', number: 1, slug: 'himnario-id7' } }
 ]).map(item => item.title), ['Estribillo 2', 'Himno 1', 'Himno 12']);
 assert.equal(Reader.getCatalogMeta({ isOfficial: false, officialCatalog: { kind: 'himnario', number: 1 } }), null);
+assert.equal(Reader.findSongIndexById('official_himnario-id7_12', [song]), 0);
+assert.equal(Reader.findSongIndexById('unknown-song', [song]), -1);
+assert.equal(Reader.openSongById('official_himnario-id7_12'), true);
 const css = fs.readFileSync(require('node:path').join(__dirname, '../lector-ipad.css'), 'utf8');
 const html = fs.readFileSync(require('node:path').join(__dirname, '../lector-ipad.html'), 'utf8');
 assert.match(css, /\.song-content\s*\{[^}]*font-size:\s*19px/);
@@ -71,6 +74,12 @@ assert.match(html, /id="auto-scroll-speed"/);
 assert.match(html, /id="transpose-down-half"/);
 assert.match(html, /id="transpose-up-half"/);
 assert.match(html, /id="transpose-reset"/);
+assert.match(html, /id="room-code"/);
+assert.match(html, /id="room-connect"/);
+assert.match(html, /js\/peerjs\.min\.js/);
+assert.match(readerSource, /metadata: \{ role: 'ipad-reader', protocolVersion: 1 \}/);
+assert.match(readerSource, /function scheduleReaderReconnect/);
+assert.match(readerSource, /function openSongById/);
 assert.match(css, /auto-scroll-controls/);
 assert.match(css, /body\.theme-dark/);
 assert.match(css, /transpose-controls/);
