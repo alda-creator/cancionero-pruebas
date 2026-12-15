@@ -79,6 +79,8 @@ assert.match(html, /id="room-connect"/);
 assert.match(html, /js\/peerjs\.min\.js/);
 assert.match(readerSource, /metadata: \{ role: 'ipad-reader', protocolVersion: 1 \}/);
 assert.match(readerSource, /function pollReaderSelection/);
+assert.doesNotMatch(html, /peerjs\\.min\\.js/);
+assert.match(readerSource, /function fetchReaderSelection/);
 assert.match(readerSource, /function openSongById/);
 assert.match(css, /auto-scroll-controls/);
 assert.match(css, /body\.theme-dark/);
