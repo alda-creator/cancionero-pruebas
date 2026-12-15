@@ -4488,6 +4488,20 @@
     renderTransposedContent();  
   }  
 
+  // Devuelve el nombre visible del canto con su número oficial cuando
+  // pertenece al Himnario ID7 o al catálogo de Estribillos.
+  // No utiliza la posición dentro de Mi Set ni inventa números para cantos comunitarios.
+  function getSongDisplayTitle(song) {
+    const title = String(song && song.title || '');
+    const metadata = song && window.CancioneroCatalogOrder
+      ? window.CancioneroCatalogOrder.getCatalogMeta(song)
+      : null;
+    if (!metadata || !Number.isFinite(Number(metadata.number))) return title;
+    const kind = metadata.kind === 'himnario' ? 'Himno' : 'Estribillo';
+    const number = String(metadata.number).padStart(3, '0');
+    return kind + ' ' + number + ' · ' + title;
+  }
+
   function openSong(id, origin = null, sequenceOverride = null) {  
     if (origin) {
       songViewOrigin = origin;
@@ -4534,7 +4548,7 @@
     document.getElementById('song-viewer').style.display = 'block';  
     enableAutomaticScreenWakeLock();
     document.getElementById('admin-actions').style.display = 'none';
-    document.getElementById('song-title').innerText = currentSong.title;  
+    document.getElementById('song-title').innerText = getSongDisplayTitle(currentSong);  
     document.getElementById('song-author').innerText = currentSong.author || 'Iglesia de Dios 7d';
 
     // Cada canción conserva su propio tono cuando se abre desde Mi Set.
@@ -7070,7 +7084,7 @@
     const liveTitle = document.getElementById('live-song-title');
     const liveHeading = document.getElementById('live-song-heading');
 
-    if (liveTitle) liveTitle.textContent = currentSong.title || '';
+    if (liveTitle) liveTitle.textContent = getSongDisplayTitle(currentSong);
     if (liveHeading) liveHeading.hidden = !readerMode;
     const exitBtn = document.getElementById('live-exit-btn');
     if (exitBtn) exitBtn.textContent = readerMode ? '← Catálogo' : '← Salir de En Vivo';
