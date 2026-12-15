@@ -106,7 +106,7 @@ for (const selector of [
 }
 assert.ok(html.includes('font-size:clamp(18px,4.6vw,22px)'), 'Músico debe usar tamaño de letra adaptable y mayor.');
 assert.ok(html.includes('font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;'), 'Músico debe conservar una fuente monoespaciada.');
-assert.ok(html.includes('font-family:inherit;\\n      font-size:inherit;'), 'Los acordes y la letra deben compartir las métricas tipográficas.');
+assert.match(html, /font-family:inherit;\\s*font-size:inherit;/, 'Los acordes y la letra deben compartir las métricas tipográficas.');
 assert.ok(html.includes('body.experience-reader #song-content .line-pair'), 'La experiencia Lectura debe conservar sus estilos independientes.');
 assert.ok(structuredRenderer.includes('window.ChordModel.layoutChordRow(lyric, chords, symbolFor)'), 'La mejora de Músico no debe reemplazar el cálculo de acordes.');
 assert.ok(structuredRenderer.includes("chord.style.left = localOffset + 'ch'"), 'La mejora de Músico no debe alterar los offsets horizontales.');
