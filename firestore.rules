@@ -109,6 +109,45 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == resource.data.uid;
     }
 
+    // Canal aislado de selección remota para el lector clásico de iPad.
+    // El lector consulta un único documento por código; no puede listar ni escribir.
+    function validIpadReaderSelection(roomCode) {
+      return request.resource.data.keys().hasOnly(['roomCode', 'songId', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['roomCode', 'songId', 'updatedAt'])
+        && request.resource.data.roomCode == roomCode
+        && roomCode.matches('^[A-Z0-9]{4}
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+)
+        && request.resource.data.songId is string
+        && request.resource.data.songId.matches('^[A-Za-z0-9_-]{1,160}
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+)
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    match /ipadReaderSelections/{roomCode} {
+      allow get: if roomCode.matches('^[A-Z0-9]{4}
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+)
+        && resource.data.roomCode == roomCode;
+      allow list: if false;
+      allow create: if directorOwnsRoom(roomCode) && validIpadReaderSelection(roomCode);
+      allow update: if directorOwnsRoom(roomCode) && validIpadReaderSelection(roomCode);
+      allow delete: if directorOwnsRoom(roomCode);
+    }
+
     // Cualquier otra colección permanece cerrada.
     match /{document=**} {
       allow read, write: if false;
