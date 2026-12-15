@@ -77,7 +77,7 @@ assert.match(html, /id="transpose-reset"/);
 assert.match(html, /id="room-code"/);
 assert.match(html, /id="room-connect"/);
 assert.match(html, /js\/peerjs\.min\.js/);
-assert.match(readerSource, /type: 'IDENTIFY_IPAD_READER'/);
+assert.match(readerSource, /metadata: \{ role: 'ipad-reader', protocolVersion: 1 \}/);
 assert.match(readerSource, /function scheduleReaderReconnect/);
 assert.match(readerSource, /function openSongById/);
 assert.match(css, /auto-scroll-controls/);
