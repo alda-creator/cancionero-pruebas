@@ -78,11 +78,20 @@ assert.match(html, /id="room-code"/);
 assert.match(html, /id="room-connect"/);
 assert.match(html, /js\/peerjs\.min\.js/);
 assert.match(readerSource, /metadata: \{ role: 'ipad-reader', protocolVersion: 1 \}/);
-assert.match(readerSource, /function scheduleReaderReconnect/);
+assert.match(readerSource, /function pollReaderSelection/);
 assert.match(readerSource, /function openSongById/);
 assert.match(css, /auto-scroll-controls/);
 assert.match(css, /body\.theme-dark/);
 assert.match(css, /transpose-controls/);
+
+assert.match(readerSource, /function fetchReaderSelection/);
+assert.match(readerSource, /setInterval/);
+assert.match(readerSource, /function normalizeReaderSelection/);
+const rulesSource = fs.readFileSync(require('node:path').join(__dirname, '../firestore.rules'), 'utf8');
+assert.match(rulesSource, /match \/ipadReaderSelections\/{roomCode}/);
+assert.match(rulesSource, /allow list: if false/);
+assert.match(rulesSource, /directorOwnsRoom\(roomCode\) && validIpadReaderSelection\(roomCode\)/);
+
 
 const localValues = {};
 Reader.storageRoot.localStorage = {
