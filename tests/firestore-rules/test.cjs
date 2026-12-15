@@ -127,6 +127,30 @@ async function main() {
       ownerUid: 'user-a', roomCode: 'AB12', peerId: 'id7d-AB12',
       updatedAt: serverTimestamp()
     }));
+    // Canal independiente del lector clásico iPad: lectura puntual pública por código,
+    // pero escritura y eliminación exclusivas del Director propietario de la sala.
+    await assertSucceeds(setDoc(doc(userA, 'ipadReaderSelections/AB12'), {
+      roomCode: 'AB12', songId: 'official_himnario-id7_1', updatedAt: serverTimestamp()
+    }));
+    await assertSucceeds(getDoc(doc(visitor, 'ipadReaderSelections/AB12')));
+    await assertSucceeds(updateDoc(doc(userA, 'ipadReaderSelections/AB12'), {
+      songId: 'official_himnario-id7_2', updatedAt: serverTimestamp()
+    }));
+    await assertFails(getDocs(collection(visitor, 'ipadReaderSelections')));
+    await assertFails(setDoc(doc(userB, 'ipadReaderSelections/CD34'), {
+      roomCode: 'CD34', songId: 'official_himnario-id7_1', updatedAt: serverTimestamp()
+    }));
+    await assertFails(updateDoc(doc(userB, 'ipadReaderSelections/AB12'), {
+      songId: 'official_himnario-id7_2', updatedAt: serverTimestamp()
+    }));
+    await assertFails(setDoc(doc(userA, 'ipadReaderSelections/AB12'), {
+      roomCode: 'CD34', songId: 'official_himnario-id7_1', updatedAt: serverTimestamp()
+    }));
+    await assertFails(setDoc(doc(userA, 'ipadReaderSelections/AB12'), {
+      roomCode: 'AB12', songId: '../private-data', updatedAt: serverTimestamp()
+    }));
+    await assertSucceeds(deleteDoc(doc(userA, 'ipadReaderSelections/AB12')));
+
     await assertSucceeds(setDoc(doc(userB, 'livePresence/musician-peer-123'), {
       uid: 'user-b', displayName: 'Nombre user-b',
       photoURL: 'https://profiles.example.test/user-b.jpg',

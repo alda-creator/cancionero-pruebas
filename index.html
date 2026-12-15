@@ -4343,7 +4343,7 @@
     if (!isRemoteOpen) {
       const selection = { type: 'OPEN_SONG', songId: id, transpose: 0, sequence: getCurrentSequenceSnapshot() };
       broadcastToMusicians(selection);
-      broadcastToIpadReaders(selection);
+      publishIpadReaderSelection(selection.songId);
     }
 
     // Los botones de Anterior/Siguiente pertenecen exclusivamente al
@@ -7238,6 +7238,8 @@
       });
       if (currentRole !== 'director' || token !== peerSessionToken || peer !== directorPeer) {
         await db.collection('liveRooms').doc(myRoomCode).delete().catch(() => {});
+      } else if (currentSong) {
+        publishIpadReaderSelection(currentSong.id);
       }
     } catch (error) {
       console.warn('No se pudo registrar la sala para verificar identidades:', error);
@@ -7247,8 +7249,11 @@
   function cleanupDirectorRoomPresence(roomCode) {
     if (!roomCode || !db || !activeDirectorRoomUid) return;
     activeDirectorRoomUid = null;
-    db.collection('liveRooms').doc(roomCode).delete().catch(error =>
-      console.warn('No se pudo cerrar el registro de la sala:', error)
+    const cleanupBatch = db.batch();
+    cleanupBatch.delete(db.collection('ipadReaderSelections').doc(roomCode));
+    cleanupBatch.delete(db.collection('liveRooms').doc(roomCode));
+    cleanupBatch.commit().catch(error =>
+      console.warn('No se pudo limpiar el estado temporal de la sala:', error)
     );
   }
 
@@ -7751,11 +7756,14 @@
     }
   }
 
-  function broadcastToIpadReaders(data) {
-    if (currentRole !== 'director' || !data || data.type !== 'OPEN_SONG') return;
-    ipadReaderConns.forEach(conn => {
-      if (conn && conn.open && !conn.closeCalled) conn.send({ type: 'OPEN_SONG', songId: data.songId });
-    });
+  function publishIpadReaderSelection(songId) {
+    if (currentRole !== 'director' || !db || !myRoomCode || typeof songId !== 'string' ||
+        !/^[A-Za-z0-9_-]{1,160}$/.test(songId)) return;
+    db.collection('ipadReaderSelections').doc(myRoomCode).set({
+      roomCode: myRoomCode,
+      songId: songId,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }).catch(error => console.warn('No se pudo publicar la selección para el lector iPad:', error));
   }
 
   function broadcastToProjection(data, targetConn = null) {

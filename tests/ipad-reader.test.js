@@ -54,6 +54,30 @@ assert.equal(Reader.getCatalogMeta({ isOfficial: false, officialCatalog: { kind:
 assert.equal(Reader.findSongIndexById('official_himnario-id7_12', [song]), 0);
 assert.equal(Reader.findSongIndexById('unknown-song', [song]), -1);
 assert.equal(Reader.openSongById('official_himnario-id7_12'), true);
+assert.deepEqual(Reader.normalizeReaderSelection({
+  updateTime: '2026-12-15T10:00:00Z',
+  fields: {
+    roomCode: { stringValue: 'AB12' },
+    songId: { stringValue: 'official_himnario-id7_12' }
+  }
+}, 'AB12'), {
+  songId: 'official_himnario-id7_12',
+  version: '2026-12-15T10:00:00Z'
+});
+assert.equal(Reader.normalizeReaderSelection({
+  updateTime: '2026-12-15T10:00:00Z',
+  fields: {
+    roomCode: { stringValue: 'CD34' },
+    songId: { stringValue: 'official_himnario-id7_12' }
+  }
+}, 'AB12'), null);
+assert.equal(Reader.normalizeReaderSelection({
+  updateTime: '2026-12-15T10:00:00Z',
+  fields: {
+    roomCode: { stringValue: 'AB12' },
+    songId: { stringValue: '../private-data' }
+  }
+}, 'AB12'), null);
 const css = fs.readFileSync(require('node:path').join(__dirname, '../lector-ipad.css'), 'utf8');
 const html = fs.readFileSync(require('node:path').join(__dirname, '../lector-ipad.html'), 'utf8');
 assert.match(css, /\.song-content\s*\{[^}]*font-size:\s*19px/);
@@ -76,13 +100,22 @@ assert.match(html, /id="transpose-up-half"/);
 assert.match(html, /id="transpose-reset"/);
 assert.match(html, /id="room-code"/);
 assert.match(html, /id="room-connect"/);
-assert.match(html, /js\/peerjs\.min\.js/);
-assert.match(readerSource, /metadata: \{ role: 'ipad-reader', protocolVersion: 1 \}/);
-assert.match(readerSource, /function scheduleReaderReconnect/);
+assert.match(readerSource, /function pollReaderSelection/);
+assert.equal(html.indexOf('peerjs.min.js'), -1);
+assert.match(readerSource, /function fetchReaderSelection/);
 assert.match(readerSource, /function openSongById/);
 assert.match(css, /auto-scroll-controls/);
 assert.match(css, /body\.theme-dark/);
 assert.match(css, /transpose-controls/);
+
+assert.match(readerSource, /function fetchReaderSelection/);
+assert.match(readerSource, /setInterval/);
+assert.match(readerSource, /function normalizeReaderSelection/);
+const rulesSource = fs.readFileSync(require('node:path').join(__dirname, '../firestore.rules'), 'utf8');
+assert.match(rulesSource, /match \/ipadReaderSelections\/{roomCode}/);
+assert.match(rulesSource, /allow list: if false/);
+assert.match(rulesSource, /directorOwnsRoom\(roomCode\) && validIpadReaderSelection\(roomCode\)/);
+
 
 const localValues = {};
 Reader.storageRoot.localStorage = {

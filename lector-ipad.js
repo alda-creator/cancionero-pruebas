@@ -15,14 +15,12 @@
   var requestInProgress = false;
   var autoScrollTimer = null;
   var autoScrollSpeed = 2;
-  var readerPeer = null;
-  var readerConnection = null;
   var readerRoomCode = '';
-  var readerReconnectTimer = null;
-  var readerReconnectAttempt = 0;
+  var readerPollTimer = null;
+  var readerPollInProgress = false;
+  var readerLastSelectionVersion = '';
   var readerSessionToken = 0;
   var pendingRemoteSongId = null;
-  var MAX_READER_RECONNECT_DELAY = 15000;
 
   function getSavedTheme() {
     try { if (root.localStorage && root.localStorage.getItem(THEME_KEY) === 'dark') return 'dark'; } catch (error) {}
@@ -546,66 +544,92 @@
     status.textContent = message;
   }
 
+  function normalizeReaderSelection(payload, roomCode) {
+    if (!payload || !payload.fields) return null;
+    var fields = decodeFields(payload.fields);
+    var requestedRoom = String(roomCode || '').toUpperCase();
+    var documentRoom = String(fields.roomCode || '').toUpperCase();
+    var songId = String(fields.songId || '');
+    if (!/^[A-Z0-9]{4}$/.test(requestedRoom) || documentRoom !== requestedRoom) return null;
+    if (!/^[A-Za-z0-9_-]{1,160}$/.test(songId)) return null;
+    return { songId: songId, version: String(payload.updateTime || fields.updatedAt || '') };
+  }
+
+  function fetchReaderSelection(code) {
+    return new Promise(function (resolve, reject) {
+      if (typeof root.XMLHttpRequest === 'undefined') {
+        reject(new Error('Este navegador no dispone de una conexión HTTP compatible.'));
+        return;
+      }
+      var url = 'https://firestore.googleapis.com/v1/projects/' + PROJECT_ID +
+        '/databases/(default)/documents/ipadReaderSelections/' + encodeURIComponent(code);
+      var xhr = new root.XMLHttpRequest();
+      xhr.open('GET', url, true);
+      xhr.timeout = 12000;
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState !== 4) return;
+        if (xhr.status === 404) { resolve(null); return; }
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try { resolve(JSON.parse(xhr.responseText)); }
+          catch (error) { reject(new Error('La respuesta de seguimiento no contiene JSON válido.')); }
+        } else {
+          reject(new Error('Firebase respondió con HTTP ' + xhr.status + ' al consultar la sala.'));
+        }
+      };
+      xhr.onerror = function () { reject(new Error('No se pudo consultar el canal de seguimiento.')); };
+      xhr.ontimeout = function () { reject(new Error('La consulta de seguimiento tardó demasiado.')); };
+      xhr.send(null);
+    });
+  }
+
+  function pollReaderSelection(token) {
+    if (token !== readerSessionToken || !readerRoomCode || readerPollInProgress) return;
+    readerPollInProgress = true;
+    fetchReaderSelection(readerRoomCode).then(function (payload) {
+      if (token !== readerSessionToken) return;
+      if (!payload) {
+        if (!readerLastSelectionVersion) setReaderRoomStatus('Esperando la primera selección del Director · sala ' + readerRoomCode, '');
+        return;
+      }
+      var selection = normalizeReaderSelection(payload, readerRoomCode);
+      if (!selection) {
+        setReaderRoomStatus('La selección recibida no es válida para esta sala.', 'warning');
+        return;
+      }
+      setReaderRoomStatus('Canal conectado · siguiendo al Director · sala ' + readerRoomCode, 'connected');
+      if (selection.version && selection.version !== readerLastSelectionVersion) {
+        readerLastSelectionVersion = selection.version;
+        openSongById(selection.songId);
+      }
+    }).catch(function () {
+      if (token === readerSessionToken) setReaderRoomStatus('Sin conexión temporal con Firebase. Reintentando…', 'warning');
+    }).then(function () {
+      if (token === readerSessionToken) readerPollInProgress = false;
+    }, function () {
+      if (token === readerSessionToken) readerPollInProgress = false;
+    });
+  }
+
   function stopReaderConnection() {
-    root.clearTimeout(readerReconnectTimer);
-    readerReconnectTimer = null;
+    if (readerPollTimer !== null) { root.clearInterval(readerPollTimer); readerPollTimer = null; }
     readerSessionToken++;
-    if (readerConnection) { try { readerConnection.close(); } catch (error) {} readerConnection = null; }
-    if (readerPeer) { try { readerPeer.destroy(); } catch (error) {} readerPeer = null; }
+    readerPollInProgress = false;
     readerRoomCode = '';
+    readerLastSelectionVersion = '';
     setReaderRoomStatus('Lector desconectado.', '');
   }
 
-  function scheduleReaderReconnect(token) {
-    if (token !== readerSessionToken || readerReconnectTimer || !readerRoomCode) return;
-    var delay = Math.min(1000 * Math.pow(2, Math.min(readerReconnectAttempt++, 4)), MAX_READER_RECONNECT_DELAY);
-    setReaderRoomStatus('Conexión interrumpida. Reintentando…', 'warning');
-    readerReconnectTimer = root.setTimeout(function () {
-      readerReconnectTimer = null;
-      if (token === readerSessionToken) connectReaderToRoom(readerRoomCode, false);
-    }, delay);
-  }
-
-  function connectReaderToRoom(code, resetAttempts) {
-    if (!root.Peer) { setReaderRoomStatus('No se pudo cargar el módulo de conexión.', 'warning'); return; }
+  function connectReaderToRoom(code) {
     var normalized = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').substring(0, 4);
     if (normalized.length !== 4) { setReaderRoomStatus('Escribe el código de 4 caracteres del Director.', 'warning'); return; }
-    if (resetAttempts !== false) readerReconnectAttempt = 0;
+    stopReaderConnection();
     readerRoomCode = normalized;
     var token = ++readerSessionToken;
-    root.clearTimeout(readerReconnectTimer);
-    readerReconnectTimer = null;
-    if (readerConnection) { try { readerConnection.close(); } catch (error) {} readerConnection = null; }
-    if (readerPeer) { try { readerPeer.destroy(); } catch (error) {} readerPeer = null; }
-    setReaderRoomStatus('Conectando a la sala ' + normalized + '…', '');
-    var localPeer = new root.Peer();
-    readerPeer = localPeer;
-    localPeer.on('open', function () {
-      if (token !== readerSessionToken || readerPeer !== localPeer) return;
-      var conn = localPeer.connect('id7d-' + normalized, {
-        reliable: true, metadata: { role: 'ipad-reader', protocolVersion: 1 }
-      });
-      readerConnection = conn;
-      conn.on('open', function () {
-        if (token !== readerSessionToken || readerConnection !== conn) return;
-        readerReconnectAttempt = 0;
-        setReaderRoomStatus('Conectado al Director · sala ' + normalized, 'connected');
-      });
-      conn.on('data', function (data) {
-        if (token !== readerSessionToken || readerConnection !== conn || !data || data.type !== 'OPEN_SONG') return;
-        if (typeof data.songId === 'string' && data.songId.length <= 160) openSongById(data.songId);
-      });
-      conn.on('close', function () {
-        if (token !== readerSessionToken || readerConnection !== conn) return;
-        readerConnection = null; scheduleReaderReconnect(token);
-      });
-      conn.on('error', function () {
-        if (token !== readerSessionToken || readerConnection !== conn) return;
-        readerConnection = null; scheduleReaderReconnect(token);
-      });
-    });
-    localPeer.on('disconnected', function () { if (token === readerSessionToken) scheduleReaderReconnect(token); });
-    localPeer.on('error', function () { if (token === readerSessionToken) scheduleReaderReconnect(token); });
+    setReaderRoomStatus('Conectando al canal de seguimiento de la sala ' + normalized + '…', '');
+    pollReaderSelection(token);
+    readerPollTimer = root.setInterval(function () {
+      pollReaderSelection(token);
+    }, 3000);
   }
 
   function showCatalog() {
@@ -728,6 +752,7 @@
     transposeRawText: transposeRawText,
     openSongById: openSongById,
     findSongIndexById: findSongIndexById,
+    normalizeReaderSelection: normalizeReaderSelection,
     storageRoot: root
   };
 
