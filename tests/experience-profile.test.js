@@ -53,4 +53,25 @@ assert.ok(!html.includes('body.experience-reader .role-card[data-sync-role="musi
 assert.ok(html.includes("summary.textContent = normalized === 'reader'"), 'El resumen de Ajustes debe reflejar el perfil elegido.');
 assert.ok(!html.includes('data-sync-role="experience-musician"'), 'El perfil Músico no debe duplicar el rol Músico de sala.');
 
+
+for (const selector of [
+  'body.experience-reader #song-content .structured-chord',
+  'body.experience-reader #live-body .structured-chord',
+  'body.experience-reader #song-content .structured-word-unit',
+  'body.experience-reader #live-body .structured-word-unit',
+  'body.experience-reader #song-content .structured-line-pair',
+  'body.experience-reader #live-body .structured-line-pair',
+  'body.experience-reader #song-content .text-line',
+  'body.experience-reader #live-body .text-line'
+]) {
+  assert.ok(html.includes(selector), 'Falta el estilo aislado de Lectura: ' + selector);
+}
+assert.ok(html.includes('font-size:clamp(18px,4.6vw,20px)'), 'La lectura debe usar tamaño fluido y legible.');
+assert.ok(html.includes('line-height:1.78'), 'La lectura debe tener interlineado amplio.');
+const rendererStart = html.indexOf('function appendWrappedStructuredRow');
+const rendererEnd = html.indexOf('function ', rendererStart + 10);
+const structuredRenderer = html.slice(rendererStart, rendererEnd);
+assert.ok(structuredRenderer.includes('window.ChordModel.layoutChordRow(lyric, chords, symbolFor)'), 'Debe conservarse el cálculo original de posiciones musicales.');
+assert.ok(structuredRenderer.includes("chord.style.left = localOffset + 'ch'"), 'Debe conservarse el anclaje original de acordes.');
+
 console.log('Experience onboarding and profile contract tests passed.');
