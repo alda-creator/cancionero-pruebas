@@ -76,7 +76,6 @@ assert.match(html, /id="transpose-up-half"/);
 assert.match(html, /id="transpose-reset"/);
 assert.match(html, /id="room-code"/);
 assert.match(html, /id="room-connect"/);
-assert.match(html, /js\/peerjs\.min\.js/);
 assert.match(readerSource, /metadata: \{ role: 'ipad-reader', protocolVersion: 1 \}/);
 assert.match(readerSource, /function pollReaderSelection/);
 assert.doesNotMatch(html, /peerjs\\.min\\.js/);
