@@ -2245,6 +2245,61 @@
       .experience-option:active { transform:none; }
     }
 
+
+    /* Primer inicio: invitación opcional a conectar Google, separada del selector de experiencia. */
+    #account-onboarding[hidden] { display:none !important; }
+    #account-onboarding {
+      box-sizing:border-box; position:fixed; inset:0; z-index:12001; display:grid;
+      place-items:center; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain;
+      padding:clamp(14px,3vh,28px) 14px calc(18px + env(safe-area-inset-bottom,0px));
+      background:radial-gradient(ellipse at 12% 88%,rgba(37,99,235,.14),transparent 36%),
+        radial-gradient(ellipse at 88% 8%,rgba(14,165,233,.18),transparent 34%),
+        linear-gradient(135deg,#f8fbff 0%,#e8f1ff 48%,#f7faff 100%);
+      animation:account-onboarding-enter .24s ease-out both;
+    }
+    body:not(.light-mode) #account-onboarding {
+      background:radial-gradient(ellipse at 12% 88%,rgba(37,99,235,.17),transparent 36%),
+        radial-gradient(ellipse at 88% 8%,rgba(59,130,246,.22),transparent 34%),
+        linear-gradient(135deg,#101c31 0%,#1b2e4c 52%,#111d32 100%);
+    }
+    .account-onboarding-card {
+      box-sizing:border-box; width:min(100%,510px); margin:auto; padding:clamp(23px,5vw,38px);
+      border:1px solid color-mix(in srgb,var(--accent) 17%,var(--card-border));
+      border-radius:27px; background:color-mix(in srgb,var(--card) 94%,transparent);
+      box-shadow:0 25px 70px rgba(15,35,70,.2),inset 0 1px 0 rgba(255,255,255,.55);
+      text-align:center; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+    }
+    body:not(.light-mode) .account-onboarding-card {
+      border-color:rgba(148,178,220,.2); box-shadow:0 28px 80px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);
+    }
+    .account-onboarding-symbol {
+      display:grid; place-items:center; width:66px; height:66px; margin:0 auto 17px;
+      border:1px solid color-mix(in srgb,var(--accent) 22%,var(--card-border));
+      border-radius:21px; background:color-mix(in srgb,var(--accent) 9%,var(--card));
+      color:var(--accent); font-size:31px;
+    }
+    .account-onboarding-card .guide-eyebrow { color:var(--accent); font-size:10px; font-weight:850; letter-spacing:.13em; }
+    .account-onboarding-card h2 { margin:10px 0 9px; color:var(--text); font-size:clamp(25px,5vw,32px); line-height:1.15; letter-spacing:-.045em; }
+    .account-onboarding-card p { max-width:390px; margin:0 auto 22px; color:var(--text-muted); font-size:14px; line-height:1.6; }
+    .account-google-button {
+      display:flex; align-items:center; justify-content:center; gap:12px; width:100%; min-height:52px;
+      padding:12px 16px; border:1px solid #d1d5db; border-radius:13px; background:#fff;
+      color:#202124; font-size:15px; font-weight:750; cursor:pointer;
+      box-shadow:0 4px 12px rgba(15,35,70,.08); transition:transform .16s ease,box-shadow .16s ease;
+    }
+    .account-google-button:active { transform:scale(.99); }
+    .account-google-button:disabled { opacity:.65; cursor:wait; }
+    .account-google-button svg { flex:0 0 21px; width:21px; height:21px; }
+    .account-skip-button {
+      display:block; width:100%; min-height:46px; margin-top:9px; padding:11px 12px;
+      border:1px solid transparent; border-radius:12px; background:transparent;
+      color:var(--text-muted); font-size:13px; font-weight:750; cursor:pointer;
+    }
+    .account-skip-button:focus-visible,.account-google-button:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+    .account-onboarding-note { display:block; margin-top:15px; color:var(--text-muted); font-size:11px; line-height:1.5; }
+    @keyframes account-onboarding-enter { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+    @media(prefers-reduced-motion:reduce) { #account-onboarding { animation:none; } .account-google-button { transition:none; } }
+
   </style>  
 </head>  
 <body>
@@ -2489,6 +2544,21 @@
       </div>
     </section>
 
+    <section id="account-onboarding" hidden aria-labelledby="account-onboarding-title">
+      <div class="account-onboarding-card" role="dialog" aria-modal="true" aria-describedby="account-onboarding-description">
+        <div class="account-onboarding-symbol" aria-hidden="true">👤</div>
+        <span class="guide-eyebrow">UN PASO MÁS</span>
+        <h2 id="account-onboarding-title">Conecta tu cuenta</h2>
+        <p id="account-onboarding-description">Inicia sesión con Google para identificarte y colaborar con otros músicos. Si lo prefieres, puedes continuar como invitado y usar Cancionero sin una cuenta.</p>
+        <button class="account-google-button" id="first-run-google-button" type="button" onclick="completeFirstRunGoogleSignIn()">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.01 13.22l7.98 6.19C11.88 13.72 17.42 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6C44.42 38.03 46.98 31.88 46.98 24.55Z"/><path fill="#FBBC05" d="M9.99 28.59A14.4 14.4 0 0 1 9.22 24c0-1.59.27-3.13.77-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.58 10.78l7.41-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.45-4.88 2.3-8.18 2.3-6.58 0-12.12-4.22-14.01-10.09l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>
+          Continuar con Google
+        </button>
+        <button class="account-skip-button" id="first-run-skip-button" type="button" onclick="skipFirstRunAccountSetup()">Omitir por ahora y continuar como invitado</button>
+        <small class="account-onboarding-note">Esta invitación aparecerá una sola vez. Después podrás administrar tu cuenta desde Cancionero.</small>
+      </div>
+    </section>
+
     <section id="mode-view" class="mode-view" role="tabpanel" hidden aria-labelledby="mode-title">
       <header class="mode-heading">
         <button class="btn-action" type="button" onclick="switchMainView('songs')">← Volver a Canciones</button>
@@ -2618,7 +2688,7 @@
           <section class="app-info-panel">
             <div class="app-info-row">
               <span>Versión instalada</span>
-              <div id="app-version-label" class="app-version">v1.6.69 · Identidad de marca · (PRUEBAS)</div>
+              <div id="app-version-label" class="app-version">v1.6.70 · Bienvenida inicial · (PRUEBAS)</div>
             </div>
             <small>Confirma este dato para asegurarte de probar la versión correcta del laboratorio.</small>
           </section>
@@ -3585,6 +3655,9 @@
   }
 
   const EXPERIENCE_PROFILE_KEY = 'cancionero_lab_experience_profile';
+  const FIRST_RUN_ACCOUNT_KEY = 'cancionero_lab_first_run_account_choice';
+  let isInitialExperienceSetup = false;
+
   function applyExperienceProfile(profile) {
     const normalized = profile === 'reader' ? 'reader' : 'musician';
     document.body.classList.toggle('experience-reader', normalized === 'reader');
@@ -3607,6 +3680,64 @@
       button.setAttribute('aria-pressed', String(button.dataset.experience === current));
     });
   }
+  function finishInitialExperienceSetup() {
+    const accountOnboarding = document.getElementById('account-onboarding');
+    if (accountOnboarding) accountOnboarding.hidden = true;
+    isInitialExperienceSetup = false;
+    switchMainView('songs');
+    switchTab('all');
+  }
+  async function showFirstRunAccountOnboarding() {
+    if (!isInitialExperienceSetup) {
+      switchMainView('songs');
+      switchTab('all');
+      return;
+    }
+    if (localStorage.getItem(FIRST_RUN_ACCOUNT_KEY)) {
+      finishInitialExperienceSetup();
+      return;
+    }
+    // Espera a que Firebase restaure la sesión antes de decidir si hace falta ofrecer Google.
+    if (firebaseAuthReady) {
+      try { await firebaseAuthReady; } catch (_) {}
+    }
+    if (isGoogleUserSession()) {
+      localStorage.setItem(FIRST_RUN_ACCOUNT_KEY, 'google');
+      finishInitialExperienceSetup();
+      return;
+    }
+    const accountOnboarding = document.getElementById('account-onboarding');
+    if (accountOnboarding) {
+      accountOnboarding.hidden = false;
+      const googleButton = document.getElementById('first-run-google-button');
+      if (googleButton) googleButton.focus({ preventScroll:true });
+    } else {
+      finishInitialExperienceSetup();
+    }
+  }
+  function skipFirstRunAccountSetup() {
+    if (!isInitialExperienceSetup) return;
+    localStorage.setItem(FIRST_RUN_ACCOUNT_KEY, 'skipped');
+    finishInitialExperienceSetup();
+  }
+  async function completeFirstRunGoogleSignIn() {
+    if (!isInitialExperienceSetup || googleSignInInFlight) return;
+    const button = document.getElementById('first-run-google-button');
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'Conectando con Google…';
+    }
+    await toggleGoogleSignIn();
+    if (isGoogleUserSession()) {
+      localStorage.setItem(FIRST_RUN_ACCOUNT_KEY, 'google');
+      finishInitialExperienceSetup();
+      return;
+    }
+    if (button) {
+      button.disabled = false;
+      button.innerHTML = '<span aria-hidden="true">G</span> Intentar de nuevo con Google';
+    }
+  }
   function selectExperienceProfile(profile) {
     if (!['reader','musician'].includes(profile)) return;
     const normalized = applyExperienceProfile(profile);
@@ -3621,8 +3752,7 @@
           button.classList.remove('is-selected');
         });
       }
-      switchMainView('songs');
-      switchTab('all');
+      showFirstRunAccountOnboarding();
     };
     if (!onboarding || onboarding.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       finishSelection();
@@ -3643,16 +3773,18 @@
       applyExperienceProfile(saved);
       return;
     }
-    // Las instalaciones que ya tenían preferencias de la aplicación conservan
-    // su experiencia musical y no reciben una bienvenida inesperada al actualizar.
+    // Las instalaciones que ya tenían preferencias conservan su experiencia musical
+    // y no reciben la nueva bienvenida de cuenta al actualizar.
     const hasLegacyPreferences = localStorage.length > 0 ||
       localStorage.getItem('cancionero_lab_song_set') !== null ||
       localStorage.getItem('cancionero_lab_notation') !== null;
     if (hasLegacyPreferences) {
       localStorage.setItem(EXPERIENCE_PROFILE_KEY, 'musician');
+      localStorage.setItem(FIRST_RUN_ACCOUNT_KEY, 'legacy-existing-user');
       applyExperienceProfile('musician');
       return;
     }
+    isInitialExperienceSetup = true;
     const onboarding = document.getElementById('experience-onboarding');
     if (onboarding) onboarding.hidden = false;
   }
