@@ -46,11 +46,11 @@ for (const required of [
 ]) {
   assert.ok(html.includes(required), 'Falta el contrato de experiencia: ' + required);
 }
-assert.ok(html.includes("localStorage.getItem('cancionero_lab_song_set') !== null"));
-assert.ok(html.includes("localStorage.getItem('cancionero_lab_notation') !== null"));
+assert.ok(html.includes("'cancionero_lab_song_set'"));
+assert.ok(html.includes("'cancionero_lab_notation'"));
 assert.ok(html.includes("localStorage.setItem(EXPERIENCE_PROFILE_KEY, 'musician')"));
-assert.ok(html.includes('id="app-version-label" class="app-version">v1.6.69 · Identidad de marca · (PRUEBAS)</div>'));
-assert.match(sw, /const CACHE_NAME = ['"]cancionero-lab-cache-v168['"]/);
+assert.ok(html.includes('id="app-version-label" class="app-version">v1.7.1 · Bienvenida inicial · (PRUEBAS)</div>'));
+assert.match(sw, /const CACHE_NAME = ['"]cancionero-lab-cache-v169['"]/);
 assert.ok(!html.includes('data-sync-role="reader"'), 'Lectura no debe convertirse en un rol de sincronización.');
 assert.ok(!html.includes('body.experience-reader .role-card[data-sync-role="musician"]'), 'El perfil Lectura no debe ocultar el rol de sala Músico.');
 assert.ok(html.includes("summary.textContent = normalized === 'reader'"), 'El resumen de Ajustes debe reflejar el perfil elegido.');
@@ -110,5 +110,21 @@ assert.match(html, /font-family:inherit;\s*font-size:inherit;/, 'Los acordes y l
 assert.ok(html.includes('body.experience-reader #song-content .line-pair'), 'La experiencia Lectura debe conservar sus estilos independientes.');
 assert.ok(structuredRenderer.includes('window.ChordModel.layoutChordRow(lyric, chords, symbolFor)'), 'La mejora de Músico no debe reemplazar el cálculo de acordes.');
 assert.ok(structuredRenderer.includes("chord.style.left = localOffset + 'ch'"), 'La mejora de Músico no debe alterar los offsets horizontales.');
+
+for (const required of ["id=\"account-onboarding\"","id=\"account-onboarding-title\"","id=\"first-run-google-button\"","id=\"first-run-google-label\"","id=\"first-run-skip-button\"","completeFirstRunGoogleSignIn()","skipFirstRunAccountSetup()","const FIRST_RUN_ACCOUNT_KEY = 'cancionero_lab_first_run_account_choice'","function showFirstRunAccountOnboarding()","function skipFirstRunAccountSetup()","function completeFirstRunGoogleSignIn()","localStorage.setItem(FIRST_RUN_ACCOUNT_KEY, 'skipped')","localStorage.setItem(FIRST_RUN_ACCOUNT_KEY, 'google')","localStorage.setItem(FIRST_RUN_ACCOUNT_KEY, 'legacy-existing-user')","showFirstRunAccountOnboarding();","Continuar con Google","Omitir por ahora y continuar como invitado","Esta invitación aparecerá una sola vez.","v1.7.1 · Bienvenida inicial · (PRUEBAS)"]) {
+  assert.ok(html.includes(required), 'Falta el flujo de primera cuenta: ' + required);
+}
+assert.ok(/if \(saved === 'reader' \|\| saved === 'musician'\) \{\s*applyExperienceProfile\(saved\);\s*return;/.test(html),
+  'Las instalaciones que ya guardaron su experiencia no deben recibir otra invitación.');
+assert.ok(/if \(hasLegacyPreferences\) \{[\s\S]*?FIRST_RUN_ACCOUNT_KEY, 'legacy-existing-user'[\s\S]*?return;/.test(html),
+  'Las instalaciones existentes deben quedar excluidas del onboarding nuevo.');
+assert.ok(/function openExperienceProfilePicker\(\) \{[\s\S]*?onboarding\.hidden = false;[\s\S]*?\n  \}/.test(html),
+  'Cambiar experiencia desde Ajustes debe seguir abriendo únicamente el selector de experiencia.');
+assert.match(sw, /const CACHE_NAME = ['"]cancionero-lab-cache-v169['"]/);
+
+assert.ok(html.includes("const SET_SEQUENCE_STORAGE_KEY = 'cancionero_lab_song_set_sequences_v1'"), 'Debe conservarse la clave de secuencias de Mi Set.');
+assert.ok(html.includes("const SET_TONE_STORAGE_KEY = 'cancionero_lab_song_set_transpose_v1'"), 'Debe conservarse la clave de tonos de Mi Set.');
+assert.ok(html.includes("'cancionero_lab_firestore_pending_sync_v1'"), 'Debe detectar la cola heredada de sincronización.');
+assert.ok(!html.includes('localStorage.length > 0'), 'Firebase Auth anónimo no debe confundirse con preferencias de una instalación anterior.');
 
 console.log('Experience onboarding and profile contract tests passed.');

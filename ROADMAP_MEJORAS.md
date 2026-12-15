@@ -2,11 +2,11 @@
 
 **Documento vivo y fuente de referencia del proyecto.** Actualizarlo al cerrar cada mejora, prueba o decisión. No volver a proponer como pendiente una función marcada como implementada y validada. No borrar elementos históricos: cambiar su estado y anotar el motivo.
 
-**Última actualización:** 14 de diciembre de 2026  
+**Última actualización:** 15 de diciembre de 2026  
 **Fecha objetivo:** preparación para el evento del 20 de diciembre de 2026  
 **Laboratorio:** `alda-creator/cancionero-pruebas`  
 **Producción:** `alda-creator/cancionero`  
-**Última versión validada manualmente en laboratorio:** v1.6.69; el usuario confirmó la página pública, el icono oficial y la guía de instalación en iPhone. **Última versión integrada y publicada en laboratorio:** v1.6.69 (PR #268; CI post-merge #49293978197 y GitHub Pages #49293975416 completados correctamente). Caché: `cancionero-lab-cache-v168`. **Últimas mejoras integradas en laboratorio:** lector clásico independiente para iPad iOS 10.3.3, PR #269, merge `144606743976073d2f63d8f8a60801cd8d5be389`; CI post-merge #49304375979 y GitHub Pages #49304372555 completados correctamente. Corrección de controles tipográficos del lector, PR #270, merge `dc5f40e0b7d17285410d70f4378714ecdaaf7b5c`; CI #49304670978 completada correctamente. El usuario confirmó conexión real del iPad a Firebase; la prueba offline reveló que la copia local no quedó disponible. Se abrió una corrección para persistencia IndexedDB. El lector no modifica la versión ni las vistas de la PWA principal. **Producción:** v1.6.34 publicada mediante PR #12 (commit `545bfad60ec7c3822f07b4ca18a69495ba64ed09`); CI post-merge #48902408643 y GitHub Pages #48902406936 completados correctamente. Identidad Google verificada habilitada en Director y menú de Cuenta, confirmada por el usuario. Las reglas Firestore restrictivas para `liveRooms/livePresence` fueron publicadas manualmente por el usuario. No se modificó el catálogo ni se migraron/escribieron datos en producción. La caché PWA productiva es `cancionero-cache-v17`.
+**Última versión validada manualmente en laboratorio:** v1.6.69; el usuario confirmó la página pública, el icono oficial y la guía de instalación en iPhone. **Última versión integrada y publicada en laboratorio:** v1.6.69 (PR #268; CI post-merge #49293978197 y GitHub Pages #49293975416 completados correctamente). Caché: `cancionero-lab-cache-v168`. **Últimas mejoras integradas en laboratorio:** lector clásico independiente para iPad iOS 10.3.3, PR #269, merge `144606743976073d2f63d8f8a60801cd8d5be389`; CI post-merge #49304375979 y GitHub Pages #49304372555 completados correctamente. Corrección de controles tipográficos del lector, PR #270, merge `dc5f40e0b7d17285410d70f4378714ecdaaf7b5c`; CI #49304670978 completada correctamente. El usuario confirmó conexión real del iPad a Firebase; la prueba offline reveló que la copia local no quedó disponible. Se abrió una corrección para persistencia IndexedDB. El lector no modifica la versión ni las vistas de la PWA principal. **Producción:** v1.7.0 publicada y validada por el usuario en iPhone y Android. Esta rama de laboratorio no modifica producción; cualquier nueva promoción requiere autorización expresa. Identidad Google verificada habilitada en Director y menú de Cuenta, confirmada por el usuario. Las reglas Firestore restrictivas para `liveRooms/livePresence` fueron publicadas manualmente por el usuario. No se modificó el catálogo ni se migraron/escribieron datos en producción. La caché PWA productiva es `cancionero-cache-v17`.
 
 ## 1. Reglas permanentes de trabajo
 
@@ -1803,8 +1803,8 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 **Estado de versión y caché tras PR #285:** la etiqueta visible continúa en `v1.6.69` y `sw.js` conserva `cancionero-lab-cache-v168`. PR #285 modificó `index.html` y pruebas, pero no incrementó la versión visible ni el identificador del Service Worker/caché. Por ello, el cambio está integrado en la rama de laboratorio, pero el versionado no refleja aún esta nueva entrega y algunos dispositivos pueden seguir mostrando contenido previo si la navegación no logra actualizar desde red.
 
-**Siguiente trabajo inmediato — mantenimiento de versión/caché (propuesto v1.6.70):**
-- Incrementar la etiqueta visible de laboratorio a `v1.6.70`.
+**Siguiente trabajo inmediato — mantenimiento de versión/caché (propuesto v1.7.1):**
+- Incrementar la etiqueta visible de laboratorio a `v1.7.1`.
 - Incrementar el nombre de caché del Service Worker a `cancionero-lab-cache-v169` para forzar una instalación nueva del worker y separar los recursos de esta entrega.
 - Revisar la activación/actualización del Service Worker y la recuperación de la versión nueva sin pedir al usuario borrar datos ni desinstalar la PWA.
 - Mantener intactos el almacenamiento de canciones, Firestore, autenticación, reglas y datos locales.
@@ -1812,3 +1812,22 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 **Siguiente pendiente funcional ya registrado:** completar la validación física de la selección remota de canciones del lector clásico iPad (PR #275–#278, sección 18). La primera prueba consiguió abrir una canción desde Director, pero la conexión de sondeo se perdió posteriormente. Antes de cerrarla se debe confirmar la estabilidad de la selección remota y que las reglas actualizadas de `ipadReaderSelections` estén publicadas únicamente en Firebase de laboratorio.
 
+
+## 20. Primer inicio: elegir experiencia y conectar cuenta — v1.7.1 (PR #286)
+
+**Estado:** PR #286 abierto como borrador en laboratorio; CI #49625691337 SUCCESS (47/47 pasos). Pendiente de validación manual del usuario. Producción permanece en v1.7.0 y no se modifica.
+
+**Flujo acordado:**
+1. En una instalación nueva, la persona elige primero entre **Consultar letras** y **Acompañar con música**.
+2. Después se presenta una invitación opcional para **Continuar con Google** o **Omitir por ahora y continuar como invitado**.
+3. Si Google autentica correctamente, se registra esa elección y se entra al catálogo. Se reutiliza el flujo actual de autenticación/vinculación para conservar la sesión anónima y su UID cuando corresponda.
+4. Si se omite, se registra la decisión y se entra como invitado. La invitación no vuelve a aparecer en los siguientes inicios.
+5. Si Google no completa el acceso, la pantalla permite volver a intentarlo o continuar como invitado.
+6. La invitación no se muestra a usuarios que ya tenían una experiencia guardada o preferencias de instalaciones anteriores. Cambiar la experiencia desde Ajustes sigue mostrando únicamente el selector de experiencia; no vuelve a abrir la invitación de cuenta.
+7. Si ya existe una sesión Google verificada, no se muestra la invitación.
+
+**Alcance y salvaguardas:** no se cambia la autenticación existente, el acceso anónimo, las reglas Firestore, los permisos, los datos de canciones, el catálogo, Mi Set ni las vistas Director/Músico/Proyección/Lectura. La pantalla de cuenta es opcional y se presenta solo durante la configuración inicial de una instalación nueva.
+
+**Versión de laboratorio:** v1.7.1; caché PWA cancionero-lab-cache-v169. Se renueva la caché para que la nueva entrega active un Service Worker distinto, sin borrar almacenamiento ni datos locales.
+
+**Validación manual pendiente:** instalación nueva en iPhone/Android para probar ambos caminos (Google y omitir); reinicio de la PWA para confirmar que no reaparece la invitación; prueba de usuario existente para confirmar que no se interrumpe con una pantalla nueva; cambio de experiencia desde Ajustes sin invitación adicional. CI #49625691337 validó Firestore Emulator, autenticación Google, selector de experiencia, pantalla de bienvenida, catálogo, ajustes, aislamiento de almacenamiento y sintaxis de JavaScript.
