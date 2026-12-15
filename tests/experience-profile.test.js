@@ -50,7 +50,7 @@ assert.ok(html.includes("localStorage.getItem('cancionero_lab_song_set') !== nul
 assert.ok(html.includes("localStorage.getItem('cancionero_lab_notation') !== null"));
 assert.ok(html.includes("localStorage.setItem(EXPERIENCE_PROFILE_KEY, 'musician')"));
 assert.ok(html.includes('id="app-version-label" class="app-version">v1.6.70 · Bienvenida inicial · (PRUEBAS)</div>'));
-assert.match(sw, /const CACHE_NAME = ['"]cancionero-lab-cache-v168['"]/);
+assert.match(sw, /const CACHE_NAME = ['"]cancionero-lab-cache-v169['"]/);
 assert.ok(!html.includes('data-sync-role="reader"'), 'Lectura no debe convertirse en un rol de sincronización.');
 assert.ok(!html.includes('body.experience-reader .role-card[data-sync-role="musician"]'), 'El perfil Lectura no debe ocultar el rol de sala Músico.');
 assert.ok(html.includes("summary.textContent = normalized === 'reader'"), 'El resumen de Ajustes debe reflejar el perfil elegido.');
@@ -111,7 +111,7 @@ assert.ok(html.includes('body.experience-reader #song-content .line-pair'), 'La 
 assert.ok(structuredRenderer.includes('window.ChordModel.layoutChordRow(lyric, chords, symbolFor)'), 'La mejora de Músico no debe reemplazar el cálculo de acordes.');
 assert.ok(structuredRenderer.includes("chord.style.left = localOffset + 'ch'"), 'La mejora de Músico no debe alterar los offsets horizontales.');
 
-for (const required of ["id=\"account-onboarding\"","id=\"account-onboarding-title\"","id=\"first-run-google-button\"","id=\"first-run-skip-button\"","completeFirstRunGoogleSignIn()","skipFirstRunAccountSetup()","const FIRST_RUN_ACCOUNT_KEY = 'cancionero_lab_first_run_account_choice'","function showFirstRunAccountOnboarding()","function skipFirstRunAccountSetup()","function completeFirstRunGoogleSignIn()","localStorage.setItem(FIRST_RUN_ACCOUNT_KEY, 'skipped')","localStorage.setItem(FIRST_RUN_ACCOUNT_KEY, 'google')","localStorage.setItem(FIRST_RUN_ACCOUNT_KEY, 'legacy-existing-user')","showFirstRunAccountOnboarding();","Continuar con Google","Omitir por ahora y continuar como invitado","Esta invitación aparecerá una sola vez.","v1.6.70 · Bienvenida inicial · (PRUEBAS)"]) {
+for (const required of ["id=\"account-onboarding\"","id=\"account-onboarding-title\"","id=\"first-run-google-button\"","id=\"first-run-google-label\"","id=\"first-run-skip-button\"","completeFirstRunGoogleSignIn()","skipFirstRunAccountSetup()","const FIRST_RUN_ACCOUNT_KEY = 'cancionero_lab_first_run_account_choice'","function showFirstRunAccountOnboarding()","function skipFirstRunAccountSetup()","function completeFirstRunGoogleSignIn()","localStorage.setItem(FIRST_RUN_ACCOUNT_KEY, 'skipped')","localStorage.setItem(FIRST_RUN_ACCOUNT_KEY, 'google')","localStorage.setItem(FIRST_RUN_ACCOUNT_KEY, 'legacy-existing-user')","showFirstRunAccountOnboarding();","Continuar con Google","Omitir por ahora y continuar como invitado","Esta invitación aparecerá una sola vez.","v1.6.70 · Bienvenida inicial · (PRUEBAS)"]) {
   assert.ok(html.includes(required), 'Falta el flujo de primera cuenta: ' + required);
 }
 assert.ok(/if \(saved === 'reader' \|\| saved === 'musician'\) \{\s*applyExperienceProfile\(saved\);\s*return;/.test(html),
