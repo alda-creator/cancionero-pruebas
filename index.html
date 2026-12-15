@@ -890,6 +890,60 @@
     }
   
     
+    /* En Vivo: aprovechar el viewport sin reducir la legibilidad.
+       Estos ajustes solo afectan la pantalla de lectura a pantalla completa. */
+    #live-screen {
+      box-sizing:border-box;
+      padding:calc(env(safe-area-inset-top, 0px) + 8px)
+              clamp(10px, 2.8vw, 18px)
+              calc(env(safe-area-inset-bottom, 0px) + 10px);
+    }
+    #live-screen .live-header {
+      margin-bottom:8px;
+      padding-bottom:8px;
+      gap:6px;
+    }
+    #live-screen .live-header .btn-action {
+      min-height:40px;
+      padding:8px 10px;
+      font-size:13px;
+    }
+    #live-screen .live-body {
+      max-width:900px;
+    }
+    #live-screen #live-body .song-block {
+      padding:11px 13px;
+      margin-bottom:10px;
+      border-radius:16px;
+    }
+    #live-screen #live-body .block-label {
+      margin-bottom:7px;
+    }
+    #live-screen #live-body .line-pair,
+    #live-screen #live-body .structured-line-pair {
+      margin-bottom:.3em;
+    }
+    body.experience-reader #live-screen #live-body .song-block {
+      padding:clamp(10px, 2.4vw, 14px);
+    }
+    body.experience-reader #live-screen #live-body .line-pair,
+    body.experience-reader #live-screen #live-body .structured-line-pair {
+      line-height:1.5;
+      margin-bottom:.3em;
+    }
+    body.experience-reader #live-screen #live-body .block-label {
+      margin-bottom:7px;
+    }
+    @media(max-width:560px) {
+      #live-screen { padding-left:10px; padding-right:10px; }
+      #live-screen .live-header { align-items:center; }
+      #live-screen .live-header .btn-action {
+        min-height:38px;
+        padding:7px 8px;
+        font-size:12px;
+      }
+    }
+
     /* Pulido visual 1: jerarquía, legibilidad y áreas táctiles.
        Se conserva intacta la geometría tipográfica de letra y acordes. */
     #structured-editor-panel .structured-add-block-button {
