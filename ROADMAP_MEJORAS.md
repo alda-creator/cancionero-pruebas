@@ -1769,7 +1769,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 ## 18. Selección remota de canciones en el lector clásico para iPad — implementación aislada en laboratorio
 
-**Estado:** PR #275 y ajuste PR #276 integrados en laboratorio; último merge `9fe161ecfa78a5dd798055fcc451042562047db1`. CI post-merge #49444182986 y GitHub Pages #49444181232 completados correctamente. Código publicado en GitHub Pages. La regla nueva está versionada en `firestore.rules` y documentada en `FIREBASE-PRUEBAS.md`, pero todavía debe publicarse en Firebase Console del proyecto `cancionero-pruebas`; la validación física queda pendiente hasta completar ese paso.
+**Estado:** PR #275, ajuste PR #276 y actualización de caché PR #277 integrados en laboratorio; último merge `ac9472733f1a20e8bd90acd903f65f06f72413c0`. CI de revisión #49444402332 y GitHub Pages #49444557772 completados correctamente. Código publicado en GitHub Pages. La regla nueva está versionada en `firestore.rules` y documentada en `FIREBASE-PRUEBAS.md`, pero todavía debe publicarse en Firebase Console del proyecto `cancionero-pruebas`; la validación física queda pendiente hasta completar ese paso.
 
 **Objetivo:** permitir que el iPhone, desde el modo Director, seleccione una canción y que el iPad clásico abra esa misma canción sin depender de WebRTC/PeerJS, que no es compatible con Safari 10.3.3.
 
