@@ -327,7 +327,8 @@
 
   var CHROMATIC_NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   var ENHARMONIC_NOTES = { Db: 'C#', Eb: 'D#', Gb: 'F#', Ab: 'G#', Bb: 'A#', Cb: 'B', Fb: 'E', 'E#': 'F', 'B#': 'C' };
-  var LATIN_NOTES = { DO: 'C', RE: 'D', MI: 'E', FA: 'F', SOL: 'G', LA: 'A', SI: 'B' };\n  var CHORD_SUFFIX_PATTERN = /^(?:(?:maj|min|m|-|dim|°|ø|aug|\\+|sus(?:2|4)?|add|M)?(?:2|4|5|6|7|9|11|13)?(?:sus(?:2|4)?)?(?:add(?:2|4|9|11|13))?(?:b5|#5|b9|#9|#11|b13)?(?:\\((?:b|#)?(?:5|9|11|13)(?:,(?:b|#)?(?:5|9|11|13))*\\))?)$/i;
+  var LATIN_NOTES = { DO: 'C', RE: 'D', MI: 'E', FA: 'F', SOL: 'G', LA: 'A', SI: 'B' };
+  var CHORD_SUFFIX_PATTERN = /^(?:(?:maj|min|m|-|dim|°|ø|aug|\+|sus(?:2|4)?|add|M)?(?:2|4|5|6|7|9|11|13)?(?:sus(?:2|4)?)?(?:add(?:2|4|9|11|13))?(?:b5|#5|b9|#9|#11|b13)?(?:\((?:b|#)?(?:5|9|11|13)(?:,(?:b|#)?(?:5|9|11|13))*\))?)$/i
 
   function parseChordNote(value) {
     if (typeof value !== 'string' || !value) return null;
@@ -341,14 +342,14 @@
       var suffix = rest.substring(accidental ? 1 : 0);
       var latinRoot = LATIN_NOTES[names[i]] + accidental;
       var canonicalLatin = ENHARMONIC_NOTES[latinRoot] || latinRoot;
-      if (!/^[A-G](?:#|b)?$/.test(canonicalLatin)) return null;
+      if (!/^[A-G](?:#|b)?$/.test(canonicalLatin) || !CHORD_SUFFIX_PATTERN.test(suffix)) return null;
       return { root: canonicalLatin, suffix: suffix };
     }
     var match = token.match(/^([A-G])([#b]?)(.*)$/i);
     if (!match) return null;
     var root = match[1].toUpperCase() + match[2];
     root = ENHARMONIC_NOTES[root] || root;
-    if (!/^[A-G](?:#|b)?$/.test(root)) return null;
+    if (!/^[A-G](?:#|b)?$/.test(root) || !CHORD_SUFFIX_PATTERN.test(match[3] || '')) return null;
     return { root: root, suffix: match[3] || '' };
   }
 
