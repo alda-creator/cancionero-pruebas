@@ -488,6 +488,17 @@
     container.innerHTML = '<p>Esta canción no contiene texto legible en el formato disponible.</p>';
   }
 
+  function findSongIndexById(songId, songs) {
+    var requestedId = String(songId || '');
+    var list = Array.isArray(songs) ? songs : activeSongs;
+    var i;
+    for (i = 0; i < list.length; i++) {
+      if (String(list[i].id || '') === requestedId ||
+          String(list[i].firestoreId || '') === requestedId) return i;
+    }
+    return -1;
+  }
+
   function openSongById(songId) {
     var requestedId = String(songId || '');
     if (!requestedId) return false;
@@ -495,12 +506,7 @@
       pendingRemoteSongId = requestedId;
       return true;
     }
-    var index = -1;
-    var i;
-    for (i = 0; i < activeSongs.length; i++) {
-      if (String(activeSongs[i].id || '') === requestedId ||
-          String(activeSongs[i].firestoreId || '') === requestedId) { index = i; break; }
-    }
+    var index = findSongIndexById(requestedId, activeSongs);
     if (index < 0) {
       setReaderRoomStatus('La canción solicitada no está disponible en el catálogo de este iPad.', 'warning');
       return false;
@@ -721,6 +727,7 @@
     transposeChordSymbol: transposeChordSymbol,
     transposeRawText: transposeRawText,
     openSongById: openSongById,
+    findSongIndexById: findSongIndexById,
     storageRoot: root
   };
 
