@@ -573,7 +573,9 @@
           try { resolve(JSON.parse(xhr.responseText)); }
           catch (error) { reject(new Error('La respuesta de seguimiento no contiene JSON válido.')); }
         } else {
-          reject(new Error('Firebase respondió con HTTP ' + xhr.status + ' al consultar la sala.'));
+          var detail = '';
+          try { var errorPayload = JSON.parse(xhr.responseText || '{}'); detail = errorPayload.error && errorPayload.error.message ? ' · ' + errorPayload.error.message : ''; } catch (error) {}
+          reject(new Error('HTTP ' + xhr.status + detail));
         }
       };
       xhr.onerror = function () { reject(new Error('No se pudo consultar el canal de seguimiento.')); };
@@ -607,7 +609,7 @@
         openSongById(selection.songId);
       }
     }).catch(function () {
-      if (token === readerSessionToken) setReaderRoomStatus('Sin conexión temporal con Firebase. Reintentando…', 'warning');
+      if (token === readerSessionToken) setReaderRoomStatus('Sin conexión temporal a Firebase (' + (error && error.message ? error.message : 'error de red') + '). Reintentando…', 'warning');
     }).then(function () {
       if (token === readerSessionToken) readerPollInProgress = false;
     }, function () {
@@ -634,7 +636,7 @@
     pollReaderSelection(token);
     readerPollTimer = root.setInterval(function () {
       pollReaderSelection(token);
-    }, 3000);
+    }, 5000);
   }
 
   function showCatalog() {

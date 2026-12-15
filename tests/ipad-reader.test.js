@@ -103,6 +103,8 @@ assert.match(html, /id="room-connect"/);
 assert.match(readerSource, /function pollReaderSelection/);
 assert.equal(html.indexOf('peerjs.min.js'), -1);
 assert.match(readerSource, /function fetchReaderSelection/);
+assert.match(readerSource, /HTTP ' \+ xhr\.status/);
+assert.match(readerSource, /error\.message : 'error de red'/);
 assert.match(readerSource, /function openSongById/);
 assert.match(css, /auto-scroll-controls/);
 assert.match(css, /body\.theme-dark/);
