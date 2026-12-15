@@ -27,9 +27,22 @@ En Firebase Console, proyecto **cancionero-pruebas** → Authentication → Sign
 | Editar canción comunitaria | No | No | Sí | Sí |
 | Crear o modificar canciones oficiales | No | No | No | Sí |
 | Eliminar canciones | No | No | No | Sí |
-| Leer o escribir otras colecciones | No | No | No | No |
+| Leer o escribir otras colecciones no autorizadas | No | No | No | No |
 
 La comprobación de administrador en las reglas exige una identidad Google con correo verificado y el correo administrativo configurado en `firestore.rules`. La lista administrativa declarada en la aplicación debe mantenerse coherente con esa configuración.
+
+### Canal de selección remota del lector clásico para iPad
+
+La colección `ipadReaderSelections/{roomCode}` es una excepción limitada para el seguimiento remoto del lector clásico:
+
+- El lector puede realizar únicamente una lectura puntual (`get`) del documento cuyo ID coincide con su código de sala de cuatro caracteres. No necesita iniciar sesión.
+- No se permite listar la colección (`list`) ni escribir desde el lector.
+- Crear, actualizar y eliminar el documento requiere que la sesión autenticada sea propietaria de `liveRooms/{roomCode}`.
+- El documento contiene solo `roomCode`, `songId` y `updatedAt`; no contiene letras, acordes, perfiles ni datos personales.
+- La selección se elimina al cerrar la sala. El Director sigue usando PeerJS para Músico y Proyección; este canal no reemplaza esas conexiones.
+
+Esta excepción no abre acceso a otras colecciones. Las reglas de `songs`, `liveRooms` y `livePresence` conservan sus condiciones específicas.
+
 
 Las reglas protegen el catálogo oficial mediante los identificadores reservados `official_*`, el campo `isOfficial` y la metadata `officialCatalog`. También comprueban el estado anterior y posterior al editar, para impedir que una canción comunitaria se convierta en oficial mediante una actualización.
 
