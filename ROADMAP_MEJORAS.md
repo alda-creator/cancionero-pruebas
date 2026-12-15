@@ -1803,8 +1803,8 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 **Estado de versión y caché tras PR #285:** la etiqueta visible continúa en `v1.6.69` y `sw.js` conserva `cancionero-lab-cache-v168`. PR #285 modificó `index.html` y pruebas, pero no incrementó la versión visible ni el identificador del Service Worker/caché. Por ello, el cambio está integrado en la rama de laboratorio, pero el versionado no refleja aún esta nueva entrega y algunos dispositivos pueden seguir mostrando contenido previo si la navegación no logra actualizar desde red.
 
-**Siguiente trabajo inmediato — mantenimiento de versión/caché (propuesto v1.6.70):**
-- Incrementar la etiqueta visible de laboratorio a `v1.6.70`.
+**Siguiente trabajo inmediato — mantenimiento de versión/caché (propuesto v1.7.1):**
+- Incrementar la etiqueta visible de laboratorio a `v1.7.1`.
 - Incrementar el nombre de caché del Service Worker a `cancionero-lab-cache-v169` para forzar una instalación nueva del worker y separar los recursos de esta entrega.
 - Revisar la activación/actualización del Service Worker y la recuperación de la versión nueva sin pedir al usuario borrar datos ni desinstalar la PWA.
 - Mantener intactos el almacenamiento de canciones, Firestore, autenticación, reglas y datos locales.
@@ -1813,7 +1813,7 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 **Siguiente pendiente funcional ya registrado:** completar la validación física de la selección remota de canciones del lector clásico iPad (PR #275–#278, sección 18). La primera prueba consiguió abrir una canción desde Director, pero la conexión de sondeo se perdió posteriormente. Antes de cerrarla se debe confirmar la estabilidad de la selección remota y que las reglas actualizadas de `ipadReaderSelections` estén publicadas únicamente en Firebase de laboratorio.
 
 
-## 20. Primer inicio: elegir experiencia y conectar cuenta — v1.6.70 (PR en preparación)
+## 20. Primer inicio: elegir experiencia y conectar cuenta — v1.7.1 (PR en preparación)
 
 **Estado:** implementación en rama aislada de laboratorio; pendiente de CI y validación manual del usuario. Producción permanece en v1.7.0 y no se modifica.
 
@@ -1828,6 +1828,6 @@ El usuario comprobó en iPhone que los cambios editoriales de la canción origin
 
 **Alcance y salvaguardas:** no se cambia la autenticación existente, el acceso anónimo, las reglas Firestore, los permisos, los datos de canciones, el catálogo, Mi Set ni las vistas Director/Músico/Proyección/Lectura. La pantalla de cuenta es opcional y se presenta solo durante la configuración inicial de una instalación nueva.
 
-**Versión de laboratorio:** v1.6.70; caché PWA cancionero-lab-cache-v169. Se renueva la caché para que la nueva entrega active un Service Worker distinto, sin borrar almacenamiento ni datos locales.
+**Versión de laboratorio:** v1.7.1; caché PWA cancionero-lab-cache-v169. Se renueva la caché para que la nueva entrega active un Service Worker distinto, sin borrar almacenamiento ni datos locales.
 
 **Validación pendiente:** CI completa; instalación nueva en iPhone/Android para probar ambos caminos (Google y omitir); reinicio de la PWA para confirmar que no reaparece la invitación; prueba de usuario existente para confirmar que no se interrumpe con una pantalla nueva; cambio de experiencia desde Ajustes sin invitación adicional.
