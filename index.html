@@ -2552,7 +2552,7 @@
         <p id="account-onboarding-description">Inicia sesión con Google para identificarte y colaborar con otros músicos. Si lo prefieres, puedes continuar como invitado y usar Cancionero sin una cuenta.</p>
         <button class="account-google-button" id="first-run-google-button" type="button" onclick="completeFirstRunGoogleSignIn()">
           <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.01 13.22l7.98 6.19C11.88 13.72 17.42 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6C44.42 38.03 46.98 31.88 46.98 24.55Z"/><path fill="#FBBC05" d="M9.99 28.59A14.4 14.4 0 0 1 9.22 24c0-1.59.27-3.13.77-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.58 10.78l7.41-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.45-4.88 2.3-8.18 2.3-6.58 0-12.12-4.22-14.01-10.09l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>
-          Continuar con Google
+          <span id="first-run-google-label">Continuar con Google</span>
         </button>
         <button class="account-skip-button" id="first-run-skip-button" type="button" onclick="skipFirstRunAccountSetup()">Omitir por ahora y continuar como invitado</button>
         <small class="account-onboarding-note">Esta invitación aparecerá una sola vez. Después podrás administrar tu cuenta desde Cancionero.</small>
@@ -3723,20 +3723,20 @@
   async function completeFirstRunGoogleSignIn() {
     if (!isInitialExperienceSetup || googleSignInInFlight) return;
     const button = document.getElementById('first-run-google-button');
-    if (button) {
-      button.disabled = true;
-      button.textContent = 'Conectando con Google…';
-    }
+    const skipButton = document.getElementById('first-run-skip-button');
+    const label = document.getElementById('first-run-google-label');
+    if (button) button.disabled = true;
+    if (skipButton) skipButton.disabled = true;
+    if (label) label.textContent = 'Conectando con Google…';
     await toggleGoogleSignIn();
     if (isGoogleUserSession()) {
       localStorage.setItem(FIRST_RUN_ACCOUNT_KEY, 'google');
       finishInitialExperienceSetup();
       return;
     }
-    if (button) {
-      button.disabled = false;
-      button.innerHTML = '<span aria-hidden="true">G</span> Intentar de nuevo con Google';
-    }
+    if (button) button.disabled = false;
+    if (skipButton) skipButton.disabled = false;
+    if (label) label.textContent = 'Intentar de nuevo con Google';
   }
   function selectExperienceProfile(profile) {
     if (!['reader','musician'].includes(profile)) return;
