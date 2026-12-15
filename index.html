@@ -3708,6 +3708,7 @@
     }
     // Si Google ya está restaurado, se continúa sin mostrar una invitación innecesaria.
     // No se bloquea el acceso offline esperando a que Firebase termine de iniciar.
+    if (isGoogleUserSession()) {
       localStorage.setItem(FIRST_RUN_ACCOUNT_KEY, 'google');
       finishInitialExperienceSetup();
       return;
