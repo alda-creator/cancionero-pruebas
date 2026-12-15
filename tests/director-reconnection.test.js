@@ -81,7 +81,8 @@ assert.match(index, /<option value="projection">🖥 Ser Proyección \(Pantalla\
 assert.match(index, /if \(role === 'projection'\) \{[\s\S]*?window\.location\.href = 'projection\.html'/);
 assert.match(index, /let projectionConns = \[\]/);
 assert.match(index, /const duplicate = \[\.\.\.musicianConns, \.\.\.projectionConns, \.\.\.ipadReaderConns\]\.find\(existing => existing\.peer === conn\.peer\)/);
-assert.match(index, /conn\.metadata && conn\.metadata\.role === 'projection'/);
+assert.match(index, /const incomingRole = conn\.metadata && conn\.metadata\.role/);
+assert.match(index, /conn\.cancioneroRole = incomingRole === 'projection' \? 'projection' :/);
 assert.match(index, /incomingRole === 'ipad-reader'/);
 assert.match(index, /ipadReaderConns\.push\(conn\)/);
 assert.match(index, /data\.type === 'IDENTIFY_PROJECTION'/);
