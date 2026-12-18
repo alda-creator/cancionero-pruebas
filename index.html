@@ -2300,7 +2300,16 @@
     @keyframes account-onboarding-enter { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
     @media(prefers-reduced-motion:reduce) { #account-onboarding { animation:none; } .account-google-button { transition:none; } }
 
-  </style>  
+  
+    .settings-support-links { display:grid; gap:8px; }
+    .settings-support-links a { display:flex; align-items:center; gap:10px; min-width:0; min-height:58px; padding:10px 12px; border:1px solid var(--card-border); border-radius:12px; background:var(--bg); color:var(--text); text-decoration:none; transition:border-color .16s ease,transform .16s ease; }
+    .settings-support-links a:active { transform:scale(.99); border-color:#25a85a; }
+    .settings-support-links a > span:first-child { display:grid; place-items:center; flex:0 0 34px; width:34px; height:34px; border-radius:10px; background:rgba(37,168,90,.1); font-size:17px; }
+    .settings-support-links a > span:nth-child(2) { display:grid; flex:1; gap:2px; min-width:0; }
+    .settings-support-links strong { font-size:12px; font-weight:800; }
+    .settings-support-links small { color:var(--text-muted); font-size:10px; line-height:1.4; }
+    .settings-support-arrow { color:#25a85a; font-size:17px; font-weight:800; }
+</style>  
 </head>  
 <body>
 <main id="public-landing" aria-label="Presentación de Cancionero" aria-hidden="true">
@@ -2631,6 +2640,21 @@
             <button class="btn-action" id="google-signin-btn" type="button" onclick="toggleGoogleSignIn()">Iniciar sesión con Google</button>
           </div>
           <details class="account-diagnostics"><summary>Detalles de acceso</summary><div id="auth-diagnostic">Diagnóstico de acceso: esperando Firebase…</div></details>
+        </section>
+
+        <section class="settings-card settings-support-card" id="support-contact-card" aria-label="Ayuda y comentarios">
+          <div class="settings-card-heading">
+            <span class="settings-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg>
+            </span>
+            <span class="settings-card-heading-copy"><h3>Ayuda y comentarios</h3><p>Estamos para orientarte y seguir mejorando Cancionero.</p></span>
+          </div>
+          <div class="settings-support-links">
+            <a href="https://wa.me/528662085110?text=Hola%2C%20tengo%20una%20duda%20sobre%20Cancionero." target="_blank" rel="noopener noreferrer" id="whatsapp-help-general"><span aria-hidden="true">💬</span><span><strong>Resolver una duda</strong><small>Consulta sobre el uso de Cancionero.</small></span><span class="settings-support-arrow" aria-hidden="true">↗</span></a>
+            <a href="https://wa.me/528662085110?text=Hola%2C%20quiero%20reportar%20un%20problema%20o%20fallo%20en%20Cancionero." target="_blank" rel="noopener noreferrer" id="whatsapp-help-bug"><span aria-hidden="true">🛠️</span><span><strong>Reportar un problema</strong><small>Ayúdanos a identificar algún fallo.</small></span><span class="settings-support-arrow" aria-hidden="true">↗</span></a>
+            <a href="https://wa.me/528662085110?text=Hola%2C%20tengo%20una%20sugerencia%20para%20Cancionero%20o%20quiero%20aportar%20un%20canto%20o%20sus%20acordes." target="_blank" rel="noopener noreferrer" id="whatsapp-help-idea"><span aria-hidden="true">💡</span><span><strong>Compartir una idea o aporte</strong><small>Sugerencias, cantos y acordes.</small></span><span class="settings-support-arrow" aria-hidden="true">↗</span></a>
+            <a href="https://wa.me/528662085110?text=Hola%2C%20necesito%20orientaci%C3%B3n%20para%20instalar%20Cancionero%20en%20mi%20dispositivo." target="_blank" rel="noopener noreferrer" id="whatsapp-help-install"><span aria-hidden="true">📲</span><span><strong>Recibir ayuda para instalar</strong><small>Te orientamos paso a paso.</small></span><span class="settings-support-arrow" aria-hidden="true">↗</span></a>
+          </div>
         </section>
 
         <section class="settings-card settings-appearance-card" aria-label="Apariencia">
