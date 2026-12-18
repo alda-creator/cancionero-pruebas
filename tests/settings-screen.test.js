@@ -59,7 +59,7 @@ const settingsBackGestureIndex = html.indexOf('if (isSettingsViewVisible && star
 const modeBackGestureIndex = html.indexOf('if (isModeViewVisible && edgeBackSwipe)');
 assert.ok(settingsBackGestureIndex >= 0 && modeBackGestureIndex > settingsBackGestureIndex, 'El regreso desde Ajustes debe resolverse antes de los demás gestos de navegación.');
 assert.ok(html.includes("document.addEventListener('touchcancel'"));
-assert.ok(sw.includes("const CACHE_NAME = 'cancionero-lab-cache-v169'"));
+assert.ok(sw.includes("const CACHE_NAME = 'cancionero-lab-cache-v170'"));
 
 // Buscador móvil: primer gesto limpia el texto; segundo gesto cierra el modo búsqueda.
 assert.match(html, /id="search-clear-button"[^>]*aria-label="Borrar búsqueda"[^>]*onclick="clearSongSearch\(\)"[^>]*hidden/);
@@ -71,3 +71,9 @@ assert.match(html, /if \(edgeBackSwipe && hasSearchQuery\)[\s\S]*clearSongSearch
 assert.match(html, /\.catalog-search-clear\[hidden\] \{ display:none; \}/);
 
 console.log('Settings screen navigation and control-preservation tests passed.');
+
+assert.match(html, /id="support-contact-card"[^>]*aria-label="Ayuda y comentarios"/);
+assert.match(html, /id="whatsapp-help-general"[^>]*href="https:\/\/wa\.me\/52\d{10}\?text=/);
+assert.match(html, /id="whatsapp-help-bug"/);
+assert.match(html, /id="whatsapp-help-idea"/);
+assert.match(html, /id="whatsapp-help-install"/);
