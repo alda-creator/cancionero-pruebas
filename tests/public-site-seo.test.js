@@ -34,3 +34,9 @@ assert.equal(structured.offers.price, '0');
 
 assert.match(sitemap, /<loc>https:\/\/alda-creator\.github\.io\/cancionero-pruebas\/presentacion\/<\/loc>/);
 console.log('Public site SEO checks passed.');
+
+assert.match(html, /686 cantos oficiales/);
+assert.match(html, /cantos de uso congregacional/);
+assert.match(html, /agregando sus letras y acordes/);
+assert.match(html, /inicialmente con conexión a internet/);
+assert.match(html, /incluso cuando no tengas conexión/);
