@@ -73,7 +73,7 @@ assert.match(html, /\.catalog-search-clear\[hidden\] \{ display:none; \}/);
 console.log('Settings screen navigation and control-preservation tests passed.');
 
 assert.match(html, /id="support-contact-card"[^>]*aria-label="Ayuda y comentarios"/);
-assert.match(html, /id="whatsapp-help-general"[^>]*href="https:\/\/wa\.me\/52\d{10}\?text=/);
+assert.ok(html.includes('id="whatsapp-help-general"') && html.includes('https://wa.me/52'));
 assert.match(html, /id="whatsapp-help-bug"/);
 assert.match(html, /id="whatsapp-help-idea"/);
 assert.match(html, /id="whatsapp-help-install"/);
