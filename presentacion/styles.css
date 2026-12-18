@@ -9,3 +9,12 @@
 .faq-list summary{color:var(--id7-navy)}
 .faq-list summary::marker{color:var(--id7-blue)}
 .closing-cta{background:linear-gradient(120deg,#173b63,#245b8c)}
+
+/* Contacto directo, discreto y accesible. */
+.site-footer .whatsapp-contact-link{grid-column:1/-1;display:inline-flex;align-items:center;gap:11px;width:max-content;max-width:100%;margin:9px 0 3px;padding:10px 14px;border:1px solid #dcebe2;border-radius:13px;background:#f4fbf6;color:#176b3a;text-decoration:none}
+.whatsapp-contact-link svg{width:25px;height:25px;flex:none;fill:#25a85a}
+.whatsapp-contact-link span{display:grid;gap:1px}
+.whatsapp-contact-link strong{font-size:12px;font-weight:800}
+.whatsapp-contact-link small{font-size:11px;color:#527763}
+.whatsapp-contact-link:hover{border-color:#9bd3ad;background:#eef9f1}
+@media(max-width:760px){.site-footer .whatsapp-contact-link{grid-column:1}}
