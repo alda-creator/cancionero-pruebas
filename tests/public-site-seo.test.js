@@ -40,3 +40,7 @@ assert.match(html, /cantos de uso congregacional/);
 assert.match(html, /agregando sus letras y acordes/);
 assert.match(html, /inicialmente con conexión a internet/);
 assert.match(html, /incluso cuando no tengas conexión/);
+
+assert.match(html, /https:\/\/wa\.me\/52\d{10}\?text=/);
+assert.match(html, /Contactar por WhatsApp/);
+console.log('WhatsApp public contact checks passed.');
