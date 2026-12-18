@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alda-creator.github.io/cancionero-pruebas/sitemap.xml
