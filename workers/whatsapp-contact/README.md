@@ -11,6 +11,10 @@ Este Worker permite que Cancionero use enlaces de ayuda sin incluir el número t
 
 No acepta números ni destinos proporcionados por el visitante. Las rutas se resuelven contra una lista fija para evitar que el Worker se convierta en un redireccionador abierto.
 
+## Despliegue desde GitHub
+
+El Worker se despliega desde la integración Git de Cloudflare usando esta carpeta como directorio raíz (`workers/whatsapp-contact`). El archivo `wrangler.toml` define el nombre `cancionero-contacto`; no se debe reutilizar ni cambiar la configuración del Worker independiente de Himnoteca.
+
 ## Configuración segura en Cloudflare
 
 1. Crear un Worker llamado `cancionero-contacto` desde el panel de Cloudflare.
